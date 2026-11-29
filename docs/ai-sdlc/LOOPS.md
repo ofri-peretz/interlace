@@ -23,14 +23,14 @@ node scripts/ai-sdlc/next.mjs <repo> <slug>…   # only the intents this request
 Claude Code ships four kinds of loop ([E-31](EVIDENCE.md#e-31)). Each stage uses the
 simplest one that works ([E-27](EVIDENCE.md#e-27)).
 
-| Stage | Loop | Stops when | Who |
-| :-- | :-- | :-- | :-- |
-| 1 Plan, `intent.md` | turn-based | every section filled, `Status: review` | agent |
-| 2 Design, `spec.md` | turn-based | the spec names its `**Check:**` | agent |
-| Design→Build gate | none: a human | `Status: approved` | human (rule 3) |
-| 3 Build + 4 Test | goal-based: `/goal` | the spec's check exits 0, a fresh-context reviewer passed it | agent |
-| 5 Deploy gate | none: a human | the PR merges | human (rule 3) |
-| 6 Maintain | time-based or proactive: `/loop`, `/schedule` | a control band breaches → a new `intent.md` | routine |
+| Stage               | Loop                                          | Stops when                                                   | Who            |
+| :------------------ | :-------------------------------------------- | :----------------------------------------------------------- | :------------- |
+| 1 Plan, `intent.md` | turn-based                                    | every section filled, `Status: review`                       | agent          |
+| 2 Design, `spec.md` | turn-based                                    | the spec names its `**Check:**`                              | agent          |
+| Design→Build gate   | none: a human                                 | `Status: approved`                                           | human (rule 3) |
+| 3 Build + 4 Test    | goal-based: `/goal`                           | the spec's check exits 0, a fresh-context reviewer passed it | agent          |
+| 5 Deploy gate       | none: a human                                 | the PR merges                                                | human (rule 3) |
+| 6 Maintain          | time-based or proactive: `/loop`, `/schedule` | a control band breaches → a new `intent.md`                  | routine        |
 
 The whole request is one goal-based loop:
 `/goal node scripts/ai-sdlc/next.mjs <repo> <slugs> exits 0`. Each time Claude tries to stop,
@@ -120,7 +120,8 @@ ship in `hookset` presets, so a repo gets them by adopting hookset.
    loops. Use `gh pr checks --watch`, a background command that exits on the condition, or
    `/loop` with a long fallback heartbeat.
 7. **Count false alarms.** A hook that blocks wrongly costs a turn every time. Each block is
-   a data point for the harness-simplification rule above.
+   a data point for the harness-simplification rule above. [HOOKS.md](HOOKS.md) lists every hook with
+   its blocks, timeouts and errors, and the Anthropic rule it follows.
 
 ## Install
 
@@ -142,9 +143,9 @@ when it must survive a restart. Promote it to a `/schedule` routine when it must
 laptop closed ([E-31](EVIDENCE.md#e-31)). Our recurring recipes are skills in
 [skills/](skills/), installed to `~/.claude/skills`, so a routine's prompt is one line: "use the `morning-briefing` skill".
 
-| Skill | Cadence | Does |
-| :-- | :-- | :-- |
-| `morning-briefing` | weekdays 07:00 | Red main CI, PRs that need a human, new issues. Read-only |
-| `pr-review` | on PR events | One fresh-context first-pass review per PR head. Never approves or merges |
-| `docs-drift` | weekly | Docs the code contradicts → a draft PR on `claude/` |
-| `anthropic-watch` | weekly, Monday | New Anthropic practices and tools → new [EVIDENCE.md](EVIDENCE.md) and [TOKEN-TOOLS.md](TOKEN-TOOLS.md) rows in a draft PR |
+| Skill              | Cadence        | Does                                                                                                                       |
+| :----------------- | :------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| `morning-briefing` | weekdays 07:00 | Red main CI, PRs that need a human, new issues. Read-only                                                                  |
+| `pr-review`        | on PR events   | One fresh-context first-pass review per PR head. Never approves or merges                                                  |
+| `docs-drift`       | weekly         | Docs the code contradicts → a draft PR on `claude/`                                                                        |
+| `anthropic-watch`  | weekly, Monday | New Anthropic practices and tools → new [EVIDENCE.md](EVIDENCE.md) and [TOKEN-TOOLS.md](TOKEN-TOOLS.md) rows in a draft PR |

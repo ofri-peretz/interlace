@@ -22,7 +22,7 @@
   "scripts": {
     "prepare": "[ -e .git ] && git config merge.interlace-generated.driver true && lefthook install || true",
     "hook:staged": "oxlint -c .oxlintrc.json --no-error-on-unmatched-pattern",
-    "hook:verify": "turbo run typecheck test build --output-logs=errors-only",
+    "hook:verify": "TURBO_SCM_BASE=${TURBO_SCM_BASE:-origin/main} turbo run typecheck test build --affected --output-logs=errors-only",
     "hook:provedone": "provedone gate --mode enforce",
     "hook:test-integrity": "truepass diff --base origin/main",
     "hook:triggerlist": "triggerlist protect origin/main",
