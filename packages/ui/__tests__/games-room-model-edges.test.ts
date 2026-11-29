@@ -201,7 +201,8 @@ describe('restoring a room', () => {
 });
 
 describe('the memory hub', () => {
-  const tick = () => new Promise<void>((r) => setTimeout(r, 0));
+  // The hub delivers on a microtask, so one queued after the send runs after delivery.
+  const tick = () => new Promise<void>((r) => queueMicrotask(r));
 
   it('stops delivering to a listener that unsubscribed', async () => {
     const hub = createMemoryRoomHub<RoomMessage>();
