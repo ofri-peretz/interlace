@@ -4,6 +4,7 @@
 #
 #   commit-msg  commitlint
 #   pre-commit  npm run hook:staged -- <staged files>   oxlint on the staged files only
+#               registry-no-generated                   no generated registry output (local step below)
 #   pre-push    npm run hook:verify                     turbo typecheck, test, build (--affected)
 #               npm run lint:guidance                   agent guidance lint (local step below)
 #               npm run hook:test-integrity             truepass diff --base origin/main: weakened
@@ -18,6 +19,12 @@ remotes:
       - packages/hookset/presets/lefthook/commit-msg.yml
       - packages/hookset/presets/lefthook/pre-commit.yml
       - packages/hookset/presets/lefthook/pre-push.yml
+
+pre-commit:
+  commands:
+    # A feature branch never commits generated registry output; see check-no-generated-output.mjs.
+    registry-no-generated:
+      run: node apps/registry/scripts/check-no-generated-output.mjs --staged
 
 pre-push:
   commands:
