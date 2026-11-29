@@ -301,8 +301,8 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
     }
     if (action.by !== undefined && !isStr(action.by, 64)) return { refuse: 'bad-action' };
     // "Next in line" is the first hand still in the room: a removed player's hand must not take the floor unseen.
-    const by = action.by === undefined ? state.hands.find((h) => ctx.players.some((p) => p.id === h.by))?.by : action.by;
-    return { slice: action.by === undefined && by === undefined ? state : applyHandEvent(state, { type: 'call', ...(by === undefined ? {} : { by }) }) };
+    const by = action.by ?? state.hands.find((h) => ctx.players.some((p) => p.id === h.by))?.by;
+    return { slice: by === undefined ? state : applyHandEvent(state, { type: 'call', by }) };
   }
   return { refuse: 'bad-action' };
 };
