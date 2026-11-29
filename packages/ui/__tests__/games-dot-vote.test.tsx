@@ -38,6 +38,15 @@ describe('dot-vote-model', () => {
     expect(cleanBallot({ a: 5 }, IDS, { dots: -2, maxPerIdea: Number.NaN })).toEqual({ a: 3 });
   });
 
+  it('an idea listed twice is counted once, so its dots are not spent twice', () => {
+    // Without this, the repeat spends the limit again and later ideas lose dots.
+    expect(cleanBallot({ a: 1, b: 2 }, ['a', 'a', 'b'])).toEqual({ a: 1, b: 2 });
+    expect(tallyDots({ ana: { a: 1, b: 2 } }, ['a', 'a', 'b']).rows.map((r) => [r.id, r.dots])).toEqual([
+      ['b', 2],
+      ['a', 1],
+    ]);
+  });
+
   it('counts dots left', () => {
     expect(dotsLeft({})).toBe(3);
     expect(dotsLeft({ a: 2, b: Number.NaN })).toBe(1);
