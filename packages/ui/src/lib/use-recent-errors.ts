@@ -12,8 +12,8 @@
 
 import * as React from 'react';
 
-import { defaultErrorLog } from './error-report.js';
-import type { ErrorLog, ErrorReport } from './error-report-model.js';
+import { defaultErrorLog } from './error-report-model.js';
+import type { ErrorLog, ErrorReport } from './error-report-log-model.js';
 
 const NONE: readonly ErrorReport[] = [];
 

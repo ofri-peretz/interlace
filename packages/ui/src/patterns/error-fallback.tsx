@@ -99,7 +99,7 @@ import {
   type ErrorFallbackLabels,
   type ErrorReport,
 } from '../lib/error-report-model.js';
-import { reportError } from '../lib/error-report.js';
+import { reportError } from '../lib/error-report-core.js';
 import { Button } from '../primitives/button.js';
 import { Typography } from '../primitives/typography.js';
 

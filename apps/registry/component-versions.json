@@ -471,6 +471,18 @@
       "updated": "2026-11-27"
     },
     {
+      "name": "error-report-core",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-11-29"
+    },
+    {
+      "name": "error-report-log-model",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-11-29"
+    },
+    {
       "name": "error-report-model",
       "version": "1.0.1",
       "since": "2.3.0",
