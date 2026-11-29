@@ -14,6 +14,8 @@ gates:
   - packages/ui/__tests__/*-lock.test.tsx
   - scripts/require-changeset.mjs
   - .github/workflows/claude-code-review.yml
+  - .github/workflows/triggerlist-protect.yml
+  - scripts/triggerlist-protect.test.mjs
 
 items:
   - id: brand-neutral

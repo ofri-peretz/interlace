@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture broken-target-size</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #111; background: #fff; }
+  @media (prefers-color-scheme: dark) { body { color: #eee; background: #111; } a { color: #9cf; } }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 8px; top: 8px; z-index: 20; padding: 4px 8px; background: #fff; color: #000; }
+  [data-slot="topbar"] { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; height: 56px; padding: 0 16px; background: #eee; color: #111; }
+  [data-slot="topbar"] a { color: #036; }
+  .main { padding: 16px; }
+  .filler { height: 140px; margin: 0; }
+
+  .tiny { display: inline-block; width: 20px; height: 20px; background: #036; vertical-align: top; }
+</style>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header data-slot="topbar"><a href="/clean/">Fixture</a></header>
+<main id="main" class="main">
+<h1>Fixture page</h1>
+<p id="lead">This is the largest paragraph of the fixture page.</p>
+<p><a class="tiny" href="#main" aria-label="One"></a><a class="tiny" href="#main" aria-label="Two"></a></p>
+<p lang="he" dir="rtl">שלום עולם</p><div data-slot="reveal" style="opacity:0;transition:opacity 150ms">Arrives when seen.</div>
+<script>
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.dataset.revealed = 'true'; e.target.style.opacity = '1'; }
+  });
+  document.querySelectorAll('[data-slot="reveal"]').forEach((el) => seen.observe(el));
+</script>
+<p class="filler">Filler paragraph 1, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 2, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 3, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 4, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 5, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 6, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 7, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 8, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 9, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 10, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 11, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 12, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 13, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 14, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 15, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 16, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 17, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 18, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 19, so the page is taller than the window and can scroll.</p>
+<p class="filler">Filler paragraph 20, so the page is taller than the window and can scroll.</p>
+
+</main>
+</body>
+</html>

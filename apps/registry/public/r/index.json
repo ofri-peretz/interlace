@@ -7,7 +7,7 @@
       "name": "interlace-base",
       "type": "registry:style",
       "title": "Interlace Base",
-      "description": "@interlace/ui — the additive CSS baseline every component needs: motion tokens, type scale, container widths, the xs breakpoint, radius derived from --radius, layered brand + semantic colour tokens in OKLCH, and a color-scheme that follows the dark class so native controls match. Changes nothing the host app already styles.",
+      "description": "@interlace/ui — the additive CSS baseline every component needs: motion tokens, type scale, container widths, the xs breakpoint, radius derived from --radius, a named z-index layer scale, layered brand + semantic colour tokens in OKLCH, and a color-scheme that follows the dark class so native controls match. Changes nothing the host app already styles.",
       "categories": [
         "foundation",
         "theme"
@@ -17,8 +17,8 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "4.11.1",
-        "since": null
+        "version": "4.15.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -54,7 +54,7 @@
         "minViewport": null,
         "loading": false,
         "version": "3.3.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -71,7 +71,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.2.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -89,7 +89,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.2.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -107,7 +107,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.2.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -162,7 +162,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -216,7 +216,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -234,7 +234,97 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "error-report-log-model",
+      "type": "registry:lib",
+      "title": "Error report log (small)",
+      "description": "@interlace/ui — the small half of error reporting: a typed report, a flood counted not repeated, the ring of recent reports and the browser handlers. All a first page load needs; no DOM, no network.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.4.0"
+      }
+    },
+    {
+      "name": "error-report-core",
+      "type": "registry:lib",
+      "title": "reportError (first-load entry)",
+      "description": "@interlace/ui — `reportError` and `installGlobalHandlers` and nothing else, so the first page load stays small. Sends nothing unless you set a reporter.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.4.0"
+      }
+    },
+    {
+      "name": "error-report-model",
+      "type": "registry:lib",
+      "title": "Error report rules",
+      "description": "@interlace/ui — the pure rules of error reporting: a typed report, a flood counted not repeated, a redaction hook, restore from untrusted storage, text for a diagnostics screen. No DOM, no network, no storage library.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "2.3.0"
+      }
+    },
+    {
+      "name": "error-report",
+      "type": "registry:lib",
+      "title": "reportError",
+      "description": "@interlace/ui — `reportError(error, where)`, one function every caught failure goes through, with a pluggable reporter, a device-only crash log and global handlers. Sends nothing unless you set a reporter.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.3.0"
+      }
+    },
+    {
+      "name": "use-recent-errors",
+      "type": "registry:lib",
+      "title": "useRecentErrors hook",
+      "description": "@interlace/ui — the reports kept so far, as a list that re-renders when one arrives, for a diagnostics screen.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.3.0"
       }
     },
     {
@@ -251,7 +341,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.0",
         "since": "1.0.0"
       }
     },
@@ -269,7 +359,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.3.1",
         "since": "1.0.0"
       }
     },
@@ -287,7 +377,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -359,7 +449,7 @@
         "client": false,
         "minViewport": null,
         "loading": true,
-        "version": "1.3.0",
+        "version": "1.6.0",
         "since": "1.0.0"
       }
     },
@@ -395,7 +485,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.2",
         "since": "1.0.0"
       }
     },
@@ -413,7 +503,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "3.3.0",
+        "version": "3.5.1",
         "since": "1.0.0"
       }
     },
@@ -431,7 +521,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.4.0",
+        "version": "3.6.1",
         "since": "1.0.0"
       }
     },
@@ -450,7 +540,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -467,8 +557,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.2",
+        "since": "2.0.0"
       }
     },
     {
@@ -485,7 +575,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.1.3",
         "since": "1.0.0"
       }
     },
@@ -503,7 +593,7 @@
         "client": false,
         "minViewport": null,
         "loading": true,
-        "version": "2.1.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -521,8 +611,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.1.1",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "choice-card",
+      "type": "registry:ui",
+      "title": "Choice Card",
+      "description": "Big, tappable tiles for picking: one answer to a question, the topics a reader cares about, the kind of session a group wants. A tile carries a title, an optional line of description and an optional picture or icon, and the whole tile is the control, so a…",
+      "categories": [
+        "form",
+        "primitive"
+      ],
+      "meta": {
+        "tier": "primitive",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -539,7 +647,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.0.2",
         "since": "1.0.0"
       }
     },
@@ -557,7 +665,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.2",
         "since": "1.2.0"
       }
     },
@@ -575,7 +683,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -593,7 +701,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.1.0",
+        "version": "3.3.1",
         "since": "1.1.0"
       }
     },
@@ -611,7 +719,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.0.0",
+        "version": "3.1.1",
         "since": "1.1.0"
       }
     },
@@ -647,7 +755,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -701,7 +809,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.4.0",
         "since": "1.0.0"
       }
     },
@@ -720,7 +828,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -737,8 +845,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.2.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -755,7 +863,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -774,7 +882,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.1",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -791,7 +899,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "3.0.0",
+        "version": "3.0.1",
         "since": "1.0.0"
       }
     },
@@ -845,7 +953,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.0.2",
         "since": "1.0.0"
       }
     },
@@ -863,7 +971,7 @@
         "client": true,
         "minViewport": 768,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "1.0.0"
       }
     },
@@ -881,7 +989,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -900,7 +1008,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -936,7 +1044,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -989,7 +1097,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -1007,8 +1115,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.2",
+        "since": "2.0.0"
       }
     },
     {
@@ -1025,7 +1133,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1043,7 +1151,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -1061,7 +1169,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "1.0.0"
       }
     },
@@ -1079,7 +1187,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.1.0",
+        "version": "3.6.1",
         "since": "1.0.0"
       }
     },
@@ -1115,7 +1223,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.1",
         "since": "1.0.0"
       }
     },
@@ -1133,8 +1241,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1151,7 +1259,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "1.2.0"
       }
     },
@@ -1187,7 +1295,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.4.1",
         "since": "1.0.0"
       }
     },
@@ -1205,7 +1313,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -1241,7 +1349,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.6.0",
         "since": "1.0.0"
       }
     },
@@ -1259,7 +1367,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -1295,7 +1403,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -1331,7 +1439,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.2",
         "since": "1.0.0"
       }
     },
@@ -1349,7 +1457,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1367,7 +1475,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.4.1",
         "since": "1.0.0"
       }
     },
@@ -1386,7 +1494,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1421,7 +1529,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.1.0"
       }
     },
@@ -1439,7 +1547,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.3.1",
         "since": "1.0.0"
       }
     },
@@ -1457,7 +1565,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -1475,7 +1583,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "1.3.0",
+        "version": "1.4.1",
         "since": "1.0.0"
       }
     },
@@ -1493,7 +1601,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "3.0.1",
+        "version": "3.1.1",
         "since": "1.0.0"
       }
     },
@@ -1511,7 +1619,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1530,7 +1638,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1547,7 +1655,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -1565,7 +1673,7 @@
         "client": true,
         "minViewport": 480,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1583,7 +1691,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -1601,8 +1709,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.4.0",
-        "since": null
+        "version": "3.6.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1619,7 +1727,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -1637,7 +1745,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -1673,8 +1781,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1691,8 +1799,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1710,7 +1818,7 @@
         "minViewport": null,
         "loading": false,
         "version": "3.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1727,8 +1835,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1746,7 +1854,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1763,8 +1871,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1781,8 +1889,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
-        "since": null
+        "version": "2.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -1799,8 +1907,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -1818,7 +1926,7 @@
         "minViewport": null,
         "loading": false,
         "version": "2.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1836,7 +1944,7 @@
         "minViewport": null,
         "loading": false,
         "version": "3.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1854,7 +1962,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1871,8 +1979,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1889,8 +1997,26 @@
         "client": true,
         "minViewport": null,
         "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "presence",
+      "type": "registry:ui",
+      "title": "Presence",
+      "description": "Content that arrives and leaves instead of popping in and out. `Presence` keeps a block on the page for the moment it takes to leave, so a hint, a result or a \"you got it\" note fades away rather than vanishing. `Swap` trades one piece of content for the…",
+      "categories": [
+        "decorative",
+        "effect"
+      ],
+      "meta": {
+        "tier": "effect",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1907,8 +2033,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1925,8 +2051,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
-        "since": null
+        "version": "2.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1944,7 +2070,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1961,8 +2087,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.2.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -1980,7 +2106,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -1997,8 +2123,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2015,8 +2141,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
-        "since": null
+        "version": "2.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2033,8 +2159,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2051,8 +2177,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2070,7 +2196,7 @@
         "minViewport": null,
         "loading": false,
         "version": "2.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2088,7 +2214,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2106,7 +2232,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2124,7 +2250,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2142,7 +2268,25 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "account-menu",
+      "type": "registry:ui",
+      "title": "Account Menu",
+      "description": "The account control at the right end of a `Topbar`'s `actions` slot, for any sign-in service. It has the three states every app with accounts has:",
+      "categories": [
+        "navigation",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "2.3.0"
       }
     },
     {
@@ -2160,7 +2304,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2177,8 +2321,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2196,7 +2340,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2213,7 +2357,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.1.0",
+        "version": "3.4.1",
         "since": "1.0.0"
       }
     },
@@ -2250,7 +2394,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2285,8 +2429,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2308,6 +2452,24 @@
       }
     },
     {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "A row of cards the reader swipes through: today's updates, featured answers, the games to play next. On a phone it is the shape people already know from every feed; on a wide screen it shows several cards at once and two buttons page through the rest.",
+      "categories": [
+        "data",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.0.0"
+      }
+    },
+    {
       "name": "citation",
       "type": "registry:ui",
       "title": "Citation",
@@ -2321,8 +2483,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
-        "since": null
+        "version": "1.3.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2339,8 +2501,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
-        "since": null
+        "version": "1.2.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2357,7 +2519,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "3.0.0",
+        "version": "3.1.1",
         "since": "1.0.0"
       }
     },
@@ -2375,8 +2537,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2393,7 +2555,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -2429,8 +2591,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
-        "since": null
+        "version": "2.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2447,8 +2609,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
-        "since": null
+        "version": "1.4.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2467,6 +2629,24 @@
         "loading": false,
         "version": "2.0.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "error-fallback",
+      "type": "registry:ui",
+      "title": "Error Fallback",
+      "description": "What a screen shows when it crashes, instead of a blank page or a red box. Plain words, a Try again button, a way out, and a short reference a person can quote. It reports the error once, on mount, through `reportError` (or the `report` you pass), and…",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.3.0"
       }
     },
     {
@@ -2537,8 +2717,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
-        "since": null
+        "version": "1.2.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2555,8 +2735,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
-        "since": null
+        "version": "1.3.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2573,7 +2753,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.3.1",
         "since": "1.0.0"
       }
     },
@@ -2591,8 +2771,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.2.2",
+        "since": "2.0.0"
       }
     },
     {
@@ -2609,7 +2789,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "5.1.0",
+        "version": "5.2.0",
         "since": "1.0.0"
       }
     },
@@ -2646,7 +2826,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2663,8 +2843,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2681,7 +2861,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "1.2.0"
       }
     },
@@ -2699,8 +2879,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "2.1.3",
+        "since": "2.0.0"
       }
     },
     {
@@ -2717,7 +2897,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -2740,6 +2920,42 @@
       }
     },
     {
+      "name": "photo-upload-crop",
+      "type": "registry:ui",
+      "title": "Photo Upload Crop",
+      "description": "The crop and turn dialog PhotoUpload opens for one photo. Lazy-loaded, so a form that never crops never loads it. Everything pointer-only has a keyboard twin: drag the frame or press the arrows (Shift for ten times as far), zoom with the range or `+` /…",
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.1.0"
+      }
+    },
+    {
+      "name": "photo-upload",
+      "type": "registry:ui",
+      "title": "Photo Upload",
+      "description": "Photos from the five places people get them (pick, drag, paste, camera), made small and clean on the device, then handed to ONE function the app provides, `onUpload`. The component never opens a connection: it has no `fetch`, no `XMLHttpRequest`, no…",
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.1.0"
+      }
+    },
+    {
       "name": "prev-next-post",
       "type": "registry:ui",
       "title": "Prev Next Post",
@@ -2753,7 +2969,7 @@
         "client": false,
         "minViewport": 480,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.1.3",
         "since": "1.0.0"
       }
     },
@@ -2771,7 +2987,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.1",
+        "version": "2.2.2",
         "since": "1.0.0"
       }
     },
@@ -2789,8 +3005,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2807,8 +3023,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.3.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -2826,7 +3042,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2861,7 +3077,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "1.0.0"
       }
     },
@@ -2879,8 +3095,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2897,7 +3113,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.6.0",
         "since": "1.0.0"
       }
     },
@@ -2915,8 +3131,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -2952,7 +3168,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2970,7 +3186,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.1.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -2987,7 +3203,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.0",
         "since": "1.0.0"
       }
     },
@@ -3006,7 +3222,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.1",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3023,8 +3239,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
-        "since": null
+        "version": "2.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3042,7 +3258,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3059,7 +3275,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "3.1.0",
+        "version": "3.2.0",
         "since": "1.0.0"
       }
     },
@@ -3077,7 +3293,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.3.0",
+        "version": "2.5.0",
         "since": "1.0.0"
       }
     },
@@ -3096,7 +3312,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.1",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3113,8 +3329,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3149,8 +3365,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3167,8 +3383,8 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.2.2",
+        "since": "2.0.0"
       }
     },
     {
@@ -3185,7 +3401,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.1",
         "since": "1.2.0"
       }
     },
@@ -3203,8 +3419,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.2",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3221,8 +3437,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.2.0",
-        "since": null
+        "version": "2.3.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3239,8 +3455,8 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
-        "since": null
+        "version": "1.2.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3258,7 +3474,7 @@
         "minViewport": null,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3275,7 +3491,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.6.0",
+        "version": "2.8.0",
         "since": "1.0.0"
       }
     },
@@ -3294,7 +3510,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3311,8 +3527,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
-        "since": null
+        "version": "1.3.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3329,8 +3545,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3347,8 +3563,8 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3365,7 +3581,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.4.0",
         "since": "1.0.0"
       }
     },
@@ -3383,7 +3599,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.2.0",
         "since": "1.1.0"
       }
     },
@@ -3401,8 +3617,8 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.2.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3419,7 +3635,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -3437,7 +3653,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -3455,7 +3671,7 @@
         "client": false,
         "minViewport": null,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.2.0",
         "since": "1.2.0"
       }
     },
@@ -3473,8 +3689,8 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.2.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3491,7 +3707,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.5.0",
         "since": "1.0.0"
       }
     },
@@ -3509,8 +3725,8 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3527,7 +3743,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.0",
+        "version": "1.4.0",
         "since": "1.0.0"
       }
     },
@@ -3545,7 +3761,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -3564,7 +3780,25 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "agenda",
+      "type": "registry:ui",
+      "title": "Agenda",
+      "description": "The running order of a session. `Agenda` is the presenter's console: the item that is on, a clock that counts down and then counts over, the presenter's notes, how far the session has drifted from the plan and when it will end at this pace, and the…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3581,8 +3815,44 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "breakout-room",
+      "type": "registry:ui",
+      "title": "Breakout Room",
+      "description": "Breakouts for a live room: the host splits the room into groups with a timer, sends one message to every group, and calls everyone back; each phone shows its group, who is in it, the time left and the latest message. The rules are `games/breakout-model`…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.5.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "check-in",
+      "type": "registry:ui",
+      "title": "Check In",
+      "description": "\"How are you arriving?\" Pick the face that fits. Everyone answers in one tap, in the lobby while the room fills or at the start of a session, and the room's mood shows as a spread: how many chose each, the one most chose, and, when the same question was…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.6.0",
+        "since": "2.2.0"
       }
     },
     {
@@ -3599,8 +3869,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3617,8 +3887,44 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
+        "version": "1.2.2",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "debate-corners",
+      "type": "registry:ui",
+      "title": "Debate Corners",
+      "description": "Pick a corner, then defend it. A statement with two to four positions, one for each corner of the room: each person stands in the corner they pick, can move until the host locks the corners, and the host calls one corner at a time to defend its position.…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.6.0",
+        "since": "2.2.0"
+      }
+    },
+    {
+      "name": "dot-vote",
+      "type": "registry:ui",
+      "title": "Dot Vote",
+      "description": "After a brainstorm, the room chooses: each person spreads a few dots across the ideas (two on one idea means \"this one, really\"), sends them, and watches the ideas rank themselves as everyone's dots come in. It pairs with `TextWall` or `QuestionBoard` for…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3635,8 +3941,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "exit-ticket",
+      "type": "registry:ui",
+      "title": "Exit Ticket",
+      "description": "Three quick questions as people leave, while it is fresh: how likely to recommend (0 to 10, grouped the standard way into promoters, passives and detractors), a rating on a short scale, and a choice. Answers go in with one button and can be changed until…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.6.0",
+        "since": "2.2.0"
       }
     },
     {
@@ -3654,7 +3978,25 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "groups",
+      "type": "registry:ui",
+      "title": "Groups",
+      "description": "Pairs, small groups and teams. `GroupCard` is what one person's phone shows: which group they are in, who they are with, what to talk about and for how long. `GroupGrid` is the shared screen: every group with its people, where a reshuffle glides each name…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3671,8 +4013,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.5.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3690,7 +4032,7 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3707,8 +4049,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3725,8 +4067,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.6.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3743,8 +4085,26 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "note-board",
+      "type": "registry:ui",
+      "title": "Note Board",
+      "description": "A shared board of sticky notes in columns: a retrospective (\"Keep / Change / Try\"), an affinity sort, a \"before / during / after\" map. People post a note into a column, and the room sorts them by moving notes between columns. Every screen folds the same…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3761,8 +4121,62 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
+        "version": "1.2.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "pair-talk",
+      "type": "registry:ui",
+      "title": "Pair Talk",
+      "description": "Pair talk for a live room: the host pairs everyone (a group of three when the room is odd), each pair gets a prompt card and a timer, and \"swap partners\" pairs everyone again with someone new. Each phone shows who its partner is, the card and the time…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.5.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "picture-reveal",
+      "type": "registry:ui",
+      "title": "Picture Reveal",
+      "description": "A picture under tiles that come away a few at a time while the room guesses. The presenter moves `step`; every screen uncovers the same tiles in the same seeded order, spread across the picture. Phones guess with `TypeAnswer` (or `QuizQuestion`), and…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "pin-drop",
+      "type": "registry:ui",
+      "title": "Pin Drop",
+      "description": "A pin on a picture (a map, a floor plan, a diagram). On a phone, `PinDrop` lets each person place one pin by tap, drag or arrow keys. With an `answer` it is \"Where is it?\": once the host reveals, the answer appears, a line joins it to the viewer's pin, and…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3779,8 +4193,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
+        "version": "1.1.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "points-split",
+      "type": "registry:ui",
+      "title": "Points Split",
+      "description": "Spend a budget of points across options. `PointsSplit` is a phone: each option has a minus and a plus, a bar shows how much of the budget sits on it, and a counter says what is left; Send unlocks when the budget is spent. `PointsTotals` is the screen: the…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3798,7 +4230,25 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "prediction",
+      "type": "registry:ui",
+      "title": "Prediction",
+      "description": "\"Who will win?\" on a phone: the room calls an outcome before it happens, locks it in, and waits. Nobody sees how the room called it until the host settles it, so a call is the person's own read. Then the room's spread appears with the outcome marked, and…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3816,7 +4266,43 @@
         "minViewport": 320,
         "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "quadrant",
+      "type": "registry:ui",
+      "title": "Quadrant",
+      "description": "A 2 x 2 grid: two questions at once (\"how hard / how important\"). Each person places one dot on a square pad, by tapping, dragging or the arrow keys, then sees the room on the same grid: where the dots crowd, how many sit in each quarter, the room's…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "question-board",
+      "type": "registry:ui",
+      "title": "Question Board",
+      "description": "Questions from the room, ranked by the room. People ask from their phone (`QuestionAsk`), vote up the questions they want answered (`QuestionBoard`), and a moderator approves, pins, answers or hides them (`QuestionQueue`) before anything typed reaches a…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3833,8 +4319,62 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
+        "version": "1.0.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "ranking",
+      "type": "registry:ui",
+      "title": "Ranking",
+      "description": "A room ranks the same items by preference. `RankChoices` is a phone: the items in a seeded starting order (so nobody's first item is favoured by where it was printed), moved with up and down buttons or the arrow keys on each row's handle, then sent.…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.2.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A scale question for a room: how familiar, how likely to recommend, how are you feeling. Each person picks one step and sends it; then they see the room's answers on the same scale, their own step marked, the room's average, and, when the question was…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "reactions",
+      "type": "registry:ui",
+      "title": "Reactions",
+      "description": "The room's pulse while someone talks. Phones tap a reaction (`ReactionBar`) and the shared screen lets it float up (`ReactionStream`); someone who wants to speak raises a hand (`RaiseHand`) and the host calls on people in the order they asked (`HandQueue`).",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3851,8 +4391,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "reflection-card",
+      "type": "registry:ui",
+      "title": "Reflection Card",
+      "description": "A quiet minute in a loud room: one prompt (\"What surprised you today?\"), a field, and a promise that the answer is yours. It is private by default; when the session allows it, the writer can choose to share it with the room without their name, and only…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3869,8 +4427,44 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "room-clock",
+      "type": "registry:ui",
+      "title": "Room Clock",
+      "description": "A countdown to a host timestamp, in minutes and seconds (\"7:42\"), for the timers that run for minutes: a breakout, a round of pair talk. (`TimerRing` counts the seconds of a quiz round; a ring that says 600 is a poor way to say ten minutes.) The deadline…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "room-goal",
+      "type": "registry:ui",
+      "title": "Room Goal",
+      "description": "One meter for the whole room: a shared target, named milestones on the way (\"Bonus round\", \"Group photo\"), and, when given, how many rounds in a row most of the room got right. Built for the shared screen; it reads the same on a phone.",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.0.0"
       }
     },
     {
@@ -3887,8 +4481,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3905,8 +4499,44 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
+        "version": "1.2.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "sound-cue-toggle",
+      "type": "registry:ui",
+      "title": "Sound Cue Toggle",
+      "description": "The switch for a room's sound cues, and the words for them. Sound is off until a person turns it on (a browser keeps a page silent until a tap, and a hall should not start making noise on its own). Every cue that plays is also written as a plain phrase…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
         "version": "1.0.0",
-        "since": null
+        "since": "2.2.0"
+      }
+    },
+    {
+      "name": "spectrum",
+      "type": "registry:ui",
+      "title": "Spectrum",
+      "description": "Where do you stand? A statement, two poles, and a line between them. Each person places one dot, then sees the whole room spread along the same line, their own bin marked, the room's middle drawn, and, when the statement was asked before, where the middle…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3923,8 +4553,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3941,8 +4571,8 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.2.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3959,8 +4589,44 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.0.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "team-board",
+      "type": "registry:ui",
+      "title": "Team Board",
+      "description": "Team mode for a live room. The host sets up teams, balances them (or moves a player by hand), and everyone sees whose team they are on and how the teams score. The rules are `games/team-model`; the teams ride in the room (`RoomState.shared`), so a phone…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.5.1",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "text-wall",
+      "type": "registry:ui",
+      "title": "Text Wall",
+      "description": "The room's short answers on a shared screen: \"what would you ask someone your age who lives there?\". New posts rise in at the top; the presenter can put one in the spotlight, large, above the rest. Phones send with `QuestionAsk` (relabelled: \"Your answer\"…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.0.0"
       }
     },
     {
@@ -3977,8 +4643,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
+      }
+    },
+    {
+      "name": "type-answer",
+      "type": "registry:ui",
+      "title": "Type Answer",
+      "description": "A quiz round where people type the answer. Harder than picking, and fairer than it looks: case, accents, punctuation and a slip of a letter in a long word are forgiven, while a different number never is (see `typed-answer-model`). The reveal marks the…",
+      "categories": [
+        "games",
+        "game"
+      ],
+      "meta": {
+        "tier": "game",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -3995,8 +4679,8 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
-        "since": null
+        "version": "1.1.0",
+        "since": "2.0.0"
       }
     },
     {
@@ -4085,7 +4769,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.2",
         "since": "1.0.0"
       }
     },
@@ -4103,7 +4787,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "1.0.0"
       }
     },
@@ -4193,7 +4877,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },

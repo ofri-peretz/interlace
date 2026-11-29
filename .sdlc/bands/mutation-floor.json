@@ -1,0 +1,460 @@
+{
+  "$comment": "Floors only rise. `node scripts/mutation-ratchet.mjs --check` fails a lower floor, a removed file, or a higher ignoreBudget, against origin/main. Every null is 'recorded when measured': the first full nightly run fills them (`--write`), each floor being that run's per-file score rounded down.",
+  "measured": {
+    "command": "npx oxmutate run --shard i/12 --incremental (mutation.yml nightly, run 46262485048)",
+    "date": "2026-11-29",
+    "tool": "oxmutate@2.19.0",
+    "node": "v24.22.1"
+  },
+  "ignoreBudget": null,
+  "files": {
+    "src/games/agenda-model.ts": {
+      "floor": 91,
+      "mutants": 206,
+      "killed": 188,
+      "survived": 18,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/agenda-sync-model.ts": {
+      "floor": 89,
+      "mutants": 249,
+      "killed": 223,
+      "survived": 26,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/breakout-model.ts": {
+      "floor": 95,
+      "mutants": 297,
+      "killed": 283,
+      "survived": 14,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/check-in-model.ts": {
+      "floor": 94,
+      "mutants": 319,
+      "killed": 303,
+      "survived": 16,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/closer-model.ts": {
+      "floor": 85,
+      "mutants": 143,
+      "killed": 122,
+      "survived": 21,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/daily.ts": {
+      "floor": 79,
+      "mutants": 189,
+      "killed": 149,
+      "survived": 38,
+      "timeouts": 2,
+      "ignored": 0
+    },
+    "src/games/debate-corners-model.ts": {
+      "floor": 95,
+      "mutants": 243,
+      "killed": 233,
+      "survived": 10,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/dot-vote-model.ts": {
+      "floor": 91,
+      "mutants": 97,
+      "killed": 89,
+      "survived": 8,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/duel-model.ts": {
+      "floor": 81,
+      "mutants": 270,
+      "killed": 216,
+      "survived": 50,
+      "timeouts": 4,
+      "ignored": 0
+    },
+    "src/games/exit-ticket-model.ts": {
+      "floor": 93,
+      "mutants": 417,
+      "killed": 391,
+      "survived": 26,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/group-model.ts": {
+      "floor": 74,
+      "mutants": 87,
+      "killed": 63,
+      "survived": 22,
+      "timeouts": 2,
+      "ignored": 0
+    },
+    "src/games/groups-model.ts": {
+      "floor": 78,
+      "mutants": 169,
+      "killed": 124,
+      "survived": 37,
+      "timeouts": 8,
+      "ignored": 0
+    },
+    "src/games/leaderboard-model.ts": {
+      "floor": 92,
+      "mutants": 94,
+      "killed": 87,
+      "survived": 7,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/live-activities-model.ts": {
+      "floor": 98,
+      "mutants": 635,
+      "killed": 626,
+      "survived": 9,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/live-collect-model.ts": {
+      "floor": 92,
+      "mutants": 375,
+      "killed": 346,
+      "survived": 29,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/live-host-model.ts": {
+      "floor": 92,
+      "mutants": 300,
+      "killed": 278,
+      "survived": 22,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/live-text-model.ts": {
+      "floor": 94,
+      "mutants": 787,
+      "killed": 742,
+      "survived": 45,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/note-board-model.ts": {
+      "floor": 82,
+      "mutants": 86,
+      "killed": 71,
+      "survived": 15,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/order-model.ts": {
+      "floor": 91,
+      "mutants": 101,
+      "killed": 89,
+      "survived": 9,
+      "timeouts": 3,
+      "ignored": 0
+    },
+    "src/games/pair-model.ts": {
+      "floor": 89,
+      "mutants": 386,
+      "killed": 338,
+      "survived": 42,
+      "timeouts": 6,
+      "ignored": 0
+    },
+    "src/games/picture-reveal-model.ts": {
+      "floor": 94,
+      "mutants": 34,
+      "killed": 32,
+      "survived": 2,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/pin-drop-model.ts": {
+      "floor": 86,
+      "mutants": 164,
+      "killed": 142,
+      "survived": 22,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/points-model.ts": {
+      "floor": 97,
+      "mutants": 106,
+      "killed": 103,
+      "survived": 3,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/prediction-model.ts": {
+      "floor": 90,
+      "mutants": 65,
+      "killed": 59,
+      "survived": 6,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/progress-model.ts": {
+      "floor": 87,
+      "mutants": 143,
+      "killed": 122,
+      "survived": 18,
+      "timeouts": 3,
+      "ignored": 0
+    },
+    "src/games/qr-model.ts": {
+      "floor": 28,
+      "mutants": 1249,
+      "killed": 322,
+      "survived": 888,
+      "timeouts": 39,
+      "ignored": 0
+    },
+    "src/games/quadrant-model.ts": {
+      "floor": 88,
+      "mutants": 187,
+      "killed": 166,
+      "survived": 21,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/question-board-model.ts": {
+      "floor": 95,
+      "mutants": 199,
+      "killed": 190,
+      "survived": 9,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/quiz-model.ts": {
+      "floor": 83,
+      "mutants": 54,
+      "killed": 45,
+      "survived": 9,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/ranking-model.ts": {
+      "floor": 95,
+      "mutants": 69,
+      "killed": 66,
+      "survived": 3,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/rating-model.ts": {
+      "floor": 88,
+      "mutants": 95,
+      "killed": 83,
+      "survived": 11,
+      "timeouts": 1,
+      "ignored": 0
+    },
+    "src/games/reactions-model.ts": {
+      "floor": 93,
+      "mutants": 108,
+      "killed": 101,
+      "survived": 7,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/reminder-model.ts": {
+      "floor": 70,
+      "mutants": 111,
+      "killed": 78,
+      "survived": 33,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/room-goal-model.ts": {
+      "floor": 81,
+      "mutants": 88,
+      "killed": 72,
+      "survived": 16,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/room-model.ts": {
+      "floor": 93,
+      "mutants": 814,
+      "killed": 743,
+      "survived": 53,
+      "timeouts": 18,
+      "ignored": 0
+    },
+    "src/games/share-model.ts": {
+      "floor": 97,
+      "mutants": 44,
+      "killed": 43,
+      "survived": 1,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/sound-cues-model.ts": {
+      "floor": 82,
+      "mutants": 150,
+      "killed": 123,
+      "survived": 27,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/spectrum-model.ts": {
+      "floor": 93,
+      "mutants": 88,
+      "killed": 82,
+      "survived": 6,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/streak-model.ts": {
+      "floor": 94,
+      "mutants": 176,
+      "killed": 165,
+      "survived": 9,
+      "timeouts": 2,
+      "ignored": 0
+    },
+    "src/games/tally-model.ts": {
+      "floor": 83,
+      "mutants": 98,
+      "killed": 82,
+      "survived": 16,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/team-model.ts": {
+      "floor": 97,
+      "mutants": 265,
+      "killed": 256,
+      "survived": 7,
+      "timeouts": 2,
+      "ignored": 0
+    },
+    "src/games/text-safety-model.ts": {
+      "floor": 80,
+      "mutants": 208,
+      "killed": 167,
+      "survived": 41,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/games/typed-answer-model.ts": {
+      "floor": 80,
+      "mutants": 236,
+      "killed": 186,
+      "survived": 47,
+      "timeouts": 3,
+      "ignored": 0
+    },
+    "src/games/word-cloud-model.ts": {
+      "floor": 90,
+      "mutants": 170,
+      "killed": 154,
+      "survived": 16,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/error-report-log-model.ts": {
+      "floor": 100,
+      "mutants": 145,
+      "killed": 145,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/error-report-model.ts": {
+      "floor": 100,
+      "mutants": 160,
+      "killed": 160,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/patterns/account-menu-model.ts": {
+      "floor": 98,
+      "mutants": 148,
+      "killed": 146,
+      "survived": 2,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/patterns/commitment-model.ts": {
+      "floor": 91,
+      "mutants": 78,
+      "killed": 71,
+      "survived": 7,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/patterns/data-table-model.ts": {
+      "floor": 90,
+      "mutants": 274,
+      "killed": 246,
+      "survived": 26,
+      "timeouts": 2,
+      "ignored": 0
+    },
+    "src/patterns/interest-model.ts": {
+      "floor": 88,
+      "mutants": 85,
+      "killed": 75,
+      "survived": 10,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/patterns/photo-upload-model.ts": {
+      "floor": 82,
+      "mutants": 1446,
+      "killed": 1185,
+      "survived": 253,
+      "timeouts": 8,
+      "ignored": 0
+    },
+    "src/patterns/recap-model.ts": {
+      "floor": 79,
+      "mutants": 136,
+      "killed": 108,
+      "survived": 28,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/patterns/session-plan-model.ts": {
+      "floor": 84,
+      "mutants": 207,
+      "killed": 171,
+      "survived": 32,
+      "timeouts": 4,
+      "ignored": 0
+    },
+    "src/patterns/share-image-model.ts": {
+      "floor": 73,
+      "mutants": 617,
+      "killed": 445,
+      "survived": 164,
+      "timeouts": 8,
+      "ignored": 0
+    },
+    "src/patterns/time-slot-model.ts": {
+      "floor": 81,
+      "mutants": 105,
+      "killed": 86,
+      "survived": 19,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/patterns/update-feed-model.ts": {
+      "floor": 77,
+      "mutants": 84,
+      "killed": 65,
+      "survived": 19,
+      "timeouts": 0,
+      "ignored": 0
+    }
+  }
+}
