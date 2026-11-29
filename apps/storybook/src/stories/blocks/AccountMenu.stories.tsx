@@ -200,7 +200,10 @@ export const LongEmail: Story = {
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Account menu for/ }));
-    await expect(await within(document.body).findByRole('menu')).toBeVisible();
+    // The menu is in the tree from its first frame, still at the start of its entry animation
+    // (opacity 0). Wait for it to finish opening, then check it is visible.
+    const menu = await within(document.body).findByRole('menu');
+    await waitFor(() => expect(menu).toBeVisible());
   },
 };
 
@@ -294,6 +297,9 @@ export const InTopbar: Story = {
   render: () => <InTopbarFlow />,
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
+    // Measure in the final typeface: a web font that lands between two steps moves the bar on its
+    // own, and the check would blame AccountMenu for it.
+    await document.fonts.ready;
     const lefts: number[] = [];
     const widths: number[] = [];
     for (const key of ['unknown', 'signed-out', 'signed-in'] as const) {
