@@ -40,6 +40,14 @@
       "types": "./dist/lib/error-report-model.d.ts",
       "default": "./dist/lib/error-report-model.js"
     },
+    "./error-report-core": {
+      "types": "./dist/lib/error-report-core.d.ts",
+      "default": "./dist/lib/error-report-core.js"
+    },
+    "./error-report-log-model": {
+      "types": "./dist/lib/error-report-log-model.d.ts",
+      "default": "./dist/lib/error-report-log-model.js"
+    },
     "./use-recent-errors": {
       "types": "./dist/lib/use-recent-errors.d.ts",
       "default": "./dist/lib/use-recent-errors.js"
@@ -972,6 +980,7 @@
     "@vitejs/plugin-react": "^4.3.0",
     "@vitest/coverage-v8": "^4.1.10",
     "axe-core": "^4.11.4",
+    "esbuild": "^0.28.1",
     "jsdom": "^25.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
