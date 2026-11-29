@@ -34,5 +34,8 @@ jobs:
     with:
       tool-ref: 4172bff64331b6fe408c690c1ddc03dff419d7df
       node-version: '24'
+      # Install with the npm pinned in package.json ("packageManager"). The runner's newer default
+      # npm rejects our lockfile ("Missing: @emnapi/runtime"); the pinned one, which CI and hooks use, accepts it.
+      install-command: npx -y npm@11.6.2 ci --no-audit --no-fund
       build-command: npx turbo run build-storybook --filter=@interlace/storybook
       update-baselines: ${{ inputs.update-baselines || false }}
