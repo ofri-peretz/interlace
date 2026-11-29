@@ -200,7 +200,9 @@ export const LongEmail: Story = {
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Account menu for/ }));
-    await expect(await within(document.body).findByRole('menu')).toBeVisible();
+    const menu = await within(document.body).findByRole('menu');
+    // The menu fades in from opacity 0, so it is visible a frame after it is found.
+    await waitFor(() => expect(menu).toBeVisible());
   },
 };
 
@@ -263,11 +265,11 @@ const STATES = {
   'signed-in': signedIn(),
 } as const;
 
-const InTopbarFlow = () => {
+const InTopbarFlow = ({ labels }: Pick<AccountMenuProps, 'labels'>) => {
   const [name, setName] = React.useState<keyof typeof STATES>('unknown');
   return (
     <div>
-      {bar({ state: STATES[name] })}
+      {bar({ state: STATES[name], labels })}
       <div className="flex gap-2 p-4">
         {(Object.keys(STATES) as (keyof typeof STATES)[]).map((key) => (
           <button
@@ -291,7 +293,7 @@ const InTopbarFlow = () => {
 export const InTopbar: Story = {
   parameters: { layout: 'fullscreen' },
   decorators: [(Story) => <Story />],
-  render: () => <InTopbarFlow />,
+  render: (args) => <InTopbarFlow labels={args.labels} />,
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
     const lefts: number[] = [];
@@ -310,6 +312,15 @@ export const InTopbar: Story = {
     await expect(new Set(lefts.map((n) => Math.round(n * 10))).size).toBe(1);
     await expect(new Set(widths.map((n) => Math.round(n * 10))).size).toBe(1);
   },
+};
+
+/**
+ * A longer Sign in label, as a translation brings: the room is the label's own width, never a
+ * guess in rem, so the neighbour still does not move.
+ */
+export const InTopbarLongLabel: Story = {
+  ...InTopbar,
+  args: { labels: { signIn: 'Sign in to your account' } },
 };
 
 /** An adapter the story controls: it answers after a moment and can be told about a sign-in. */
@@ -384,6 +395,8 @@ export const Journey: Story = {
         timeout: 3000,
       });
       await waitFor(() => expect(trigger).toHaveFocus());
+      // The menu closes: wait until it has left, or the next step finds its Sign out mid-exit.
+      await waitFor(() => expect(within(document.body).queryByRole('menu')).toBeNull());
     });
     await step('signing out works the second time: back to signed out', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Account menu for Dana' }));
