@@ -126,18 +126,24 @@ jobs:
           path: reports/mutation
           if-no-files-found: warn
 
-  # Nightly: the whole scope in four shards. A mutant's shard is a hash of its id, so the shards
-  # partition the run exactly and do not move when unrelated code does.
+  # Nightly: the whole scope in eight shards. A mutant's shard is a hash of its id, so the shards
+  # partition the run exactly and do not move when unrelated code does. SHARDS below, the matrix and
+  # the "of N" in the job name must agree. Every shard stops itself (--timeout) before the job's own
+  # limit, so the incremental cache is saved even when the run did not finish: a night that runs out
+  # of time still leaves the next one less to do, and the run converges instead of starting cold.
   shard:
-    name: mutation / nightly (shard ${{ matrix.shard }} of 4)
+    name: mutation / nightly (shard ${{ matrix.shard }} of 8)
     if: github.event_name != 'pull_request'
     needs: control
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      CACHE_PREFIX: oxmutate-v1-${{ matrix.shard }}-
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -145,25 +151,33 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - uses: actions/cache@v4
+      # Restore the newest cache of this shard. The save below uses a key that is new every run
+      # (a cache key is immutable: one that already exists is never overwritten).
+      - uses: actions/cache/restore@v4
         with:
           path: packages/ui/.oxmutate
-          key: oxmutate-${{ hashFiles('package-lock.json') }}-${{ hashFiles('packages/ui/src/games/**', 'packages/ui/src/patterns/**', 'packages/ui/__tests__/**') }}-${{ matrix.shard }}
-          restore-keys: oxmutate-${{ hashFiles('package-lock.json') }}-
+          key: ${{ env.CACHE_PREFIX }}${{ github.run_id }}
+          restore-keys: ${{ env.CACHE_PREFIX }}
       - name: Mutate this shard
         working-directory: packages/ui
         run: >
           npx oxmutate run
-          --shard ${{ matrix.shard }}/4
+          --shard ${{ matrix.shard }}/8
           --incremental
+          --timeout 25m
           --reporter clear-text,json,sarif,html
           --report-dir ../../reports/shard-${{ matrix.shard }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: packages/ui/.oxmutate
+          key: ${{ env.CACHE_PREFIX }}${{ github.run_id }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mutation-shard-${{ matrix.shard }}
           path: reports/shard-${{ matrix.shard }}
-          if-no-files-found: error
+          if-no-files-found: warn
 
   # The floors, held every night. A file below its floor, a file that scored nothing, a survivor
   # nobody triaged: red. Until the first full run is recorded the floors read "recorded when
@@ -179,13 +193,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      # A green check over a run that measured nothing was the bug: both nightlies of 2026-11-28 and
+      # 29 were cancelled in every shard and this job still passed. Every shard must have succeeded,
+      # and every shard must have left a report.
+      - name: Every shard succeeded
+        env:
+          SHARD_RESULT: ${{ needs.shard.result }}
+        run: |
+          test "$SHARD_RESULT" = success || { echo "::error::the shards ended '$SHARD_RESULT', not 'success': nothing was measured, so no floor can be held"; exit 1; }
       - uses: actions/download-artifact@v4
         with:
           pattern: mutation-shard-*
           path: reports
       - name: Floors, survivors, mutant counts, against what is recorded
         run: |
+          set -o pipefail
           reports=$(ls reports/mutation-shard-*/mutation.json | tr '\n' ',')
+          test "$(echo "$reports" | tr ',' '\n' | grep -c .)" -eq 8 || { echo "::error::expected 8 shard reports, got: $reports"; exit 1; }
           node scripts/mutation-ratchet.mjs --check --base origin/main --report "${reports%,}" --summary
 
   # Five hand-written breaks of the room's authority rules. Each must turn the room tests red, so a
