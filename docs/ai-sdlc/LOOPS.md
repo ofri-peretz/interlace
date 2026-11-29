@@ -93,6 +93,9 @@ history. Multi-agent runs use ~15× the tokens of chat ([E-26](EVIDENCE.md#e-26)
 7. **A budget is a check, not a sentence.** Hooks enforce it (`subagent-gateway` warns before
    the compact threshold; `guard-bash` blocks polling loops), and `npm run ai-sdlc:score`
    measures context per repo. A budget written only here gets skipped.
+8. **A tool earns its context.** Each MCP server, plugin and proxy we run is in
+   [TOKEN-TOOLS.md](TOKEN-TOOLS.md) with its measurement and its Anthropic endorsement tier.
+   One without either is removed.
 
 ## Hooks and checks never stall a loop
 
@@ -144,3 +147,4 @@ laptop closed ([E-31](EVIDENCE.md#e-31)). Our recurring recipes are skills in
 | `morning-briefing` | weekdays 07:00 | Red main CI, PRs that need a human, new issues. Read-only |
 | `pr-review` | on PR events | One fresh-context first-pass review per PR head. Never approves or merges |
 | `docs-drift` | weekly | Docs the code contradicts → a draft PR on `claude/` |
+| `anthropic-watch` | weekly, Monday | New Anthropic practices and tools → new [EVIDENCE.md](EVIDENCE.md) and [TOKEN-TOOLS.md](TOKEN-TOOLS.md) rows in a draft PR |
