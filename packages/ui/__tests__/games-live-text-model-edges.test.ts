@@ -173,7 +173,7 @@ describe('note board edges', () => {
     expect(readNotes(room(NOTES_KEY, slice))?.notes).toHaveLength(200);
   });
 
-  it('holds at most 200 moves, counting each note\'s latest', () => {
+  it('keeps the latest 200 moves, then appends the new one (201 stored)', () => {
     const slice = { ...begin(), notes: [note('n1')], moves: many(201, (i) => ({ id: `m${i}`, column: 'later', at: i })) };
     const moved = run(slice, { type: 'move', id: 'n1', column: 'later' }, 'p2', false, 500) as { slice: NotesState };
     expect(moved.slice.moves).toHaveLength(201); // 200 kept, plus this one
