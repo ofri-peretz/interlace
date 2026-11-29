@@ -71,7 +71,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -89,7 +89,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -107,7 +107,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -238,6 +238,42 @@
       }
     },
     {
+      "name": "error-report-log-model",
+      "type": "registry:lib",
+      "title": "Error report log (small)",
+      "description": "@interlace/ui — the small half of error reporting: a typed report, a flood counted not repeated, the ring of recent reports and the browser handlers. All a first page load needs; no DOM, no network.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.4.0"
+      }
+    },
+    {
+      "name": "error-report-core",
+      "type": "registry:lib",
+      "title": "reportError (first-load entry)",
+      "description": "@interlace/ui — `reportError` and `installGlobalHandlers` and nothing else, so the first page load stays small. Sends nothing unless you set a reporter.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.4.0"
+      }
+    },
+    {
       "name": "error-report-model",
       "type": "registry:lib",
       "title": "Error report rules",
@@ -251,7 +287,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.3.0"
       }
     },
@@ -269,7 +305,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.3.0"
       }
     },
@@ -287,7 +323,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.3.0"
       }
     },
@@ -2609,7 +2645,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.3.0"
       }
     },

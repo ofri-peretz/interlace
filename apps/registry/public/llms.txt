@@ -1,6 +1,6 @@
 # Interlace Design System — component registry
 
-> 271 installable React components served over the shadcn registry protocol. Every item publishes its contract — the React Server Component boundary, a declared minimum viewport, the keyboard path, the state union it models, and its own semver — so a machine can choose a component on facts instead of on a screenshot.
+> 273 installable React components served over the shadcn registry protocol. Every item publishes its contract — the React Server Component boundary, a declared minimum viewport, the keyboard path, the state union it models, and its own semver — so a machine can choose a component on facts instead of on a screenshot.
 
 Install copies source into the consumer tree; there is no runtime package to depend on. MIT. Built on Base UI and Tailwind CSS v4.
 
@@ -54,10 +54,10 @@ Filter `agent-index.json` on the contract, not on the name. The fields that deci
 
 Current distribution across the catalogue:
 
-- rendering: 154 client, 117 server
-- keyboard: 208 none, 63 handled
-- built-in loading state: 38 of 271
-- declared minViewport: 183 at 320, 7 at 480, 1 at 768, 80 at inherited
+- rendering: 154 client, 119 server
+- keyboard: 210 none, 63 handled
+- built-in loading state: 38 of 273
+- declared minViewport: 183 at 320, 7 at 480, 1 at 768, 82 at inherited
 
 ## Taxonomy
 
@@ -69,7 +69,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 - tier `effect` — 28 item(s)
 - tier `chart` — 14 item(s)
 - tier `template` — 13 item(s)
-- tier `util` — 11 item(s)
+- tier `util` — 13 item(s)
 - tier `starter` — 3 item(s)
 - tier `theme` — 3 item(s)
 
@@ -83,12 +83,12 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 - category `form` (Form & input) — 29 item(s)
 - category `effect` (Effects) — 28 item(s)
 - category `decorative` (Decorative) — 25 item(s)
-- category `feedback` (Feedback) — 22 item(s)
+- category `feedback` (Feedback) — 24 item(s)
 - category `navigation` (Navigation) — 19 item(s)
 - category `chart` (Charts) — 14 item(s)
 - category `marketing` (Marketing) — 14 item(s)
 - category `template` (Templates) — 13 item(s)
-- category `util` (Utilities) — 11 item(s)
+- category `util` (Utilities) — 13 item(s)
 - category `overlay` (Overlay) — 10 item(s)
 - category `a11y` (A11y) — 5 item(s)
 - category `starter` (Starters) — 3 item(s)
@@ -410,7 +410,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, min 320px, v2.0.0
 - [Error Fallback](https://ds.interlace.tools/c/error-fallback): What a screen shows when it crashes, instead of a blank page or a red box. Plain words, a Try again button, a way out, and a short reference a person can quote. It reports the error once, on mount, through `reportError` (or the `report` you pass), and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/error-fallback.json`
-  - contract: client, min 320px, v1.0.0
+  - contract: client, min 320px, v1.0.1
 - [Faq](https://ds.interlace.tools/c/faq): Frequently-asked-questions accordion. Composes the canonical Accordion primitive into a single-prop API: pass an array of {question, answer} and get the full disclosure pattern (keyboard, ARIA, animation) inherited from Accordion → Base UI.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/faq.json`
   - contract: client, min 320px, loading state, v2.0.0
@@ -890,13 +890,13 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 
 - [A11y Starter](https://ds.interlace.tools/c/a11y-starter): @interlace/ui — the three a11y primitives + the reduced-motion hook every consumer should install on day one.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/a11y-starter.json`
-  - contract: server, v5.8.0
+  - contract: server, v5.8.1
 - [Layout Starter](https://ds.interlace.tools/c/layout-starter): @interlace/ui — the six layout primitives that compose every page. One install, the LAYOUT_PHILOSOPHY contract is satisfied.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/layout-starter.json`
-  - contract: server, v5.8.0
+  - contract: server, v5.8.1
 - [MDX Starter](https://ds.interlace.tools/c/mdx-starter): @interlace/ui — the components most MDX pipelines need (Callout, Prose, CodeBlock, Tag), wired through a default mdx-components.tsx.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/mdx-starter.json`
-  - contract: server, v5.8.0
+  - contract: server, v5.8.1
 
 ## Items — tier `util`
 
@@ -905,10 +905,16 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, v2.1.0
 - [reportError](https://ds.interlace.tools/c/error-report): @interlace/ui — `reportError(error, where)`, one function every caught failure goes through, with a pluggable reporter, a device-only crash log and global handlers. Sends nothing unless you set a reporter.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/error-report.json`
+  - contract: server, v1.0.1
+- [reportError (first-load entry)](https://ds.interlace.tools/c/error-report-core): @interlace/ui — `reportError` and `installGlobalHandlers` and nothing else, so the first page load stays small. Sends nothing unless you set a reporter.
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/error-report-core.json`
+  - contract: server, v1.0.0
+- [Error report log (small)](https://ds.interlace.tools/c/error-report-log-model): @interlace/ui — the small half of error reporting: a typed report, a flood counted not repeated, the ring of recent reports and the browser handlers. All a first page load needs; no DOM, no network.
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/error-report-log-model.json`
   - contract: server, v1.0.0
 - [Error report rules](https://ds.interlace.tools/c/error-report-model): @interlace/ui — the pure rules of error reporting: a typed report, a flood counted not repeated, a redaction hook, restore from untrusted storage, text for a diagnostics screen. No DOM, no network, no storage library.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/error-report-model.json`
-  - contract: server, v1.0.1
+  - contract: server, v1.0.2
 - [User intent hooks and provider](https://ds.interlace.tools/c/intent): @interlace/ui — typed, vendor-neutral user intent: activate, view, dwell, commit, disclosure and form hooks, `data-intent` for server components, rage clicks and page view/leave, all reported through one `IntentProvider` adapter. Sends nothing that identifies a person.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/intent.json`
   - contract: client, states keyboard|mouse|touch|pen, v1.0.0
@@ -926,7 +932,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, states more|normal|system, v1.0.0
 - [useRecentErrors hook](https://ds.interlace.tools/c/use-recent-errors): @interlace/ui — the reports kept so far, as a list that re-renders when one arrives, for a diagnostics screen.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/use-recent-errors.json`
-  - contract: client, v1.0.0
+  - contract: client, v1.0.1
 - [useReducedMotion hook](https://ds.interlace.tools/c/use-reduced-motion): @interlace/ui — the `useReducedMotion` hook every interactive primitive uses to gate animations on the user's OS preference.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/use-reduced-motion.json`
   - contract: client, v3.0.0

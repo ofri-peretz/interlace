@@ -13,7 +13,7 @@
     "installTemplate": "npx shadcn@latest add https://ds.interlace.tools/r/{name}.json",
     "aliasInstallTemplate": "npx shadcn@latest add @interlace/{name}",
     "aliasNote": "The @interlace/{name} form only resolves for consumers who registered the namespace in components.json; the absolute URL always works.",
-    "itemCount": 271
+    "itemCount": 273
   },
   "fieldGuide": {
     "meta.tier": "Which DS layer the item belongs to: theme, lib, primitive, pattern, template, effects, charts, games. Composition runs upward only — a primitive never imports a pattern.",
@@ -35,7 +35,7 @@
       "effect": 28,
       "chart": 14,
       "template": 13,
-      "util": 11,
+      "util": 13,
       "starter": 3,
       "theme": 3
     },
@@ -50,12 +50,12 @@
       "form": 29,
       "effect": 28,
       "decorative": 25,
-      "feedback": 22,
+      "feedback": 24,
       "navigation": 19,
       "chart": 14,
       "marketing": 14,
       "template": 13,
-      "util": 11,
+      "util": 13,
       "overlay": 10,
       "a11y": 5,
       "starter": 3,
@@ -63,21 +63,21 @@
     },
     "rendering": {
       "client": 154,
-      "server": 117
+      "server": 119
     },
     "keyboard": {
-      "none": 208,
+      "none": 210,
       "handled": 63
     },
     "loading": {
-      "none": 233,
+      "none": 235,
       "built-in": 38
     },
     "minViewport": {
       "320": 183,
       "480": 7,
       "768": 1,
-      "inherited": 80
+      "inherited": 82
     }
   },
   "items": [
@@ -113,7 +113,7 @@
         "focusRing": true
       },
       "exports": [],
-      "version": "5.8.0",
+      "version": "5.8.1",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -4645,13 +4645,13 @@
         "ErrorBoundary",
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "since": "2.3.0",
       "npmDependencies": [],
       "registryDependencies": [
         "button",
         "cn",
-        "error-report",
+        "error-report-core",
         "error-report-model",
         "interlace-base",
         "typography"
@@ -4662,6 +4662,102 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/error-fallback.json",
       "item": "https://ds.interlace.tools/r/error-fallback.json",
       "docs": "https://ds.interlace.tools/c/error-fallback"
+    },
+    {
+      "name": "error-report-core",
+      "title": "reportError (first-load entry)",
+      "type": "registry:lib",
+      "summary": "@interlace/ui — `reportError` and `installGlobalHandlers` and nothing else, so the first page load stays small. Sends nothing unless you set a reporter.",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "tier": "util",
+      "rendering": "server",
+      "minViewport": null,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [],
+      "version": "1.0.0",
+      "since": "2.4.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "error-report-log-model"
+      ],
+      "installsTo": [
+        "lib/error-report-core.ts"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/error-report-core.json",
+      "item": "https://ds.interlace.tools/r/error-report-core.json",
+      "docs": "https://ds.interlace.tools/c/error-report-core"
+    },
+    {
+      "name": "error-report-log-model",
+      "title": "Error report log (small)",
+      "type": "registry:lib",
+      "summary": "@interlace/ui — the small half of error reporting: a typed report, a flood counted not repeated, the ring of recent reports and the browser handlers. All a first page load needs; no DOM, no network.",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "tier": "util",
+      "rendering": "server",
+      "minViewport": null,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "DEFAULT_COALESCE_MS",
+        "DEFAULT_LIMITS",
+        "DEFAULT_MAX",
+        "DEFAULT_MAX_MESSAGE",
+        "DEFAULT_MAX_STACK_LINES",
+        "ELLIPSIS",
+        "UNPRINTABLE"
+      ],
+      "version": "1.0.0",
+      "since": "2.4.0",
+      "npmDependencies": [],
+      "registryDependencies": [],
+      "installsTo": [
+        "lib/error-report-log-model.ts"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/error-report-log-model.json",
+      "item": "https://ds.interlace.tools/r/error-report-log-model.json",
+      "docs": "https://ds.interlace.tools/c/error-report-log-model"
     },
     {
       "name": "error-report-model",
@@ -4695,19 +4791,16 @@
         "focusRing": false
       },
       "exports": [
-        "DEFAULT_COALESCE_MS",
         "DEFAULT_ERROR_FALLBACK_LABELS",
-        "DEFAULT_MAX",
-        "DEFAULT_MAX_MESSAGE",
-        "DEFAULT_MAX_STACK_LINES",
-        "ELLIPSIS",
-        "REDACTION_FAILED",
-        "UNPRINTABLE"
+        "REDACTION_FAILED"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
       "since": "2.3.0",
       "npmDependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "error-report-core",
+        "error-report-log-model"
+      ],
       "installsTo": [
         "lib/error-report-model.ts"
       ],
@@ -4747,10 +4840,11 @@
         "focusRing": false
       },
       "exports": [],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "since": "2.3.0",
       "npmDependencies": [],
       "registryDependencies": [
+        "error-report-core",
         "error-report-model"
       ],
       "installsTo": [
@@ -6674,7 +6768,7 @@
         "focusRing": false
       },
       "exports": [],
-      "version": "5.8.0",
+      "version": "5.8.1",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -7149,7 +7243,7 @@
         "focusRing": false
       },
       "exports": [],
-      "version": "5.8.0",
+      "version": "5.8.1",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -15720,11 +15814,11 @@
         "focusRing": false
       },
       "exports": [],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "since": "2.3.0",
       "npmDependencies": [],
       "registryDependencies": [
-        "error-report",
+        "error-report-log-model",
         "error-report-model"
       ],
       "installsTo": [
