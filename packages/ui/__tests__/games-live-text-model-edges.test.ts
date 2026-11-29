@@ -1,0 +1,210 @@
+/**
+ * The edges of typed text on a room: the exact sizes (what is kept, what is dropped, where a person is
+ * stopped), what a started slice looks like, and what an approve, a spotlight or a move leaves behind.
+ * `games-live-text-model.test.ts` holds the flows; this holds the boundaries a mutation run found loose.
+ */
+import { describe, expect, it } from 'vitest';
+
+import {
+  CLOUD_KEY, NOTES_KEY, WALL_KEY,
+  cloudActivity, notesActivity, readCloud, readNotes, readWall, wallActivity,
+  type CloudState, type NotesState, type WallState,
+} from '../src/games/live-text-model.js';
+
+const players = ['p1', 'p2', 'p3'].map((id) => ({ id, name: id, connected: true }));
+const ctx = (playerId: string, host = false, at = 1) => ({ playerId, host, at, players });
+const room = (key: string, slice: unknown, ids = ['p1', 'p2']) => ({ shared: { [key]: slice }, players: ids.map((id) => ({ id, name: id, connected: true })) });
+const many = <T>(n: number, make: (i: number) => T) => Array.from({ length: n }, (_, i) => make(i));
+
+describe('word cloud edges', () => {
+  const act = cloudActivity();
+  const run = (slice: unknown, action: unknown, who = 'p1', host = false) => act(slice, action, ctx(who, host));
+
+  it('takes the least and the most words one person may send, and nothing outside 1 to 10', () => {
+    expect(run(null, { type: 'start', maxWords: 1 }, 'host', true)).toEqual({ slice: { entries: [], maxWords: 1, open: true } });
+    expect(run(null, { type: 'start', maxWords: 10 }, 'host', true)).toEqual({ slice: { entries: [], maxWords: 10, open: true } });
+    expect(run(null, { type: 'start' }, 'host', true)).toEqual({ slice: { entries: [], maxWords: 3, open: true } });
+  });
+
+  it('reads a cloud of one word each as a cloud, and the same at ten', () => {
+    expect(readCloud(room(CLOUD_KEY, { entries: [], maxWords: 1 }))).toMatchObject({ maxWords: 1 });
+    expect(readCloud(room(CLOUD_KEY, { entries: [], maxWords: 10 }))).toMatchObject({ maxWords: 10 });
+    // A one-word cloud lets a person send exactly one.
+    const one = { entries: [], maxWords: 1, open: true };
+    const after = run(one, { type: 'word', text: 'Sea' }) as { slice: CloudState };
+    expect(after.slice.entries).toEqual([{ by: 'p1', text: 'Sea' }]);
+    expect(run(after.slice, { type: 'word', text: 'Sun' })).toEqual({ refuse: 'bad-action' });
+  });
+
+  it('keeps who sent a word up to 64 characters and drops longer', () => {
+    const long = 'p'.repeat(64);
+    const tooLong = 'q'.repeat(65);
+    const slice = { entries: [{ by: long, text: 'Sea' }, { by: tooLong, text: 'Sun' }], maxWords: 3, open: true };
+    expect(readCloud(room(CLOUD_KEY, slice, [long, tooLong]))?.words).toEqual([{ text: 'Sea', by: long }]);
+  });
+
+  it('holds at most 600 words in the room and stops accepting at 600', () => {
+    const slice = { entries: many(601, (i) => ({ by: 'p1', text: `w${i}` })), maxWords: 10, open: true };
+    expect(readCloud(room(CLOUD_KEY, slice))?.entries).toHaveLength(600);
+    const full = { entries: many(600, (i) => ({ by: `q${i}`, text: `w${i}` })), maxWords: 10, open: true };
+    expect(run(full, { type: 'word', text: 'Sea' })).toEqual({ refuse: 'full' });
+    const almost = { entries: many(599, (i) => ({ by: `q${i}`, text: `w${i}` })), maxWords: 10, open: true };
+    expect(run(almost, { type: 'word', text: 'Sea' })).toMatchObject({ slice: {} });
+  });
+});
+
+describe('open wall edges', () => {
+  const act = wallActivity();
+  const run = (slice: unknown, action: unknown, who = 'p1', host = false, at = 1) => act(slice, action, ctx(who, host, at));
+  const start = (options: Record<string, unknown> = {}) => (run(null, { type: 'start', ...options }, 'host', true) as { slice: WallState }).slice;
+  const post = (s: unknown, text: string, who = 'p1', at = 1) => (run(s, { type: 'post', text }, who, false, at) as { slice: WallState }).slice;
+  const hostDo = (s: unknown, action: unknown) => run(s, action, 'host', true);
+  const entry = (id: string, extra: Record<string, unknown> = {}) => ({ id, text: 't', by: 'p1', at: 1, status: 'live', ...extra });
+
+  it('starts as exactly an empty open wall', () => {
+    expect(start()).toEqual({ posts: [], moderated: true, open: true, spotlight: null, n: 0 });
+    expect(start({ moderated: false })).toEqual({ posts: [], moderated: false, open: true, spotlight: null, n: 0 });
+  });
+
+  it('stops a person at five posts, the sixth is rate limited', () => {
+    let s = start({ moderated: false });
+    for (const text of ['One', 'Two', 'Three', 'Four', 'Five']) s = post(s, text);
+    expect(s.posts).toHaveLength(5);
+    expect(run(s, { type: 'post', text: 'Six' })).toEqual({ refuse: 'rate-limited' });
+  });
+
+  it('stops the room at 300 posts, and holds no more than 300', () => {
+    const lots = (n: number) => ({ ...start(), n, posts: many(n, (i) => entry(`w${i}`, { by: `q${i}`, status: 'dismissed' })) });
+    expect(run(lots(300), { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
+    expect(run(lots(299), { type: 'post', text: 'Hi' })).toMatchObject({ slice: {} });
+    const slice = { n: 301, posts: many(301, (i) => entry(`w${i}`)) };
+    expect(readWall(room(WALL_KEY, slice))?.posts).toHaveLength(300);
+  });
+
+  it('reads a post only when its id, text, writer, time and status are sound', () => {
+    const id24 = 'i'.repeat(24);
+    const id25 = 'j'.repeat(25);
+    const by64 = 'b'.repeat(64);
+    const by65 = 'c'.repeat(65);
+    const slice = {
+      n: 1,
+      posts: [
+        entry(id24),
+        entry(id25),
+        entry('a', { by: by64 }),
+        entry('b', { by: by65 }),
+        entry('c', { text: 5 }),
+        entry('d', { status: 'bogus' }),
+        entry('e', { status: undefined }),
+        entry('f', { at: 'now' }),
+        entry('g'),
+      ],
+    };
+    const read = readWall(room(WALL_KEY, slice, ['p1', by64, by65]))!;
+    expect(read.posts.map((p) => p.id)).toEqual([id24, 'a', 'g']);
+  });
+
+  it('keeps the spotlight as null when the room holds something else there', () => {
+    const slice = { n: 2, spotlight: 7, moderated: true, open: true, posts: [entry('w1', { status: 'review' })] };
+    const result = hostDo(slice, { type: 'approve', id: 'w1' }) as { slice: WallState };
+    expect(result.slice.spotlight).toBeNull();
+    expect(result.slice.posts[0]?.status).toBe('live');
+  });
+
+  it('spotlights only a post that is on the wall and showing', () => {
+    let s = start({ moderated: false });
+    s = post(s, 'One');
+    expect(hostDo(s, { type: 'spotlight', id: 'w9' })).toEqual({ refuse: 'bad-action' }); // not on the wall, another is live
+    expect(hostDo(s, { type: 'spotlight', id: 'w1' })).toMatchObject({ slice: { spotlight: 'w1' } });
+    const queued = post(start(), 'Two');
+    expect(hostDo(queued, { type: 'spotlight', id: 'w1' })).toEqual({ refuse: 'bad-action' }); // on the wall, not showing
+  });
+
+  it('approves, and dismisses, only a post that is on the wall', () => {
+    let s = start({ moderated: false });
+    s = post(s, 'One');
+    expect(hostDo(s, { type: 'approve', id: 'w9' })).toEqual({ refuse: 'bad-action' });
+    expect(hostDo(s, { type: 'dismiss', id: 'w9' })).toEqual({ refuse: 'bad-action' });
+  });
+
+  it('approving the spotlit post keeps the spotlight on it; only dismissing puts it down', () => {
+    let s = start({ moderated: false });
+    s = post(s, 'One');
+    const lit = (hostDo(s, { type: 'spotlight', id: 'w1' }) as { slice: WallState }).slice;
+    expect((hostDo(lit, { type: 'approve', id: 'w1' }) as { slice: WallState }).slice.spotlight).toBe('w1');
+    expect((hostDo(lit, { type: 'dismiss', id: 'w1' }) as { slice: WallState }).slice.spotlight).toBeNull();
+  });
+});
+
+describe('note board edges', () => {
+  const COLUMNS = [{ id: 'now', label: 'Now' }, { id: 'later', label: 'Later' }];
+  const act = notesActivity();
+  const run = (slice: unknown, action: unknown, who = 'p1', host = false, at = 1) => act(slice, action, ctx(who, host, at));
+  const start = (columns: unknown = COLUMNS) => run(null, { type: 'start', columns }, 'host', true);
+  const begin = () => (start() as { slice: NotesState }).slice;
+  const add = (s: unknown, column: string, text: string, who = 'p1', at = 1) => (run(s, { type: 'add', column, text }, who, false, at) as { slice: NotesState }).slice;
+  const note = (id: string, extra: Record<string, unknown> = {}) => ({ id, column: 'now', text: 't', by: 'p1', at: 1, ...extra });
+
+  it('starts as exactly an empty open board with the columns it was given', () => {
+    expect(start()).toEqual({ slice: { columns: COLUMNS, notes: [], moves: [], open: true, n: 0 } });
+  });
+
+  it('takes six columns, not seven, and a label of 40 characters, not 41', () => {
+    const six = many(6, (i) => ({ id: `c${i}`, label: `C${i}` }));
+    expect(start(six)).toMatchObject({ slice: { columns: six } });
+    expect(start([...six, { id: 'c6', label: 'C6' }])).toEqual({ refuse: 'bad-action' });
+    const l40 = 'l'.repeat(40);
+    expect(start([{ id: 'a', label: l40 }, COLUMNS[1]])).toMatchObject({ slice: { columns: [{ id: 'a', label: l40 }, COLUMNS[1]] } });
+    expect(start([{ id: 'a', label: 'l'.repeat(41) }, COLUMNS[1]])).toEqual({ refuse: 'bad-action' });
+  });
+
+  it('stops a person at ten notes, the eleventh is rate limited, and the room at 200', () => {
+    let s = begin();
+    for (let i = 0; i < 10; i++) s = add(s, 'now', `Note ${i}`);
+    expect(s.notes).toHaveLength(10);
+    expect(run(s, { type: 'add', column: 'now', text: 'Eleven' })).toEqual({ refuse: 'rate-limited' });
+    const lots = (n: number) => ({ ...begin(), n, notes: many(n, (i) => note(`n${i}`, { by: `q${i}` })) });
+    expect(run(lots(200), { type: 'add', column: 'now', text: 'Hi' })).toEqual({ refuse: 'full' });
+    expect(run(lots(199), { type: 'add', column: 'now', text: 'Hi' })).toMatchObject({ slice: {} });
+  });
+
+  it('holds at most 200 notes', () => {
+    const slice = { ...begin(), n: 201, notes: many(201, (i) => note(`n${i}`)) };
+    expect(readNotes(room(NOTES_KEY, slice))?.notes).toHaveLength(200);
+  });
+
+  it('holds at most 200 moves, counting each note\'s latest', () => {
+    const slice = { ...begin(), notes: [note('n1')], moves: many(201, (i) => ({ id: `m${i}`, column: 'later', at: i })) };
+    const moved = run(slice, { type: 'move', id: 'n1', column: 'later' }, 'p2', false, 500) as { slice: NotesState };
+    expect(moved.slice.moves).toHaveLength(201); // 200 kept, plus this one
+    expect(moved.slice.moves.at(-1)).toEqual({ id: 'n1', column: 'later', at: 500 });
+  });
+
+  it('reads a note only when its id, text, writer and time are sound, and a move only when its id is', () => {
+    const id24 = 'i'.repeat(24);
+    const id25 = 'j'.repeat(25);
+    const by64 = 'b'.repeat(64);
+    const by65 = 'c'.repeat(65);
+    const slice = {
+      ...begin(),
+      n: 9,
+      notes: [note(id24), note(id25), note('a', { by: by64 }), note('b', { by: by65 }), note('c', { text: 5 }), note('d', { at: 'now' }), note('e')],
+      moves: [{ id: id24, column: 'later', at: 2 }, { id: id25, column: 'later', at: 2 }, { id: 'a', column: 'later', at: 'now' }],
+    };
+    const read = readNotes(room(NOTES_KEY, slice, ['p1', by64, by65]))!;
+    expect(read.notes.map((n) => n.id)).toEqual([id24, 'a', 'e']);
+    expect(read.moves).toEqual([{ id: id24, column: 'later', at: 2 }]);
+  });
+
+  it('keeps one move for each note, and moves a note that is on the board among others', () => {
+    let s = add(begin(), 'now', 'First');
+    s = add(s, 'now', 'Second', 'p2');
+    s = (run(s, { type: 'move', id: 'n1', column: 'later' }, 'p3', false, 5) as { slice: NotesState }).slice;
+    s = (run(s, { type: 'move', id: 'n2', column: 'later' }, 'p3', false, 6) as { slice: NotesState }).slice;
+    expect(s.moves).toEqual([{ id: 'n1', column: 'later', at: 5 }, { id: 'n2', column: 'later', at: 6 }]);
+    s = (run(s, { type: 'move', id: 'n1', column: 'now' }, 'p3', false, 7) as { slice: NotesState }).slice;
+    expect(s.moves).toEqual([{ id: 'n2', column: 'later', at: 6 }, { id: 'n1', column: 'now', at: 7 }]);
+    // A move of a note that is not on the board is refused even when others are.
+    expect(run(s, { type: 'move', id: 'n9', column: 'later' })).toEqual({ refuse: 'bad-action' });
+  });
+});
