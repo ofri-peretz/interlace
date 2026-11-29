@@ -57,6 +57,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # The mutation ratchet's own tests (scripts/mutation-ratchet.mjs): no dependencies, a second.
       - run: npm run mutate:ratchet:test
+      # triggerlist-protect.yml stays on every PR, against the base SHA, in observe mode.
+      - run: npm run protect:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
       # test first, as registry (drift) does. The release branch keeps its own.
@@ -343,6 +345,21 @@ jobs:
           name: ${{ steps.artifact.outputs.name }}
           path: apps/storybook/test-results
           retention-days: 7
+
+  # The page-checks kit proves itself: each check red on a broken fixture page, green on a clean one,
+  # in the Playwright image matching the installed version (packages/e2e/scripts/selftest-docker.sh).
+  e2e-kit-selftest:
+    name: e2e kit (selftest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: bash packages/e2e/scripts/selftest-docker.sh
 
   # One stable check name over the shards above, for branch protection and
   # for anyone reading the PR: green only if every shard was green.

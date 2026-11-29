@@ -639,8 +639,24 @@ const LIB_FILES = [
     description:
       '@interlace/ui — typed, vendor-neutral user intent: activate, view, dwell, commit, disclosure and form hooks, `data-intent` for server components, rage clicks and page view/leave, all reported through one `IntentProvider` adapter. Sends nothing that identifies a person.',
   },
-  // The error-report trio: what `ErrorFallback` imports. `error-report` re-exports the model, so the
+  // The error-report set: what `ErrorFallback` imports. `error-report` re-exports the model, so the
   // model ships as its own item and is the one `@interlace/native` imports too.
+  {
+    name: 'error-report-log-model',
+    sourceFile: 'error-report-log-model.ts',
+    target: 'lib/error-report-log-model.ts',
+    title: 'Error report log (small)',
+    description:
+      '@interlace/ui — the small half of error reporting: a typed report, a flood counted not repeated, the ring of recent reports and the browser handlers. All a first page load needs; no DOM, no network.',
+  },
+  {
+    name: 'error-report-core',
+    sourceFile: 'error-report-core.ts',
+    target: 'lib/error-report-core.ts',
+    title: 'reportError (first-load entry)',
+    description:
+      '@interlace/ui — `reportError` and `installGlobalHandlers` and nothing else, so the first page load stays small. Sends nothing unless you set a reporter.',
+  },
   {
     name: 'error-report-model',
     sourceFile: 'error-report-model.ts',

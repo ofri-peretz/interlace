@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  createCoreLog,
   createErrorLog,
   defaultMakeId,
   developmentReporter,
@@ -898,3 +899,33 @@ describe('the words on a fallback', () => {
 });
 
 export type { ErrorLog };
+
+describe('createCoreLog on its own', () => {
+  const settings = {
+    max: 3,
+    coalesceMs: 1000,
+    now: () => 1,
+    makeId: () => 'id',
+    build: (_e: unknown, where: string, fatal: boolean, meta: { id: string; at: number }) => ({
+      ...meta,
+      where,
+      message: 'm',
+      fatal,
+      count: 1,
+    }),
+  };
+
+  it('reports and replaces with nobody listening, and tells a listener once each time', () => {
+    const core = createCoreLog(settings);
+    core.setReporter(() => undefined);
+    expect(core.report('x', 'w')?.where).toBe('w'); // a throw inside is swallowed: it would return undefined
+    expect(() => core.replace([])).not.toThrow();
+    const heard = vi.fn();
+    core.onChange = heard;
+    core.report('x', 'w');
+    expect(heard).toHaveBeenCalledTimes(1);
+    core.replace([]);
+    expect(heard).toHaveBeenCalledTimes(2);
+    expect(core.recent()).toEqual([]);
+  });
+});

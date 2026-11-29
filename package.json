@@ -43,6 +43,7 @@
     "mutate:since": "cd packages/ui && oxmutate run --since origin/main",
     "mutate:ratchet": "node scripts/mutation-ratchet.mjs --check",
     "mutate:ratchet:test": "node --test scripts/mutation-ratchet.test.mjs",
+    "protect:test": "node --test scripts/triggerlist-protect.test.mjs",
     "mutate:scope-lock": "node scripts/mutation-ratchet.mjs --scope-lock",
     "mutate:canaries": "node scripts/mutation-canaries.mjs",
     "mutate:control": "cd packages/ui/mutation/control && CONTROL=weak oxmutate run --break 100; CONTROL=strong oxmutate run --break 100",

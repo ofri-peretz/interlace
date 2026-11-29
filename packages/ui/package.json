@@ -1,6 +1,6 @@
 {
   "name": "@interlace/ui",
-  "version": "2.2.0",
+  "version": "2.4.0",
   "private": true,
   "description": "Base UI shadcn primitives + decorative components for fumadocs-based docs sites",
   "type": "module",
@@ -39,6 +39,14 @@
     "./error-report-model": {
       "types": "./dist/lib/error-report-model.d.ts",
       "default": "./dist/lib/error-report-model.js"
+    },
+    "./error-report-core": {
+      "types": "./dist/lib/error-report-core.d.ts",
+      "default": "./dist/lib/error-report-core.js"
+    },
+    "./error-report-log-model": {
+      "types": "./dist/lib/error-report-log-model.d.ts",
+      "default": "./dist/lib/error-report-log-model.js"
     },
     "./use-recent-errors": {
       "types": "./dist/lib/use-recent-errors.d.ts",
@@ -972,6 +980,7 @@
     "@vitejs/plugin-react": "^4.3.0",
     "@vitest/coverage-v8": "^4.1.10",
     "axe-core": "^4.11.4",
+    "esbuild": "^0.21.5",
     "jsdom": "^25.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

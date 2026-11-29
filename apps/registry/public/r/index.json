@@ -71,7 +71,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.7.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -89,7 +89,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.7.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -107,7 +107,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.7.0",
+        "version": "5.8.1",
         "since": "1.0.0"
       }
     },
@@ -238,6 +238,96 @@
       }
     },
     {
+      "name": "error-report-log-model",
+      "type": "registry:lib",
+      "title": "Error report log (small)",
+      "description": "@interlace/ui — the small half of error reporting: a typed report, a flood counted not repeated, the ring of recent reports and the browser handlers. All a first page load needs; no DOM, no network.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.4.0"
+      }
+    },
+    {
+      "name": "error-report-core",
+      "type": "registry:lib",
+      "title": "reportError (first-load entry)",
+      "description": "@interlace/ui — `reportError` and `installGlobalHandlers` and nothing else, so the first page load stays small. Sends nothing unless you set a reporter.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.4.0"
+      }
+    },
+    {
+      "name": "error-report-model",
+      "type": "registry:lib",
+      "title": "Error report rules",
+      "description": "@interlace/ui — the pure rules of error reporting: a typed report, a flood counted not repeated, a redaction hook, restore from untrusted storage, text for a diagnostics screen. No DOM, no network, no storage library.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "2.3.0"
+      }
+    },
+    {
+      "name": "error-report",
+      "type": "registry:lib",
+      "title": "reportError",
+      "description": "@interlace/ui — `reportError(error, where)`, one function every caught failure goes through, with a pluggable reporter, a device-only crash log and global handlers. Sends nothing unless you set a reporter.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.3.0"
+      }
+    },
+    {
+      "name": "use-recent-errors",
+      "type": "registry:lib",
+      "title": "useRecentErrors hook",
+      "description": "@interlace/ui — the reports kept so far, as a list that re-renders when one arrives, for a diagnostics screen.",
+      "categories": [
+        "feedback",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.3.0"
+      }
+    },
+    {
       "name": "theme-script",
       "type": "registry:lib",
       "title": "No-flash theme bootstrap script",
@@ -269,7 +359,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.3.0",
+        "version": "2.3.1",
         "since": "1.0.0"
       }
     },
@@ -413,7 +503,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "3.5.0",
+        "version": "3.5.1",
         "since": "1.0.0"
       }
     },
@@ -431,7 +521,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.6.0",
+        "version": "3.6.1",
         "since": "1.0.0"
       }
     },
@@ -467,7 +557,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -503,7 +593,7 @@
         "client": false,
         "minViewport": null,
         "loading": true,
-        "version": "2.4.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -521,7 +611,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -539,7 +629,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -557,7 +647,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.1",
+        "version": "2.0.2",
         "since": "1.0.0"
       }
     },
@@ -575,7 +665,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.1.2",
         "since": "1.2.0"
       }
     },
@@ -593,7 +683,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -611,7 +701,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.3.0",
+        "version": "3.3.1",
         "since": "1.1.0"
       }
     },
@@ -629,7 +719,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.1.0",
+        "version": "3.1.1",
         "since": "1.1.0"
       }
     },
@@ -755,7 +845,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -809,7 +899,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "3.0.0",
+        "version": "3.0.1",
         "since": "1.0.0"
       }
     },
@@ -899,7 +989,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -1007,7 +1097,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -1025,7 +1115,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -1097,7 +1187,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.0",
+        "version": "3.6.1",
         "since": "1.0.0"
       }
     },
@@ -1133,7 +1223,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.3.1",
         "since": "1.0.0"
       }
     },
@@ -1151,7 +1241,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -1205,7 +1295,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.4.0",
+        "version": "1.4.1",
         "since": "1.0.0"
       }
     },
@@ -1223,7 +1313,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -1277,7 +1367,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -1367,7 +1457,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1385,7 +1475,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.4.0",
+        "version": "1.4.1",
         "since": "1.0.0"
       }
     },
@@ -1457,7 +1547,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.3.1",
         "since": "1.0.0"
       }
     },
@@ -1475,7 +1565,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -1493,7 +1583,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "1.4.0",
+        "version": "1.4.1",
         "since": "1.0.0"
       }
     },
@@ -1511,7 +1601,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "3.1.0",
+        "version": "3.1.1",
         "since": "1.0.0"
       }
     },
@@ -1529,7 +1619,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1565,7 +1655,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -1583,7 +1673,7 @@
         "client": true,
         "minViewport": 480,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1601,7 +1691,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -1619,7 +1709,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.0",
+        "version": "3.6.1",
         "since": "2.0.0"
       }
     },
@@ -2182,6 +2272,24 @@
       }
     },
     {
+      "name": "account-menu",
+      "type": "registry:ui",
+      "title": "Account Menu",
+      "description": "The account control at the right end of a `Topbar`'s `actions` slot, for any sign-in service. It has the three states every app with accounts has:",
+      "categories": [
+        "navigation",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "2.3.0"
+      }
+    },
+    {
       "name": "app-header-edge",
       "type": "registry:ui",
       "title": "App Header Edge",
@@ -2249,7 +2357,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.4.0",
+        "version": "3.4.1",
         "since": "1.0.0"
       }
     },
@@ -2357,7 +2465,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -2483,7 +2591,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "2.0.0"
       }
     },
@@ -2501,7 +2609,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.4.0",
+        "version": "1.4.1",
         "since": "2.0.0"
       }
     },
@@ -2521,6 +2629,24 @@
         "loading": false,
         "version": "2.0.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "error-fallback",
+      "type": "registry:ui",
+      "title": "Error Fallback",
+      "description": "What a screen shows when it crashes, instead of a blank page or a red box. Plain words, a Try again button, a way out, and a short reference a person can quote. It reports the error once, on mount, through `reportError` (or the `report` you pass), and…",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "2.3.0"
       }
     },
     {
@@ -2609,7 +2735,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -2753,7 +2879,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.2",
+        "version": "2.1.3",
         "since": "2.0.0"
       }
     },
@@ -2807,7 +2933,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.1.0"
       }
     },
@@ -2843,7 +2969,7 @@
         "client": false,
         "minViewport": 480,
         "loading": true,
-        "version": "2.1.2",
+        "version": "2.1.3",
         "since": "1.0.0"
       }
     },
@@ -3257,7 +3383,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -3365,7 +3491,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.7.0",
+        "version": "2.8.0",
         "since": "1.0.0"
       }
     },
@@ -3401,7 +3527,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -3419,7 +3545,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -3437,7 +3563,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -3491,7 +3617,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -3563,7 +3689,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -3599,7 +3725,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -3707,7 +3833,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.0",
+        "version": "1.5.1",
         "since": "2.0.0"
       }
     },
@@ -4013,7 +4139,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.0",
+        "version": "1.5.1",
         "since": "2.0.0"
       }
     },
@@ -4355,7 +4481,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -4481,7 +4607,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.0",
+        "version": "1.5.1",
         "since": "2.0.0"
       }
     },

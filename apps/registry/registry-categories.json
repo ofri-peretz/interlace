@@ -188,6 +188,8 @@
     "empty-state": "feedback",
     "error-fallback": "feedback",
     "error-report": "feedback",
+    "error-report-core": "feedback",
+    "error-report-log-model": "feedback",
     "error-report-model": "feedback",
     "error-template": "feedback",
     "faq": "marketing",
