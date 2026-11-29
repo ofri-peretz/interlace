@@ -1,5 +1,17 @@
 # @interlace/ui
 
+## 2.4.1
+
+### Patch Changes
+
+- fbd73b2: The small error log is now tested on its own, with and without a listener, so a change to how it tells listeners is caught.
+
+  Components: error-report-log-model
+
+- 5b27416: DataTable's sort, page and selection rules are now held at 100 percent test coverage, and a new check keeps every `*-model.ts` file in that coverage list. A blank value that comes first in the rows has its own test. No behaviour change.
+
+  Components: data-table
+
 ## 2.4.0
 
 ### Minor Changes
