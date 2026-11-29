@@ -36,7 +36,7 @@ describe('interlace-e2e', () => {
     const dir = app(['daily', 'answers/[id]']);
     expect(cli('routes', join(dir, 'app')).out).toEqual(['/daily', '/answers/[id]'].sort());
     expect(cli('routes', join(dir, 'app'), '--adapter', 'nextApp').code).toBe(0);
-    expect(cli('routes', join(dir, 'app'), '--adapter', 'page\\.tsx$').out).toContain('/daily');
+    expect(cli('routes', join(dir, 'app'), '--adapter', 'page.tsx').out).toContain('/daily');
   });
   it('lists only the routes the page list lacks, and exits 1 while there are any', () => {
     const dir = app(['daily', 'about']);

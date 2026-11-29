@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { CONDITIONS, CHECK_IDS, FIXES } from './model.js';
-import { appRoutes, files, nextApp, type RouteAdapter } from './routes.js';
+import { appRoutes, filesEndingWith, nextApp, type RouteAdapter } from './routes.js';
 
 export interface Io {
   out: (line: string) => void;
   err: (line: string) => void;
 }
 
-const USAGE = `interlace-e2e routes <dir> [--adapter nextApp | --adapter "<file regex>"] [--listed <routes.json>]
+const USAGE = `interlace-e2e routes <dir> [--adapter nextApp | --adapter "<file name suffix>"] [--listed <routes.json>]
   Lists the routes under <dir>; with --listed (a JSON array of routes), only those it lacks. Exit 1 if any.
 interlace-e2e conditions --json
   The default reading conditions.
@@ -31,7 +31,7 @@ export function run(argv: string[], io: Io): number {
   }
   if (cmd === 'routes' && rest[0] && !rest[0].startsWith('--')) {
     const pattern = flag('--adapter');
-    const adapter: 'nextApp' | RouteAdapter = !pattern || pattern === 'nextApp' ? nextApp : files(new RegExp(pattern));
+    const adapter: 'nextApp' | RouteAdapter = !pattern || pattern === 'nextApp' ? nextApp : filesEndingWith(pattern);
     let routes: string[];
     try {
       routes = appRoutes(rest[0], adapter);

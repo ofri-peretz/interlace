@@ -22,6 +22,11 @@ export function files(pattern: RegExp): RouteAdapter {
   };
 }
 
+/** Like `files`, for a plain file-name suffix (`index.html`), with no pattern to build from a string. */
+export function filesEndingWith(suffix: string): RouteAdapter {
+  return (file) => (file.endsWith(suffix) ? ['/' + file.split('/').slice(0, -1).join('/')] : []);
+}
+
 /** Every route under `dir`, sorted: `/`, `/daily/practice`, `/answers/[id]`. */
 export function appRoutes(dir: string, adapter: 'nextApp' | RouteAdapter): string[] {
   const read = adapter === 'nextApp' ? nextApp : adapter;

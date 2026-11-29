@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { appRoutes, files, nextApp, uncovered } from '../src/routes.js';
+import { appRoutes, files, filesEndingWith, nextApp, uncovered } from '../src/routes.js';
 
 const dirs: string[] = [];
 function tree(paths: string[]): string {
@@ -37,6 +37,15 @@ describe('files', () => {
     const adapter = files(/index\.html$/);
     expect(adapter('index.html')).toEqual(['/']);
     expect(adapter('docs/a/index.html')).toEqual(['/docs/a']);
+    expect(adapter('docs/a/other.html')).toEqual([]);
+  });
+});
+
+describe('filesEndingWith', () => {
+  it('serves the folder of each file with that name, and the root for a file at the root', () => {
+    const adapter = filesEndingWith('index.html');
+    expect(adapter('docs/a/index.html')).toEqual(['/docs/a']);
+    expect(adapter('index.html')).toEqual(['/']);
     expect(adapter('docs/a/other.html')).toEqual([]);
   });
 });
