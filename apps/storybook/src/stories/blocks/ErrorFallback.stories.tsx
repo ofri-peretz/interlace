@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ErrorFallback } from '@interlace/ui/patterns/error-fallback';
 import type { ErrorReport } from '@interlace/ui/error-report-model';
 import { withRtl } from '@/decorators';
@@ -52,11 +52,16 @@ type Story = StoryObj<typeof meta>;
 
 /** Tab lands on Try again, and the heading already has focus when the screen appears. */
 export const Default: Story = {
+  // The addon's own axe run (after the play function) and the test-runner's (the CI gate, which
+  // still scans this story) share one page, and axe-core refuses a second run while one is
+  // going ("Axe is already running"). The runner is the gate, so the addon steps aside here.
+  parameters: { a11y: { test: 'off' } },
   args: { onBack: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const heading = await canvas.findByRole('heading', { name: 'Something went wrong here' });
-    await expect(document.activeElement).toBe(heading);
+    // The title takes focus in an effect, after the heading is in the DOM: wait for it, do not assert at once.
+    await waitFor(() => expect(document.activeElement).toBe(heading));
     await userEvent.tab();
     const retry = canvas.getByRole('button', { name: 'Try again' });
     await expect(document.activeElement).toBe(retry);

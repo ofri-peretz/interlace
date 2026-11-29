@@ -42,15 +42,14 @@ async function violations(container: Element) {
 }
 
 describe('AccountMenu: unknown', () => {
-  it('is an inert, hidden placeholder: nothing in the tree, nothing to focus', async () => {
+  it('is an inert, hidden sizer: nothing in the tree, nothing to focus', async () => {
     const user = userEvent.setup();
     setup({ state: unknown });
-    const placeholder = document.querySelector('[data-slot="account-menu-placeholder"]')!;
+    const sizer = document.querySelector('[data-slot="account-menu-sizer"]')!;
     expect(root().getAttribute('data-state')).toBe('unknown');
-    expect(placeholder.getAttribute('aria-hidden')).toBe('true');
-    expect(placeholder.hasAttribute('inert')).toBe(true);
-    expect(placeholder.className).toContain('invisible');
-    expect(placeholder.textContent).toBe('');
+    expect(sizer.getAttribute('aria-hidden')).toBe('true');
+    expect(sizer.hasAttribute('inert')).toBe(true);
+    expect(sizer.className).toContain('invisible');
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
@@ -58,10 +57,11 @@ describe('AccountMenu: unknown', () => {
     expect(document.body).toBe(document.activeElement);
   });
 
-  it('server-renders the placeholder, so there is no signed-out flash', () => {
+  it('server-renders only the sizer, so there is no signed-out flash and nothing to follow', () => {
     const html = renderToStaticMarkup(<AccountMenu {...base} state={unknown} />);
     expect(html).toContain('data-state="unknown"');
-    expect(html).not.toContain('Sign in');
+    expect(html).not.toContain('href');
+    expect(html).not.toContain('<button');
   });
 });
 
@@ -312,31 +312,41 @@ describe('AccountMenu: sign out', () => {
 });
 
 describe('AccountMenu: the bar does not move', () => {
-  const room = (state: AccountState) => {
-    const { unmount } = setup({ state });
-    const r = root();
-    const result = { min: r.style.minInlineSize, layout: r.className };
+  const sizer = (state: AccountState, labels?: AccountMenuProps['labels']) => {
+    const { unmount } = setup({ state, labels });
+    const element = document.querySelector('[data-slot="account-menu-sizer"]')!;
+    const result = { text: element.textContent, className: element.className, root: root().className };
     unmount();
     return result;
   };
 
-  it('keeps the same reserved room in all three states', () => {
-    const states = [unknown, signedOut, signedIn()].map(room);
-    expect(states[0]!.min).toBe('var(--account-menu-room, 4.5rem)');
-    expect(new Set(states.map((s) => s.min)).size).toBe(1);
-    expect(new Set(states.map((s) => s.layout)).size).toBe(1);
-    expect(states[0]!.layout).toContain('justify-end');
+  it('keeps the same invisible copy of the Sign in button in all three states', () => {
+    const states = [unknown, signedOut, signedIn()].map((state) => sizer(state));
+    expect(states[0]!.text).toBe('Sign in');
+    expect(new Set(states.map((s) => JSON.stringify(s))).size).toBe(1);
+    expect(states[0]!.root).toContain('grid');
+    expect(states[0]!.className).toContain('h-control-sm');
   });
 
-  it('keeps the room when the state changes in place', () => {
+  it('sizes itself from the label the app uses, not from a guess', () => {
+    expect(sizer(signedIn(), { signIn: 'Se connecter, mon compte' }).text).toBe('Se connecter, mon compte');
+  });
+
+  it('stacks what is showing in the sizer cell, at the end', async () => {
+    const { rerender } = setup({ state: signedOut });
+    expect(screen.getByRole('link', { name: 'Sign in' }).className).toContain('col-start-1 row-start-1 justify-self-end');
+    rerender(<AccountMenu {...base} state={signedIn()} />);
+    expect(trigger().parentElement!.className).toContain('col-start-1 row-start-1 justify-self-end');
+    await act(async () => {});
+  });
+
+  it('keeps the root when the state changes in place', () => {
     const { rerender } = setup({ state: unknown });
     const element = root();
-    const before = element.style.minInlineSize;
     rerender(<AccountMenu {...base} state={signedOut} />);
     expect(root()).toBe(element);
     rerender(<AccountMenu {...base} state={signedIn()} />);
     expect(root()).toBe(element);
-    expect(element.style.minInlineSize).toBe(before);
   });
 
   it('lets an app pass its own className and style through', () => {
@@ -344,7 +354,6 @@ describe('AccountMenu: the bar does not move', () => {
     expect(root().className).toContain('extra');
     expect(root().style.color).toBe('red');
     expect(root().id).toBe('acct');
-    expect(root().style.minInlineSize).toContain('--account-menu-room');
   });
 });
 

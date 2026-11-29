@@ -35,7 +35,7 @@ const meta = {
       description: {
         component:
           'The account control at the right end of a `Topbar`\'s `actions` slot, in the three states every app with accounts has: **unknown** (the browser has not read the session yet), **signed out** (a Sign in link that carries the page) and **signed in** (a photo or initials, and a menu). ' +
-          'It reserves the room the answer will take, so the bar does not move when the session is read, and the unknown state is inert: not visible, not announced, not focusable.\n\n' +
+          'It keeps the room the answer will take, so the bar does not move when the session is read, and the unknown state is inert: not visible, not announced, not focusable.\n\n' +
           '**Any sign-in service.** The component takes `state`. `useAccount(adapter)` builds it from your service through `{ read, subscribe }`, ten lines of your own code; the kit never reads or writes a session, a cookie or a storage key. ' +
           'Keep the adapter stable (module scope or `useMemo`), and import the service lazily, so its script is not in the first load.\n\n' +
           '```tsx\n' +
@@ -61,7 +61,7 @@ const meta = {
           'An encoded slash (`/%2F%2Fhost`) is a path on this site, because a browser does not decode it before it resolves an address; decode it yourself, and you must check the result again.\n\n' +
           '| Input | Result |\n| --- | --- |\n' +
           '| `/a/b?x=1#y` | kept |\n| `/%2F%2Fevil.com` | kept (a path on this site) |\n| `//evil.com` | fallback |\n| `/\\evil.com` | fallback |\n| `/\\t/evil.com` (a tab) | fallback |\n| `/\\n/evil.com` (a newline) | fallback |\n| `https://evil.com` | fallback |\n| `javascript:alert(1)` | fallback |\n| `evil.com`, empty, `null` | fallback |\n\n' +
-          '**Without JavaScript** the server renders the unknown placeholder, because the session is read in the browser. A page that wants a link then renders its own `<noscript>` Sign in link beside it.',
+          '**Without JavaScript** the server renders the unknown state (an invisible, inert copy of the Sign in button, so the room is kept), because the session is read in the browser. A page that wants a link then renders its own `<noscript>` Sign in link beside it.',
       },
     },
   },
@@ -110,7 +110,7 @@ export const Unknown: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole('link')).toBeNull();
     await expect(canvas.queryByRole('button')).toBeNull();
-    await expect(canvasElement.querySelector('[data-slot="account-menu-placeholder"]')).toHaveAttribute('inert');
+    await expect(canvasElement.querySelector('[data-slot="account-menu-sizer"]')).toHaveAttribute('inert');
   },
 };
 
@@ -200,7 +200,9 @@ export const LongEmail: Story = {
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Account menu for/ }));
-    await expect(await within(document.body).findByRole('menu')).toBeVisible();
+    const menu = await within(document.body).findByRole('menu');
+    // The menu fades in (opacity 0 at first), so wait for it to be visible instead of asserting at once.
+    await waitFor(() => expect(menu).toBeVisible());
   },
 };
 
@@ -263,10 +265,11 @@ const STATES = {
   'signed-in': signedIn(),
 } as const;
 
-const InTopbarFlow = () => {
+const InTopbarFlow = ({ wide = false }: { wide?: boolean }) => {
   const [name, setName] = React.useState<keyof typeof STATES>('unknown');
   return (
-    <div>
+    // `wide`: a monospace face makes "Sign in" wider than any width guessed in advance.
+    <div style={wide ? { fontFamily: 'monospace' } : undefined}>
       {bar({ state: STATES[name] })}
       <div className="flex gap-2 p-4">
         {(Object.keys(STATES) as (keyof typeof STATES)[]).map((key) => (
@@ -292,6 +295,33 @@ export const InTopbar: Story = {
   parameters: { layout: 'fullscreen' },
   decorators: [(Story) => <Story />],
   render: () => <InTopbarFlow />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const lefts: number[] = [];
+    const widths: number[] = [];
+    for (const key of ['unknown', 'signed-out', 'signed-in'] as const) {
+      await step(`the neighbour's place in ${key}`, async () => {
+        await userEvent.click(canvas.getByRole('button', { name: `Show ${key}` }));
+        const neighbour = canvas.getByTestId('neighbour');
+        await waitFor(() =>
+          expect(canvasElement.querySelector('[data-slot="account-menu"]')).toHaveAttribute('data-state', key),
+        );
+        lefts.push(neighbour.getBoundingClientRect().left);
+        widths.push(canvasElement.querySelector('[data-slot="account-menu"]')!.getBoundingClientRect().width);
+      });
+    }
+    await expect(new Set(lefts.map((n) => Math.round(n * 10))).size).toBe(1);
+    await expect(new Set(widths.map((n) => Math.round(n * 10))).size).toBe(1);
+  },
+};
+
+/**
+ * The same, in a face that makes "Sign in" wider than most. The control sizes itself from the
+ * button it will show, so the neighbour still does not move (a fixed width went wrong here).
+ */
+export const InTopbarWideFont: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => <InTopbarFlow wide />,
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
     const lefts: number[] = [];

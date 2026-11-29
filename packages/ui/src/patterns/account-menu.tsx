@@ -21,11 +21,13 @@
  *
  * ## The bar does not move
  *
- * The root keeps a minimum inline size, `--account-menu-room`, the width of the Sign in button at
- * its default label, and aligns its content to the end. So the neighbour to its left sits in the
- * same place in all three states, and the avatar (narrower) lands where Sign in's right edge was.
- * An app with a longer label sets the property. There is no fade between the states: a control
- * in the first viewport that fades in is a layout and paint cost for nothing.
+ * Every state carries an invisible, inert copy of the Sign in button (the sizer), stacked in one
+ * grid cell with whatever is showing, which is aligned to the end. So the root is always as wide as
+ * the Sign in button is, in the reader's own font and with the app's own label, and the neighbour to
+ * its left sits in the same place in all three states; the avatar (narrower) lands where Sign in's
+ * right edge was. Nothing is measured and no width is guessed: a fixed width went wrong the moment
+ * a font made "Sign in" wider than the guess. There is no fade between the states: a control in the
+ * first viewport that fades in is a layout and paint cost for nothing.
  *
  * ## Flow
  *
@@ -34,7 +36,7 @@
  *
  * | Phase       | Part                                         | Leaves by                                        |
  * | ----------- | -------------------------------------------- | ------------------------------------------------ |
- * | unknown     | AccountMenu, an inert placeholder            | the adapter answers → signed-out or signed-in    |
+ * | unknown     | AccountMenu, only the inert sizer            | the adapter answers → signed-out or signed-in    |
  * | signed-out  | AccountMenu, the Sign in link                | the person signs in (the app's page) → signed-in |
  * | signed-in   | AccountMenu, the avatar and its menu         | Sign out → signing-out                           |
  * | signing-out | AccountMenu, Sign out disabled, "Signing out…" | the promise settles → signed-out, or failed   |
@@ -42,8 +44,8 @@
  *
  * ## Anatomy
  *
- *   AccountMenu                    (div — data-slot="account-menu", data-state, min inline size = --account-menu-room)
- *     ├─ span                      (unknown: data-slot="account-menu-placeholder", aria-hidden, inert, invisible)
+ *   AccountMenu                    (div, a grid — data-slot="account-menu", data-state)
+ *     ├─ span                      (every state: data-slot="account-menu-sizer", an invisible, inert copy of Sign in)
  *     ├─ a                         (signed-out: data-slot="account-menu-sign-in", buttonVariants outline sm)
  *     └─ DropdownMenu              (signed-in)
  *         ├─ Trigger               (data-slot="account-menu-trigger", aria-label = labels.menu(name), round)
@@ -60,7 +62,7 @@
  * Unknown, signed out, signed in (closed, open), image failed (initials show), no name and no
  * email (the fallback name, `?`), signing out, sign-out failed, long name or email (truncated,
  * full text in `title`), 320 px, RTL. Without JavaScript the server renders the unknown
- * placeholder: the session is read in the browser. A page that wants a Sign in link without
+ * state (the sizer alone): the session is read in the browser. A page that wants a Sign in link without
  * JavaScript renders its own `<noscript>` link beside this.
  *
  * ## Source of the API
@@ -105,12 +107,6 @@ export { useAccount, type AccountAdapter } from './use-account.js';
 export type { Account, AccountState };
 
 export const MIN_VIEWPORT = 320 as const;
-
-/**
- * The width of the Sign in button at its default label: its 12px padding twice, its border twice
- * and the word. An app with a longer label sets `--account-menu-room` on the control or above it.
- */
-const DEFAULT_ROOM = '4.5rem';
 
 export interface AccountMenuLink {
   label: string;
@@ -215,22 +211,22 @@ function AccountMenu({
       data-state={state.status}
       data-account-id={state.status === 'signed-in' ? state.account.id : undefined}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex min-h-control items-center justify-end', className)}
-      style={{ minInlineSize: `var(--account-menu-room, ${DEFAULT_ROOM})`, ...style }}
+      className={cn('grid min-h-control items-center justify-items-end', className)}
+      style={style}
       {...props}
     >
-      {state.status === 'unknown' ? (
-        <span
-          data-slot="account-menu-placeholder"
-          aria-hidden="true"
-          inert
-          className="invisible block h-control-sm min-w-full"
-        />
-      ) : null}
+      <span
+        data-slot="account-menu-sizer"
+        aria-hidden="true"
+        inert
+        className={cn(SIGN_IN_CLASS, 'pointer-events-none invisible col-start-1 row-start-1')}
+      >
+        {labels.signIn}
+      </span>
       {state.status === 'signed-out'
         ? renderLink({
             href: buildSignInHref(signInHref, here),
-            className: SIGN_IN_CLASS,
+            className: cn(SIGN_IN_CLASS, 'col-start-1 row-start-1 justify-self-end'),
             'data-slot': 'account-menu-sign-in',
             children: labels.signIn,
           })
@@ -285,7 +281,7 @@ function SignedIn({
   const name = accountDisplayName(account, labels.fallbackName);
   const email = account.email?.trim();
   return (
-    <>
+    <span className="col-start-1 row-start-1 justify-self-end">
       <DropdownMenu open={open} onOpenChange={onOpenChange}>
         <DropdownMenuTrigger
           ref={triggerRef}
@@ -326,7 +322,7 @@ function SignedIn({
       <VisuallyHidden role="status" aria-live="polite" data-slot="account-menu-live">
         {failed ? labels.signOutFailed : ''}
       </VisuallyHidden>
-    </>
+    </span>
   );
 }
 

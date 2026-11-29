@@ -168,7 +168,7 @@ client render.
 ## 5. Anatomy and states of `AccountMenu`
 
 ```
-AccountMenu                    (div, data-slot="account-menu", data-state, min-inline-size = Sign in)
+AccountMenu                    (div, a grid, data-slot="account-menu", data-state; the sizer sets its width)
   unknown      └─ span         (aria-hidden, inert, invisible; the size of the Sign in button)
   signed-out   └─ a            (href = signInHref(...), buttonVariants outline sm)
   signed-in    └─ DropdownMenu
@@ -183,7 +183,7 @@ AccountMenu                    (div, data-slot="account-menu", data-state, min-i
 
 | State | What it shows and does |
 | --- | --- |
-| `unknown` | The invisible, inert placeholder. Not in the accessibility tree, not in tab order. `data-state="unknown"`. |
+| `unknown` | Only the sizer: an invisible, inert copy of the Sign in button. Not in the accessibility tree, not in tab order. `data-state="unknown"`. |
 | `signed-out` | "Sign in" link. `data-state="signed-out"`. |
 | `signed-in`, closed | Avatar button. `aria-haspopup="menu"`, `aria-expanded="false"`. |
 | `signed-in`, open | Menu with the header, links, Sign out. Escape closes and returns focus to the trigger. |
@@ -194,12 +194,14 @@ AccountMenu                    (div, data-slot="account-menu", data-state, min-i
 | Long name or email | Truncates with an ellipsis inside the menu header; full text in `title`. The trigger shows no text. |
 | Narrow (320 px) | Same control; the menu is `max-w-[calc(100vw-2rem)]`. |
 | RTL | `align="end"` follows direction; logical properties only. |
-| No JavaScript | The server renders the `unknown` placeholder. A page that wants a link without JavaScript renders its own `<noscript>` Sign in link beside it; documented, not built in (the session is read in the browser). |
+| No JavaScript | The server renders the `unknown` state (the sizer). A page that wants a link without JavaScript renders its own `<noscript>` Sign in link beside it; documented, not built in (the session is read in the browser). |
 
-**The bar does not move.** The root has `min-inline-size` equal to the Sign in button's measured
-width (a CSS custom property `--account-menu-room`, defaulting to the `sm` outline button's width
-at the default `labels.signIn`; an app with a longer label sets it). Content is aligned to the end
-of the root, so signed-in (36 px avatar) sits where Sign in's right edge was.
+**The bar does not move.** Every state renders an invisible, `aria-hidden`, `inert` copy of the Sign
+in button (the sizer, `data-slot="account-menu-sizer"`, the same classes and the same
+`labels.signIn`), stacked in one grid cell with whatever is showing, which is aligned to the end. The
+root is therefore as wide as the Sign in button is, in the reader's font and with the app's label;
+signed-in (36 px avatar) sits where Sign in's right edge was. (The draft reserved a fixed width in a
+CSS custom property; see section 11.)
 
 ## 6. Interaction and accessibility contract
 
@@ -278,7 +280,7 @@ access during render (server render of the hook's component equals first client 
 - Sign out: pending disables the item and shows `signingOut`; resolves and closes; rejects, closes,
   focuses the trigger, fills the live region, calls `onError`; double activation calls once.
 - State changes: `signed-out` to `signed-in` keeps the root's width (measured in jsdom with a stubbed
-  layout: the root's inline `min-inline-size` custom property is the same in all three states).
+  layout: the sizer is the same in all three states, and follows `labels.signIn`).
 - Axe (jest-axe) on each of the five states finds nothing.
 
 ### 7.4 Browser stories as tests (existing storybook job)
@@ -305,9 +307,9 @@ check that is red on the old reserve-only-Sign-in rule).
 | `reduceAccount` lets a late `read` overwrite `change` | the late-read row |
 | `useAccount` does not unsubscribe on unmount | the unsubscribe case (listener count) |
 | `useAccount` sets state after unmount | the late-promise case (act warning is a failure) |
-| `unknown` renders the Sign in button instead of a placeholder | the not-in-tree and not-focusable cases |
+| `unknown` renders the Sign in button instead of the sizer | the not-in-tree and not-focusable cases |
 | `unknown` loses `inert` | the Tab-skips case |
-| Root has no `min-inline-size` | the `InTopbar` play function (neighbour moves) |
+| No sizer (a fixed width instead) | the `InTopbar` and `InTopbarWideFont` play functions (neighbour moves) |
 | Avatar image drops `referrerPolicy` | the attribute case |
 | Sign out rejection swallowed | the live-region and `onError` cases |
 | Header rendered as `DropdownMenuItem` | the arrow-skips-header case |
@@ -348,7 +350,7 @@ notifications bell. Presence dots. A guest state. A modal "are you sure" on Sign
 | Is `here` read from the router by the component? | No. The app passes it; the kit imports no router. |
 | Does the menu header show the email? | Yes, when present, muted; an app that does not want it omits `email` from the `Account` it passes. |
 | `Intl.Segmenter` where missing (older runtimes)? | `Array.from` fallback, same tests, documented as less exact for ZWJ sequences. |
-| Reserve room by CSS custom property or by measuring? | Custom property with a default; measuring needs layout and makes the server markup differ. |
+| Reserve room by CSS custom property or by measuring? | Neither: an invisible copy of the Sign in button in every state (section 11). A fixed width broke on a wider font; measuring needs layout and makes the server markup differ. |
 | Should `safeReturnPath` live in `lib/` so non-React code can import it? | Yes: `lib/return-path.ts` re-exported from the model; the build agent splits it if the registry item graph needs it. |
 | Call the sign-out through a `<form>` for no-JS? | No: the session is read in the browser, so there is no no-JS signed-in state. |
 
@@ -370,10 +372,13 @@ Recorded 2026-11-27, so the next reader finds the differences from the draft in 
   its slot. It is used for Sign in and for the menu's links.
 - **The hook's adapter must be stable** (module scope or `useMemo`): a new object each render is a
   new subscription and a fresh `unknown`.
-- **`--account-menu-room` defaults to 4.5rem (72 px)**; the outline small Sign in button at the
-  default label measures 70.6 px in the built Storybook (2026-11-27), and the root is 72 px wide in
-  all three states with the neighbour at the same `left` (§5). The registry item ships `use-account` and the model as part of
-  `account-menu` (the component re-exports the hook).
+- **The room is a sizer, not `--account-menu-room`.** The first build reserved 4.5rem (the outline
+  small Sign in button measured 70.6 px on a Mac and 67.7 px in the pinned Linux image). On a CI
+  runner with a wider fallback font "Sign in" was wider than 4.5rem, the root grew in the signed-out
+  state and the neighbour moved: the `InTopbar` play function failed on main (expected 2 to be 1).
+  Reproduced by forcing a wider face (root 72, 75, 72 px across the states), fixed by the sizer
+  (75, 75, 75), and kept by the `InTopbarWideFont` story. The registry item ships `use-account` and
+  the model as part of `account-menu` (the component re-exports the hook).
 - **Visuals:** the trigger's hit area is 44 px by a pseudo-element, so the layout stays 36 px.
 - **Floors:** `account-menu-model.ts` is in the mutation floor file with `null` floors, like every
   model before the first full nightly run measures them.
@@ -381,7 +386,7 @@ Recorded 2026-11-27, so the next reader finds the differences from the draft in 
   backslash rule (12), no second-character test (2: the origin check catches `//evil.com` too, so
   the two are defence in depth for each other), no length limit (1), `s[0]` initials (2), no trim
   (5), `next` always added (1), late `read` overwriting (1), no unsubscribe (2), unknown renders
-  Sign in (2), no `inert` (1), no `min-inline-size` (2), no `referrerPolicy` (1), swallowed rejection
+  Sign in (2), no `inert` (1), no sizer (2), no `referrerPolicy` (1), swallowed rejection
   (3), initials not `aria-hidden` (1). Survived, equivalent: the origin check (steps 1 to 3 already
   keep the origin), and the `live` guard on a read that settles after unmount (React 19 does not
   warn on a state update after unmount, so there is nothing to observe; the guard stays).
