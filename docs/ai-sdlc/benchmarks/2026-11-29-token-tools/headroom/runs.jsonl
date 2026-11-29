@@ -1,0 +1,4 @@
+{"run":"A1","num_turns":3,"total_cost_usd":0.2926218,"duration_ms":130513,"usage":{"input_tokens":6,"cache_read_input_tokens":123398,"cache_creation_input_tokens":66405,"output_tokens":1465}}
+{"run":"A2","num_turns":4,"total_cost_usd":0.2915981,"duration_ms":108843,"usage":{"input_tokens":8,"cache_read_input_tokens":186061,"cache_creation_input_tokens":64049,"output_tokens":1678}}
+{"run":"B1","num_turns":2,"total_cost_usd":0.2751572,"duration_ms":59160,"usage":{"input_tokens":4,"cache_read_input_tokens":61592,"cache_creation_input_tokens":64415,"output_tokens":1133}}
+{"run":"B2","num_turns":3,"total_cost_usd":0.2825784,"duration_ms":135182,"usage":{"input_tokens":6,"cache_read_input_tokens":121024,"cache_creation_input_tokens":64706,"output_tokens":1164}}
