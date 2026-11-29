@@ -149,6 +149,14 @@ describe('sortRows', () => {
       expect(out[out.length - 1].id).toBe('d');
     }
   });
+
+  it('keeps a blank last when it comes first in the input', () => {
+    const blankFirst = [rows[3], rows[2], rows[0]];
+    for (const direction of ['asc', 'desc'] as const) {
+      const out = sortRows(blankFirst, { columnId: 'stars', direction }, getValue);
+      expect(out.map((r) => r.id)).toEqual(direction === 'asc' ? ['c', 'b', 'd'] : ['b', 'c', 'd']);
+    }
+  });
 });
 
 describe('pageSelectionState', () => {
