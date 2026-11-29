@@ -126,13 +126,18 @@ jobs:
           path: reports/mutation
           if-no-files-found: warn
 
-  # Nightly: the whole scope in eight shards. A mutant's shard is a hash of its id, so the shards
-  # partition the run exactly and do not move when unrelated code does. SHARDS below, the matrix and
-  # the "of N" in the job name must agree. Every shard stops itself (--timeout) before the job's own
-  # limit, so the incremental cache is saved even when the run did not finish: a night that runs out
-  # of time still leaves the next one less to do, and the run converges instead of starting cold.
+  # Nightly: the whole scope in twelve shards, at most eight at a time (the account's concurrent-job
+  # limit is shared with PR CI). A mutant's shard is a hash of its id, so the shards partition the run
+  # exactly and do not move when unrelated code does. The "of 12", the matrix, `--shard i/12` and the
+  # report count in the floors job must agree.
+  #
+  # The incremental file is written by oxmutate only when a shard FINISHES: a shard that hits
+  # --timeout (exit 6) writes nothing, so the timeout must stay well above the slowest shard. It is
+  # saved with `if: always()` so a shard that finished but failed a later step still warms the next
+  # night, and it is the file itself (packages/ui/reports/oxmutate-incremental.json), not a folder.
+  # Measured 2026-11-29 (run 46258585494, 8 shards): 17-19 min each, except shard 7 at >25 min.
   shard:
-    name: mutation / nightly (shard ${{ matrix.shard }} of 8)
+    name: mutation / nightly (shard ${{ matrix.shard }} of 12)
     if: github.event_name != 'pull_request'
     needs: control
     runs-on: ubuntu-latest
@@ -141,7 +146,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       CACHE_PREFIX: oxmutate-v1-${{ matrix.shard }}-
     steps:
@@ -155,14 +160,14 @@ jobs:
       # (a cache key is immutable: one that already exists is never overwritten).
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: packages/ui/.oxmutate
+          path: packages/ui/reports/oxmutate-incremental.json
           key: ${{ env.CACHE_PREFIX }}${{ github.run_id }}
           restore-keys: ${{ env.CACHE_PREFIX }}
       - name: Mutate this shard
         working-directory: packages/ui
         run: >
           npx oxmutate run
-          --shard ${{ matrix.shard }}/8
+          --shard ${{ matrix.shard }}/12
           --incremental
           --timeout 25m
           --reporter clear-text,json,sarif,html
@@ -170,7 +175,7 @@ jobs:
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         if: always()
         with:
-          path: packages/ui/.oxmutate
+          path: packages/ui/reports/oxmutate-incremental.json
           key: ${{ env.CACHE_PREFIX }}${{ github.run_id }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -209,7 +214,7 @@ jobs:
         run: |
           set -o pipefail
           reports=$(ls reports/mutation-shard-*/mutation.json | tr '\n' ',')
-          test "$(echo "$reports" | tr ',' '\n' | grep -c .)" -eq 8 || { echo "::error::expected 8 shard reports, got: $reports"; exit 1; }
+          test "$(echo "$reports" | tr ',' '\n' | grep -c .)" -eq 12 || { echo "::error::expected 12 shard reports, got: $reports"; exit 1; }
           node scripts/mutation-ratchet.mjs --check --base origin/main --report "${reports%,}" --summary
 
   # Five hand-written breaks of the room's authority rules. Each must turn the room tests red, so a
