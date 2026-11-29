@@ -82,19 +82,19 @@ type ProseElement = 'article' | 'div' | 'main' | 'section';
  * Descendant cascade. Every selector resolves to a DS token (R19): heading
  * sizes from `--text-h*`, weights from the 400/500/600/700 ladder, spacing
  * from `--spacing-*`, colors from semantic tokens. Headings carry
- * `scroll-margin-top` (xl ≈ 64px) so deep-link anchors clear a sticky
- * header instead of hiding under it. GFM tables read as editorial tables
+ * `scroll-margin-top` (4rem, plus `--reading-offset` when the page's sticky
+ * header sets it) so deep-link anchors clear the header instead of hiding under it. GFM tables read as editorial tables
  * (rules between rows, no cell grid), and on a phone a table whose cells
  * carry `data-label` stacks into one card per row.
  */
 const PROSE_CASCADE = [
   // Headings — type scale + scroll-margin for deep-link anchors.
-  '[&_h1]:font-heading [&_h1]:text-h1 [&_h1]:font-bold [&_h1]:tracking-display [&_h1]:text-balance [&_h1]:scroll-mt-16 [&_h1]:mt-16 [&_h1]:mb-6',
-  '[&_h2]:font-heading [&_h2]:text-h2 [&_h2]:font-bold [&_h2]:tracking-heading [&_h2]:text-balance [&_h2]:scroll-mt-16 [&_h2]:mt-10 [&_h2]:mb-4',
-  '[&_h3]:font-heading [&_h3]:text-h3 [&_h3]:font-semibold [&_h3]:tracking-heading [&_h3]:scroll-mt-16 [&_h3]:mt-10 [&_h3]:mb-4',
-  '[&_h4]:font-heading [&_h4]:text-h4 [&_h4]:font-semibold [&_h4]:scroll-mt-16 [&_h4]:mt-6 [&_h4]:mb-2',
-  '[&_h5]:font-heading [&_h5]:text-h5 [&_h5]:font-semibold [&_h5]:scroll-mt-16 [&_h5]:mt-6 [&_h5]:mb-2',
-  '[&_h6]:font-heading [&_h6]:text-h6 [&_h6]:font-semibold [&_h6]:scroll-mt-16 [&_h6]:mt-6 [&_h6]:mb-2',
+  '[&_h1]:font-heading [&_h1]:text-h1 [&_h1]:font-bold [&_h1]:tracking-display [&_h1]:text-balance [&_h1]:scroll-mt-[calc(var(--reading-offset,0px)+4rem)] [&_h1]:mt-16 [&_h1]:mb-6',
+  '[&_h2]:font-heading [&_h2]:text-h2 [&_h2]:font-bold [&_h2]:tracking-heading [&_h2]:text-balance [&_h2]:scroll-mt-[calc(var(--reading-offset,0px)+4rem)] [&_h2]:mt-10 [&_h2]:mb-4',
+  '[&_h3]:font-heading [&_h3]:text-h3 [&_h3]:font-semibold [&_h3]:tracking-heading [&_h3]:scroll-mt-[calc(var(--reading-offset,0px)+4rem)] [&_h3]:mt-10 [&_h3]:mb-4',
+  '[&_h4]:font-heading [&_h4]:text-h4 [&_h4]:font-semibold [&_h4]:scroll-mt-[calc(var(--reading-offset,0px)+4rem)] [&_h4]:mt-6 [&_h4]:mb-2',
+  '[&_h5]:font-heading [&_h5]:text-h5 [&_h5]:font-semibold [&_h5]:scroll-mt-[calc(var(--reading-offset,0px)+4rem)] [&_h5]:mt-6 [&_h5]:mb-2',
+  '[&_h6]:font-heading [&_h6]:text-h6 [&_h6]:font-semibold [&_h6]:scroll-mt-[calc(var(--reading-offset,0px)+4rem)] [&_h6]:mt-6 [&_h6]:mb-2',
 
   // Paragraph rhythm.
   '[&_p]:my-4',
