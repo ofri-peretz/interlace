@@ -21,11 +21,12 @@
  *
  * ## The bar does not move
  *
- * The root keeps a minimum inline size, `--account-menu-room`, the width of the Sign in button at
- * its default label, and aligns its content to the end. So the neighbour to its left sits in the
- * same place in all three states, and the avatar (narrower) lands where Sign in's right edge was.
- * An app with a longer label sets the property. There is no fade between the states: a control
- * in the first viewport that fades in is a layout and paint cost for nothing.
+ * Every state sits in one grid cell beside an invisible copy of the Sign in button at its own
+ * label, and aligns to the end. So the root is as wide as Sign in in every state, in any font and
+ * any language, the neighbour to its left sits in the same place in all three, and the avatar
+ * (narrower) lands where Sign in's right edge was. `--account-menu-room` is only a floor. There
+ * is no fade between the states: a control in the first viewport that fades in is a layout and
+ * paint cost for nothing.
  *
  * ## Flow
  *
@@ -42,7 +43,8 @@
  *
  * ## Anatomy
  *
- *   AccountMenu                    (div — data-slot="account-menu", data-state, min inline size = --account-menu-room)
+ *   AccountMenu                    (div — data-slot="account-menu", data-state, one grid cell, min inline size = --account-menu-room)
+ *     ├─ span                      (every state: data-slot="account-menu-room", the Sign in label, aria-hidden, inert, invisible)
  *     ├─ span                      (unknown: data-slot="account-menu-placeholder", aria-hidden, inert, invisible)
  *     ├─ a                         (signed-out: data-slot="account-menu-sign-in", buttonVariants outline sm)
  *     └─ DropdownMenu              (signed-in)
@@ -107,8 +109,8 @@ export type { Account, AccountState };
 export const MIN_VIEWPORT = 320 as const;
 
 /**
- * The width of the Sign in button at its default label: its 12px padding twice, its border twice
- * and the word. An app with a longer label sets `--account-menu-room` on the control or above it.
+ * A floor for the root's width, under the invisible Sign in copy that sets it. An app that wants
+ * more room sets `--account-menu-room` on the control or above it.
  */
 const DEFAULT_ROOM = '4.5rem';
 
@@ -215,10 +217,15 @@ function AccountMenu({
       data-state={state.status}
       data-account-id={state.status === 'signed-in' ? state.account.id : undefined}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex min-h-control items-center justify-end', className)}
+      className={cn('grid min-h-control items-center justify-items-end *:[grid-area:1/1]', className)}
       style={{ minInlineSize: `var(--account-menu-room, ${DEFAULT_ROOM})`, ...style }}
       {...props}
     >
+      {/* The room: the Sign in button at its own label, invisible in every state, so the root is
+          as wide as the widest state in any font and any language. */}
+      <span data-slot="account-menu-room" aria-hidden="true" inert className={cn(SIGN_IN_CLASS, 'invisible')}>
+        {labels.signIn}
+      </span>
       {state.status === 'unknown' ? (
         <span
           data-slot="account-menu-placeholder"
