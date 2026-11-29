@@ -6,19 +6,19 @@
       "name": "a11y-starter",
       "version": "5.8.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "accordion",
       "version": "2.3.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "account-menu",
       "version": "1.0.2",
       "since": "2.3.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "agenda",
@@ -66,7 +66,7 @@
       "name": "article-card",
       "version": "3.4.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "article-list-grid",
@@ -117,6 +117,12 @@
       "updated": "2026-08-11"
     },
     {
+      "name": "avatar-upload",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-11-26"
+    },
+    {
       "name": "badge",
       "version": "1.6.0",
       "since": "1.0.0",
@@ -156,25 +162,25 @@
       "name": "breakout-room",
       "version": "1.5.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "button",
       "version": "3.6.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "button-variants",
       "version": "3.5.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "calendar",
       "version": "1.1.2",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "calendar-model",
@@ -192,13 +198,13 @@
       "name": "card",
       "version": "2.4.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "carousel",
       "version": "1.0.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "celebrate",
@@ -210,31 +216,31 @@
       "name": "chart-frame",
       "version": "1.0.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "check-in",
       "version": "1.6.0",
       "since": "2.2.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "name": "checkbox",
       "version": "2.1.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "choice-card",
       "version": "1.0.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "choropleth-map",
       "version": "1.1.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "citation",
@@ -264,13 +270,13 @@
       "name": "code-block",
       "version": "2.0.2",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "code-editor",
       "version": "2.1.2",
       "since": "1.2.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "code-window",
@@ -282,19 +288,19 @@
       "name": "collapsible",
       "version": "2.1.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-23"
     },
     {
       "name": "combobox",
       "version": "3.3.1",
       "since": "1.1.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "command-palette",
       "version": "3.1.1",
       "since": "1.1.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "commitment",
@@ -330,7 +336,7 @@
       "name": "daily-puzzle",
       "version": "1.2.2",
       "since": "2.0.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "name": "dashboard-template",
@@ -360,7 +366,7 @@
       "name": "debate-corners",
       "version": "1.6.0",
       "since": "2.2.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "name": "decode-text",
@@ -384,13 +390,13 @@
       "name": "dialogue",
       "version": "1.4.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "dialogue-stepper",
       "version": "2.1.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "direction",
@@ -414,7 +420,7 @@
       "name": "dot-plot",
       "version": "1.2.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "dot-vote",
@@ -432,7 +438,7 @@
       "name": "drawer",
       "version": "1.2.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "dropdown-menu",
@@ -462,31 +468,31 @@
       "name": "error-fallback",
       "version": "1.0.1",
       "since": "2.3.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "error-report",
       "version": "1.0.1",
       "since": "2.3.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "error-report-core",
       "version": "1.0.0",
       "since": "2.4.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "error-report-log-model",
       "version": "1.0.0",
       "since": "2.4.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "error-report-model",
       "version": "1.0.2",
       "since": "2.3.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "error-template",
@@ -498,7 +504,7 @@
       "name": "exit-ticket",
       "version": "1.6.0",
       "since": "2.2.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "name": "faq",
@@ -525,6 +531,18 @@
       "updated": "2026-11-22"
     },
     {
+      "name": "file-drop",
+      "version": "1.0.2",
+      "since": null,
+      "updated": "2026-11-27"
+    },
+    {
+      "name": "file-model",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-11-26"
+    },
+    {
       "name": "flip-card",
       "version": "1.2.0",
       "since": "2.0.0",
@@ -540,13 +558,13 @@
       "name": "focus-grid",
       "version": "1.3.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "focus-ring",
       "version": "3.0.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-22"
     },
     {
       "name": "footer",
@@ -630,7 +648,7 @@
       "name": "input",
       "version": "2.2.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "install-prompt",
@@ -672,7 +690,7 @@
       "name": "join-code",
       "version": "1.5.0",
       "since": "2.0.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "name": "kbd",
@@ -696,7 +714,7 @@
       "name": "layout-starter",
       "version": "5.8.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "leaderboard",
@@ -732,7 +750,7 @@
       "name": "live-room",
       "version": "1.6.0",
       "since": "2.0.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "name": "marker",
@@ -744,7 +762,7 @@
       "name": "mdx-starter",
       "version": "5.8.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "meter",
@@ -780,7 +798,7 @@
       "name": "multi-step-form",
       "version": "2.1.3",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "network-graph",
@@ -804,7 +822,7 @@
       "name": "number-field",
       "version": "2.2.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "order-game",
@@ -816,7 +834,7 @@
       "name": "otp-field",
       "version": "1.1.2",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "page-header",
@@ -834,19 +852,19 @@
       "name": "pair-talk",
       "version": "1.5.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "photo-upload",
       "version": "1.0.1",
       "since": "2.1.0",
-      "updated": "2026-11-27"
+      "updated": null
     },
     {
       "name": "photo-upload-crop",
       "version": "1.0.1",
       "since": "2.1.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "picture-reveal",
@@ -906,7 +924,7 @@
       "name": "prev-next-post",
       "version": "2.1.3",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "pricing-table",
@@ -924,7 +942,7 @@
       "name": "prose",
       "version": "3.6.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "published-date",
@@ -972,7 +990,7 @@
       "name": "radio-group",
       "version": "1.3.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "ranking",
@@ -1002,7 +1020,7 @@
       "name": "reading-settings",
       "version": "1.0.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-23"
     },
     {
       "name": "reading-strand",
@@ -1080,7 +1098,7 @@
       "name": "round-summary",
       "version": "1.0.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "scorecard-row",
@@ -1098,7 +1116,7 @@
       "name": "scroll-area",
       "version": "1.4.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "scroll-story",
@@ -1122,7 +1140,7 @@
       "name": "seat-chart",
       "version": "1.2.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "section",
@@ -1134,7 +1152,7 @@
       "name": "section-boundary",
       "version": "2.1.0",
       "since": "1.0.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-22"
     },
     {
       "name": "section-header",
@@ -1152,7 +1170,7 @@
       "name": "select",
       "version": "2.4.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "separator",
@@ -1179,6 +1197,12 @@
       "updated": "2026-11-23"
     },
     {
+      "name": "setup-checklist",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-11-26"
+    },
+    {
       "name": "share-buttons",
       "version": "1.1.0",
       "since": "1.0.0",
@@ -1194,7 +1218,7 @@
       "name": "share-chart",
       "version": "1.1.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "share-image",
@@ -1254,7 +1278,7 @@
       "name": "skip-link",
       "version": "2.1.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "sky-backdrop",
@@ -1266,7 +1290,7 @@
       "name": "slider",
       "version": "1.4.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-24"
     },
     {
       "name": "social-sign-in",
@@ -1278,7 +1302,7 @@
       "name": "sound-cue-toggle",
       "version": "1.0.0",
       "since": "2.2.0",
-      "updated": "2026-11-27"
+      "updated": null
     },
     {
       "name": "sparkline",
@@ -1374,7 +1398,7 @@
       "name": "switch",
       "version": "1.3.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "tab-bar",
@@ -1386,13 +1410,13 @@
       "name": "tabs",
       "version": "2.4.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "tag",
       "version": "1.4.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-23"
     },
     {
       "name": "tag-template",
@@ -1410,7 +1434,7 @@
       "name": "team-board",
       "version": "1.5.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "testimonial",
@@ -1428,7 +1452,7 @@
       "name": "textarea",
       "version": "3.1.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "theme",
@@ -1446,7 +1470,7 @@
       "name": "theme-switcher",
       "version": "2.1.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-23"
     },
     {
       "name": "theme-tokens",
@@ -1488,7 +1512,7 @@
       "name": "time-slot-picker",
       "version": "1.2.2",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "timeline",
@@ -1500,7 +1524,7 @@
       "name": "timeline-map",
       "version": "2.1.1",
       "since": "1.2.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "timer-ring",
@@ -1512,25 +1536,25 @@
       "name": "toast",
       "version": "2.2.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     },
     {
       "name": "toc",
       "version": "2.1.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-23"
     },
     {
       "name": "toggle",
       "version": "2.2.1",
       "since": "1.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-23"
     },
     {
       "name": "toolbar",
       "version": "3.6.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-25"
     },
     {
       "name": "tooltip",
@@ -1542,7 +1566,7 @@
       "name": "topbar",
       "version": "2.8.0",
       "since": "1.0.0",
-      "updated": "2026-11-27"
+      "updated": "2026-11-26"
     },
     {
       "name": "topbar-menu",
@@ -1596,7 +1620,7 @@
       "name": "use-recent-errors",
       "version": "1.0.1",
       "since": "2.3.0",
-      "updated": "2026-11-29"
+      "updated": null
     },
     {
       "name": "use-reduced-motion",
@@ -1638,7 +1662,7 @@
       "name": "wordmark",
       "version": "1.3.1",
       "since": "2.0.0",
-      "updated": "2026-11-29"
+      "updated": "2026-11-26"
     }
   ]
 }
