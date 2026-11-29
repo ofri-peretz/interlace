@@ -8743,6 +8743,32 @@
         "inGate": false
       }
     },
+    "error-report-core": {
+      "sourcePath": "packages/ui/src/lib/error-report-core.ts",
+      "keyboard": null,
+      "contrast": [],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "error-report-log-model": {
+      "sourcePath": "packages/ui/src/lib/error-report-log-model.ts",
+      "keyboard": null,
+      "contrast": [],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
     "error-report-model": {
       "sourcePath": "packages/ui/src/lib/error-report-model.ts",
       "keyboard": null,
