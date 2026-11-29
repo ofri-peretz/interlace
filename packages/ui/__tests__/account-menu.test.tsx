@@ -61,7 +61,10 @@ describe('AccountMenu: unknown', () => {
   it('server-renders the placeholder, so there is no signed-out flash', () => {
     const html = renderToStaticMarkup(<AccountMenu {...base} state={unknown} />);
     expect(html).toContain('data-state="unknown"');
-    expect(html).not.toContain('Sign in');
+    expect(html).not.toContain('account-menu-sign-in');
+    // The one "Sign in" is the room: hidden from sight, from assistive tech and from focus.
+    expect(html.match(/Sign in/g)).toHaveLength(1);
+    expect(html).toMatch(/<span data-slot="account-menu-room" aria-hidden="true" inert="" class="[^"]* invisible">Sign in<\/span>/);
   });
 });
 
@@ -315,7 +318,8 @@ describe('AccountMenu: the bar does not move', () => {
   const room = (state: AccountState) => {
     const { unmount } = setup({ state });
     const r = root();
-    const result = { min: r.style.minInlineSize, layout: r.className };
+    const roomSpan = r.querySelector('[data-slot="account-menu-room"]');
+    const result = { min: r.style.minInlineSize, layout: r.className, room: roomSpan?.textContent };
     unmount();
     return result;
   };
@@ -325,7 +329,15 @@ describe('AccountMenu: the bar does not move', () => {
     expect(states[0]!.min).toBe('var(--account-menu-room, 4.5rem)');
     expect(new Set(states.map((s) => s.min)).size).toBe(1);
     expect(new Set(states.map((s) => s.layout)).size).toBe(1);
-    expect(states[0]!.layout).toContain('justify-end');
+    expect(new Set(states.map((s) => s.room)).size).toBe(1);
+    expect(states[0]!.room).toBe('Sign in');
+    expect(states[0]!.layout).toContain('justify-items-end');
+    expect(states[0]!.layout).toContain('*:[grid-area:1/1]');
+  });
+
+  it('sizes the room from the Sign in label an app passes, so a longer word still fits', () => {
+    setup({ state: signedIn(), labels: { signIn: 'Se connecter à votre compte' } });
+    expect(root().querySelector('[data-slot="account-menu-room"]')?.textContent).toBe('Se connecter à votre compte');
   });
 
   it('keeps the room when the state changes in place', () => {
