@@ -1,0 +1,4 @@
+For Turborepo 2.11 (latest): which `turbo run` flag writes structured JSON logs to a file, what path does it write to when no path is given, and what are the three accepted values of `--continue`? Answer in 3 short lines, exact strings only.
+For Vitest 5.1 (latest): which config option sets the maximum number of parallel workers, and what are the default values of `pool`, `testTimeout`, `hookTimeout` and `teardownTimeout`? Answer in 3 short lines, exact values only.
+For Next.js 16 (latest): what is the file name that replaces `middleware.ts`, which next.config option enables Cache Components, and what is the minimum Node.js version? Answer in 3 short lines, exact strings only.
+For ESLint 10 (latest): what is the minimum Node.js version range in its `engines` field, and which named helpers does `eslint/config` export? Answer in 2 short lines, exact strings only.
