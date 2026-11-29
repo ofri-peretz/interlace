@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "2.4.2",
+      "unreleased": false,
+      "entries": [
+        {
+          "summary": "The timeline map's tick and lane labels set their size in rem instead of px, so they grow with the reader's browser text size like the rest of the page. They look the same at the default size. The strand field showcase gets the same fix.",
+          "components": [
+            "timeline-map"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#2.4.2"
+        }
+      ]
+    },
+    {
       "version": "2.4.1",
       "unreleased": false,
       "entries": [
