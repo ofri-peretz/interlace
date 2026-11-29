@@ -80,8 +80,8 @@ blocked grep with a hook to force CodeGraph: 44 calls, $1.78.
 ### typescript-lsp: ✅ adopt
 
 **Why.** Anthropic authors the plugin and its cost docs recommend code-intelligence plugins. It
-costs nothing measurable when it isn't used: L spent $2.31 against A's $2.23, within the
-run-to-run spread, and called `LSP` 0 times. We adopt it for the post-edit diagnostics the docs
+costs nothing measurable when it isn't used: L spent $2.31 against A's $2.23, with n=2 per task
+and no variance estimate, and called `LSP` 0 times. We adopt it for the post-edit diagnostics the docs
 describe. This bench does not show it as a search tool.
 
 **Tier: T1.**
@@ -141,8 +141,10 @@ show.
 ### BASH_MAX_OUTPUT_LENGTH=15000: ✅ on
 
 **Measured** with [tally.mjs](bash-tally/tally.mjs) over 14 days of transcripts: 257,395 Bash
-calls, p99 output 15,090 chars, 2,611 calls over 15K. A 15K cap trims 14.9M chars that would
-otherwise enter context.
+Bash results, p99 15,090 chars, 2,611 over 15K. Transcripts store output after the cap is
+applied, so a p99 just above 15,000 is the cap plus its truncation notice, and how much the cap
+saves is not measurable here: that needs the pre-cap size. The tally does not dedupe by uuid, so
+subagent and resumed transcripts may count a call twice. We keep the setting on the T1 docs alone.
 
 ```bash
 node bash-tally/tally.mjs   # prints p50/p95/p99 and counts over 10K/15K/30K per tool
