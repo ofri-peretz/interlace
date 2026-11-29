@@ -10,7 +10,8 @@ name: ui-nightly
 
 on:
   schedule:
-    - cron: '30 2 * * *'
+    # Off the :00/:30 peaks, when GitHub delays scheduled runs the most.
+    - cron: '23 1 * * *'
   workflow_dispatch:
     inputs:
       update-baselines:
@@ -37,5 +38,7 @@ jobs:
       # Install with the npm pinned in package.json ("packageManager"). The runner's newer default
       # npm rejects our lockfile ("Missing: @emnapi/runtime"); the pinned one, which CI and hooks use, accepts it.
       install-command: npx -y npm@11.6.2 ci --no-audit --no-fund
+      # ~95 capture jobs per full run. At most 3 run at once, so a nightly cannot queue pull request CI.
+      max-parallel: 3
       build-command: npx turbo run build-storybook --filter=@interlace/storybook
       update-baselines: ${{ inputs.update-baselines || false }}
