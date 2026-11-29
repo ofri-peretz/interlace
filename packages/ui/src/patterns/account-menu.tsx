@@ -291,7 +291,7 @@ function SignedIn({
           ref={triggerRef}
           data-slot="account-menu-trigger"
           aria-label={labels.menu(name)}
-          className="relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background after:absolute after:-inset-1 after:rounded-full after:content-['']"
+          className="relative rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background after:absolute after:-inset-1 after:rounded-full after:content-['']"
         >
           <Avatar className="size-control">
             {account.imageUrl ? <AvatarImage src={account.imageUrl} alt="" referrerPolicy="no-referrer" /> : null}
