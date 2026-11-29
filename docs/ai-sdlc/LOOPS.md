@@ -67,6 +67,33 @@ or when everything has shipped, and says which.
 11. **When a result misses the bar, fix the system, not only the instance.** A new check, a
     skill, or a hook, so the next loop cannot repeat it (rule 4, [E-31](EVIDENCE.md#e-31)).
 
+## Loops stay inside the quota
+
+Cost is steps × context size: every step re-sends the whole conversation. A loop multiplies
+both, so a careless one burns a week's quota in a day. Measured 2026-11-29: one 1M-context
+session and its subagents spent ~12 of 20 weekly-quota points, 96% of it re-reading its own
+history. Multi-agent runs use ~15× the tokens of chat ([E-26](EVIDENCE.md#e-26)).
+
+1. **A fresh context per unit of work.** The loop's state lives in files (practice 4), so each
+   intent or task starts in a new session or after `/clear`, never on top of the last one's
+   history.
+2. **Compact at 200K, never later.** `CLAUDE_CODE_AUTO_COMPACT_WINDOW` caps it on every
+   machine. A loop that needs more context hands off through a file instead of raising the cap.
+3. **Pick the model when the session starts, never mid-loop.** The prompt cache is per model:
+   a switch makes the next turn pay full price for the whole context. Choose per job instead:
+   subagents and routines name their own model (practice 7); the main loop keeps one.
+4. **Subagents return a capped summary and stop.** Ask for at most ~500 words and return once
+   answered; only the summary enters the main context ([E-20](EVIDENCE.md#e-20)). A subagent past
+   ~150K context is doing the main loop's job.
+5. **Cap the fan-out.** At most ~10 agents per workflow and 2 local install/test jobs at once,
+   after the pilot (practice 9) shows what one costs.
+6. **Wake on events, not to keep the cache warm.** A cache read costs a tenth of a fresh one
+   ([E-28](EVIDENCE.md#e-28)), but an idle wake-up is still a full step. Heartbeats run 20–30 min
+   apart when an event is the real signal.
+7. **A budget is a check, not a sentence.** Hooks enforce it (`subagent-gateway` warns before
+   the compact threshold; `guard-bash` blocks polling loops), and `npm run ai-sdlc:score`
+   measures context per repo. A budget written only here gets skipped.
+
 ## Hooks and checks never stall a loop
 
 A loop is only as fast as its slowest gate, and a gate that hangs ends the loop knowing
