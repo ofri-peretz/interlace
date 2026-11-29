@@ -1,0 +1,62 @@
+{
+  "A-explore": {
+    "runs": 6,
+    "grep": 30,
+    "read": 14,
+    "codegraph": 0,
+    "lsp": 0,
+    "toolCalls": 50,
+    "costUsd": 1.24,
+    "seconds": 356
+  },
+  "A-lookup": {
+    "runs": 8,
+    "grep": 17,
+    "read": 5,
+    "codegraph": 0,
+    "lsp": 0,
+    "toolCalls": 23,
+    "costUsd": 0.99,
+    "seconds": 179
+  },
+  "B-explore": {
+    "runs": 6,
+    "grep": 8,
+    "read": 3,
+    "codegraph": 11,
+    "lsp": 0,
+    "toolCalls": 22,
+    "costUsd": 1.26,
+    "seconds": 186
+  },
+  "B-lookup": {
+    "runs": 8,
+    "grep": 17,
+    "read": 4,
+    "codegraph": 10,
+    "lsp": 0,
+    "toolCalls": 33,
+    "costUsd": 1.44,
+    "seconds": 252
+  },
+  "L-explore": {
+    "runs": 6,
+    "grep": 40,
+    "read": 12,
+    "codegraph": 0,
+    "lsp": 0,
+    "toolCalls": 60,
+    "costUsd": 1.31,
+    "seconds": 367
+  },
+  "L-lookup": {
+    "runs": 8,
+    "grep": 17,
+    "read": 7,
+    "codegraph": 0,
+    "lsp": 0,
+    "toolCalls": 25,
+    "costUsd": 1,
+    "seconds": 135
+  }
+}
