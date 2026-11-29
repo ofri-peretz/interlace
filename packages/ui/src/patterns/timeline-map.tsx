@@ -777,7 +777,7 @@ function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
                   x={t.x}
                   y={11}
                   textAnchor="middle"
-                  className="fill-current text-[10px]"
+                  className="fill-current text-[0.625rem]"
                 >
                   {t.label}
                 </text>
@@ -789,7 +789,7 @@ function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
           <React.Fragment key={lane.name}>
             <div
               className={cn(
-                'sticky left-0 z-raised flex h-11 items-center justify-between gap-2 border-b border-border/60 bg-card pr-3 text-[11px] font-medium leading-tight text-foreground',
+                'sticky left-0 z-raised flex h-11 items-center justify-between gap-2 border-b border-border/60 bg-card pr-3 text-[0.6875rem] font-medium leading-tight text-foreground',
                 laneIdx % 2 === 1 && 'bg-muted/40',
               )}
             >

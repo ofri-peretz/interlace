@@ -75,7 +75,7 @@ import {
 export const MIN_VIEWPORT = 320 as const;
 
 const SELECT =
-  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-1 text-sm focus-visible:outline-hidden focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /** The minutes the host can choose from; 0 is no timer. */
 const MINUTES = [0, 1, 2, 3, 5, 10] as const;
@@ -300,7 +300,7 @@ PairHost.displayName = 'PairHost';
 // --- PairCard -------------------------------------------------------------------
 
 export interface PairCardLabels {
-  /** Names the card. @default 'Pair talk' */
+  /** Names the card. The host's screen is 'Pair talk', so the two are distinct landmarks when a page shows both. @default 'Your pair' */
   name?: string;
   /** @default (round) => `Round ${round}` */
   round?: (round: number) => string;
@@ -353,7 +353,7 @@ function PairCard({ room, selfId, now = Date.now, labels, className, ...props }:
 
   return (
     <section
-      aria-label={L.name ?? 'Pair talk'}
+      aria-label={L.name ?? 'Your pair'}
       data-slot="pair-card"
       data-state={found && found.partners.length ? 'paired' : 'waiting'}
       data-min-viewport={String(MIN_VIEWPORT)}
