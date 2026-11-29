@@ -1,6 +1,34 @@
 {
   "releases": [
     {
+      "version": "2.4.1",
+      "unreleased": false,
+      "entries": [
+        {
+          "summary": "The small error log is now tested on its own, with and without a listener, so a change to how it tells listeners is caught.",
+          "components": [
+            "error-report-log-model"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#2.4.1"
+        },
+        {
+          "summary": "DataTable's sort, page and selection rules are now held at 100 percent test coverage, and a new check keeps every `*-model.ts` file in that coverage list. A blank value that comes first in the rows has its own test. No behaviour change.",
+          "components": [
+            "data-table"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#2.4.1"
+        }
+      ]
+    },
+    {
       "version": "2.4.0",
       "unreleased": false,
       "entries": [
