@@ -1,6 +1,6 @@
 {
   "name": "@interlace/e2e",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Page checks for an app built on Interlace: every page, in every reading condition, in a real browser.",
   "keywords": [
