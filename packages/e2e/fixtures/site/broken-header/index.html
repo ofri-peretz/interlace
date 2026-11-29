@@ -23,7 +23,8 @@
 <main id="main" class="main">
 <h1>Fixture page</h1>
 <p id="lead">This is the largest paragraph of the fixture page.</p>
-<div aria-hidden="true" style="position:fixed;top:0;right:0;width:50%;height:56px;z-index:50;background:#333"></div>
+<div id="late" aria-hidden="true" style="display:none;position:fixed;top:0;right:0;width:50%;height:56px;z-index:50;background:#333"></div>
+<script>addEventListener("scroll", () => { document.getElementById("late").style.display = scrollY > 300 ? "block" : "none"; });</script>
 <p class="filler">Filler paragraph 1, so the page is taller than the window and can scroll.</p>
 <p class="filler">Filler paragraph 2, so the page is taller than the window and can scroll.</p>
 <p class="filler">Filler paragraph 3, so the page is taller than the window and can scroll.</p>

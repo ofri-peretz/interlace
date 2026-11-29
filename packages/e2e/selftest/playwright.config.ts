@@ -8,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: '.',
-  testMatch: ['direct.spec.ts', 'ratchet.spec.ts'],
+  testMatch: ['direct.spec.ts', 'ratchet.spec.ts', 'scrollbar.spec.ts'],
   outputDir: './.results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
