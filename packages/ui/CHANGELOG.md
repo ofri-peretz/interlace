@@ -1,5 +1,13 @@
 # @interlace/ui
 
+## 2.4.2
+
+### Patch Changes
+
+- e4cca6b: The timeline map's tick and lane labels set their size in rem instead of px, so they grow with the reader's browser text size like the rest of the page. They look the same at the default size. The strand field showcase gets the same fix.
+
+  Components: timeline-map
+
 ## 2.4.1
 
 ### Patch Changes
