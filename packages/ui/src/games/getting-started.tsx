@@ -419,7 +419,7 @@ function GettingStarted({
       const { def: d, labels: l, timeZone: tz } = latest.current;
       const prev = snapRef.current;
       const t = clock.current();
-      let next = prev;
+      let next: typeof prev;
       if (change.type === 'complete') next = complete(d, prev, change.stepId, t, tz);
       else if (change.type === 'uncomplete') next = uncomplete(d, prev, change.stepId, t);
       else if (change.type === 'skip') next = skip(d, prev, change.stepId, t);

@@ -419,7 +419,10 @@ describe('persistence', () => {
   });
 
   it('uses the default when nothing is saved yet, and does not trust what it loads', async () => {
-    const hostile = { v: 1, done: { __proto__: 1, date: 5, ghost: 9 }, celebrated: ['step:ghost'], at: -1 } as unknown as ChecklistSnapshot;
+    // JSON.parse makes `__proto__` an own key, as a stored value can; an object literal would treat it as the prototype.
+    const hostile = JSON.parse(
+      '{"v":1,"done":{"__proto__":1,"date":5,"ghost":9},"celebrated":["step:ghost"],"at":-1}',
+    ) as ChecklistSnapshot;
     view({ store: memoryStore(hostile) });
     await flush(10);
     expect(row('date').getAttribute('data-state')).toBe('done');
