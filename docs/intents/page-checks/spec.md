@@ -258,7 +258,7 @@ own config.
 | `header-on-top` returns on the first frame without scrolling | selftest: the covered-header fixture passes |
 | `reflow` compares against `innerWidth` instead of `clientWidth` | selftest: a page with a vertical scrollbar flags falsely |
 | `axe` drops `wcag22aa` | a fixture with a 20 px target (2.5.8) |
-| `first-paint-solid` reads opacity before the first frame | the faded-paragraph fixture passes |
+| `first-paint-solid` reads opacity after the fade, not on the first frame | the faded-paragraph fixture passes |
 | `ratchetVerdict` treats a listed pass as ok | the stale-known case |
 | Guards skip a test whose status is not expected, but also skip a passing one | the stray-request case |
 | `stampProblem` ignores extra keys in the expected set | the one-wrong-key case |
@@ -328,9 +328,49 @@ Differences from the draft, each with its reason:
 - **Selftest image:** the pinned image is the one matching the installed `@playwright/test` (1.60.0), chosen by
   `scripts/selftest-docker.sh` as `scripts/visual-docker.sh` does.
 
-Proofs (2026-11-29): `npm run selftest` runs 209 tests in Docker: each of the nine browser checks is red on its
+Proofs (2026-11-29): `npm run selftest` ran 209 tests in Docker: each of the nine browser checks is red on its
 broken fixture (`fixtures/site/broken-*`, in the conditions where it should be) and green on `clean`; the nine
 inner-run scenarios cover the clean run, a missing route, a known failure, an unlisted one, a stale one, a typo'd
 one, a stray request and a console error, a misconfigured table, and `retries: 0`. Break proof by hand: with
 `header-on-top` scrolling disabled, both header tests went red ("must be red on broken-header"); reverted.
-Not done by hand: the other seven rows of §6.3.
+
+Break proofs (2026-11-29, redone properly). Each row: the smallest break, the selftest grep (its `--list` count,
+checked to be above zero before the run), red with the break, green once reverted. Run with
+`npm run selftest -- --grep "<grep>"`; the stamp row is `npx vitest run __tests__/model.test.ts -t stampProblem`.
+
+| Check or function | Break | Grep | Selected | With the break | Reverted |
+| --- | --- | --- | --- | --- | --- |
+| `header-on-top` | stop scrolling after the first position (`y += 1e9`) | `header` | 44 | 2 red | green |
+| `reflow` | measure against `innerWidth` | `scrollbar` | 2 | 1 red | green |
+| `axe` | drop `wcag22aa` | `target-size\|broken-axe` | 40 | 6 red | green |
+| `first-paint-solid` | read the opacity after the 600 ms fade, not on the first frame | `first-paint` | 30 | 1 red | green |
+| `ratchetVerdict` | a listed pass is `ok` | `listed failure that now passes` | 1 | 1 red | green |
+| guards (`test.ts`) | also skip a test that passed | `stray request` | 1 | 1 red | green |
+| guards, stray list | do not record the request | `stray request` | 1 | 1 red | green |
+| guards, console list | listen for no console type | `stray request` | 1 | 1 red | green |
+| `stampProblem` | ignore the last expected key | vitest `stampProblem` | 5 | 3 red | green |
+| `appRoutes` | skip the not-found file | `route that no page opens\|not-found file` | 2 | 1 red | green |
+| `structure` | drop the h1 count | `broken-structure` | 60 | 1 red | green |
+| `structure` | drop the skip-link test | `broken-structure` | 60 | 1 red | green |
+| `structure` | drop the main landmark count | `broken-structure` | 60 | 1 red | green |
+| `script-direction` | read every direction as `rtl` | `broken-script-direction` | 20 | 1 red | green |
+| `reveals-arrived` | treat any opacity as arrived | `broken-reveals` | 20 | 1 red | green |
+| `settles` | never report a differing frame | `broken-settles` | 20 | 1 red | green |
+| `cls` | raise the limit to 1e9 | `broken-cls` | 20 | 1 red | green |
+
+Four proofs stayed green at first, so the tests were too weak, not the checks. What was added:
+
+- **`reflow`.** The first break (83 tests selected) stayed green: Playwright hides scrollbars, so `clientWidth` equals
+  `innerWidth` on every page. `selftest/scrollbar.spec.ts` runs with `--hide-scrollbars` off, on `clean-scrollbar`
+  (green) and `broken-reflow-scrollbar` (an overflow narrower than the 15 px scrollbar: red).
+- **`axe`.** No fixture touched WCAG 2.2: `broken-target-size` has two adjacent 20 px targets (2.5.8).
+- **`header-on-top`.** The overlay in `broken-header` covered the header at scroll 0, so scrolling was never needed;
+  it now appears only after scrolling 300 px.
+- **`structure`.** One fixture had three defects and the expected message matched any of them, so removing one test
+  stayed green. Each defect has its own fixture and message (`broken-structure`, `-skip`, `-main`).
+- **`appRoutes`.** The gap scenario listed `/_not-found`, so skipping that file changed nothing. The
+  `routes-gap-not-found` scenario omits it.
+
+The `first-paint-solid` row of §6.3 said "reads opacity before the first frame". That break stays red on the faded
+fixture (opacity is 0 early); the break that matters is reading *late*, after the fade, as in the table. The full
+selftest is 272 tests, green.

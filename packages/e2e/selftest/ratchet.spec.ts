@@ -78,6 +78,12 @@ test('a route that no page opens is red, and names the route', () => {
   expect(s.red[0]?.messages).toContain('fix: add the route to the page list');
 });
 
+test('a not-found file that no page opens is red, and names /_not-found', () => {
+  const s = runScenario('routes-gap-not-found');
+  expect(s.red.map((r) => r.title)).toEqual(['page list > every route is in the page list']);
+  expect(s.red[0]?.messages).toContain('not in the page list: /_not-found');
+});
+
 test('a known failure is expected: the suite is green and the result says known', () => {
   const s = runScenario('known-failing');
   expect(s.red).toEqual([]);

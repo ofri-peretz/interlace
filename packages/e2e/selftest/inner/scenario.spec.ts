@@ -39,6 +39,18 @@ const SCENARIOS: Record<string, PageChecksConfig> = {
     routes,
     known: here('none.json'),
   },
+  // Only the not-found page is missing from the list: its file must count as a route.
+  'routes-gap-not-found': {
+    pages: [
+      page('home', { path: '/clean/', route: '/' }),
+      page('about', { path: '/clean/', route: '/about' }),
+      page('daily', { path: '/clean/', route: '/daily' }),
+      page('answers', { path: '/clean/', route: '/answers/[id]' }),
+    ],
+    conditions: light,
+    routes,
+    known: here('none.json'),
+  },
   // A failure the team knows about: listed, so the suite is green and the result says "known".
   'known-failing': {
     pages: [page('broken-reflow')],

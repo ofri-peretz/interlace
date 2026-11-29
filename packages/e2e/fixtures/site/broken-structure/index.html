@@ -18,11 +18,18 @@
 
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header data-slot="topbar"><a href="/clean/">Fixture</a></header>
-<div role="main" id="main" class="main">
+<main id="main" class="main">
 <h1>First heading</h1><h1>Second heading</h1>
 <p id="lead">This is the largest paragraph of the fixture page.</p>
-<p><a href="/clean/">Home</a></p>
+<p lang="he" dir="rtl">שלום עולם</p><div data-slot="reveal" style="opacity:0;transition:opacity 150ms">Arrives when seen.</div>
+<script>
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.dataset.revealed = 'true'; e.target.style.opacity = '1'; }
+  });
+  document.querySelectorAll('[data-slot="reveal"]').forEach((el) => seen.observe(el));
+</script>
 <p class="filler">Filler paragraph 1, so the page is taller than the window and can scroll.</p>
 <p class="filler">Filler paragraph 2, so the page is taller than the window and can scroll.</p>
 <p class="filler">Filler paragraph 3, so the page is taller than the window and can scroll.</p>
@@ -44,6 +51,6 @@
 <p class="filler">Filler paragraph 19, so the page is taller than the window and can scroll.</p>
 <p class="filler">Filler paragraph 20, so the page is taller than the window and can scroll.</p>
 
-</div>
+</main>
 </body>
 </html>

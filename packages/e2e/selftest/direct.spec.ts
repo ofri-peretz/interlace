@@ -35,8 +35,11 @@ const NARROW = ['dark-390', 'reflow-320', 'text-150-390', 'contrast-more-390'];
 
 /** The page each broken fixture is for, the check it must turn red, and where it must (default: everywhere). */
 const BROKEN: Record<string, { check: CheckId; where?: string[]; says: RegExp }> = {
-  'broken-structure': { check: 'structure', says: /2 h1 elements, want 1[\s\S]*0 elements match main#main|first Tab stop is <a>/ },
+  'broken-structure': { check: 'structure', says: /2 h1 elements, want 1/ },
+  'broken-structure-skip': { check: 'structure', says: /first Tab stop is <a> with href \/clean\/, want a link to #main/ },
+  'broken-structure-main': { check: 'structure', says: /0 elements match main#main, want 1/ },
   'broken-axe': { check: 'axe', says: /image-alt/ },
+  'broken-target-size': { check: 'axe', says: /target-size/ },
   'broken-reflow': { check: 'reflow', where: NARROW, says: /scrolls sideways by \d+px/ },
   'broken-script-direction': { check: 'script-direction', says: /lang=none dir=ltr|lang=he dir=ltr/ },
   'broken-header': { check: 'header-on-top', says: /painted over the header/ },
