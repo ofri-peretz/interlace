@@ -22,6 +22,7 @@
       "src/charts/**/*.{ts,tsx}",
       " pure cores: day keys, puzzle order, streak arithmetic.\n        ",
       ",\n        ",
+      ",\n        // DataTable: sort order, blanks last, page window, selection.\n        ",
       ",\n        // Photo upload: what a file is, what it says about its owner, the plan, the reducer.\n        ",
       ",\n        // The account control: names and initials, the return-path check, the reducer, the hook, the menu.\n        ",
       ",\n        ",
