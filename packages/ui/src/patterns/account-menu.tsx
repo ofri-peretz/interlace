@@ -107,8 +107,10 @@ export type { Account, AccountState };
 export const MIN_VIEWPORT = 320 as const;
 
 /**
- * The width of the Sign in button at its default label: its 12px padding twice, its border twice
- * and the word. An app with a longer label sets `--account-menu-room` on the control or above it.
+ * The least room the control keeps: about the Sign in button at its default label in a common UI
+ * font. The control also holds a hidden copy of the Sign in button in every state, so the room
+ * grows to that button in whatever typeface and label the app uses, and the bar never moves.
+ * `--account-menu-room` on the control or above it raises the minimum.
  */
 const DEFAULT_ROOM = '4.5rem';
 
@@ -215,10 +217,17 @@ function AccountMenu({
       data-state={state.status}
       data-account-id={state.status === 'signed-in' ? state.account.id : undefined}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex min-h-control items-center justify-end', className)}
+      className={cn(
+        'grid min-h-control items-center justify-end justify-items-end *:col-start-1 *:row-start-1',
+        className,
+      )}
       style={{ minInlineSize: `var(--account-menu-room, ${DEFAULT_ROOM})`, ...style }}
       {...props}
     >
+      {/* The room: as wide as the Sign in button in this typeface, in every state. */}
+      <span data-slot="account-menu-room" aria-hidden="true" inert className={cn(SIGN_IN_CLASS, 'invisible')}>
+        {labels.signIn}
+      </span>
       {state.status === 'unknown' ? (
         <span
           data-slot="account-menu-placeholder"

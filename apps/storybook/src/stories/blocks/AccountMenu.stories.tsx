@@ -297,9 +297,6 @@ export const InTopbar: Story = {
   render: () => <InTopbarFlow />,
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
-    // Measure in the final typeface: a web font that lands between two steps moves the bar on its
-    // own, and the check would blame AccountMenu for it.
-    await document.fonts.ready;
     const lefts: number[] = [];
     const widths: number[] = [];
     for (const key of ['unknown', 'signed-out', 'signed-in'] as const) {

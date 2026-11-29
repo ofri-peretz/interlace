@@ -61,7 +61,12 @@ describe('AccountMenu: unknown', () => {
   it('server-renders the placeholder, so there is no signed-out flash', () => {
     const html = renderToStaticMarkup(<AccountMenu {...base} state={unknown} />);
     expect(html).toContain('data-state="unknown"');
-    expect(html).not.toContain('Sign in');
+    expect(html).not.toContain('<a');
+    // The only copy of the label is the room sizer: hidden, inert and out of the tree.
+    const sizer = /<span data-slot="account-menu-room" aria-hidden="true" inert="" class="([^"]*)">Sign in<\/span>/;
+    expect(html).toMatch(sizer);
+    expect(html.match(sizer)![1]).toContain('invisible');
+    expect(html.replace(sizer, '')).not.toContain('Sign in');
   });
 });
 
@@ -328,7 +333,20 @@ describe('AccountMenu: the bar does not move', () => {
     expect(states[0]!.layout).toContain('justify-end');
   });
 
-  it('keeps the room when the state changes in place', () => {
+  it('holds a hidden, inert copy of the Sign in button in every state, so the room fits any font', () => {
+    for (const state of [unknown, signedOut, signedIn()]) {
+      const { unmount } = setup({ state, labels: { signIn: 'Se connecter' } });
+      const sizer = root().querySelector<HTMLElement>('[data-slot="account-menu-room"]')!;
+      expect(sizer.textContent).toBe('Se connecter');
+      expect(sizer.getAttribute('aria-hidden')).toBe('true');
+      expect(sizer.hasAttribute('inert')).toBe(true);
+      expect(sizer.className).toContain('invisible');
+      expect(root().className).toContain('*:col-start-1');
+      unmount();
+    }
+  });
+
+    it('keeps the room when the state changes in place', () => {
     const { rerender } = setup({ state: unknown });
     const element = root();
     const before = element.style.minInlineSize;
