@@ -455,6 +455,14 @@
       "survived": 19,
       "timeouts": 0,
       "ignored": 0
+    },
+    "src/primitives/file-model.ts": {
+      "floor": null,
+      "mutants": null,
+      "killed": null,
+      "survived": null,
+      "timeouts": null,
+      "ignored": null
     }
   }
 }

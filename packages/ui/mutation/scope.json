@@ -4,7 +4,8 @@
     "src/games/*-model.ts",
     "src/games/daily.ts",
     "src/patterns/*-model.ts",
-    "src/lib/*-model.ts"
+    "src/lib/*-model.ts",
+    "src/primitives/file-model.ts"
   ],
   "exclude": [
     {
