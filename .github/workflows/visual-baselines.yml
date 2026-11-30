@@ -54,6 +54,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx turbo run build-storybook --filter=@interlace/storybook
       - name: Render the missing baselines in the pinned Playwright image
+        # Playwright writes a missing snapshot and still fails that test ("writing actual"),
+        # so this step exits 1 exactly when it did its job. The commit step stages only PNGs,
+        # and the PR's own `storybook (visual)` checks judge them.
+        continue-on-error: true
         working-directory: apps/storybook
         # CI is cleared: matrix.spec.ts throws on a missing baseline when CI is set, and
         # this step exists to write the missing ones.
