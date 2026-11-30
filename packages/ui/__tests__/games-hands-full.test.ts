@@ -12,11 +12,12 @@ import { MAX_SHARED_SIZE, applyRoomEvent, createRoom, rejectRoomEvent, type Room
 const settings = { activities: { [HANDS_KEY]: handsActivity } };
 const gone = (i: number) => `${String(i).padStart(4, '0')}-${'g'.repeat(59)}`;
 
-const roomWith = (departed: number, fill = true): RoomState => {
+const roomWith = (departed: number, fill = true, speaking: { by: string; name: string; at: number } | null = null): RoomState => {
   let r = createRoom({ code: 'K7Q4MZ', hostId: 'host' });
   r = applyRoomEvent(r, { type: 'join', playerId: 'ann', name: 'Ann' }, 'ann', settings);
+  r = applyRoomEvent(r, { type: 'join', playerId: 'bob', name: 'Bob' }, 'bob', settings);
   const hands = Array.from({ length: departed }, (_, i) => ({ by: gone(i), name: 'Gone', at: 1 }));
-  const slice = { hands, speaking: null };
+  const slice = { hands, speaking };
   // Short-id hands top it up to the limit, so ann's own hand is what tips it over.
   for (let i = 0; fill && JSON.stringify(slice).length < MAX_SHARED_SIZE - 36; i++) hands.push({ by: `s${i}`, name: 'G', at: 1 });
   return { ...r, shared: { [HANDS_KEY]: slice } };
@@ -38,5 +39,12 @@ describe('raised hands at the room size limit', () => {
   it('keeps every hand when the room has space', () => {
     const after = applyRoomEvent(roomWith(10, false), raise, 'ann', settings);
     expect((after.shared as Record<string, { hands: unknown[] }>)[HANDS_KEY]!.hands).toHaveLength(11);
+  });
+
+  it('keeps the speaker who is still in the room and drops one who left', () => {
+    const here = applyRoomEvent(roomWith(300, true, { by: 'bob', name: 'Bob', at: 2 }), raise, 'ann', settings);
+    expect(readHands(here)?.speaking?.by).toBe('bob');
+    const left = applyRoomEvent(roomWith(300, true, { by: gone(999), name: 'Gone', at: 2 }), raise, 'ann', settings);
+    expect((left.shared as Record<string, { speaking: unknown }>)[HANDS_KEY]!.speaking).toBeNull();
   });
 });
