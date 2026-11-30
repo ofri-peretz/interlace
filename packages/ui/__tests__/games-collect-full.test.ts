@@ -71,4 +71,32 @@ describe('collected answers at the room size limit', () => {
     const after = applyRoomEvent(roomWith(RATING_KEY, { min: 1, max: 5 }, 3, 10, null), send(RATING_KEY, 4), 'ann', settings);
     expect(ids(after, RATING_KEY)).toHaveLength(11);
   });
+  describe('the host\'s own moves', () => {
+    const host = (key: string, action: object) => ({ type: 'submit', playerId: 'host', id: 'h1', key, action, at: 6000 }) as never;
+
+    it('closes a room that sits exactly at the limit, letting go of departed answers', () => {
+      const r = roomWith(RATING_KEY, { min: 1, max: 5 }, 3, 600);
+      expect(size(r, RATING_KEY)).toBe(MAX_SHARED_SIZE);
+      const action = host(RATING_KEY, { type: 'open', on: false });
+      expect(rejectRoomEvent(r, action, 'host', settings)).toBeNull();
+      const after = applyRoomEvent(r, action, 'host', settings);
+      expect(readRating(after)?.open).toBe(false);
+      expect(size(after, RATING_KEY)).toBeLessThanOrEqual(MAX_SHARED_SIZE);
+    });
+
+    it('reveals the outcome of a full prediction', () => {
+      const r = roomWith(PREDICTION_KEY, { options: ['a', 'bbbbbbbb'] }, 'a', 600);
+      const action = host(PREDICTION_KEY, { type: 'reveal', value: 'bbbbbbbb' });
+      expect(rejectRoomEvent(r, action, 'host', settings)).toBeNull();
+      const after = applyRoomEvent(r, action, 'host', settings);
+      expect(readPrediction(after)?.revealed).toBe('bbbbbbbb');
+    });
+
+    it('keeps every answer when the host\'s move still fits', () => {
+      const r = roomWith(RATING_KEY, { min: 1, max: 5 }, 3, 10, MAX_SHARED_SIZE - 1);
+      const after = applyRoomEvent(r, host(RATING_KEY, { type: 'open', on: false }), 'host', settings);
+      expect(size(after, RATING_KEY)).toBe(MAX_SHARED_SIZE);
+      expect(ids(after, RATING_KEY)).toEqual(ids(r, RATING_KEY));
+    });
+  });
 });
