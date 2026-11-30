@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Topbar } from "@interlace/ui/patterns/topbar";
 import { Button } from "@interlace/ui/button";
+import { AccountMenu } from "@interlace/ui/patterns/account-menu";
+import { Wordmark, WordmarkLine } from "@interlace/ui/patterns/wordmark";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { withRtl } from "@/decorators";
 
@@ -410,4 +412,48 @@ export const HideOnScroll: Story = {
   args: { ...ClearUntilScroll.args, hideOnScroll: true },
   decorators: [withPage],
   play: undefined,
+};
+
+/**
+ * The bar a phone gets from most apps: the mark, one action, the account control and the Menu
+ * button. They share the mark's row from 320px up (`visual/topbar-row.spec.ts` measures it at 320
+ * and 375px), every target 44px or taller, and the mark keeps its full name.
+ */
+const phoneBar = (state: "signed-out" | "signed-in") => ({
+  logo: (
+    <Wordmark href="/" size="responsive" hint=", home">
+      <WordmarkLine>Interlace</WordmarkLine>
+    </Wordmark>
+  ),
+  links: sampleLinks,
+  actions: (
+    <>
+      <Button variant="ghost" size="sm">
+        Listen
+      </Button>
+      <AccountMenu
+        signInHref="/sign-in"
+        here="/"
+        onSignOut={() => {}}
+        state={
+          state === "signed-in"
+            ? {
+                status: "signed-in",
+                account: { id: "a1", firstName: "Dana", lastName: "Levi", email: "dana@example.com" },
+              }
+            : { status: "signed-out" }
+        }
+      />
+    </>
+  ),
+});
+
+export const PhoneRowSignedOut: Story = {
+  args: phoneBar("signed-out"),
+  parameters: { viewport: { defaultViewport: "mobile1" } },
+};
+
+export const PhoneRowSignedIn: Story = {
+  args: phoneBar("signed-in"),
+  parameters: { viewport: { defaultViewport: "mobile1" } },
 };

@@ -93,6 +93,18 @@ describe('Prediction', () => {
     expect(container.querySelector('[data-slot="prediction-spread"]')).toBeNull();
   });
 
+  it('sends a call once when the viewer taps lock again before the room echoes it back', () => {
+    const onLock = vi.fn();
+    // Controlled: the value stays null until the server confirms, as on a slow connection.
+    render(<Prediction question="Who wins?" options={OPTIONS} value={null} onLock={onLock} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Team B' }));
+    const lock = screen.getByRole('button', { name: 'Lock it in' });
+    fireEvent.click(lock);
+    fireEvent.click(lock);
+    expect(onLock).toHaveBeenCalledTimes(1);
+    expect(onLock).toHaveBeenCalledWith('b');
+  });
+
   it('presses the chosen option when motion is allowed, and not when reduced', () => {
     const animate = vi.fn();
     (HTMLElement.prototype as { animate?: unknown }).animate = animate;
