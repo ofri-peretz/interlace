@@ -144,7 +144,7 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
   }
   const state = decodeCorners(slice);
   if (action.type === 'pick') {
-    if (ctx.host || !readablePlayer(ctx.playerId) || !isStr(action.corner, 24)) return { refuse: 'bad-action' };
+    if (ctx.host || !readablePlayer(ctx.playerId)) return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.corners.some((c) => c.id === action.corner)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
