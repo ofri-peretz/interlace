@@ -303,6 +303,10 @@ describe('raised hands', () => {
     const s = run(handsActivity, withHands(), { type: 'call' }, HOST);
     expect(run(handsActivity, s, { type: 'raise' }, 'ann')).toBe('refuse:wrong-phase');
     expect(readHands(room({ hands: s }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy']);
+    // Only a raise is refused: lowering a hand the speaker no longer has changes nothing, and they keep the word.
+    const lowered = run(handsActivity, s, { type: 'lower' }, 'ann');
+    expect(typeof lowered).not.toBe('string');
+    expect(readHands(room({ hands: lowered }))?.speaking?.by).toBe('ann');
     const done = run(handsActivity, s, { type: 'done' }, HOST);
     expect(readHands(room({ hands: run(handsActivity, done, { type: 'raise' }, 'ann') }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy', 'ann']);
   });
