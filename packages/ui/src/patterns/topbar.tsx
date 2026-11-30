@@ -250,9 +250,9 @@ const CASCADE_ITEM =
 
 /** Each breakpoint spelled out, so Tailwind sees every class it needs. */
 const COLLAPSE = {
-  md: { row: "md:flex", actions: "md:ms-0 md:gap-4", small: "md:hidden" },
-  lg: { row: "lg:flex", actions: "lg:ms-0 lg:gap-4", small: "lg:hidden" },
-  xl: { row: "xl:flex", actions: "xl:ms-0 xl:gap-4", small: "xl:hidden" },
+  md: { logo: "md:flex-none md:basis-auto", row: "md:flex", actions: "md:ms-0 md:gap-4", small: "md:hidden" },
+  lg: { logo: "lg:flex-none lg:basis-auto", row: "lg:flex", actions: "lg:ms-0 lg:gap-4", small: "lg:hidden" },
+  xl: { logo: "xl:flex-none xl:basis-auto", row: "xl:flex", actions: "xl:ms-0 xl:gap-4", small: "xl:hidden" },
 } as const;
 
 /**
@@ -489,11 +489,21 @@ function Topbar({
           // Gutters are Container's (px-4 xs:px-6 lg:px-8), so the logo lines up with the page
           // below it. A flat px-6 sat 8px in from the content on a phone, and the extra
           // width pushed a logo plus two actions onto a second row at 390px.
-          "mx-auto flex min-h-14 flex-nowrap items-center justify-between gap-x-2 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 sm:flex-wrap lg:px-8",
+          "mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 lg:px-8",
           CONTAINER_CLASSES[containerSize],
         )}
       >
-        <div className="flex min-w-0 items-center gap-4">{logo}</div>
+        {/* Below the collapse width the mark takes the room the actions leave (a zero basis), so the
+            row breaks only when the actions and a 3.5rem mark do not fit: a phone bar stays on one row
+            from 320px, and 150% text, where 3.5rem is wider, wraps rather than overlap (WCAG 1.4.10). */}
+        <div
+          className={cn(
+            "flex min-w-14 flex-1 basis-0 items-center gap-4",
+            at.logo,
+          )}
+        >
+          {logo}
+        </div>
         {hasLinks ? (
           <div className={cn("hidden items-center", at.row)}>
             <TopbarNav
@@ -505,7 +515,7 @@ function Topbar({
         {actions || (hasLinks && mobileNav === "menu") ? (
           <div
             className={cn(
-              "ms-auto flex min-w-0 flex-nowrap items-center justify-end gap-1 xs:gap-2",
+              "ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1 xs:gap-2",
               at.actions,
             )}
           >
