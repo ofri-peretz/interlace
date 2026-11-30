@@ -21,7 +21,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:6007',
     // The determinism contract: reduce completes every draw instantly.
-    reducedMotion: 'reduce',
+    // A context option: directly under `use` Playwright ignores it silently.
+    contextOptions: { reducedMotion: 'reduce' },
     // Canvas is Desktop Chrome's 1280×720 @1x (the project spread below
     // supplies it — a top-level viewport here would be dead config, as
     // project-level `use` wins). Baselines are cut at that size.
@@ -51,7 +52,7 @@ export default defineConfig({
       // Axe, reflow and visible focus across the same matrix. No baselines:
       // results are judged against visual/a11y-known.json.
       name: 'a11y',
-      testMatch: ['a11y-matrix.spec.ts', 'stage.spec.ts'],
+      testMatch: ['a11y-matrix.spec.ts', 'stage.spec.ts', 'reduced-motion.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],

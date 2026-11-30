@@ -29,14 +29,18 @@ const meta: Meta<typeof StaggerList> = {
       'Say what is still contested.',
     ].map((text) => <span key={text}>{text}</span>),
   },
-  // Every item arrives, once, and ends fully visible. Waiting for the arrival
-  // also means the accessibility scan reads the list as people will, not a
-  // frame from the middle of a fade.
+  // Every item ends fully visible. With motion, each arrives once (and we wait
+  // for it, so the accessibility scan reads the list as people will, not a
+  // frame from the middle of a fade). Under reduced motion there is no reveal:
+  // the items are simply there, and none is ever marked revealed.
   play: async ({ canvasElement }) => {
     const items = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot="stagger-list-item"]')];
     await expect(items.length).toBeGreaterThan(0);
-    await waitFor(() => expect(items.every((item) => item.dataset.revealed === 'true')).toBe(true));
-    await Promise.all(items.flatMap((item) => item.getAnimations()).map((a) => a.finished));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      await waitFor(() => expect(items.every((item) => item.dataset.revealed === 'true')).toBe(true));
+      await Promise.all(items.flatMap((item) => item.getAnimations()).map((a) => a.finished));
+    }
     for (const item of items) await expect(getComputedStyle(item).opacity).toBe('1');
   },
 };
