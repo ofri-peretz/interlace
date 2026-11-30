@@ -61,7 +61,9 @@ describe('word cloud', () => {
 
   it('stops growing at the room limit', () => {
     const lots = { ...start(), maxWords: 10, entries: Array.from({ length: MAX_WORDS_IN_ROOM }, (_, i) => ({ by: `q${i}`, text: `w${i}` })) };
-    expect(run(lots, { type: 'word', text: 'Sea' })).toEqual({ refuse: 'full' });
+    // Everyone in the cloud is still in the room: nothing to let go of, so it is full.
+    const crowd = lots.entries.map((e) => ({ id: e.by, name: e.by, connected: true }));
+    expect(act(lots, { type: 'word', text: 'Sea' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] })).toEqual({ refuse: 'full' });
   });
 
   it('reads the room as untrusted, and drops words of people who left', () => {
