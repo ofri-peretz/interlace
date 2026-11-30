@@ -212,7 +212,8 @@ describe('raised hands: the moves and the reading, exactly', () => {
   it('calls or dismisses a person whose id is exactly 64 characters', () => {
     const id = long(64);
     const slice = { hands: [{ by: id, name: 'N', at: 1 }], speaking: null };
-    expect((as(hands, slice, { type: 'call', by: id }, 'host') as { slice: any }).slice.speaking.by).toBe(id);
+    const here = { ...ctx('host', 1000, true), players: [...players, { id, name: 'N', connected: true }] };
+    expect((hands(slice, { type: 'call', by: id }, here as ActivityContext) as { slice: any }).slice.speaking.by).toBe(id);
     expect((as(hands, slice, { type: 'dismiss', by: id }, 'host') as { slice: any }).slice.hands).toEqual([]);
   });
 
