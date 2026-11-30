@@ -318,3 +318,22 @@ describe('the room\'s submit: ids, sizes and what a restored room keeps', () => 
     expect(restore([])!.ann).toEqual([]);
   });
 });
+
+describe('spectrum: a player whose id is __proto__', () => {
+  const spec = spectrumActivity();
+  const odd = (id: string) => ({ id, name: id, connected: true });
+  const together = [...players, odd('__proto__')];
+  const start = (spec(null, { type: 'start' }, { playerId: 'host', host: true, at: 1, players: together }) as { slice: unknown }).slice;
+  const place = (slice: unknown, by: string, value: number) =>
+    (spec(slice, { type: 'place', value }, { playerId: by, host: false, at: 2, players: together }) as { slice: unknown }).slice;
+
+  it('keeps their dot when another player places theirs', () => {
+    const slice = place(place(start, '__proto__', 30), 'ann', 70);
+    expect(readSpectrum({ shared: { [SPECTRUM_KEY]: JSON.parse(JSON.stringify(slice)) }, players: together })?.values.sort()).toEqual([30, 70]);
+  });
+
+  it('still reads their dot after the room is saved and restored as JSON', () => {
+    const slice = JSON.parse(JSON.stringify(place(start, '__proto__', 30)));
+    expect(readSpectrum({ shared: { [SPECTRUM_KEY]: slice }, players: together })?.values).toEqual([30]);
+  });
+});
