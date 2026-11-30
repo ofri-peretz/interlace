@@ -170,8 +170,9 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
       return { slice: fitRoom({ ...state, open: !action.on }, ctx.players) };
     }
     if (action.corner === null) return { slice: { ...state, speaking: null } };
-    if (!isStr(action.corner, 24) || !state.corners.some((c) => c.id === action.corner)) return { refuse: 'bad-action' };
-    return { slice: fitRoom({ ...state, speaking: action.corner }, ctx.players) };
+    // Only a corner the room holds (ids are at most 24 characters, checked when it was started) can be called.
+    const called = state.corners.find((c) => c.id === action.corner);
+    return called ? { slice: fitRoom({ ...state, speaking: called.id }, ctx.players) } : { refuse: 'bad-action' };
   }
   return { refuse: 'bad-action' };
 };
