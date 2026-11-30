@@ -127,6 +127,40 @@ describe('DialogueStepper', () => {
     expect(isHidden(step(container, 'answer'))).toBe(true);
   });
 
+  it('keeps focus on a control when Back or Start over turns itself off', () => {
+    render(<Talk />);
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'What do I say?' })));
+    // Back from step 2 returns to the first step, where Back is disabled.
+    const back = screen.getByRole('button', { name: 'Back' });
+    back.focus();
+    act(() => fireEvent.click(back));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'What do I say?' }));
+
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'What do I say?' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'And now?' })));
+    const reset = screen.getByRole('button', { name: 'Start over' });
+    reset.focus();
+    act(() => fireEvent.click(reset));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'What do I say?' }));
+  });
+
+  it('scrolls the focused control into view when the mode changes', () => {
+    const scrollIntoView = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    try {
+      render(<Talk />);
+      scrollIntoView.mockClear();
+      const toggle = screen.getByRole('button', { name: 'Show the whole conversation' });
+      toggle.focus();
+      act(() => fireEvent.click(toggle));
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.activeElement);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
   it('Show the whole conversation shows every step without choices, and toggles back', () => {
     const { container } = render(<Talk />);
     const toggle = screen.getByRole('button', { name: 'Show the whole conversation' });
