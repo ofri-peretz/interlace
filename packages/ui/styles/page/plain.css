@@ -1,0 +1,255 @@
+/*
+ * @interlace/ui — PAGE / plain: Interlace for a page with no Tailwind and
+ * no React.
+ *
+ * Layer 4 of 4, opt-in. Everything else in `styles/` assumes Tailwind: type.css
+ * points `--font-body` at `--font-sans`, which only fonts.css's `@theme`
+ * declares; semantic elements (buttons, fields, tables) come from React
+ * components that carry their own classes. A static page that links
+ * `base.css` and `preflight.css` therefore gets tokens and a focus ring, but
+ * the browser's default controls, no box-sizing reset and no font stack.
+ *
+ * This file closes that gap for plain HTML. It does nothing until the page
+ * opts in with `class="interlace-plain"` on <body>, so index.css can import
+ * it without touching a Tailwind app, and every rule sits in `base`, below
+ * `components` and `utilities`.
+ *
+ * Tokens only: no colour literal, nothing a brand file already owns. Link
+ * order for a static page:
+ *
+ *   base.css  →  page/preflight.css  →  page/plain.css  →  the page's own css
+ */
+
+@layer base {
+  .interlace-plain {
+    /* Redeclared here because fonts.css declares them in a Tailwind `@theme`.
+       `--font-body` and `--font-heading` are rebound too: type.css resolves
+       them on :root, where `--font-sans` does not exist on a plain page. */
+    --font-sans:
+      "Inter", "Inter Variable", system-ui, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    --font-mono:
+      "JetBrains Mono", "JetBrains Mono Variable", "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    --font-body: var(--font-sans);
+    --font-heading: var(--font-body);
+
+    /* The tokens plain.css reads, copied from structure/ where they sit in a
+       Tailwind `@theme` and so do not exist as custom properties on a plain
+       page. `__tests__/plain-tokens-lock.test.ts` fails if a copy drifts. */
+    --text-h1: min(clamp(2.5rem, 4vw + 1rem, 3.5rem), 11.5cqi);
+    --text-h1--line-height: 1.1;
+    --text-h2: clamp(1.5rem, 1.2967rem + 0.9036vw, 1.875rem);
+    --text-h2--line-height: 1.2;
+    --text-h3: clamp(1.375rem, 1.3072rem + 0.3012vw, 1.5rem);
+    --text-h3--line-height: 1.25;
+    --text-h4: 1.25rem;
+    --text-h4--line-height: 1.3;
+    --text-body: 1rem;
+    --text-body--line-height: 1.6;
+    --text-ui: 0.875rem;
+    --text-ui--line-height: 1.5;
+    --text-ui-sm: 0.8125rem;
+    --tracking-display: -0.02em;
+    --tracking-heading: -0.01em;
+    --spacing-control: 2.25rem;
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .interlace-plain,
+  .interlace-plain *,
+  .interlace-plain *::before,
+  .interlace-plain *::after {
+    box-sizing: border-box;
+  }
+
+  .interlace-plain h1,
+  .interlace-plain h2,
+  .interlace-plain h3,
+  .interlace-plain h4 {
+    font-family: var(--font-heading);
+    letter-spacing: var(--tracking-heading);
+    margin: 1.5em 0 0.5em;
+  }
+
+  .interlace-plain h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--tracking-display);
+    margin-top: 0.5em;
+  }
+
+  .interlace-plain h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+
+  .interlace-plain h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+
+  .interlace-plain h4 {
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+  }
+
+  .interlace-plain p,
+  .interlace-plain ul,
+  .interlace-plain ol,
+  .interlace-plain dl {
+    margin: 0 0 1em;
+  }
+
+  .interlace-plain a {
+    color: var(--primary);
+    text-underline-offset: 0.2em;
+  }
+
+  .interlace-plain small,
+  .interlace-plain .interlace-muted {
+    color: var(--muted-foreground);
+  }
+
+  .interlace-plain small {
+    font-size: var(--text-ui-sm);
+  }
+
+  .interlace-plain hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.5em 0;
+  }
+
+  /* ── Controls ─────────────────────────────────────────────────── */
+  .interlace-plain input:not([type="checkbox"], [type="radio"]),
+  .interlace-plain select,
+  .interlace-plain textarea {
+    min-height: var(--spacing-control);
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+  }
+
+  .interlace-plain input[type="checkbox"],
+  .interlace-plain input[type="radio"] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0.25rem 0.5rem 0 0;
+    accent-color: var(--primary);
+    flex: none;
+  }
+
+  .interlace-plain :disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .interlace-plain button {
+    min-height: var(--spacing-control);
+    padding: 0.25rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    line-height: var(--text-ui--line-height);
+    cursor: pointer;
+    transition: background-color var(--duration-base) var(--ease-move);
+  }
+
+  .interlace-plain button:hover:not(:disabled) {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .interlace-plain button[data-variant="primary"] {
+    border-color: transparent;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .interlace-plain button[data-variant="primary"]:hover:not(:disabled) {
+    background-color: color-mix(
+      in oklch,
+      var(--primary) 88%,
+      var(--foreground)
+    );
+    color: var(--primary-foreground);
+  }
+
+  .interlace-plain fieldset {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .interlace-plain legend {
+    padding: 0 0.375rem;
+    font-weight: 600;
+  }
+
+  /* ── Tables and disclosure ────────────────────────────────────── */
+  .interlace-plain table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .interlace-plain th,
+  .interlace-plain td {
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .interlace-plain summary {
+    cursor: pointer;
+  }
+
+  /* ── Callout: a note that must be read, not decoration ────────── */
+  .interlace-plain [data-callout] {
+    margin: 1rem 0;
+    padding: 0.625rem 0.875rem;
+    border-left: 4px solid var(--callout, var(--info));
+    border-radius: var(--radius-md);
+    background-color: color-mix(
+      in oklch,
+      var(--callout, var(--info)) 8%,
+      var(--background)
+    );
+    color: var(--foreground);
+  }
+
+  .interlace-plain [data-callout="warning"] {
+    --callout: var(--warning);
+  }
+
+  .interlace-plain [data-callout="success"] {
+    --callout: var(--success);
+  }
+
+  .interlace-plain [data-callout="destructive"] {
+    --callout: var(--destructive);
+  }
+
+  /* ── Print: ink on paper, no chrome ───────────────────────────── */
+  @media print {
+    .interlace-plain button {
+      display: none;
+    }
+  }
+}
