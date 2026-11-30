@@ -14,8 +14,7 @@
  * broadcast, and every change would show whose answer moved the counts), so the component says so.
  */
 
-import type { ActivityReducer, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared, type ActivityReducer, type RoomState } from './room-model.js';
 import { cleanLabel, finite, isId, isRecord, isStr, presentIds, readablePlayer } from './room-activity-kit.js';
 
 export const EXIT_TICKET_KEY = 'exit-ticket';
@@ -174,6 +173,16 @@ export function readExitTicket(room: Pick<RoomState, 'shared' | 'players'> | nul
 }
 
 /**
+ * Over the room's limit every `send`, and the host's close, would be refused as full. The answers of
+ * players no longer in the room are shown nowhere, so they make room, and only when the result would pass it.
+ */
+function fit(state: ExitTicketState, players: readonly { id: string }[]): ExitTicketState {
+  if (JSON.stringify(state).length <= MAX_SHARED_SIZE) return state;
+  const here = new Set(players.map((p) => p.id));
+  return { ...state, responses: Object.fromEntries(Object.entries(state.responses).filter(([id]) => here.has(id))) };
+}
+
+/**
  * The exit ticket as an activity. The host starts (`{ type: 'start', questions }`), closes (`close`)
  * and clears; a phone sends its answers (`{ type: 'send', answers }`), and sends again to change them
  * while it is open.
@@ -192,13 +201,13 @@ export const exitTicketActivity: ActivityReducer = (slice, action, ctx) => {
     const answers = cleanAnswers(state.questions, action.answers);
     if (!answers) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
-    return { slice: { ...state, responses: { ...state.responses, [ctx.playerId]: answers } } };
+    return { slice: fit({ ...state, responses: { ...state.responses, [ctx.playerId]: answers } }, ctx.players) };
   }
   if (action.type === 'close' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'clear') return { slice: { ...state, responses: {}, open: true } };
-    return typeof action.on === 'boolean' ? { slice: { ...state, open: !action.on } } : { refuse: 'bad-action' };
+    return typeof action.on === 'boolean' ? { slice: fit({ ...state, open: !action.on }, ctx.players) } : { refuse: 'bad-action' };
   }
   return { refuse: 'bad-action' };
 };
