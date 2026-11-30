@@ -83,7 +83,7 @@ export const cloudActivity = (rules: TextRules = {}): ActivityReducer => (slice,
   }
   const state = decodeCloud(slice);
   if (action.type === 'word') {
-    if (ctx.host || typeof action.text !== 'string') return { refuse: 'bad-action' };
+    if (ctx.host || !isStr(ctx.playerId, 64) || typeof action.text !== 'string') return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     const checked = checkText(action.text, { ...rules, maxLength: Math.min(rules.maxLength ?? 25, 25), maxWords: 1 });
     if (!checked.ok) return { refuse: 'bad-action' };
@@ -179,7 +179,7 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
   }
   const state = decodeWall(slice);
   if (action.type === 'post') {
-    if (ctx.host || typeof action.text !== 'string') return { refuse: 'bad-action' };
+    if (ctx.host || !isStr(ctx.playerId, 64) || typeof action.text !== 'string') return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     const checked = checkText(action.text, rules);
     if (!checked.ok) return { refuse: 'bad-action' };
@@ -286,7 +286,7 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
       if (!state.open) return { refuse: 'wrong-phase' };
       return { slice: { ...state, moves: [...state.moves.filter((m) => m.id !== action.id), { id: action.id, column: action.column, at: ctx.at }] } };
     }
-    if (typeof action.text !== 'string') return { refuse: 'bad-action' };
+    if (typeof action.text !== 'string' || !isStr(ctx.playerId, 64)) return { refuse: 'bad-action' };
     const checked = checkText(action.text, { maxLength: 140, ...rules });
     if (!checked.ok) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
