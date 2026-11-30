@@ -156,7 +156,7 @@ const FieldLabel = React.forwardRef<
       ref={ref}
       data-slot="field-label"
       className={cn(
-        'block font-body text-ui font-medium leading-none',
+        'block font-body text-ui font-medium leading-snug',
         className,
       )}
       {...props}

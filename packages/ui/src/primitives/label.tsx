@@ -50,7 +50,7 @@ const Label = React.forwardRef<HTMLLabelElement, React.ComponentProps<'label'>>(
         data-slot="label"
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
-          'flex select-none items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50',
+          'flex select-none items-center gap-2 text-sm font-medium leading-snug peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50',
           className,
         )}
         {...props}
