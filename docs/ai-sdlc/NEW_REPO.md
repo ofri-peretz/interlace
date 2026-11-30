@@ -48,7 +48,7 @@ Proof: `gh api repos/ofri-peretz/<name> --jq '.allow_auto_merge, .delete_branch_
 
 Proof: `npx hookset check` exits 0, and `git commit` on a message without `Verified-by:` is refused.
 
-## 3. Claude Code: hooks, CodeGraph and the context budget
+## 3. Claude Code: hooks, code navigation and the context budget
 
 After `hookset init --claude`, `.claude/` holds:
 
@@ -57,22 +57,21 @@ After `hookset init --claude`, `.claude/` holds:
 | `hooks/guard-bash.mjs`         | Denies hook bypass (`--no-verify`, `LEFTHOOK=0`), CI poll loops and edits to frozen paths |
 | `hooks/stop-after-3.mjs`       | Ends the turn after three failed test runs in a row                                       |
 | `hooks/verify-before-stop.mjs` | Sends a turn back when uncommitted code has no passing test run                           |
-| `hooks/codegraph.mjs`          | Builds the CodeGraph index in the background at session start                             |
+| `hooks/format-on-edit.mjs`     | Formats each file Claude edits                                                            |
 | `settings.json`                | Wires the hooks above (PreToolUse, PostToolUse, PostToolUseFailure, Stop, SessionStart)   |
 | `hookset.json`                 | `context.tokens`: the ceiling on what Claude loads into every session                     |
 
 Add by hand, copying from `subagent-gateway`:
 
-- `.mcp.json` with the `codegraph` server at the pinned version, `.codegraph/` in `.gitignore`, and
-  in `settings.json` `"enabledMcpjsonServers": ["codegraph"]` and
-  `"permissions": { "allow": ["mcp__codegraph__codegraph_explore"], "deny": ["Read(./.env)", "Read(./**/.env)"] }`.
+- In `settings.json`, `"permissions": { "deny": ["Read(./.env)", "Read(./**/.env)"] }`. hookset 1.7
+  already enables `typescript-lsp` there, which the audit checks.
 - `verifyIgnore` globs in `hookset.json` for files that no agent edits (synced data, generated
   reports), so the Stop hook never loops on them.
 - A short `CLAUDE.md` that points at `AGENTS.md`. `AGENTS.md` holds the commands: the one
   `ci:local` command that mirrors pre-push, and the affected-tests command. Anything a machine can
   check belongs in a hook or gate, not in prose.
 
-Proof: `node .claude/hooks/codegraph.mjs --self-test`,
+Proof: `npx hookset check`,
 `node .claude/hooks/verify-before-stop.mjs --self-test` and `npx hookset context` all exit 0.
 
 ## 4. CI: the shared gates
@@ -140,7 +139,7 @@ The new repo appears in both, with no stage missing that the reference repos hav
 
 - [ ] Public; auto-merge and delete-branch-on-merge on
 - [ ] `.nvmrc`, `commitlint.config.mjs`, `lefthook.yml` from `hookset init`; `npx hookset check` passes
-- [ ] `.claude/` hook pack and self-tests pass; `.mcp.json` CodeGraph; `.env` reads denied
+- [ ] `.claude/` hook pack and self-tests pass; `typescript-lsp` enabled; `.env` reads denied
 - [ ] `CLAUDE.md` → `AGENTS.md` with the `ci:local` command; `hookset context` under its ceiling
 - [ ] `hooks.yml`, `claude-code-review.yml`, `verification-scorecard.yml`, the repo's own CI
 - [ ] `CLAUDE_CODE_OAUTH_TOKEN` set, or CodeRabbit installed and `.coderabbit.yaml` added
