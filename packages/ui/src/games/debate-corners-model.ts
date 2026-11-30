@@ -22,7 +22,7 @@
  */
 
 import type { ActivityReducer, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared } from './room-model.js';
 import { cleanLabel, isId, isRecord, isStr, presentIds, readablePlayer } from './room-activity-kit.js';
 
 export const CORNERS_KEY = 'corners';
@@ -148,7 +148,13 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.corners.some((c) => c.id === action.corner)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
-    return { slice: { ...state, picks: { ...state.picks, [ctx.playerId]: action.corner } } };
+    const picks = { ...state.picks, [ctx.playerId]: action.corner };
+    // Over the room's limit every `pick` would be refused as full: the picks of players no longer in it are counted nowhere, so they make room.
+    if (JSON.stringify({ ...state, picks }).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      return { slice: { ...state, picks: Object.fromEntries(Object.entries(picks).filter(([id]) => here.has(id))) } };
+    }
+    return { slice: { ...state, picks } };
   }
   if (action.type === 'lock' || action.type === 'call' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
