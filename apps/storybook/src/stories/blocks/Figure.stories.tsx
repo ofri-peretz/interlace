@@ -66,7 +66,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const SAMPLE_SRC =
-  'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80&auto=format&fit=crop';
+  '/images/cover-c.svg';
 
 export const Default: Story = {
   args: {

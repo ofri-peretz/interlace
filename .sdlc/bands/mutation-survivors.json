@@ -126,6 +126,15 @@
       "class": "equivalent",
       "reason": "Intl.Segmenter's default granularity is 'grapheme', so { granularity: 'grapheme' } and {} segment alike; the option only says it out loud.",
       "since": "2026-11-27"
+    },
+    {
+      "id": "667233c082a06041",
+      "file": "src/games/reactions-model.ts",
+      "line": 48,
+      "mutator": "ArrayDeclaration",
+      "class": "equivalent",
+      "reason": "The `?? []` fallback only feeds the filter beside it: a stand-in element is not a number, so `at - t` is NaN, `NaN < windowMs` is false and the filter drops it again; the result is the same empty list.",
+      "since": "2026-11-30"
     }
   ]
 }

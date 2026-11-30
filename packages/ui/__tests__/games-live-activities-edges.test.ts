@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { allowReaction } from '../src/games/reactions-model.js';
 import {
   BOARD_KEY, HANDS_KEY, REACTIONS_KEY, RECENT_REACTIONS, SPECTRUM_KEY,
   boardActivity, handsActivity, reactionsActivity, readBoard, readHands, readReactions, readSpectrum, spectrumActivity,
@@ -316,5 +317,47 @@ describe('the room\'s submit: ids, sizes and what a restored room keeps', () => 
     expect(restore(Array.from({ length: 20 }, (_, i) => `a${i}`))!.ann).toHaveLength(16);
     expect(restore(Array.from({ length: 20 }, (_, i) => `a${i}`))!.ann![0]).toBe('a4');
     expect(restore([])!.ann).toEqual([]);
+  });
+});
+
+describe('spectrum: a player whose id is __proto__', () => {
+  const spec = spectrumActivity();
+  const odd = (id: string) => ({ id, name: id, connected: true });
+  const together = [...players, odd('__proto__')];
+  const start = (spec(null, { type: 'start' }, { playerId: 'host', host: true, at: 1, players: together }) as { slice: unknown }).slice;
+  const place = (slice: unknown, by: string, value: number) =>
+    (spec(slice, { type: 'place', value }, { playerId: by, host: false, at: 2, players: together }) as { slice: unknown }).slice;
+
+  it('keeps their dot when another player places theirs', () => {
+    const slice = place(place(start, '__proto__', 30), 'ann', 70);
+    expect(readSpectrum({ shared: { [SPECTRUM_KEY]: JSON.parse(JSON.stringify(slice)) }, players: together })?.values.sort()).toEqual([30, 70]);
+  });
+
+  it('still reads their dot after the room is saved and restored as JSON', () => {
+    const slice = JSON.parse(JSON.stringify(place(start, '__proto__', 30)));
+    expect(readSpectrum({ shared: { [SPECTRUM_KEY]: slice }, players: together })?.values).toEqual([30]);
+  });
+});
+
+describe('reactions from a player whose id is an Object.prototype key', () => {
+  const react = reactionsActivity({ kinds: ['clap'] });
+  const room = (id: string) => [...players, { id, name: id, connected: true }];
+  const start = (react(null, { type: 'start' }, { playerId: 'host', host: true, at: 1, players }) as { slice: unknown }).slice;
+
+  it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])('counts a reaction from %s', (id) => {
+    const out = react(start, { type: 'react', kind: 'clap' }, { playerId: id, host: false, at: 2, players: room(id) }) as { slice?: unknown; refuse?: string };
+    expect(out.refuse).toBeUndefined();
+    expect(readReactions({ shared: { [REACTIONS_KEY]: JSON.parse(JSON.stringify(out.slice)) } })?.totals.clap).toBe(1);
+  });
+});
+
+describe('the reaction budget: a reaction exactly one window old no longer counts', () => {
+  const opts = { perWindow: 2, windowMs: 1000 };
+  it('lets a person react again once their oldest reaction is exactly windowMs old', () => {
+    const full = { ann: [0, 500] };
+    expect(allowReaction(full, 'ann', 999, opts).ok).toBe(false); // 999 ms: both still count
+    const out = allowReaction(full, 'ann', 1000, opts); // exactly 1000 ms: the first is out
+    expect(out.ok).toBe(true);
+    expect(out.budget.ann).toEqual([500, 1000]);
   });
 });

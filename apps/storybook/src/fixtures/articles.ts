@@ -7,11 +7,11 @@ export const articleFixtures: ArticleCardProps[] = [
       'A practical walkthrough of writing AST-aware rules that flag the most common prototype-pollution sinks in modern Node.js code.',
     href: 'https://dev.to/example/prototype-pollution',
     imageUrl:
-      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200',
+      '/images/cover-a.svg',
     tags: ['security', 'eslint', 'nodejs', 'static-analysis'],
     author: {
       name: 'Ofri Peretz',
-      imageUrl: 'https://avatars.githubusercontent.com/u/8528983?v=4',
+      imageUrl: '/images/avatar-b.svg',
     },
     publishedAt: '2026-04-22',
     meta: { reactions: 124, comments: 18, readingTimeMinutes: 9 },
@@ -36,7 +36,7 @@ export const articleFixtures: ArticleCardProps[] = [
       'A deep cut on plugin granularity, install ergonomics, and why letting users opt into security verticals beats a monolith.',
     href: 'https://dev.to/example/plugin-granularity',
     imageUrl:
-      'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200',
+      '/images/cover-b.svg',
     tags: ['eslint', 'architecture', 'open-source'],
     author: { name: 'Ofri Peretz' },
     publishedAt: '2026-02-01',

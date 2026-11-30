@@ -47,6 +47,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
+          # Full history: the pre-push hook (hookset-test-integrity) diffs against origin/main,
+          # which a shallow checkout does not have. The hooks stay on.
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -54,8 +57,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx turbo run build-storybook --filter=@interlace/storybook
       - name: Render the missing baselines in the pinned Playwright image
+        # Playwright writes a missing snapshot and still fails that test ("writing actual"),
+        # so this step exits 1 exactly when it did its job. The commit step stages only PNGs,
+        # and the PR's own `storybook (visual)` checks judge them.
+        continue-on-error: true
         working-directory: apps/storybook
-        run: bash scripts/visual-docker.sh --project=matrix --update-snapshots=missing
+        # CI is cleared: matrix.spec.ts throws on a missing baseline when CI is set, and
+        # this step exists to write the missing ones.
+        run: CI= bash scripts/visual-docker.sh --project=matrix --update-snapshots=missing
       - name: Commit the new PNGs to the branch
         run: |
           git add apps/storybook/visual/baselines
