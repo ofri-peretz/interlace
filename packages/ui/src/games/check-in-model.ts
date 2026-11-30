@@ -12,7 +12,7 @@
 
 import type { ActivityReducer, RoomState } from './room-model.js';
 import { readShared } from './room-model.js';
-import { cleanLabel, finite, isId, isRecord, isStr, presentIds } from './room-activity-kit.js';
+import { cleanLabel, finite, isId, isRecord, isStr, presentIds, readablePlayer } from './room-activity-kit.js';
 
 export const CHECK_IN_KEY = 'check-in';
 export const MAX_ROUNDS = 4;
@@ -141,7 +141,7 @@ export const checkInActivity: ActivityReducer = (slice, action, ctx) => {
   }
   const state = decodeCheckIn(slice);
   if (action.type === 'pick') {
-    if (ctx.host || !isStr(action.mood, 24)) return { refuse: 'bad-action' };
+    if (ctx.host || !readablePlayer(ctx.playerId) || !isStr(action.mood, 24)) return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.moods.some((m) => m.id === action.mood)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };

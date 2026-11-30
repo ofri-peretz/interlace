@@ -16,7 +16,7 @@
 
 import type { ActivityReducer, RoomState } from './room-model.js';
 import { readShared } from './room-model.js';
-import { cleanLabel, finite, isId, isRecord, isStr, presentIds } from './room-activity-kit.js';
+import { cleanLabel, finite, isId, isRecord, isStr, presentIds, readablePlayer } from './room-activity-kit.js';
 
 export const EXIT_TICKET_KEY = 'exit-ticket';
 export const MAX_QUESTIONS = 5;
@@ -187,7 +187,7 @@ export const exitTicketActivity: ActivityReducer = (slice, action, ctx) => {
   }
   const state = decodeTicket(slice);
   if (action.type === 'send') {
-    if (ctx.host) return { refuse: 'bad-action' };
+    if (ctx.host || !readablePlayer(ctx.playerId)) return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     const answers = cleanAnswers(state.questions, action.answers);
     if (!answers) return { refuse: 'bad-action' };

@@ -23,7 +23,7 @@
 
 import type { ActivityReducer, RoomState } from './room-model.js';
 import { readShared } from './room-model.js';
-import { cleanLabel, isId, isRecord, isStr, presentIds } from './room-activity-kit.js';
+import { cleanLabel, isId, isRecord, isStr, presentIds, readablePlayer } from './room-activity-kit.js';
 
 export const CORNERS_KEY = 'corners';
 export const MIN_CORNERS = 2;
@@ -144,7 +144,7 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
   }
   const state = decodeCorners(slice);
   if (action.type === 'pick') {
-    if (ctx.host || !isStr(action.corner, 24)) return { refuse: 'bad-action' };
+    if (ctx.host || !readablePlayer(ctx.playerId) || !isStr(action.corner, 24)) return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.corners.some((c) => c.id === action.corner)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
