@@ -320,12 +320,19 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
     if (!me) return { refuse: 'bad-action' };
     // The person who has the word is not also in the line: a second phone's raise would leave a ghost hand after `done`.
     if (action.type === 'raise' && state.speaking?.by === me.id) return { refuse: 'wrong-phase' };
-    return {
-      slice:
-        action.type === 'raise'
-          ? applyHandEvent(state, { type: 'raise', by: me.id, name: me.name, at: ctx.at })
-          : applyHandEvent(state, { type: 'lower', by: me.id }),
-    };
+    if (action.type === 'lower') return { slice: applyHandEvent(state, { type: 'lower', by: me.id }) };
+    const next = applyHandEvent(state, { type: 'raise', by: me.id, name: me.name, at: ctx.at });
+    // Over the room's limit every `raise` would be refused as full: the hands of players no longer in it are shown nowhere, so they make room.
+    if (JSON.stringify(next).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      return {
+        slice: {
+          hands: next.hands.filter((h) => here.has(h.by)),
+          speaking: next.speaking && here.has(next.speaking.by) ? next.speaking : null,
+        },
+      };
+    }
+    return { slice: next };
   }
   if (action.type === 'call' || action.type === 'done' || action.type === 'clear' || action.type === 'dismiss') {
     if (!ctx.host) return { refuse: 'not-host' };
