@@ -113,6 +113,23 @@ describe('open wall edges', () => {
     expect(big.slice.posts.at(-1)).toMatchObject({ id: 'w241', text: 'Hi' });
   });
 
+  it('lets go of nothing when the new post makes the wall exactly the room size limit, and of dismissed posts at one character more', () => {
+    // One live post pads the wall to the byte; a dismissed post is what a full wall would let go of.
+    const wall = (pad: number) => ({
+      ...start({ moderated: false }),
+      n: 2,
+      posts: [entry('w1', { by: 'p2', status: 'dismissed' }), entry('w2', { by: 'p2', text: 'x'.repeat(pad) })],
+    });
+    const after = (pad: number) => ({ ...wall(pad), n: 3, posts: [...wall(pad).posts, entry('w3', { text: 'Hi', by: 'p1' })] });
+    const pad = MAX_SHARED_SIZE - JSON.stringify(after(0)).length;
+    expect(JSON.stringify(after(pad)).length).toBe(MAX_SHARED_SIZE);
+    const exact = run(wall(pad), { type: 'post', text: 'Hi' }) as { slice: WallState };
+    expect(JSON.stringify(exact.slice).length).toBe(MAX_SHARED_SIZE);
+    expect(exact.slice.posts.map((p) => p.id)).toEqual(['w1', 'w2', 'w3']);
+    const over = run(wall(pad + 1), { type: 'post', text: 'Hi' }) as { slice: WallState };
+    expect(over.slice.posts.map((p) => p.id)).toEqual(['w2', 'w3']);
+  });
+
   it('lets go of dismissed posts when long posts fill the wall past the room size limit before 300 posts', () => {
     const long = 'x'.repeat(200);
     const posts = many(240, (i) => entry(`w${i}`, { by: `q${i}`, text: `${long}${i}`, status: i < 100 ? 'dismissed' : 'live' }));
