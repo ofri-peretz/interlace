@@ -24,7 +24,7 @@
  */
 
 import type { ActivityReducer, RoomEvent, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared } from './room-model.js';
 import {
   applyBoardEvent,
   type BoardEvent,
@@ -144,7 +144,7 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
         // The same question again from the same person (not yet dismissed) is a double tap, not a second question.
         const folded = foldText(action.text);
         if (board.questions.some((q) => q.by === ctx.playerId && q.status !== 'dismissed' && foldText(q.text) === folded)) return { refuse: 'bad-action' };
-        event = { type: 'ask', id: `q${board.questions.length + 1}`, text: action.text, by: ctx.playerId, at: ctx.at };
+        event = { type: 'ask', id: nextQuestionId(board), text: action.text, by: ctx.playerId, at: ctx.at };
       } else {
         if (!isStr(action.id, 64)) return { refuse: 'bad-action' };
         event = { type: action.type as 'vote' | 'unvote', id: action.id, by: ctx.playerId };
@@ -168,8 +168,28 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
       if (target && !ctx.players.some((p) => p.id === target.by)) return { refuse: 'bad-action' };
     }
     const result = applyBoardEvent(board, event, rules);
-    return result.ok ? { slice: result.state } : { refuse: 'bad-action' };
+    return result.ok ? { slice: fitRoom(result.state) } : { refuse: 'bad-action' };
   };
+}
+
+const questionNumber = (q: BoardQuestion): number => {
+  const m = /^q(\d+)$/.exec(q.id);
+  return m ? Number(m[1]) : 0;
+};
+
+/** `q1`, `q2`, … by the count of questions, and above every `qN` already held, so a stored board whose count is behind its ids cannot collide. */
+function nextQuestionId(board: BoardState): string {
+  return `q${Math.max(board.questions.length, ...board.questions.map(questionNumber)) + 1}`;
+}
+
+/**
+ * The room refuses a slice over its size limit, which would leave even the host's `dismiss` refused: dismissed
+ * questions are shown nowhere, so they make room. The newest id stays even when dismissed, so the next one is never a reuse.
+ */
+function fitRoom(state: BoardState): BoardState {
+  if (JSON.stringify(state).length <= MAX_SHARED_SIZE) return state;
+  const newest = Math.max(0, ...state.questions.map(questionNumber));
+  return { ...state, questions: state.questions.filter((q) => q.status !== 'dismissed' || questionNumber(q) === newest) };
 }
 
 // --- Reactions ---------------------------------------------------------------------
