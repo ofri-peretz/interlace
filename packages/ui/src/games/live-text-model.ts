@@ -300,9 +300,17 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     // The same note again in the same column from the same person is a double tap, not a second note.
     if (state.notes.some((n) => n.by === ctx.playerId && n.column === action.column && foldText(n.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (state.notes.filter((n) => n.by === ctx.playerId).length >= NOTES_PER_PLAYER) return { refuse: 'rate-limited' };
-    if (state.notes.length >= MAX_NOTES_IN_ROOM) return { refuse: 'full' };
+    // A phone that rejoins gets a new id, so the notes of the old one are shown nowhere: a full board lets them go before it refuses.
+    let kept = state;
+    if (state.notes.length >= MAX_NOTES_IN_ROOM) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      const notes = state.notes.filter((n) => here.has(n.by));
+      if (notes.length >= MAX_NOTES_IN_ROOM) return { refuse: 'full' };
+      const ids = new Set(notes.map((n) => n.id));
+      kept = { ...state, notes, moves: state.moves.filter((m) => ids.has(m.id)) };
+    }
     const n = state.n + 1;
-    return { slice: { ...state, notes: [...state.notes, { id: `n${n}`, column: action.column, text: checked.text, by: ctx.playerId, at: ctx.at }], n } };
+    return { slice: { ...kept, notes: [...kept.notes, { id: `n${n}`, column: action.column, text: checked.text, by: ctx.playerId, at: ctx.at }], n } };
   }
   if (action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
