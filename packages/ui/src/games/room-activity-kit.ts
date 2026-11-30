@@ -12,6 +12,8 @@ export const finite = (v: unknown): v is number => typeof v === 'number' && Numb
 export const isStr = (v: unknown, max = 200): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
 /** A key that is safe on a plain object (`__proto__` would set its prototype). */
 export const safeKey = (k: string) => k !== '__proto__';
+/** A player id every decoder reads back: the room does not bound it, but a decoder drops one over 64 characters or `__proto__`. */
+export const readablePlayer = (v: string): boolean => isStr(v, 64) && safeKey(v);
 /** An id a host may choose: short, and made of letters, digits, `-` and `_`. */
 export const isId = (v: unknown, max = 24): v is string => isStr(v, max) && /^[A-Za-z0-9_-]+$/.test(v) && safeKey(v);
 
