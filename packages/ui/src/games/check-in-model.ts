@@ -141,7 +141,7 @@ export const checkInActivity: ActivityReducer = (slice, action, ctx) => {
   }
   const state = decodeCheckIn(slice);
   if (action.type === 'pick') {
-    if (ctx.host || !readablePlayer(ctx.playerId) || !isStr(action.mood, 24)) return { refuse: 'bad-action' };
+    if (ctx.host || !readablePlayer(ctx.playerId)) return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.moods.some((m) => m.id === action.mood)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
