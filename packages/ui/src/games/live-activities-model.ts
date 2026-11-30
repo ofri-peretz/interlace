@@ -306,6 +306,8 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
       return { slice: applyHandEvent(state, { type: 'lower', by: action.by }) };
     }
     if (action.by !== undefined && !isStr(action.by, 64)) return { refuse: 'bad-action' };
+    // A named call of someone who has left would give them the word unseen (every screen hides them) and drop the speaker.
+    if (action.by !== undefined && !ctx.players.some((p) => p.id === action.by)) return { refuse: 'bad-action' };
     // "Next in line" is the first hand still in the room: a removed player's hand must not take the floor unseen.
     const by = action.by ?? state.hands.find((h) => ctx.players.some((p) => p.id === h.by))?.by;
     return { slice: by === undefined ? state : applyHandEvent(state, { type: 'call', by }) };

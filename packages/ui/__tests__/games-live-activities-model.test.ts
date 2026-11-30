@@ -324,9 +324,18 @@ describe('raised hands', () => {
     expect(readHands(room({ hands: run(handsActivity, withHands(), { type: 'clear' }, HOST) }))).toEqual({ hands: [], speaking: null });
   });
 
+  it('refuses to give the word to someone who has left, so it is never held unseen', () => {
+    // A stale host screen can still list a hand whose owner has since left the room.
+    const s = { hands: [{ by: 'gone', name: 'G', at: 1 }, { by: 'ann', name: 'ANN', at: 2 }], speaking: null };
+    expect(run(handsActivity, s, { type: 'call', by: 'gone' }, HOST)).toBe('refuse:bad-action');
+    // The next in line still skips them, and a named call of someone here still works.
+    expect(readHands(room({ hands: run(handsActivity, s, { type: 'call' }, HOST) }))?.speaking?.by).toBe('ann');
+    expect(readHands(room({ hands: run(handsActivity, s, { type: 'call', by: 'ann' }, HOST) }))?.speaking?.by).toBe('ann');
+  });
+
   it('keeps the host\'s moves to the host, and the player\'s to the players', () => {
     const s = withHands();
-    for (const action of [{ type: 'call' }, { type: 'done' }, { type: 'clear' }, { type: 'dismiss', by: 'ann' }]) {
+    for (const action of [{ type: 'call' },{ type: 'done' }, { type: 'clear' }, { type: 'dismiss', by: 'ann' }]) {
       expect(run(handsActivity, s, action, 'ann')).toBe('refuse:not-host');
     }
     expect(run(handsActivity, s, { type: 'raise' }, HOST)).toBe('refuse:bad-action');
