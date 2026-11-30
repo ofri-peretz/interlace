@@ -153,6 +153,13 @@ describe('leaderboard-model', () => {
     expect(buildBoard([twice[0]!, twice[2]!], { minPlayers: 2 })).toEqual({ visible: false, players: 1, top: [] });
   });
 
+  it('shows a board of one, and never a board of none, whatever minPlayers says', () => {
+    const one = [{ id: 'a', name: 'Avery', score: 3 }];
+    expect(buildBoard(one).visible).toBe(true);
+    expect(buildBoard(one, { minPlayers: 0 })).toMatchObject({ visible: true, players: 1 });
+    expect(buildBoard([], { minPlayers: 0 })).toEqual({ visible: false, players: 0, top: [] });
+  });
+
   it('hides small boards and keeps the viewer’s row', () => {
     expect(buildBoard(ENTRIES, { minPlayers: 6 })).toEqual({ visible: false, players: 5, top: [] });
     expect(buildBoard([], {}).visible).toBe(false);
