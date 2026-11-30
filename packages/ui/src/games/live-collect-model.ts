@@ -111,9 +111,15 @@ export function collectActivity<M, V, R = never>(spec: CollectSpec<M, V, R>): Ac
       if (!ctx.host) return { refuse: 'not-host' };
       if (!state) return { refuse: 'wrong-phase' };
       if (action.type === 'clear') return { slice: { ...state, entries: {}, open: true, revealed: null } };
-      if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+      // Closing or revealing makes the slice a few characters longer: over the limit the host's move would be refused as full, so the answers of players no longer in the room make room.
+      const fit = (next: typeof state) => {
+        if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return next;
+        const here = new Set(ctx.players.map((p) => p.id));
+        return { ...next, entries: Object.fromEntries(Object.entries(next.entries).filter(([id]) => here.has(id))) };
+      };
+      if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: fit({ ...state, open: action.on }) } : { refuse: 'bad-action' };
       const revealed = spec.reveal ? spec.reveal(action.value, state.meta) : null;
-      return revealed === null ? { refuse: 'bad-action' } : { slice: { ...state, revealed, open: false } };
+      return revealed === null ? { refuse: 'bad-action' } : { slice: fit({ ...state, revealed, open: false }) };
     }
     return { refuse: 'bad-action' };
   };
