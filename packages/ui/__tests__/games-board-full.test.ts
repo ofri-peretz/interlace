@@ -57,6 +57,12 @@ describe('a Q&A board at the room size limit', () => {
     const ids = (after.shared as Record<string, { questions: { id: string }[] }>)[BOARD_KEY]!.questions.map((q) => q.id);
     expect(ids).toEqual(['q500', 'q7', 'q501']);
   });
+
+  it('ignores an id that is not q and a number when numbering', () => {
+    const odd = { questions: [{ ...status(0, 'live'), id: 'custom' }, { ...status(1, 'live'), id: 'q2x' }], moderated: false, open: true, pinned: null, seq: 2 };
+    const after = applyRoomEvent(roomWith(odd), move('ann', 'm1', { type: 'ask', text: 'What now?' }), 'ann', settings);
+    expect((after.shared as Record<string, { questions: { id: string }[] }>)[BOARD_KEY]!.questions.map((q) => q.id)).toEqual(['custom', 'q2x', 'q3']);
+  });
 });
 
 describe('ids when a full board makes room', () => {
