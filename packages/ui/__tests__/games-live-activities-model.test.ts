@@ -194,6 +194,29 @@ describe('the Q&A board', () => {
     expect(readBoard(room({ qa: run(boardActivity(), s, { type: 'pin', id: 'q2' }, HOST) }))?.pinned).toBe('q2');
     expect(run(boardActivity(), s, { type: 'vote', id: 'q2' }, 'bo')).toMatchObject({ seq: 3 });
   });
+
+  it('still lets the host moderate or unpin around a question whose asker has left, and refuses each guarded move on its own', () => {
+    const s = {
+      seq: 2, moderated: false, open: true, pinned: 'q1',
+      questions: [
+        { id: 'q1', text: 'from someone gone', by: 'gone', at: 1, status: 'live', votes: [] },
+        { id: 'q2', text: 'still here', by: 'ann', at: 2, status: 'live', votes: [] },
+      ],
+    };
+    // Unpinning names no question, so it is not the guarded pin.
+    expect(readBoard(room({ qa: run(boardActivity(), s, { type: 'pin', id: null }, HOST) }))?.pinned).toBeNull();
+    // Only pin and vote are guarded: the host can still close out a gone asker's question.
+    for (const type of ['dismiss', 'answer'] as const) {
+      expect(run(boardActivity(), s, { type, id: 'q1' }, HOST)).toMatchObject({ seq: 3 });
+    }
+    const waiting = { ...s, questions: [{ id: 'q3', text: 'held for review', by: 'gone', at: 3, status: 'review', votes: [] }] };
+    expect(run(boardActivity(), waiting, { type: 'approve', id: 'q3' }, HOST)).toMatchObject({ seq: 3 });
+    const voted = { ...s, questions: [{ ...s.questions[0]!, votes: ['bo'] }, s.questions[1]!] };
+    expect(run(boardActivity(), voted, { type: 'unvote', id: 'q1' }, 'bo')).toMatchObject({ seq: 3 });
+    // Each guarded move is refused on its own, not only when both are tried.
+    expect(run(boardActivity(), { ...s, pinned: null }, { type: 'pin', id: 'q1' }, HOST)).toBe('refuse:bad-action');
+    expect(run(boardActivity(), { ...s, pinned: 'q2' }, { type: 'vote', id: 'q1' }, 'bo')).toBe('refuse:bad-action');
+  });
 });
 
 describe('reactions', () => {
@@ -430,5 +453,24 @@ describe('the spectrum', () => {
     expect(readSpectrum(room({ spectrum: { placed: 'x' } }))).toBeNull();
     const got = readSpectrum(room({ spectrum: { open: false, placed: { ann: 4, gone: 9, bo: 'x', '': 3 } } }))!;
     expect(got).toEqual({ open: false, placed: { ann: 4 }, values: [4] });
+  });
+});
+
+describe('a player whose id is longer than the room can read back', () => {
+  // The room does not bound a player's id, but every reader here drops anything over 64 characters,
+  // so a move from such a player would be acknowledged and then vanish from every screen.
+  const long = 'x'.repeat(65);
+  const crowd = [...players, { id: long, name: 'LONG', connected: true, joinedAt: 0 }];
+  const as = (reducer: ActivityReducer, from: unknown, action: unknown) =>
+    slice(reducer(from, action, { playerId: long, host: false, at: 1000, players: crowd as unknown as ActivityContext['players'] }));
+
+  it('is refused a dot, a reaction, a raised hand and a question, not accepted and lost', () => {
+    const spectrum = spectrumActivity();
+    expect(as(spectrum, { placed: {}, open: true }, { type: 'place', value: 5 })).toBe('refuse:bad-action');
+    const reactions = reactionsActivity({ kinds: ['clap'] });
+    expect(as(reactions, chain(reactions, [[HOST, { type: 'start' }]]), { type: 'react', kind: 'clap' })).toBe('refuse:bad-action');
+    expect(as(handsActivity, chain(handsActivity, [[HOST, { type: 'start' }]]), { type: 'raise' })).toBe('refuse:bad-action');
+    const board = boardActivity();
+    expect(as(board, chain(board, [[HOST, { type: 'begin', moderated: false }]]), { type: 'ask', text: 'Why?' })).toBe('refuse:bad-action');
   });
 });

@@ -56,6 +56,8 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 /** A key that is safe to use on a plain object (`__proto__` would set its prototype). */
 const safe = (k: string) => k !== '__proto__';
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
+/** The room does not bound a player's id, but every reader here drops one over 64 characters: such a move would be accepted, then vanish. */
+const readable = (playerId: string) => isStr(playerId, 64);
 
 /** `submit` for `key`: what a phone (or the host) sends. `id` must be unique per move. */
 export function submitEvent(
@@ -138,7 +140,7 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
     if (!board) return { refuse: 'wrong-phase' };
     let event: BoardEvent;
     if (PLAYER_BOARD.has(action.type as string)) {
-      if (ctx.host) return { refuse: 'bad-action' };
+      if (ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
       if (action.type === 'ask') {
         if (typeof action.text !== 'string') return { refuse: 'bad-action' };
         // The same question again from the same person (not yet dismissed) is a double tap, not a second question.
@@ -228,7 +230,7 @@ export function reactionsActivity(options: ReactionsOptions): ActivityReducer {
   return (slice, action, ctx) => {
     if (!isRecord(action)) return { refuse: 'bad-action' };
     if (action.type === 'start' || action.type === 'clear') return ctx.host ? { slice: empty() } : { refuse: 'not-host' };
-    if (action.type !== 'react' || ctx.host) return { refuse: 'bad-action' };
+    if (action.type !== 'react' || ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
     const state = decodeReactions(slice);
     if (!state) return { refuse: 'wrong-phase' };
     const kind = action.kind as string; // anything that is not one of `kinds` (a number, say) is not in the list
@@ -290,7 +292,7 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
   const state = decodeHands(slice);
   if (!state) return { refuse: 'wrong-phase' };
   if (action.type === 'raise' || action.type === 'lower') {
-    if (ctx.host) return { refuse: 'bad-action' };
+    if (ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
     const me = ctx.players.find((p) => p.id === ctx.playerId);
     if (!me) return { refuse: 'bad-action' };
     // The person who has the word is not also in the line: a second phone's raise would leave a ghost hand after `done`.
@@ -360,7 +362,7 @@ export function spectrumActivity(options: SpectrumOptions = {}): ActivityReducer
       if (!ctx.host) return { refuse: 'not-host' };
       return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
     }
-    if (action.type !== 'place' || ctx.host || !finite(action.value)) return { refuse: 'bad-action' };
+    if (action.type !== 'place' || ctx.host || !readable(ctx.playerId) || !finite(action.value)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
     const [value] = cleanValues([action.value], options);
     return { slice: { ...state, placed: { ...state.placed, [ctx.playerId]: value as number } } };
