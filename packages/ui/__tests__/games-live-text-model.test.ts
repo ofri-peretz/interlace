@@ -114,7 +114,7 @@ describe('open wall', () => {
   });
 
   it('stops at the room limit', () => {
-    const lots = { ...start(), posts: Array.from({ length: MAX_POSTS_IN_ROOM }, (_, i) => ({ id: `w${i}`, text: 't', by: `q${i}`, at: i, status: 'dismissed' })), n: MAX_POSTS_IN_ROOM };
+    const lots = { ...start(), posts: Array.from({ length: MAX_POSTS_IN_ROOM }, (_, i) => ({ id: `w${i}`, text: 't', by: `q${i}`, at: i, status: 'live' })), n: MAX_POSTS_IN_ROOM };
     expect(run(lots, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
   });
 
