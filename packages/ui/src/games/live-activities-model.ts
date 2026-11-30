@@ -162,6 +162,11 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
         event = { type: action.type as 'approve' | 'dismiss' | 'restore' | 'answer', id: action.id };
       }
     } else return { refuse: 'bad-action' };
+    // A question whose asker has left is hidden on every screen: pinning or voting for it would act on it unseen.
+    if ((event.type === 'pin' && event.id !== null) || event.type === 'vote') {
+      const target = board.questions.find((q) => q.id === event.id);
+      if (target && !ctx.players.some((p) => p.id === target.by)) return { refuse: 'bad-action' };
+    }
     const result = applyBoardEvent(board, event, rules);
     return result.ok ? { slice: result.state } : { refuse: 'bad-action' };
   };
@@ -306,6 +311,8 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
       return { slice: applyHandEvent(state, { type: 'lower', by: action.by }) };
     }
     if (action.by !== undefined && !isStr(action.by, 64)) return { refuse: 'bad-action' };
+    // A named call of someone who has left would give them the word unseen (every screen hides them) and drop the speaker.
+    if (action.by !== undefined && !ctx.players.some((p) => p.id === action.by)) return { refuse: 'bad-action' };
     // "Next in line" is the first hand still in the room: a removed player's hand must not take the floor unseen.
     const by = action.by ?? state.hands.find((h) => ctx.players.some((p) => p.id === h.by))?.by;
     return { slice: by === undefined ? state : applyHandEvent(state, { type: 'call', by }) };
