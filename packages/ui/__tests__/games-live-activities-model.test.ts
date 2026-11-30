@@ -90,6 +90,7 @@ describe('the Q&A board', () => {
     const s = chain(board, [[HOST, { type: 'begin', moderated: false }], ['ann', { type: 'ask', text: 'Why now?' }]]);
     expect(run(board, s, { type: 'ask', text: '  why NOW? ' }, 'ann')).toBe('refuse:bad-action');
     expect(readBoard(room({ qa: run(board, s, { type: 'ask', text: 'Why now?' }, 'bo') }))?.questions).toHaveLength(2);
+    expect(readBoard(room({ qa: run(board, s, { type: 'ask', text: 'Why not later?' }, 'ann') }))?.questions).toHaveLength(2);
     const dismissed = run(board, s, { type: 'dismiss', id: 'q1' }, HOST);
     expect(readBoard(room({ qa: run(board, dismissed, { type: 'ask', text: 'Why now?' }, 'ann') }))?.questions).toHaveLength(2);
   });
