@@ -90,4 +90,23 @@ describe('ReflectionCard', () => {
     expect(screen.getByText('Zu lang.')).toBeTruthy();
     expect(onSave).toHaveBeenCalledWith('Fest', { shared: false });
   });
+
+  it('does not save or share the same reflection twice on a second tap', () => {
+    const onSave = vi.fn();
+    render(<ReflectionCard prompt="Q" shareable onSave={onSave} />);
+    fireEvent.click(screen.getByRole('checkbox'));
+    write('The maps changed how I saw it.');
+    save();
+    save();
+    expect(onSave).toHaveBeenCalledTimes(1);
+    // Changing it makes it a new reflection that can be saved.
+    write('The maps changed how I saw it, a lot.');
+    save();
+    expect(onSave).toHaveBeenCalledTimes(2);
+    // A private copy kept after a refused share is not saved again either.
+    write('Mail me: someone@example.com');
+    save();
+    save();
+    expect(onSave).toHaveBeenCalledTimes(3);
+  });
 });

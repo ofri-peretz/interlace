@@ -124,6 +124,8 @@ function ReflectionCard({
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Saved or refused already, and nothing changed since (an edit or the share box resets it): a second tap must not post it again.
+    if (status.kind === 'saved' || (status.kind === 'refused' && status.reason !== 'empty')) return;
     const trimmed = text.trim();
     if (!trimmed) {
       setStatus({ kind: 'refused', reason: 'empty' });
