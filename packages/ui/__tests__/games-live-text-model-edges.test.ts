@@ -10,6 +10,7 @@ import {
   cloudActivity, notesActivity, readCloud, readNotes, readWall, wallActivity,
   type CloudState, type NotesState, type WallState,
 } from '../src/games/live-text-model.js';
+import { MAX_SHARED_SIZE } from '../src/games/room-model.js';
 
 const players = ['p1', 'p2', 'p3'].map((id) => ({ id, name: id, connected: true }));
 const ctx = (playerId: string, host = false, at = 1) => ({ playerId, host, at, players });
@@ -89,6 +90,20 @@ describe('open wall edges', () => {
     expect(out.slice.posts.at(-1)).toMatchObject({ id: 'w301', text: 'Hi', status: 'live' });
     // Nothing to let go of: still full.
     expect(run({ ...start(), n: 300, posts: posts.map((p) => ({ ...p, status: 'live' })) }, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
+  });
+
+  it('lets go of dismissed posts when long posts fill the wall past the room size limit before 300 posts', () => {
+    const long = 'x'.repeat(200);
+    const posts = many(240, (i) => entry(`w${i}`, { by: `q${i}`, text: `${long}${i}`, status: i < 100 ? 'dismissed' : 'live' }));
+    const before = { ...start({ moderated: false }), n: 240, posts };
+    expect(JSON.stringify({ ...before, posts: [...posts, entry('w241', { text: 'Hi' })] }).length).toBeGreaterThan(MAX_SHARED_SIZE);
+    const out = run(before, { type: 'post', text: 'Hi' }) as { slice: WallState };
+    expect(JSON.stringify(out.slice).length).toBeLessThanOrEqual(MAX_SHARED_SIZE);
+    expect(out.slice.posts.some((p) => p.status === 'dismissed')).toBe(false);
+    expect(out.slice.posts.at(-1)).toMatchObject({ id: 'w241', text: 'Hi' });
+    // Nothing dismissed to let go of: the room's limit still refuses it.
+    const live = { ...before, posts: posts.map((p) => ({ ...p, status: 'live' })) };
+    expect(run(live, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
   });
 
   it('keeps the dismissed posts while the wall has room: only a full wall lets go of them', () => {
