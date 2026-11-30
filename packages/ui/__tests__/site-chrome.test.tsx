@@ -44,20 +44,19 @@ describe("Topbar", () => {
     },
   );
 
-  it("keeps the mark and actions on one row below sm, and lets the row wrap from sm up (WCAG 1.4.10)", () => {
+  it("lets the mark take the room the actions leave, and wraps only when they alone do not fit (WCAG 1.4.10)", () => {
     const { container } = render(
       <Topbar logo="Site" links={LINKS} actions={<button>Sign in</button>} />,
     );
     const row = container.querySelector("[data-slot=topbar] > div")!;
-    // Below sm the row never wraps: a phone bar (mark, button, Sign in, Menu) must stay on one line
-    // from 320px. From sm up it may wrap, where there is room to.
-    expect(row.className).toMatch(/(^|\s)flex-nowrap\b/);
-    expect(row.className).toContain("sm:flex-wrap");
+    // The row and the action group wrap, so 150% text never overlaps or scrolls the page sideways.
+    expect(row.className).toMatch(/(^|\s)flex-wrap\b/);
     const [logo, , actions] = Array.from(row.children);
-    expect(logo!.className).toContain("min-w-0");
-    // The group itself never wraps: its buttons share one line.
-    expect(actions!.className).toMatch(/\bms-auto\b.*\bflex-nowrap\b/);
-    expect(actions!.className).not.toMatch(/(^|\s)flex-wrap\b/);
+    // A zero basis keeps the mark out of the wrap decision: a phone bar (mark, button, Sign in,
+    // Menu) stays on one row from 320px, because only the actions plus a 3.5rem floor for the mark can break the line.
+    expect(logo!.className).toMatch(/\bmin-w-14\b.*\bflex-1\b.*\bbasis-0\b/);
+    expect(logo!.className).toContain("md:flex-none");
+    expect(actions!.className).toMatch(/\bms-auto\b.*\bflex-wrap\b/);
     // Where the desktop nav shows, the row's justify-between centres it again.
     expect(actions!.className).toContain("md:ms-0");
   });
