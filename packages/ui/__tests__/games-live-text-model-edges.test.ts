@@ -120,6 +120,13 @@ describe('open wall edges', () => {
     expect(hostDo(queued, { type: 'spotlight', id: 'w1' })).toEqual({ refuse: 'bad-action' }); // on the wall, not showing
   });
 
+  it('does not spotlight a post whose author has left: every screen hides it, so the spotlight would be invisible', () => {
+    const s = post(start({ moderated: false }), 'One', 'gone');
+    expect(hostDo(s, { type: 'spotlight', id: 'w1' })).toEqual({ refuse: 'bad-action' });
+    const here = post(start({ moderated: false }), 'One', 'p1');
+    expect(hostDo(here, { type: 'spotlight', id: 'w1' })).toMatchObject({ slice: { spotlight: 'w1' } });
+  });
+
   it('approves, and dismisses, only a post that is on the wall', () => {
     let s = start({ moderated: false });
     s = post(s, 'One');
