@@ -210,7 +210,7 @@ export interface ReactionsState {
   totals: Record<string, number>;
   /** The latest few, for a screen to float. */
   recent: LiveReaction[];
-  /** How many there have been, which is also the number in the newest id. */
+  /** The number in the newest id: how many there have been, counted on through a clear so an id is never reused. */
   n: number;
   /** Each player's recent times, for the rate limit. */
   budget: ReactionBudget;
@@ -249,10 +249,11 @@ export interface ReactionsOptions extends ReactionLimitOptions {
 /** Reactions as an activity: the host starts (`{ type: 'start' }`) or clears them; a phone reacts. */
 export function reactionsActivity(options: ReactionsOptions): ActivityReducer {
   const { kinds, ...limits } = options;
-  const empty = (): ReactionsState => ({ totals: Object.fromEntries(kinds.map((k) => [k, 0])), recent: [], n: 0, budget: {} });
+  // `n` carries on past a clear or restart: a screen floats each id once, so a reused `r1` would never float again.
+  const empty = (n: number): ReactionsState => ({ totals: Object.fromEntries(kinds.map((k) => [k, 0])), recent: [], n, budget: {} });
   return (slice, action, ctx) => {
     if (!isRecord(action)) return { refuse: 'bad-action' };
-    if (action.type === 'start' || action.type === 'clear') return ctx.host ? { slice: empty() } : { refuse: 'not-host' };
+    if (action.type === 'start' || action.type === 'clear') return ctx.host ? { slice: empty(decodeReactions(slice)?.n ?? 0) } : { refuse: 'not-host' };
     if (action.type !== 'react' || ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
     const state = decodeReactions(slice);
     if (!state) return { refuse: 'wrong-phase' };
