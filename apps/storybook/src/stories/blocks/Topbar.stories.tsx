@@ -147,12 +147,14 @@ export default meta;
 type Story = StoryObj<typeof Topbar>;
 
 const sampleLogo = (
-  <a href="/" className="flex items-center gap-2 font-semibold">
+  // min-w-0 + truncate: the slot gives a mark 3.5rem when the actions need the
+  // room (phone, 150% text), so the wordmark yields instead of spilling over them.
+  <a href="/" className="flex min-w-0 items-center gap-2 font-semibold">
     <span
       aria-hidden
-      className="inline-block size-6 rounded-lg bg-linear-to-br from-primary to-chart-2"
+      className="inline-block size-6 shrink-0 rounded-lg bg-linear-to-br from-primary to-chart-2"
     />
-    <span>Interlace</span>
+    <span className="truncate">Interlace</span>
   </a>
 );
 

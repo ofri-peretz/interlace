@@ -16,9 +16,9 @@ import { storyUrl, type Mode } from './matrix';
  *   - Chance: `Math.random` is a seeded generator, so shuffles and generated
  *     sample data repeat.
  *   - Motion: finite animations are run to their end before anything is
- *     measured (see the last step). The config's top-level `reducedMotion`
- *     is NOT a Playwright test option and does nothing; the emulated media
- *     query stays `no-preference`, so components do animate here.
+ *     measured (see the last step). The config's `contextOptions.reducedMotion`
+ *     makes the emulated media query `reduce`, so components that honour it
+ *     skip their motion; the step still settles whatever does not.
  */
 export async function stage(page: Page, id: string, mode: Mode): Promise<void> {
   await page.setViewportSize(mode.viewport);

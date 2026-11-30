@@ -203,7 +203,11 @@ export function Scroller({
           '-m-1 min-w-0 flex-1 self-stretch p-1 sm:self-auto',
           moving ? 'overflow-hidden' : vertical ? 'overflow-y-auto' : 'overflow-x-auto',
           edges === 'fade' && FADE[axis],
+          // Still, the track is an ordinary scroll box: keyboard users reach it to scroll it (WCAG 2.1.1).
+          // The ring is inset: the edge mask would clip one drawn outside.
+          !moving && 'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-hidden',
         )}
+        tabIndex={moving ? undefined : 0}
         onPointerEnter={pauseOnHover ? () => setHeld(true) : undefined}
         onPointerLeave={pauseOnHover ? () => setHeld(false) : undefined}
         onFocus={() => setHeld(true)}
