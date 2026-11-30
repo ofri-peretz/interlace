@@ -387,6 +387,12 @@ export function spectrumActivity(options: SpectrumOptions = {}): ActivityReducer
     if (action.type !== 'place' || ctx.host || !readable(ctx.playerId) || !finite(action.value)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
     const [value] = cleanValues([action.value], options);
-    return { slice: { ...state, placed: { ...state.placed, [ctx.playerId]: value as number } } };
+    const placed = { ...state.placed, [ctx.playerId]: value as number };
+    // Over the room's limit every `place` would be refused as full: the dots of players no longer in it are shown nowhere, so they make room.
+    if (JSON.stringify({ ...state, placed }).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      return { slice: { ...state, placed: Object.fromEntries(Object.entries(placed).filter(([id]) => here.has(id))) } };
+    }
+    return { slice: { ...state, placed } };
   };
 }
