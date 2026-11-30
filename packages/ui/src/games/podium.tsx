@@ -202,7 +202,7 @@ function Podium({
               className={cn('row-start-1 flex min-w-0 flex-col items-center gap-2 text-center', s.col)}
             >
               <span data-slot="podium-label" className="flex w-full min-w-0 flex-col items-center gap-0.5">
-                <span data-slot="podium-name" className={cn('w-full truncate font-semibold', i === 0 && 'text-lg')}>
+                <span data-slot="podium-name" className={cn('w-full wrap-anywhere font-semibold', i === 0 && 'text-lg')}>
                   {e.name}
                 </span>
                 {current ? (
@@ -249,7 +249,9 @@ function Podium({
                 className={cn('flex items-center gap-3 px-3 py-2.5', current && 'bg-primary/8')}
               >
                 <span className="text-muted-foreground w-10 shrink-0 tabular-nums">{place(e.rank)}</span>
-                <span className={cn('min-w-0 flex-1 truncate', current && 'font-semibold')}>{e.name}</span>
+                <span data-slot="podium-rest-name" className={cn('min-w-0 flex-1 wrap-anywhere', current && 'font-semibold')}>
+                  {e.name}
+                </span>
                 {current ? (
                   <span className="border-primary text-primary shrink-0 rounded-full border px-2 text-xs leading-5 font-semibold">
                     {you}

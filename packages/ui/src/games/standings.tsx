@@ -41,7 +41,7 @@
  *
  * ## MIN_VIEWPORT — 320
  *
- * Names truncate before the figures move.
+ * Names wrap onto a second line (never an ellipsis) before the figures move.
  *
  * | Rule | Concept                   | Where in this file                               |
  * | ---- | ------------------------- | ------------------------------------------------ |
@@ -228,7 +228,9 @@ function Standings({
               </span>
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <span data-slot="standings-name" className="flex min-w-0 items-center gap-2">
-                  <span className={cn('truncate', current && 'font-semibold')}>{final.name}</span>
+                  <span data-slot="standings-name-text" className={cn('min-w-0 wrap-anywhere', current && 'font-semibold')}>
+                    {final.name}
+                  </span>
                   {current ? (
                     <span className="border-primary text-primary shrink-0 rounded-full border px-2 text-xs leading-5 font-semibold">
                       {you}
