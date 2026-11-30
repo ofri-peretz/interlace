@@ -214,24 +214,28 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
   if (action.type === 'approve' || action.type === 'dismiss' || action.type === 'spotlight' || action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
+    // A host move can grow the slice (`dismissed` is longer than `live`, a spotlight adds an id): at the room's size limit it would be refused as full, locking the host out of moderating. Posts of phones that left are shown nowhere, so they make room first.
+    const here = new Set(ctx.players.map((p) => p.id));
+    const fit = (next: WallState): { slice: WallState } => {
+      if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+      return { slice: { ...next, posts: next.posts.filter((p) => here.has(p.by)) } };
+    };
     if (action.type === 'clear') return { slice: { ...state, posts: [], spotlight: null, open: true } };
-    if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (action.type === 'open') return typeof action.on === 'boolean' ? fit({ ...state, open: action.on }) : { refuse: 'bad-action' };
     if (action.type === 'spotlight') {
       if (action.id === null) return { slice: { ...state, spotlight: null } };
       // A post whose author has left is hidden on every screen: spotlighting it would put the spotlight on nothing.
       return state.posts.some((p) => p.id === action.id && p.status === 'live' && ctx.players.some((q) => q.id === p.by))
-        ? { slice: { ...state, spotlight: action.id } }
+        ? fit({ ...state, spotlight: action.id as string })
         : { refuse: 'bad-action' };
     }
     if (!isStr(action.id, 24) || !state.posts.some((p) => p.id === action.id)) return { refuse: 'bad-action' };
     const status: PostStatus = action.type === 'approve' ? 'live' : 'dismissed';
-    return {
-      slice: {
-        ...state,
-        posts: state.posts.map((p) => (p.id === action.id ? { ...p, status } : p)),
-        spotlight: status === 'dismissed' && state.spotlight === action.id ? null : state.spotlight,
-      },
-    };
+    return fit({
+      ...state,
+      posts: state.posts.map((p) => (p.id === action.id ? { ...p, status } : p)),
+      spotlight: status === 'dismissed' && state.spotlight === action.id ? null : state.spotlight,
+    });
   }
   return { refuse: 'bad-action' };
 };
