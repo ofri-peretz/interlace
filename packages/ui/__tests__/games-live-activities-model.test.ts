@@ -178,6 +178,22 @@ describe('the Q&A board', () => {
     expect(got).toMatchObject({ moderated: false, open: false, pinned: 'q1', seq: 4 });
     expect(readBoard(room({ qa: { ...raw, pinned: 3 } }))?.pinned).toBeNull();
   });
+
+  it('refuses to pin or vote for a question whose asker has left, so nothing is held unseen', () => {
+    // A stale host screen can still list a question whose asker has since left the room (every screen hides it).
+    const s = {
+      seq: 2, moderated: false, open: true, pinned: 'q2',
+      questions: [
+        { id: 'q1', text: 'from someone gone', by: 'gone', at: 1, status: 'live', votes: [] },
+        { id: 'q2', text: 'still here', by: 'ann', at: 2, status: 'live', votes: [] },
+      ],
+    };
+    expect(run(boardActivity(), s, { type: 'pin', id: 'q1' }, HOST)).toBe('refuse:bad-action');
+    expect(run(boardActivity(), s, { type: 'vote', id: 'q1' }, 'bo')).toBe('refuse:bad-action');
+    // A question from someone here still pins and takes votes.
+    expect(readBoard(room({ qa: run(boardActivity(), s, { type: 'pin', id: 'q2' }, HOST) }))?.pinned).toBe('q2');
+    expect(run(boardActivity(), s, { type: 'vote', id: 'q2' }, 'bo')).toMatchObject({ seq: 3 });
+  });
 });
 
 describe('reactions', () => {

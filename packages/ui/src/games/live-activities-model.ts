@@ -162,6 +162,11 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
         event = { type: action.type as 'approve' | 'dismiss' | 'restore' | 'answer', id: action.id };
       }
     } else return { refuse: 'bad-action' };
+    // A question whose asker has left is hidden on every screen: pinning or voting for it would act on it unseen.
+    if ((event.type === 'pin' && event.id !== null) || event.type === 'vote') {
+      const target = board.questions.find((q) => q.id === event.id);
+      if (target && !ctx.players.some((p) => p.id === target.by)) return { refuse: 'bad-action' };
+    }
     const result = applyBoardEvent(board, event, rules);
     return result.ok ? { slice: result.state } : { refuse: 'bad-action' };
   };
