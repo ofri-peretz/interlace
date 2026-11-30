@@ -194,6 +194,29 @@ describe('the Q&A board', () => {
     expect(readBoard(room({ qa: run(boardActivity(), s, { type: 'pin', id: 'q2' }, HOST) }))?.pinned).toBe('q2');
     expect(run(boardActivity(), s, { type: 'vote', id: 'q2' }, 'bo')).toMatchObject({ seq: 3 });
   });
+
+  it('still lets the host moderate or unpin around a question whose asker has left, and refuses each guarded move on its own', () => {
+    const s = {
+      seq: 2, moderated: false, open: true, pinned: 'q1',
+      questions: [
+        { id: 'q1', text: 'from someone gone', by: 'gone', at: 1, status: 'live', votes: [] },
+        { id: 'q2', text: 'still here', by: 'ann', at: 2, status: 'live', votes: [] },
+      ],
+    };
+    // Unpinning names no question, so it is not the guarded pin.
+    expect(readBoard(room({ qa: run(boardActivity(), s, { type: 'pin', id: null }, HOST) }))?.pinned).toBeNull();
+    // Only pin and vote are guarded: the host can still close out a gone asker's question.
+    for (const type of ['dismiss', 'answer'] as const) {
+      expect(run(boardActivity(), s, { type, id: 'q1' }, HOST)).toMatchObject({ seq: 3 });
+    }
+    const waiting = { ...s, questions: [{ id: 'q3', text: 'held for review', by: 'gone', at: 3, status: 'review', votes: [] }] };
+    expect(run(boardActivity(), waiting, { type: 'approve', id: 'q3' }, HOST)).toMatchObject({ seq: 3 });
+    const voted = { ...s, questions: [{ ...s.questions[0]!, votes: ['bo'] }, s.questions[1]!] };
+    expect(run(boardActivity(), voted, { type: 'unvote', id: 'q1' }, 'bo')).toMatchObject({ seq: 3 });
+    // Each guarded move is refused on its own, not only when both are tried.
+    expect(run(boardActivity(), { ...s, pinned: null }, { type: 'pin', id: 'q1' }, HOST)).toBe('refuse:bad-action');
+    expect(run(boardActivity(), { ...s, pinned: 'q2' }, { type: 'vote', id: 'q1' }, 'bo')).toBe('refuse:bad-action');
+  });
 });
 
 describe('reactions', () => {
