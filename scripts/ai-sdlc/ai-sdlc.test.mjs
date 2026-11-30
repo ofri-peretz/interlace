@@ -1,7 +1,7 @@
 // node --test scripts/ai-sdlc/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, loadedLines, CONTEXT_BUDGET_LINES } from './audit.mjs';
+import { evaluate, loadedLines, claudeMdPath, CONTEXT_BUDGET_LINES } from './audit.mjs';
 import { repoOf, emptyStats, add, summarize } from './scorecard.mjs';
 
 const ready = {
@@ -30,6 +30,19 @@ test('codegraph counts only when its index is gitignored and a hook builds it', 
   assert.equal(evaluate({ ...ready, gitignore: '' }).checks.codegraph, false);
   const noHook = new Set([...ready.paths].filter((p) => !p.includes('codegraph')));
   assert.equal(evaluate({ ...ready, paths: noHook }).checks.codegraph, false);
+});
+
+test('CLAUDE.md counts at the root or under .claude/, root first', () => {
+  assert.equal(claudeMdPath(new Set(['.claude/CLAUDE.md'])), '.claude/CLAUDE.md');
+  assert.equal(claudeMdPath(new Set(['CLAUDE.md', '.claude/CLAUDE.md'])), 'CLAUDE.md');
+  assert.equal(claudeMdPath(new Set(['docs/CLAUDE.md'])), null);
+});
+
+test('intents count under .sdlc/, docs/ or docs/sdlc/', () => {
+  for (const dir of ['.sdlc/intents/', 'docs/intents/', 'docs/sdlc/intents/']) {
+    assert.equal(evaluate({ ...ready, paths: new Set([...ready.paths, `${dir}x.md`]) }).checks.intents, true, dir);
+  }
+  assert.equal(evaluate(ready).checks.intents, false);
 });
 
 test('a review workflow without the secret is off, not premature', () => {

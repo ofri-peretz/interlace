@@ -44,6 +44,10 @@ export function lagging(pkg, latestMajor) {
     .map(([n, v]) => `${n.replace('eslint-plugin-', '')}@${v}→${latestMajor[n]}`);
 }
 
+// Claude Code loads either location; plugin repos must use .claude/ (`claude plugin validate
+// --strict` rejects a CLAUDE.md at a plugin root).
+export const claudeMdPath = (paths) => ['CLAUDE.md', '.claude/CLAUDE.md'].find((p) => paths.has(p)) ?? null;
+
 export function evaluate({ paths, claudeMd, loaded, mcpJson, gitignore, pkg, eslintConfig, hasSecret, latestMajor = {} }) {
   const has = (p) => paths.has(p);
   const anyPrefix = (pre) => [...paths].some((p) => p.startsWith(pre));
@@ -57,7 +61,7 @@ export function evaluate({ paths, claudeMd, loaded, mcpJson, gitignore, pkg, esl
     codegraph: /codegraph/.test(mcpJson ?? '') && /\.codegraph/.test(gitignore ?? '') && has('.claude/hooks/codegraph.mjs'),
     'REVIEW.md': has('REVIEW.md'),
     'checklist (burgee)': has('.sdlc/checklist.yaml'),
-    intents: anyPrefix('.sdlc/intents/') || anyPrefix('docs/intents/'),
+    intents: ['.sdlc/intents/', 'docs/intents/', 'docs/sdlc/intents/'].some(anyPrefix),
     'feedback loop': Boolean(scripts.test || scripts['ci:local']) || has('Makefile'),
     lefthook: has('lefthook.yml'),
     evals: has('.github/workflows/evals.yml') || anyPrefix('evals/'),
@@ -82,7 +86,8 @@ function latestMajors() {
 function audit(repo, latestMajor) {
   const tree = JSON.parse(gh(['api', `repos/${OWNER}/${repo}/git/trees/HEAD?recursive=1`]) ?? '{"tree":[]}');
   const paths = new Set(tree.tree.map((t) => t.path));
-  const claudeMd = paths.has('CLAUDE.md') ? file(repo, 'CLAUDE.md') : null;
+  const claudePath = claudeMdPath(paths);
+  const claudeMd = claudePath ? file(repo, claudePath) : null;
   const eslintPath = [...paths].find((p) => /^eslint\.config\.(m?js|ts|cjs)$/.test(p));
   const secrets = gh(['secret', 'list', '-R', `${OWNER}/${repo}`]);
   return {
