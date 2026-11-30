@@ -368,3 +368,41 @@ describe('note board edges', () => {
     expect(run(s, { type: 'move', id: 'n9', column: 'later' })).toEqual({ refuse: 'bad-action' });
   });
 });
+
+describe('open wall: a host move at the room size limit lets go of posts from phones that left', () => {
+  const act = wallActivity();
+  const host = (slice: unknown, action: unknown) => act(slice, action, ctx('host', true));
+  const entry = (id: string, extra: Record<string, unknown> = {}) => ({ id, text: 't', by: 'p1', at: 1, status: 'live', ...extra });
+  // 'gone' is not in the room: its post pads the wall to the byte and is shown nowhere.
+  const wall = (pad: number, extra: Record<string, unknown> = {}) => ({
+    posts: [entry('w1', { by: 'gone', text: 'x'.repeat(pad) }), entry('w2')],
+    moderated: false, open: true, spotlight: null, n: 2, ...extra,
+  });
+  const size = (s: unknown) => JSON.stringify(s).length;
+  const ids = (r: unknown) => (r as { slice: WallState }).slice.posts.map((p) => p.id);
+
+  it.each([
+    ['dismiss', { type: 'dismiss', id: 'w2' }],
+    ['open off', { type: 'open', on: false }],
+    ['spotlight', { type: 'spotlight', id: 'w2' }],
+  ])('%s: keeps everything when the result is exactly the limit, lets go of departed posts at one more', (_n, action) => {
+    const grown = (pad: number) => (host(wall(0), action) as { slice: unknown }).slice && size((host(wall(pad), action) as { slice: unknown }).slice);
+    const pad = MAX_SHARED_SIZE - (grown(0) as number);
+    expect(grown(pad)).toBe(MAX_SHARED_SIZE);
+    expect(ids(host(wall(pad), action))).toEqual(['w1', 'w2']);
+    const over = host(wall(pad + 1), action) as { slice: WallState };
+    expect(ids(over)).toEqual(['w2']);
+    expect(size(over.slice)).toBeLessThanOrEqual(MAX_SHARED_SIZE);
+  });
+
+  it('still dismisses the post, and puts the spotlight down, when it lets go of others', () => {
+    const lit = wall(MAX_SHARED_SIZE - 150, { spotlight: 'w2' });
+    const out = host(lit, { type: 'dismiss', id: 'w2' }) as { slice: WallState };
+    expect(out.slice.posts).toEqual([entry('w2', { status: 'dismissed' })]);
+    expect(out.slice.spotlight).toBeNull();
+  });
+
+  it('lets go of nothing while the wall has room', () => {
+    expect(ids(host(wall(10), { type: 'dismiss', id: 'w2' }))).toEqual(['w1', 'w2']);
+  });
+});
