@@ -5,11 +5,10 @@ import { evaluate, loadedLines, claudeMdPath, CONTEXT_BUDGET_LINES } from './aud
 import { repoOf, emptyStats, add, summarize } from './scorecard.mjs';
 
 const ready = {
-  paths: new Set(['AGENTS.md', '.claude/hooks/codegraph.mjs', 'REVIEW.md', '.sdlc/checklist.yaml', '.github/workflows/claude-code-review.yml']),
+  paths: new Set(['AGENTS.md', 'REVIEW.md', '.sdlc/checklist.yaml', '.github/workflows/claude-code-review.yml']),
   claudeMd: '@AGENTS.md\n',
   loaded: 20,
-  mcpJson: '{"mcpServers":{"codegraph":{}}}',
-  gitignore: '.codegraph/\n',
+  settings: '{"enabledPlugins": {"typescript-lsp@claude-plugins-official": true}}',
   hasSecret: true,
 };
 
@@ -26,10 +25,10 @@ test('review running over a context above budget is premature', () => {
   assert.equal(r.premature, true);
 });
 
-test('codegraph counts only when its index is gitignored and a hook builds it', () => {
-  assert.equal(evaluate({ ...ready, gitignore: '' }).checks.codegraph, false);
-  const noHook = new Set([...ready.paths].filter((p) => !p.includes('codegraph')));
-  assert.equal(evaluate({ ...ready, paths: noHook }).checks.codegraph, false);
+test('typescript-lsp counts only when settings.json enables the plugin', () => {
+  assert.equal(evaluate({ ...ready, settings: null }).checks['typescript-lsp'], false);
+  assert.equal(evaluate({ ...ready, settings: '{"enabledPlugins": {"typescript-lsp@claude-plugins-official": false}}' }).checks['typescript-lsp'], false);
+  assert.equal(evaluate({ ...ready, settings: '{"enabledMcpjsonServers": ["codegraph"]}' }).contextReady, false);
 });
 
 test('CLAUDE.md counts at the root or under .claude/, root first', () => {

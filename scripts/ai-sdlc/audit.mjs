@@ -48,7 +48,7 @@ export function lagging(pkg, latestMajor) {
 // --strict` rejects a CLAUDE.md at a plugin root).
 export const claudeMdPath = (paths) => ['CLAUDE.md', '.claude/CLAUDE.md'].find((p) => paths.has(p)) ?? null;
 
-export function evaluate({ paths, claudeMd, loaded, mcpJson, gitignore, pkg, eslintConfig, hasSecret, latestMajor = {} }) {
+export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig, hasSecret, latestMajor = {} }) {
   const has = (p) => paths.has(p);
   const anyPrefix = (pre) => [...paths].some((p) => p.startsWith(pre));
   const scripts = (() => { try { return JSON.parse(pkg ?? '{}').scripts ?? {}; } catch { return {}; } })();
@@ -56,9 +56,9 @@ export function evaluate({ paths, claudeMd, loaded, mcpJson, gitignore, pkg, esl
     'CLAUDE.md': claudeMd != null,
     'AGENTS.md': has('AGENTS.md'),
     [`context ≤${CONTEXT_BUDGET_LINES} lines`]: claudeMd != null && loaded <= CONTEXT_BUDGET_LINES,
-    // The MCP server never builds its own index; burgee hookset's SessionStart hook does, in
-    // local and cloud sessions alike. Without it the tool answers "not indexed".
-    codegraph: /codegraph/.test(mcpJson ?? '') && /\.codegraph/.test(gitignore ?? '') && has('.claude/hooks/codegraph.mjs'),
+    // Code navigation: hookset 1.7 (burgee#1933) dropped CodeGraph for the typescript-lsp plugin,
+    // enabled in the committed .claude/settings.json so every session, local or cloud, gets it.
+    'typescript-lsp': /"typescript-lsp@[^"]+"\s*:\s*true/.test(settings ?? ''),
     'REVIEW.md': has('REVIEW.md'),
     'checklist (burgee)': has('.sdlc/checklist.yaml'),
     intents: ['.sdlc/intents/', 'docs/intents/', 'docs/sdlc/intents/'].some(anyPrefix),
@@ -70,7 +70,7 @@ export function evaluate({ paths, claudeMd, loaded, mcpJson, gitignore, pkg, esl
   };
   const behind = lagging(pkg, latestMajor);
   c['plugins on latest major'] = c['our eslint plugins'] && behind.length === 0;
-  const contextReady = ['CLAUDE.md', 'AGENTS.md', `context ≤${CONTEXT_BUDGET_LINES} lines`, 'codegraph', 'REVIEW.md', 'checklist (burgee)'].every((k) => c[k]);
+  const contextReady = ['CLAUDE.md', 'AGENTS.md', `context ≤${CONTEXT_BUDGET_LINES} lines`, 'typescript-lsp', 'REVIEW.md', 'checklist (burgee)'].every((k) => c[k]);
   const reviewOn = has('.github/workflows/claude-code-review.yml') && hasSecret;
   return { checks: c, behind, loaded, contextReady, reviewOn, premature: reviewOn && !contextReady };
 }
@@ -96,8 +96,7 @@ function audit(repo, latestMajor) {
       paths,
       claudeMd,
       loaded: loadedLines(claudeMd, (p) => (paths.has(p) ? file(repo, p) : null)),
-      mcpJson: paths.has('.mcp.json') ? file(repo, '.mcp.json') : null,
-      gitignore: paths.has('.gitignore') ? file(repo, '.gitignore') : null,
+      settings: paths.has('.claude/settings.json') ? file(repo, '.claude/settings.json') : null,
       pkg: paths.has('package.json') ? file(repo, 'package.json') : null,
       eslintConfig: eslintPath ? file(repo, eslintPath) : null,
       // A token that cannot list secrets (CI's) must not read as "no secret": that would make
