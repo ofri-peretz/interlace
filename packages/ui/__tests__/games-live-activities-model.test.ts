@@ -299,6 +299,14 @@ describe('raised hands', () => {
     expect(readHands(room({ hands: run(handsActivity, s, { type: 'lower' }, 'ann') }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy']);
   });
 
+  it('refuses a raise from the person who has the word, so they are never in the line and speaking at once', () => {
+    const s = run(handsActivity, withHands(), { type: 'call' }, HOST);
+    expect(run(handsActivity, s, { type: 'raise' }, 'ann')).toBe('refuse:wrong-phase');
+    expect(readHands(room({ hands: s }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy']);
+    const done = run(handsActivity, s, { type: 'done' }, HOST);
+    expect(readHands(room({ hands: run(handsActivity, done, { type: 'raise' }, 'ann') }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy', 'ann']);
+  });
+
   it('lets the host call the next, call by name, finish, send a hand down and clear', () => {
     let s = withHands();
     s = run(handsActivity, s, { type: 'call' }, HOST);
