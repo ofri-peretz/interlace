@@ -106,3 +106,23 @@ describe.each(cases)('the host move at the room size limit: $name', (c) => {
     expect(JSON.stringify(slice(after)).length).toBe(MAX_SHARED_SIZE);
   });
 });
+
+describe('calling a corner the room does not hold', () => {
+  const settings = { activities: { [CORNERS_KEY]: cornersActivity } };
+  const call = (corner: unknown, id = 'c2') => ({ type: 'submit', playerId: 'host', id, key: CORNERS_KEY, action: { type: 'call', corner }, at: 5000 }) as never;
+  const room = () => {
+    let r = createRoom({ code: 'K7Q4MZ', hostId: 'host' });
+    r = applyRoomEvent(r, { type: 'join', playerId: 'ann', name: 'Ann' }, 'ann', settings);
+    return applyRoomEvent(r, { type: 'submit', playerId: 'host', id: 's', key: CORNERS_KEY, action: { type: 'start', statement: 'S', corners }, at: 1 } as never, 'host', settings);
+  };
+
+  it.each([['one longer than any id', `${CALLED}c`], ['unknown', 'zzz'], ['not a string', 7], ['empty', '']])('refuses a corner that is %s', (_, corner) => {
+    expect(rejectRoomEvent(room(), call(corner), 'host', settings)).toBe('bad-action');
+  });
+
+  it('calls a corner with the longest id and clears the call with null', () => {
+    const called = applyRoomEvent(room(), call(CALLED), 'host', settings);
+    expect((called.shared as Record<string, any>)[CORNERS_KEY].speaking).toBe(CALLED);
+    expect((applyRoomEvent(called, call(null, 'c3'), 'host', settings).shared as Record<string, any>)[CORNERS_KEY].speaking).toBeNull();
+  });
+});
