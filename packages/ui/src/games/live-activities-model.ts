@@ -333,8 +333,10 @@ export interface SpectrumState {
 
 function decodeSpectrum(raw: unknown): SpectrumState | null {
   if (!isRecord(raw) || !isRecord(raw.placed)) return null;
-  const placed: Record<string, number> = {};
-  for (const [k, v] of Object.entries(raw.placed)) if (isStr(k, 64) && finite(v)) placed[k] = v;
+  // `fromEntries` keeps an id of `__proto__` as data; assigning it with `placed[k] = v` would drop that player's dot.
+  const placed: Record<string, number> = Object.fromEntries(
+    Object.entries(raw.placed).filter((e): e is [string, number] => isStr(e[0], 64) && finite(e[1])),
+  );
   return { placed, open: raw.open !== false };
 }
 
