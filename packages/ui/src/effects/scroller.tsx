@@ -207,7 +207,6 @@ export function Scroller({
           // The ring is inset: the edge mask would clip one drawn outside.
           !moving && 'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-hidden',
         )}
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable
         tabIndex={moving ? undefined : 0}
         onPointerEnter={pauseOnHover ? () => setHeld(true) : undefined}
         onPointerLeave={pauseOnHover ? () => setHeld(false) : undefined}
