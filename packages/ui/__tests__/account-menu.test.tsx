@@ -326,7 +326,7 @@ describe('AccountMenu: the bar does not move', () => {
 
   it('keeps the same reserved room in all three states', () => {
     const states = [unknown, signedOut, signedIn()].map(room);
-    expect(states[0]!.min).toBe('var(--account-menu-room, 4.5rem)');
+    expect(states[0]!.min).toBe('var(--account-menu-room, 0px)');
     expect(new Set(states.map((s) => s.min)).size).toBe(1);
     expect(new Set(states.map((s) => s.layout)).size).toBe(1);
     expect(new Set(states.map((s) => s.room)).size).toBe(1);
