@@ -55,7 +55,9 @@ jobs:
       - run: npx turbo run build-storybook --filter=@interlace/storybook
       - name: Render the missing baselines in the pinned Playwright image
         working-directory: apps/storybook
-        run: bash scripts/visual-docker.sh --project=matrix --update-snapshots=missing
+        # CI is cleared: matrix.spec.ts throws on a missing baseline when CI is set, and
+        # this step exists to write the missing ones.
+        run: CI= bash scripts/visual-docker.sh --project=matrix --update-snapshots=missing
       - name: Commit the new PNGs to the branch
         run: |
           git add apps/storybook/visual/baselines
