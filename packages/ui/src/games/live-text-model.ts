@@ -203,7 +203,7 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
     if (action.type === 'spotlight') {
       if (action.id === null) return { slice: { ...state, spotlight: null } };
       // A post whose author has left is hidden on every screen: spotlighting it would put the spotlight on nothing.
-      return isStr(action.id, 24) && state.posts.some((p) => p.id === action.id && p.status === 'live' && ctx.players.some((q) => q.id === p.by))
+      return state.posts.some((p) => p.id === action.id && p.status === 'live' && ctx.players.some((q) => q.id === p.by))
         ? { slice: { ...state, spotlight: action.id } }
         : { refuse: 'bad-action' };
     }
