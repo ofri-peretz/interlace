@@ -337,3 +337,15 @@ describe('spectrum: a player whose id is __proto__', () => {
     expect(readSpectrum({ shared: { [SPECTRUM_KEY]: slice }, players: together })?.values).toEqual([30]);
   });
 });
+
+describe('reactions from a player whose id is an Object.prototype key', () => {
+  const react = reactionsActivity({ kinds: ['clap'] });
+  const room = (id: string) => [...players, { id, name: id, connected: true }];
+  const start = (react(null, { type: 'start' }, { playerId: 'host', host: true, at: 1, players }) as { slice: unknown }).slice;
+
+  it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])('counts a reaction from %s', (id) => {
+    const out = react(start, { type: 'react', kind: 'clap' }, { playerId: id, host: false, at: 2, players: room(id) }) as { slice?: unknown; refuse?: string };
+    expect(out.refuse).toBeUndefined();
+    expect(readReactions({ shared: { [REACTIONS_KEY]: JSON.parse(JSON.stringify(out.slice)) } })?.totals.clap).toBe(1);
+  });
+});
