@@ -51,7 +51,7 @@ export default defineConfig({
       // Axe, reflow and visible focus across the same matrix. No baselines:
       // results are judged against visual/a11y-known.json.
       name: 'a11y',
-      testMatch: 'a11y-matrix.spec.ts',
+      testMatch: ['a11y-matrix.spec.ts', 'stage.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],
