@@ -86,6 +86,14 @@ describe('the Q&A board', () => {
     expect(readBoard(room({ qa: run(board, s, { type: 'unvote', id: 'q1' }, 'bo') }))?.questions[0]?.votes).toEqual([]);
   });
 
+  it('keeps one question when the same person asks the same text twice; a dismissed one may be asked again', () => {
+    const s = chain(board, [[HOST, { type: 'begin', moderated: false }], ['ann', { type: 'ask', text: 'Why now?' }]]);
+    expect(run(board, s, { type: 'ask', text: '  why NOW? ' }, 'ann')).toBe('refuse:bad-action');
+    expect(readBoard(room({ qa: run(board, s, { type: 'ask', text: 'Why now?' }, 'bo') }))?.questions).toHaveLength(2);
+    const dismissed = run(board, s, { type: 'dismiss', id: 'q1' }, HOST);
+    expect(readBoard(room({ qa: run(board, dismissed, { type: 'ask', text: 'Why now?' }, 'ann') }))?.questions).toHaveLength(2);
+  });
+
   it('numbers questions q1, q2, … however many other moves came between', () => {
     const s = chain(board, [[HOST, { type: 'begin', moderated: false }], ['ann', { type: 'ask', text: 'One?' }], ['bo', { type: 'vote', id: 'q1' }], ['bo', { type: 'ask', text: 'Two?' }]]);
     expect(readBoard(room({ qa: s }))?.questions.map((q) => q.id)).toEqual(['q1', 'q2']);
