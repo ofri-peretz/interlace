@@ -303,7 +303,13 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     if (action.type === 'move') {
       if (!isStr(action.id, 24) || !state.notes.some((n) => n.id === action.id)) return { refuse: 'bad-action' };
       if (!state.open) return { refuse: 'wrong-phase' };
-      return { slice: { ...state, moves: [...state.moves.filter((m) => m.id !== action.id), { id: action.id, column: action.column, at: ctx.at }] } };
+      const moved = { ...state, moves: [...state.moves.filter((m) => m.id !== action.id), { id: action.id, column: action.column, at: ctx.at }] };
+      if (JSON.stringify(moved).length <= MAX_SHARED_SIZE) return { slice: moved };
+      // The move does not fit: the notes of phones that left are shown nowhere, so they make room, as for `add`.
+      const here = new Set(ctx.players.map((p) => p.id));
+      const notes = moved.notes.filter((x) => here.has(x.by));
+      const kept = new Set(notes.map((x) => x.id));
+      return { slice: { ...moved, notes, moves: moved.moves.filter((m) => kept.has(m.id)) } };
     }
     if (typeof action.text !== 'string' || !isStr(ctx.playerId, 64)) return { refuse: 'bad-action' };
     const checked = checkText(action.text, { maxLength: 140, ...rules });
