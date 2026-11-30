@@ -489,7 +489,7 @@ function Topbar({
           // Gutters are Container's (px-4 xs:px-6 lg:px-8), so the logo lines up with the page
           // below it. A flat px-6 sat 8px in from the content on a phone, and the extra
           // width pushed a logo plus two actions onto a second row at 390px.
-          "mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 lg:px-8",
+          "mx-auto flex min-h-14 flex-nowrap items-center justify-between gap-x-2 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 sm:flex-wrap lg:px-8",
           CONTAINER_CLASSES[containerSize],
         )}
       >
@@ -505,7 +505,7 @@ function Topbar({
         {actions || (hasLinks && mobileNav === "menu") ? (
           <div
             className={cn(
-              "ms-auto flex flex-wrap items-center justify-end gap-2",
+              "ms-auto flex min-w-0 flex-nowrap items-center justify-end gap-1 xs:gap-2",
               at.actions,
             )}
           >

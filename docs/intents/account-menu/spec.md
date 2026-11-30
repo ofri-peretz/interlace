@@ -370,7 +370,8 @@ Recorded 2026-11-27, so the next reader finds the differences from the draft in 
   its slot. It is used for Sign in and for the menu's links.
 - **The hook's adapter must be stable** (module scope or `useMemo`): a new object each render is a
   new subscription and a fresh `unknown`.
-- **`--account-menu-room` defaults to 4.5rem (72 px)**; the outline small Sign in button at the
+- **`--account-menu-room` defaults to 0** (it was 4.5rem, 72 px, which widened a phone bar by about
+  11 px; the invisible Sign in copy already sets the width); the outline small Sign in button at the
   default label measures 70.6 px in the built Storybook (2026-11-27), and the root is 72 px wide in
   all three states with the neighbour at the same `left` (§5). The registry item ships `use-account` and the model as part of
   `account-menu` (the component re-exports the hook).
