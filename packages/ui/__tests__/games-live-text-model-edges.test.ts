@@ -302,6 +302,26 @@ describe('note board edges', () => {
     expect((run(room199, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState }).slice.notes).toHaveLength(200);
   });
 
+  it('lets a board at the room size limit take a note by letting go of notes from phones that left, and refuses when everyone is still here', () => {
+    const long = 'x'.repeat(140);
+    const id = (i: number) => `${'g'.repeat(60)}${String(i).padStart(4, '0')}`;
+    const notes = many(150, (i) => note(`n${i}`, { by: id(i), text: long }));
+    const base = { ...begin(), n: 150, notes, moves: notes.map((n) => ({ id: n.id, column: 'later', at: 1 })) };
+    const withHi = (s: NotesState) => JSON.stringify({ ...s, notes: [...s.notes, note('n151', { text: 'Hi' })], n: 151 }).length;
+    // Under the room's limit now, over it by one byte once the new note is in.
+    const pad = MAX_SHARED_SIZE + 1 - withHi(base);
+    const gone = { ...base, notes: [{ ...notes[0], text: long + 'y'.repeat(pad) }, ...notes.slice(1)] };
+    expect(JSON.stringify(gone).length).toBeLessThan(MAX_SHARED_SIZE);
+    expect(withHi(gone)).toBe(MAX_SHARED_SIZE + 1);
+    const out = (run(gone, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState }).slice;
+    expect(out.notes.map((n) => n.id)).toEqual(['n151']);
+    expect(out.moves).toEqual([]);
+    expect(JSON.stringify(out).length).toBeLessThanOrEqual(MAX_SHARED_SIZE);
+    // Everyone is still here: nothing to let go of, so the room is full.
+    const here = many(150, (i) => ({ id: id(i), name: 'n', connected: true }));
+    expect(act(gone, { type: 'add', column: 'now', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...here] })).toEqual({ refuse: 'full' });
+  });
+
   it('holds at most 200 notes', () => {
     const slice = { ...begin(), n: 201, notes: many(201, (i) => note(`n${i}`)) };
     expect(readNotes(room(NOTES_KEY, slice))?.notes).toHaveLength(200);

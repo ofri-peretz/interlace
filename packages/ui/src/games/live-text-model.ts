@@ -312,17 +312,19 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     // The same note again in the same column from the same person is a double tap, not a second note.
     if (state.notes.some((n) => n.by === ctx.playerId && n.column === action.column && foldText(n.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (state.notes.filter((n) => n.by === ctx.playerId).length >= NOTES_PER_PLAYER) return { refuse: 'rate-limited' };
-    // A phone that rejoins gets a new id, so the notes of the old one are shown nowhere: a full board lets them go before it refuses.
+    // A phone that rejoins gets a new id, so the notes of the old one are shown nowhere: a board full by count, or by the room's size limit, lets them go before it refuses.
+    const n = state.n + 1;
+    const withNote = (s: NotesState): NotesState => ({ ...s, notes: [...s.notes, { id: `n${n}`, column: action.column as string, text: checked.text, by: ctx.playerId, at: ctx.at }], n });
     let kept = state;
-    if (state.notes.length >= MAX_NOTES_IN_ROOM) {
+    if (state.notes.length >= MAX_NOTES_IN_ROOM || JSON.stringify(withNote(state)).length > MAX_SHARED_SIZE) {
       const here = new Set(ctx.players.map((p) => p.id));
-      const notes = state.notes.filter((n) => here.has(n.by));
-      if (notes.length >= MAX_NOTES_IN_ROOM) return { refuse: 'full' };
-      const ids = new Set(notes.map((n) => n.id));
+      const notes = state.notes.filter((x) => here.has(x.by));
+      const ids = new Set(notes.map((x) => x.id));
       kept = { ...state, notes, moves: state.moves.filter((m) => ids.has(m.id)) };
     }
-    const n = state.n + 1;
-    return { slice: { ...kept, notes: [...kept.notes, { id: `n${n}`, column: action.column, text: checked.text, by: ctx.playerId, at: ctx.at }], n } };
+    const next = withNote(kept);
+    if (kept.notes.length >= MAX_NOTES_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
+    return { slice: next };
   }
   if (action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
