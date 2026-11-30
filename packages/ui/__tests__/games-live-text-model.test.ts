@@ -258,3 +258,25 @@ describe('note board', () => {
     expect(foldNote(read)).toEqual({ now: [], later: ['n1', 'n4'] });
   });
 });
+
+describe('a person who submits the same text twice (a double tap, a retry with a new id)', () => {
+  it('has one wall post, not two; another person, or a dismissed post, does not block it', () => {
+    const act = wallActivity();
+    const run = (s: unknown, action: unknown, who = 'p1', host = false) => act(s, action, ctx(who, host));
+    const first = run((run(null, { type: 'start', moderated: false }, 'host', true) as { slice: WallState }).slice, { type: 'post', text: 'Hello there' }) as { slice: WallState };
+    expect(run(first.slice, { type: 'post', text: '  hello THERE ' })).toEqual({ refuse: 'bad-action' });
+    expect(run(first.slice, { type: 'post', text: 'Hello there' }, 'p2')).toMatchObject({ slice: {} });
+    const dismissed = (run(first.slice, { type: 'dismiss', id: 'w1' }, 'host', true) as { slice: WallState }).slice;
+    expect(run(dismissed, { type: 'post', text: 'Hello there' })).toMatchObject({ slice: {} });
+  });
+
+  it('has one note per column, not two; another column or person may repeat it', () => {
+    const act = notesActivity();
+    const run = (s: unknown, action: unknown, who = 'p1', host = false) => act(s, action, ctx(who, host));
+    const started = (run(null, { type: 'start', columns: [{ id: 'now', label: 'Now' }, { id: 'later', label: 'Later' }] }, 'host', true) as { slice: NotesState }).slice;
+    const first = run(started, { type: 'add', column: 'now', text: 'A note' }) as { slice: NotesState };
+    expect(run(first.slice, { type: 'add', column: 'now', text: ' a NOTE' })).toEqual({ refuse: 'bad-action' });
+    expect(run(first.slice, { type: 'add', column: 'later', text: 'A note' })).toMatchObject({ slice: {} });
+    expect(run(first.slice, { type: 'add', column: 'now', text: 'A note' }, 'p2')).toMatchObject({ slice: {} });
+  });
+});

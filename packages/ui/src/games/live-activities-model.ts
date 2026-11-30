@@ -44,6 +44,7 @@ import {
   type ReactionLimitOptions,
 } from './reactions-model.js';
 import { cleanValues, type SpectrumOptions } from './spectrum-model.js';
+import { foldText } from './text-safety-model.js';
 
 export const BOARD_KEY = 'qa';
 export const REACTIONS_KEY = 'reactions';
@@ -140,6 +141,9 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
       if (ctx.host) return { refuse: 'bad-action' };
       if (action.type === 'ask') {
         if (typeof action.text !== 'string') return { refuse: 'bad-action' };
+        // The same question again from the same person (not yet dismissed) is a double tap, not a second question.
+        const folded = foldText(action.text);
+        if (board.questions.some((q) => q.by === ctx.playerId && q.status !== 'dismissed' && foldText(q.text) === folded)) return { refuse: 'bad-action' };
         event = { type: 'ask', id: `q${board.questions.length + 1}`, text: action.text, by: ctx.playerId, at: ctx.at };
       } else {
         if (!isStr(action.id, 64)) return { refuse: 'bad-action' };

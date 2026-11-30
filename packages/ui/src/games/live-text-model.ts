@@ -185,6 +185,8 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
     if (!checked.ok) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
     const mine = state.posts.filter((p) => p.by === ctx.playerId && p.status !== 'dismissed');
+    // The same text again from the same person is a double tap, not a second post.
+    if (mine.some((p) => foldText(p.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (mine.length >= POSTS_PER_PLAYER) return { refuse: 'rate-limited' };
     if (state.posts.length >= MAX_POSTS_IN_ROOM) return { refuse: 'full' };
     const n = state.n + 1;
@@ -288,6 +290,8 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     const checked = checkText(action.text, { maxLength: 140, ...rules });
     if (!checked.ok) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
+    // The same note again in the same column from the same person is a double tap, not a second note.
+    if (state.notes.some((n) => n.by === ctx.playerId && n.column === action.column && foldText(n.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (state.notes.filter((n) => n.by === ctx.playerId).length >= NOTES_PER_PLAYER) return { refuse: 'rate-limited' };
     if (state.notes.length >= MAX_NOTES_IN_ROOM) return { refuse: 'full' };
     const n = state.n + 1;
