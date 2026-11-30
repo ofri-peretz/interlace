@@ -128,7 +128,7 @@ export const currentRound = (state: Pick<CheckInState, 'rounds'>): string => sta
 /**
  * The check-in as an activity. The host starts it (`{ type: 'start', round?, moods? }`), asks again
  * (`{ type: 'round', id }`, which keeps the earlier rounds), closes (`open`) and clears the round
- * that is open; a phone picks its mood (`{ type: 'pick', mood }`) and picks again to change it.
+ * that is open; a phone picks its mood (`{ type: 'pick', mood, round? }`; with `round`, a pick for a round no longer open is refused) and picks again to change it.
  */
 export const checkInActivity: ActivityReducer = (slice, action, ctx) => {
   if (!isRecord(action) || typeof action.type !== 'string') return { refuse: 'bad-action' };
@@ -146,6 +146,8 @@ export const checkInActivity: ActivityReducer = (slice, action, ctx) => {
     if (!state.moods.some((m) => m.id === action.mood)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
     const round = currentRound(state);
+    // A pick made in an earlier round, sent again after the host asked the next, is not this round's.
+    if (action.round !== undefined && action.round !== round) return { refuse: 'wrong-phase' };
     return { slice: { ...state, picks: { ...state.picks, [round]: { ...state.picks[round], [ctx.playerId]: action.mood } } } };
   }
   if (action.type === 'round' || action.type === 'open' || action.type === 'clear') {

@@ -65,7 +65,7 @@ function Phone({ transport, id, onApi }: { transport: RoomTransport; id: string;
   return (
     <main aria-label={`phone ${id}`}>
       <ReactionBar onReact={reactions.onReact} />
-      <ReactionStream reactions={reactions.reactions} />
+      <ReactionStream reactions={reactions.reactions} ready={reactions.ready} />
       <RaiseHand raised={hand.raised} place={hand.place} speaking={hand.speaking} onChange={hand.onChange} />
       <QuestionAsk moderated={board.board?.moderated ?? true} onAsk={board.onAsk} />
       <QuestionBoard questions={board.live} onVote={board.onVote} />
@@ -209,6 +209,24 @@ describe('reactions on a room', () => {
     const bo = t.phone('bo');
     expect(bo.getAllByText('1').length).toBeGreaterThan(0); // the tally, for the other phone too
     expect(document.querySelectorAll('[data-slot="reaction-float"]').length).toBeGreaterThan(0);
+  });
+
+  it('do not burst on a phone that joins late, whose room state arrives after its first render', async () => {
+    const animate = vi.fn(() => ({ finished: new Promise(() => undefined), cancel: () => undefined }));
+    Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
+    const user = userEvent.setup();
+    const t = await start();
+    await t.begin(REACTIONS_KEY, { type: 'start' });
+    for (const name of ['Love it', 'Agree', 'Funny']) await user.click(t.phone('ann').getByRole('button', { name }));
+    await flush();
+    const cy: { api?: Api } = {};
+    render(<Phone transport={t.hub.connect()} id="cy" onApi={(a) => (cy.api = a)} />);
+    await flush();
+    await act(async () => cy.api!.send({ type: 'join', playerId: 'cy', name: 'Cy' }));
+    await flush();
+    const main = screen.getByRole('main', { name: 'phone cy' });
+    expect(within(main).getAllByText('1').length).toBeGreaterThan(0); // it has the room's reactions...
+    expect(main.querySelectorAll('[data-slot="reaction-float"]')).toHaveLength(0); // ...and does not replay them
   });
 
   it('only count under reduced motion', async () => {

@@ -153,6 +153,12 @@ type ReactionStreamProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   kinds?: readonly ReactionKind[];
   /** Every allowed reaction so far (or a recent window); new ids float up once. */
   reactions: readonly { id: string; kind: string }[];
+  /**
+   * False while the room has not told this screen its state yet (a late join, a refresh, a
+   * reconnect): what arrives then is remembered, never floated. `useRoomReactions` gives it.
+   * @default true
+   */
+  ready?: boolean;
   /** The most floating at once; the rest only count. @default 24 */
   maxFloating?: number;
   /** Show the per-kind tally. Always on under reduced motion. @default true */
@@ -206,6 +212,7 @@ function FloatIcon({ float, icon, onDone }: { float: Float; icon: React.ReactNod
 function ReactionStream({
   kinds = DEFAULT_REACTIONS,
   reactions,
+  ready = true,
   maxFloating = 24,
   showTally = true,
   locale,
@@ -214,18 +221,21 @@ function ReactionStream({
 }: ReactionStreamProps) {
   const reduced = useReducedMotion();
   const nf = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const seen = React.useRef<Set<string> | null>(null);
+  const seen = React.useRef<Set<string>>(new Set());
   const count = React.useRef(0);
+  const armed = React.useRef(false);
   const [floats, setFloats] = React.useState<Float[]>([]);
   const icons = React.useMemo(() => new Map(kinds.map((k) => [k.id, k.icon])), [kinds]);
 
   React.useEffect(() => {
-    // The first render only remembers what was already there: no burst on load.
-    if (seen.current === null) {
-      seen.current = new Set(reactions.map((r) => r.id));
+    // The first render, and the first one with the room's state in it, only remember what was
+    // already there: no burst on load, a late join, a refresh or a reconnect.
+    if (!armed.current) {
+      for (const r of reactions) seen.current.add(r.id);
+      armed.current = ready;
       return;
     }
-    const fresh = reactions.filter((r) => !seen.current?.has(r.id) && icons.has(r.kind));
+    const fresh = reactions.filter((r) => !seen.current.has(r.id) && icons.has(r.kind));
     for (const r of reactions) seen.current.add(r.id);
     if (reduced || fresh.length === 0) return;
     setFloats((prev) => {
@@ -237,7 +247,7 @@ function ReactionStream({
       });
       return [...prev, ...added];
     });
-  }, [reactions, reduced, maxFloating, icons]);
+  }, [reactions, ready, reduced, maxFloating, icons]);
 
   const done = React.useCallback((key: string) => setFloats((prev) => prev.filter((f) => f.key !== key)), []);
   const tally = tallyReactions(
