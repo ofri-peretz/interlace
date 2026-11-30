@@ -169,9 +169,12 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
       return { slice: { ...next, picks: Object.fromEntries(Object.entries(next.picks).filter(([id]) => here.has(id))) } };
     }
     if (action.corner === null) return { slice: { ...state, speaking: null } };
-    return isStr(action.corner, 24) && state.corners.some((c) => c.id === action.corner)
-      ? { slice: { ...state, speaking: action.corner } }
-      : { refuse: 'bad-action' };
+    if (!isStr(action.corner, 24) || !state.corners.some((c) => c.id === action.corner)) return { refuse: 'bad-action' };
+    const next = { ...state, speaking: action.corner };
+    // A corner id is longer than the `null` it replaces: at the room's size limit a call would be refused as full, locking the host out. The picks of players no longer in the room are counted nowhere, so they make room first.
+    if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+    const here = new Set(ctx.players.map((p) => p.id));
+    return { slice: { ...next, picks: Object.fromEntries(Object.entries(next.picks).filter(([id]) => here.has(id))) } };
   }
   return { refuse: 'bad-action' };
 };
