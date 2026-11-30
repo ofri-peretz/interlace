@@ -188,10 +188,12 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
     // The same text again from the same person is a double tap, not a second post.
     if (mine.some((p) => foldText(p.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (mine.length >= POSTS_PER_PLAYER) return { refuse: 'rate-limited' };
-    if (state.posts.length >= MAX_POSTS_IN_ROOM) return { refuse: 'full' };
+    // Dismissed posts are archived and shown nowhere: when the wall is full they make room, so a few dismissed posts cannot lock everyone out.
+    const kept = state.posts.length >= MAX_POSTS_IN_ROOM ? state.posts.filter((p) => p.status !== 'dismissed') : state.posts;
+    if (kept.length >= MAX_POSTS_IN_ROOM) return { refuse: 'full' };
     const n = state.n + 1;
     const post: WallEntry = { id: `w${n}`, text: checked.text, by: ctx.playerId, at: ctx.at, status: state.moderated ? 'review' : 'live' };
-    return { slice: { ...state, posts: [...state.posts, post], n } };
+    return { slice: { ...state, posts: [...kept, post], n } };
   }
   if (action.type === 'approve' || action.type === 'dismiss' || action.type === 'spotlight' || action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
