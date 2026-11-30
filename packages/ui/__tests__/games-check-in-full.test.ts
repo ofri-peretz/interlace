@@ -40,6 +40,34 @@ describe('a check-in at the room size limit', () => {
     expect(readCheckIn(applyRoomEvent(r, next, 'host', settings))?.rounds).toEqual(['start', 'after']);
   });
 
+  it('drops nothing when the pick lands exactly on the size limit', () => {
+    let r = createRoom({ code: 'K7Q4MZ', hostId: 'host' });
+    r = applyRoomEvent(r, { type: 'join', playerId: 'ann', name: 'Ann' }, 'ann', settings);
+    r = applyRoomEvent(r, { type: 'submit', playerId: 'host', id: 's', key: CHECK_IN_KEY, action: { type: 'start' }, at: 1 } as never, 'host', settings);
+    const slice = (r.shared as Record<string, { picks: { start: Record<string, string> } }>)[CHECK_IN_KEY]!;
+    const own = slice.picks.start;
+    // Measured with ann's own pick in, which is what the room holds after her move.
+    own.ann = 'good';
+    const room = () => MAX_SHARED_SIZE - JSON.stringify(slice).length;
+    let n = 0;
+    while (room() >= 100) own[gone(n++)] = 'good';
+    // A pick of `id` adds the id plus 10 characters (comma, quotes, colon, "good"); fill what is left exactly.
+    if (room() > 0 && room() < 11) delete own[gone(--n)];
+    const left = room();
+    if (left > 0 && left <= 74) own['b'.repeat(left - 10)] = 'good';
+    else if (left > 74) {
+      own['b'.repeat(Math.floor((left - 20) / 2))] = 'good';
+      own['c'.repeat(left - 20 - Math.floor((left - 20) / 2))] = 'good';
+    }
+    expect(room()).toBe(0);
+    delete own.ann;
+    expect(JSON.stringify(slice).length).toBe(MAX_SHARED_SIZE - 'ann'.length - 10);
+    const after = applyRoomEvent({ ...r, shared: { [CHECK_IN_KEY]: slice } }, pick, 'ann', settings);
+    const kept = (after.shared as Record<string, { picks: { start: object } }>)[CHECK_IN_KEY]!;
+    expect(JSON.stringify(kept).length).toBe(MAX_SHARED_SIZE);
+    expect(Object.keys(kept.picks.start)).toContain(gone(0));
+  });
+
   it('keeps every pick when the room has space', () => {
     const after = applyRoomEvent(roomWith(10, false), pick, 'ann', settings);
     expect(Object.keys((after.shared as Record<string, { picks: { start: object } }>)[CHECK_IN_KEY]!.picks.start)).toHaveLength(11);
