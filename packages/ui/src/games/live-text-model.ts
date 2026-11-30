@@ -106,7 +106,12 @@ export const cloudActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'clear') return { slice: { ...state, entries: [], open: true } };
-    return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (typeof action.on !== 'boolean') return { refuse: 'bad-action' };
+    const next = { ...state, open: action.on };
+    // `false` is one character longer than `true`: at the room's size limit a close would be refused as full, locking the host out. The words of phones that left are shown nowhere, so they make room first.
+    if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+    const here = new Set(ctx.players.map((p) => p.id));
+    return { slice: { ...next, entries: next.entries.filter((e) => here.has(e.by)) } };
   }
   return { refuse: 'bad-action' };
 };

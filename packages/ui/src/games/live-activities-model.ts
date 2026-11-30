@@ -393,7 +393,12 @@ export function spectrumActivity(options: SpectrumOptions = {}): ActivityReducer
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'open') {
       if (!ctx.host) return { refuse: 'not-host' };
-      return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+      if (typeof action.on !== 'boolean') return { refuse: 'bad-action' };
+      const next = { ...state, open: action.on };
+      // `false` is one character longer than `true`: at the room's size limit a close would be refused as full, locking the host out. The dots of players no longer in the room are shown nowhere, so they make room first.
+      if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+      const here = new Set(ctx.players.map((p) => p.id));
+      return { slice: { ...next, placed: Object.fromEntries(Object.entries(next.placed).filter(([id]) => here.has(id))) } };
     }
     if (action.type !== 'place' || ctx.host || !readable(ctx.playerId) || !finite(action.value)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
