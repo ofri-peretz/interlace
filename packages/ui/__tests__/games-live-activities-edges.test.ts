@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { allowReaction } from '../src/games/reactions-model.js';
 import {
   BOARD_KEY, HANDS_KEY, REACTIONS_KEY, RECENT_REACTIONS, SPECTRUM_KEY,
   boardActivity, handsActivity, reactionsActivity, readBoard, readHands, readReactions, readSpectrum, spectrumActivity,
@@ -347,5 +348,16 @@ describe('reactions from a player whose id is an Object.prototype key', () => {
     const out = react(start, { type: 'react', kind: 'clap' }, { playerId: id, host: false, at: 2, players: room(id) }) as { slice?: unknown; refuse?: string };
     expect(out.refuse).toBeUndefined();
     expect(readReactions({ shared: { [REACTIONS_KEY]: JSON.parse(JSON.stringify(out.slice)) } })?.totals.clap).toBe(1);
+  });
+});
+
+describe('the reaction budget: a reaction exactly one window old no longer counts', () => {
+  const opts = { perWindow: 2, windowMs: 1000 };
+  it('lets a person react again once their oldest reaction is exactly windowMs old', () => {
+    const full = { ann: [0, 500] };
+    expect(allowReaction(full, 'ann', 999, opts).ok).toBe(false); // 999 ms: both still count
+    const out = allowReaction(full, 'ann', 1000, opts); // exactly 1000 ms: the first is out
+    expect(out.ok).toBe(true);
+    expect(out.budget.ann).toEqual([500, 1000]);
   });
 });
