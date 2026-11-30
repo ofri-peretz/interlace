@@ -82,6 +82,8 @@ export function useRoomReactions(api: Pick<UseRoomResult, 'room' | 'send'>, self
     state,
     /** Wire to `ReactionStream.reactions`. */
     reactions: state?.recent ?? [],
+    /** Wire to `ReactionStream.ready`: false until this screen has the room's state, so a late join does not replay it. */
+    ready: state !== null,
     /** Wire to `ReactionBar.onReact`. Sent once: a late reaction is no reaction. */
     onReact: (kind: string) => submit({ type: 'react', kind }, { retry: false }),
     start: () => submit({ type: 'start' }),
