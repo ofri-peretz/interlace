@@ -508,10 +508,10 @@ const STYLE_ITEMS = [
     name: FOUNDATION_ITEM,
     title: 'Interlace Foundation',
     barrel: 'index.css',
-    leaves: ['page/fonts.css', 'page/preflight.css', 'page/fumadocs.css', 'page/shiki.css'],
+    leaves: ['page/fonts.css', 'page/preflight.css', 'page/plain.css', 'page/fumadocs.css', 'page/shiki.css'],
     requires: [BASE_ITEM],
     description:
-      '@interlace/ui — opt-in page-level styling: Inter and JetBrains Mono on font-sans / font-mono, the preflight (body colours, WCAG 2.2 focus ring, media reset, scrollbars), and the fumadocs colour bridge. Restyles the host app by design.',
+      '@interlace/ui — opt-in page-level styling: Inter and JetBrains Mono on font-sans / font-mono, the preflight (body colours, WCAG 2.2 focus ring, media reset, scrollbars), the fumadocs colour bridge, and a plain-HTML baseline for pages without React or Tailwind (class interlace-plain). Restyles the host app by design.',
   },
 ];
 
