@@ -188,13 +188,16 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
     // The same text again from the same person is a double tap, not a second post.
     if (mine.some((p) => foldText(p.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (mine.length >= POSTS_PER_PLAYER) return { refuse: 'rate-limited' };
-    // Dismissed posts are archived and shown nowhere: when the wall is full they make room, so a few dismissed posts cannot lock everyone out.
+    // Dismissed posts are archived, and the posts of phones that left (a rejoining phone gets a new id) are read by no screen: when the wall is full they make room, so they cannot lock everyone out.
     const n = state.n + 1;
     const post: WallEntry = { id: `w${n}`, text: checked.text, by: ctx.playerId, at: ctx.at, status: state.moderated ? 'review' : 'live' };
     // Long posts reach the room's size limit before the 300-post cap: the same applies, or the room refuses every post as full.
     const withPost = (posts: WallEntry[]) => ({ ...state, posts: [...posts, post], n });
     let kept = state.posts;
-    if (kept.length >= MAX_POSTS_IN_ROOM || JSON.stringify(withPost(kept)).length > MAX_SHARED_SIZE) kept = kept.filter((p) => p.status !== 'dismissed');
+    if (kept.length >= MAX_POSTS_IN_ROOM || JSON.stringify(withPost(kept)).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      kept = kept.filter((p) => p.status !== 'dismissed' && here.has(p.by));
+    }
     const next = withPost(kept);
     if (kept.length >= MAX_POSTS_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
     return { slice: next };
