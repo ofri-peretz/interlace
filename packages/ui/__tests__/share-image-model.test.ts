@@ -305,12 +305,18 @@ describe("textDirection", () => {
     expect(textDirection("  ")).toBe("ltr");
   });
 
-  it.each(["֐", "א", "ࣿ", "יִ", "﷿", "ﹰ", "﻿", "ا"])(
-    "reads %j as right-to-left",
-    (ch) => {
-      expect(textDirection(`${ch}a`)).toBe("rtl");
-    },
-  );
+  it.each([
+    "\u0590",
+    "\u05D0",
+    "\u08FF",
+    "\uFB1D",
+    "\uFDFF",
+    "\uFE70",
+    "\uFEFF",
+    "\u0627",
+  ])("reads %j as right-to-left", (ch) => {
+    expect(textDirection(`${ch}a`)).toBe("rtl");
+  });
 
   it.each(["֏", "ऀ", "﬜", "︀", "＀"])(
     "does not read %j as right-to-left",
