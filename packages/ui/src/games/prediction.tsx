@@ -133,6 +133,8 @@ function Prediction({
   const questionId = React.useId();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const resultRef = React.useRef<HTMLParagraphElement>(null);
+  // A controlled call stays unlocked until the room echoes it back; a second tap in between must not resend it.
+  const sent = React.useRef(false);
 
   const room = tally(ids, counts, { vote: locked, countsIncludeVote: countsIncludeOwn });
   const outcomeRow = room.rows.find((r) => r.id === settled);
@@ -163,7 +165,8 @@ function Prediction({
   }, [settled]);
 
   const lock = () => {
-    if (locked !== null || draft === null || closed || settled !== null) return;
+    if (locked !== null || sent.current || draft === null || closed || settled !== null) return;
+    sent.current = true;
     const chosen = rootRef.current?.querySelector<HTMLElement>(`[data-slot="prediction-option"][data-checked]`);
     if (!reduced && chosen && typeof chosen.animate === 'function') {
       chosen.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.96)' }, { transform: 'scale(1)' }], {
