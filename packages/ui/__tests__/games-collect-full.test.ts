@@ -84,6 +84,17 @@ describe('collected answers at the room size limit', () => {
       expect(size(after, RATING_KEY)).toBeLessThanOrEqual(MAX_SHARED_SIZE);
     });
 
+    it('keeps the answer of a player still in the room and lets go of those who left', () => {
+      const r = roomWith(RATING_KEY, { min: 1, max: 5 }, 3, 600, null);
+      const slice = (r.shared as Record<string, { entries: Record<string, unknown> }>)[RATING_KEY]!;
+      slice.entries.ann = 3;
+      fillTo(slice, 3, MAX_SHARED_SIZE);
+      const action = host(RATING_KEY, { type: 'open', on: false });
+      const after = applyRoomEvent(r, action, 'host', settings);
+      expect(ids(after, RATING_KEY)).toEqual(['ann']);
+      expect(readRating(after)?.open).toBe(false);
+    });
+
     it('reveals the outcome of a full prediction', () => {
       const r = roomWith(PREDICTION_KEY, { options: ['a', 'bbbbbbbb'] }, 'a', 600);
       const action = host(PREDICTION_KEY, { type: 'reveal', value: 'bbbbbbbb' });
