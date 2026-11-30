@@ -214,24 +214,28 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
   if (action.type === 'approve' || action.type === 'dismiss' || action.type === 'spotlight' || action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
+    // A host move can grow the slice (`dismissed` is longer than `live`, a spotlight adds an id): at the room's size limit it would be refused as full, locking the host out of moderating. Posts of phones that left are shown nowhere, so they make room first.
+    const here = new Set(ctx.players.map((p) => p.id));
+    const fit = (next: WallState): { slice: WallState } => {
+      if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+      return { slice: { ...next, posts: next.posts.filter((p) => here.has(p.by)) } };
+    };
     if (action.type === 'clear') return { slice: { ...state, posts: [], spotlight: null, open: true } };
-    if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (action.type === 'open') return typeof action.on === 'boolean' ? fit({ ...state, open: action.on }) : { refuse: 'bad-action' };
     if (action.type === 'spotlight') {
       if (action.id === null) return { slice: { ...state, spotlight: null } };
       // A post whose author has left is hidden on every screen: spotlighting it would put the spotlight on nothing.
       return state.posts.some((p) => p.id === action.id && p.status === 'live' && ctx.players.some((q) => q.id === p.by))
-        ? { slice: { ...state, spotlight: action.id } }
+        ? fit({ ...state, spotlight: action.id as string })
         : { refuse: 'bad-action' };
     }
     if (!isStr(action.id, 24) || !state.posts.some((p) => p.id === action.id)) return { refuse: 'bad-action' };
     const status: PostStatus = action.type === 'approve' ? 'live' : 'dismissed';
-    return {
-      slice: {
-        ...state,
-        posts: state.posts.map((p) => (p.id === action.id ? { ...p, status } : p)),
-        spotlight: status === 'dismissed' && state.spotlight === action.id ? null : state.spotlight,
-      },
-    };
+    return fit({
+      ...state,
+      posts: state.posts.map((p) => (p.id === action.id ? { ...p, status } : p)),
+      spotlight: status === 'dismissed' && state.spotlight === action.id ? null : state.spotlight,
+    });
   }
   return { refuse: 'bad-action' };
 };
@@ -303,7 +307,13 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     if (action.type === 'move') {
       if (!isStr(action.id, 24) || !state.notes.some((n) => n.id === action.id)) return { refuse: 'bad-action' };
       if (!state.open) return { refuse: 'wrong-phase' };
-      return { slice: { ...state, moves: [...state.moves.filter((m) => m.id !== action.id), { id: action.id, column: action.column, at: ctx.at }] } };
+      const moved = { ...state, moves: [...state.moves.filter((m) => m.id !== action.id), { id: action.id, column: action.column, at: ctx.at }] };
+      if (JSON.stringify(moved).length <= MAX_SHARED_SIZE) return { slice: moved };
+      // The move does not fit: the notes of phones that left are shown nowhere, so they make room, as for `add`.
+      const here = new Set(ctx.players.map((p) => p.id));
+      const notes = moved.notes.filter((x) => here.has(x.by));
+      const kept = new Set(notes.map((x) => x.id));
+      return { slice: { ...moved, notes, moves: moved.moves.filter((m) => kept.has(m.id)) } };
     }
     if (typeof action.text !== 'string' || !isStr(ctx.playerId, 64)) return { refuse: 'bad-action' };
     const checked = checkText(action.text, { maxLength: 140, ...rules });
@@ -312,17 +322,19 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     // The same note again in the same column from the same person is a double tap, not a second note.
     if (state.notes.some((n) => n.by === ctx.playerId && n.column === action.column && foldText(n.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (state.notes.filter((n) => n.by === ctx.playerId).length >= NOTES_PER_PLAYER) return { refuse: 'rate-limited' };
-    // A phone that rejoins gets a new id, so the notes of the old one are shown nowhere: a full board lets them go before it refuses.
+    // A phone that rejoins gets a new id, so the notes of the old one are shown nowhere: a board full by count, or by the room's size limit, lets them go before it refuses.
+    const n = state.n + 1;
+    const withNote = (s: NotesState): NotesState => ({ ...s, notes: [...s.notes, { id: `n${n}`, column: action.column as string, text: checked.text, by: ctx.playerId, at: ctx.at }], n });
     let kept = state;
-    if (state.notes.length >= MAX_NOTES_IN_ROOM) {
+    if (state.notes.length >= MAX_NOTES_IN_ROOM || JSON.stringify(withNote(state)).length > MAX_SHARED_SIZE) {
       const here = new Set(ctx.players.map((p) => p.id));
-      const notes = state.notes.filter((n) => here.has(n.by));
-      if (notes.length >= MAX_NOTES_IN_ROOM) return { refuse: 'full' };
-      const ids = new Set(notes.map((n) => n.id));
+      const notes = state.notes.filter((x) => here.has(x.by));
+      const ids = new Set(notes.map((x) => x.id));
       kept = { ...state, notes, moves: state.moves.filter((m) => ids.has(m.id)) };
     }
-    const n = state.n + 1;
-    return { slice: { ...kept, notes: [...kept.notes, { id: `n${n}`, column: action.column, text: checked.text, by: ctx.playerId, at: ctx.at }], n } };
+    const next = withNote(kept);
+    if (kept.notes.length >= MAX_NOTES_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
+    return { slice: next };
   }
   if (action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };

@@ -77,6 +77,15 @@ describe('word cloud edges', () => {
     expect((run(over, { type: 'word', text: 'Sea' }) as { slice: CloudState }).slice.entries).toEqual([{ by: 'p1', text: 'Sea' }]);
   });
 
+  it('refuses a word as full when the cloud is over the size limit and everyone in it is still here', () => {
+    // 599 words from people in the room, long enough that one more passes 60,000 characters: nothing to let go of.
+    const ids = many(599, (i) => `${'g'.repeat(61)}${String(i).padStart(3, '0')}`);
+    const slice = { entries: ids.map((by, i) => ({ by, text: `${'t'.repeat(20)}${String(i).padStart(3, '0')}`.slice(-25) })), maxWords: 10, open: true };
+    expect(JSON.stringify({ ...slice, entries: [...slice.entries, { by: 'p1', text: 'Sea' }] }).length).toBeGreaterThan(MAX_SHARED_SIZE);
+    const here = [...players, ...ids.map((id) => ({ id, name: id, connected: true }))];
+    expect(act(slice, { type: 'word', text: 'Sea' }, { playerId: 'p1', host: false, at: 1, players: here })).toEqual({ refuse: 'full' });
+  });
+
   it('lets a full cloud take a word by letting go of words from phones that left (a rejoining phone gets a new id)', () => {
     const full = { entries: many(600, (i) => ({ by: i === 0 ? 'p2' : `gone${i}`, text: `w${i}` })), maxWords: 10, open: true };
     const out = run(full, { type: 'word', text: 'Sea' }) as { slice: CloudState };
@@ -293,6 +302,32 @@ describe('note board edges', () => {
     expect((run(room199, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState }).slice.notes).toHaveLength(200);
   });
 
+  it('lets a board at the room size limit take a note by letting go of notes from phones that left, and refuses when everyone is still here', () => {
+    const long = 'x'.repeat(140);
+    const id = (i: number) => `${'g'.repeat(60)}${String(i).padStart(4, '0')}`;
+    const notes = many(150, (i) => note(`n${i}`, { by: id(i), text: long }));
+    const base = { ...begin(), n: 150, notes, moves: notes.map((n) => ({ id: n.id, column: 'later', at: 1 })) };
+    const withHi = (s: NotesState) => JSON.stringify({ ...s, notes: [...s.notes, note('n151', { text: 'Hi' })], n: 151 }).length;
+    // Under the room's limit now, over it by one byte once the new note is in.
+    const pad = MAX_SHARED_SIZE + 1 - withHi(base);
+    const gone = { ...base, notes: [{ ...notes[0], text: long + 'y'.repeat(pad) }, ...notes.slice(1)] };
+    expect(JSON.stringify(gone).length).toBeLessThan(MAX_SHARED_SIZE);
+    expect(withHi(gone)).toBe(MAX_SHARED_SIZE + 1);
+    // Exactly at the limit still fits: nothing is let go of, and the note is taken.
+    const exact = { ...gone, notes: [{ ...notes[0], text: long + 'y'.repeat(pad - 1) }, ...notes.slice(1)] };
+    expect(withHi(exact)).toBe(MAX_SHARED_SIZE);
+    const kept = run(exact, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState };
+    expect(kept.slice.notes).toHaveLength(151);
+    expect(JSON.stringify(kept.slice).length).toBe(MAX_SHARED_SIZE);
+    const out = (run(gone, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState }).slice;
+    expect(out.notes.map((n) => n.id)).toEqual(['n151']);
+    expect(out.moves).toEqual([]);
+    expect(JSON.stringify(out).length).toBeLessThanOrEqual(MAX_SHARED_SIZE);
+    // Everyone is still here: nothing to let go of, so the room is full.
+    const here = many(150, (i) => ({ id: id(i), name: 'n', connected: true }));
+    expect(act(gone, { type: 'add', column: 'now', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...here] })).toEqual({ refuse: 'full' });
+  });
+
   it('holds at most 200 notes', () => {
     const slice = { ...begin(), n: 201, notes: many(201, (i) => note(`n${i}`)) };
     expect(readNotes(room(NOTES_KEY, slice))?.notes).toHaveLength(200);
@@ -331,5 +366,43 @@ describe('note board edges', () => {
     expect(s.moves).toEqual([{ id: 'n2', column: 'later', at: 6 }, { id: 'n1', column: 'now', at: 7 }]);
     // A move of a note that is not on the board is refused even when others are.
     expect(run(s, { type: 'move', id: 'n9', column: 'later' })).toEqual({ refuse: 'bad-action' });
+  });
+});
+
+describe('open wall: a host move at the room size limit lets go of posts from phones that left', () => {
+  const act = wallActivity();
+  const host = (slice: unknown, action: unknown) => act(slice, action, ctx('host', true));
+  const entry = (id: string, extra: Record<string, unknown> = {}) => ({ id, text: 't', by: 'p1', at: 1, status: 'live', ...extra });
+  // 'gone' is not in the room: its post pads the wall to the byte and is shown nowhere.
+  const wall = (pad: number, extra: Record<string, unknown> = {}) => ({
+    posts: [entry('w1', { by: 'gone', text: 'x'.repeat(pad) }), entry('w2')],
+    moderated: false, open: true, spotlight: null, n: 2, ...extra,
+  });
+  const size = (s: unknown) => JSON.stringify(s).length;
+  const ids = (r: unknown) => (r as { slice: WallState }).slice.posts.map((p) => p.id);
+
+  it.each([
+    ['dismiss', { type: 'dismiss', id: 'w2' }],
+    ['open off', { type: 'open', on: false }],
+    ['spotlight', { type: 'spotlight', id: 'w2' }],
+  ])('%s: keeps everything when the result is exactly the limit, lets go of departed posts at one more', (_n, action) => {
+    const grown = (pad: number) => (host(wall(0), action) as { slice: unknown }).slice && size((host(wall(pad), action) as { slice: unknown }).slice);
+    const pad = MAX_SHARED_SIZE - (grown(0) as number);
+    expect(grown(pad)).toBe(MAX_SHARED_SIZE);
+    expect(ids(host(wall(pad), action))).toEqual(['w1', 'w2']);
+    const over = host(wall(pad + 1), action) as { slice: WallState };
+    expect(ids(over)).toEqual(['w2']);
+    expect(size(over.slice)).toBeLessThanOrEqual(MAX_SHARED_SIZE);
+  });
+
+  it('still dismisses the post, and puts the spotlight down, when it lets go of others', () => {
+    const lit = wall(MAX_SHARED_SIZE - 150, { spotlight: 'w2' });
+    const out = host(lit, { type: 'dismiss', id: 'w2' }) as { slice: WallState };
+    expect(out.slice.posts).toEqual([entry('w2', { status: 'dismissed' })]);
+    expect(out.slice.spotlight).toBeNull();
+  });
+
+  it('lets go of nothing while the wall has room', () => {
+    expect(ids(host(wall(10), { type: 'dismiss', id: 'w2' }))).toEqual(['w1', 'w2']);
   });
 });
