@@ -77,6 +77,15 @@ describe('word cloud edges', () => {
     expect((run(over, { type: 'word', text: 'Sea' }) as { slice: CloudState }).slice.entries).toEqual([{ by: 'p1', text: 'Sea' }]);
   });
 
+  it('refuses a word as full when the cloud is over the size limit and everyone in it is still here', () => {
+    // 599 words from people in the room, long enough that one more passes 60,000 characters: nothing to let go of.
+    const ids = many(599, (i) => `${'g'.repeat(61)}${String(i).padStart(3, '0')}`);
+    const slice = { entries: ids.map((by, i) => ({ by, text: `${'t'.repeat(20)}${String(i).padStart(3, '0')}`.slice(-25) })), maxWords: 10, open: true };
+    expect(JSON.stringify({ ...slice, entries: [...slice.entries, { by: 'p1', text: 'Sea' }] }).length).toBeGreaterThan(MAX_SHARED_SIZE);
+    const here = [...players, ...ids.map((id) => ({ id, name: id, connected: true }))];
+    expect(act(slice, { type: 'word', text: 'Sea' }, { playerId: 'p1', host: false, at: 1, players: here })).toEqual({ refuse: 'full' });
+  });
+
   it('lets a full cloud take a word by letting go of words from phones that left (a rejoining phone gets a new id)', () => {
     const full = { entries: many(600, (i) => ({ by: i === 0 ? 'p2' : `gone${i}`, text: `w${i}` })), maxWords: 10, open: true };
     const out = run(full, { type: 'word', text: 'Sea' }) as { slice: CloudState };
