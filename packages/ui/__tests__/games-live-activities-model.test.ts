@@ -314,10 +314,11 @@ describe('reactions', () => {
     expect(got.totals).toEqual({ clap: 2, long: 1 });
     expect(got.recent).toEqual([{ id: 'r1', kind: 'clap', by: 'ann', at: 1 }]);
     expect(got.budget).toEqual({ ann: [1, 3] });
-    // A key that would set a prototype, as it arrives from the network, is dropped.
+    // A key that would set a prototype, as it arrives from the network, stays plain data: the prototype is untouched.
     const hostile = JSON.parse('{"n":1,"totals":{},"recent":[],"budget":{"__proto__":[1],"ann":[2]}}');
     const read = readReactions(room({ reactions: hostile }))!;
-    expect(read.budget).toEqual({ ann: [2] });
+    expect(read.budget.ann).toEqual([2]);
+    expect(Object.getOwnPropertyDescriptor(read.budget, '__proto__')?.value).toEqual([1]);
     expect(Object.getPrototypeOf(read.budget)).toBe(Object.prototype);
   });
 });

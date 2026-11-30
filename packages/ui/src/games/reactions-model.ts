@@ -42,8 +42,10 @@ export function allowReaction(
   options: ReactionLimitOptions = {},
 ): { ok: boolean; budget: ReactionBudget; duplicate?: true } {
   const { perWindow = 6, windowMs = 3000 } = options;
-  if (budget[by]?.includes(at)) return { ok: false, budget, duplicate: true };
-  const recent = (budget[by] ?? []).filter((t) => at - t < windowMs);
+  // Own keys only: a player id of `constructor` or `toString` would otherwise read an inherited function.
+  const mine = Object.hasOwn(budget, by) ? budget[by] : undefined;
+  if (mine?.includes(at)) return { ok: false, budget, duplicate: true };
+  const recent = (mine ?? []).filter((t) => at - t < windowMs);
   if (recent.length >= perWindow) return { ok: false, budget: { ...budget, [by]: recent } };
   return { ok: true, budget: { ...budget, [by]: [...recent, at] } };
 }
