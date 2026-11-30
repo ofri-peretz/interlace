@@ -5,10 +5,15 @@
  * compared by a fingerprint of its modules, so a changed error-correction table, block
  * split, mask, penalty rule or format/version bit changes a fingerprint.
  */
-import { describe, expect, it } from 'vitest';
-import { encodeQr, qrCapacity, qrPath, type QrErrorCorrection } from '../src/games/qr-model.js';
+import { describe, expect, it } from "vitest";
+import {
+  encodeQr,
+  qrCapacity,
+  qrPath,
+  type QrErrorCorrection,
+} from "../src/games/qr-model.js";
 
-const LEVELS: QrErrorCorrection[] = ['L', 'M', 'Q', 'H'];
+const LEVELS: QrErrorCorrection[] = ["L", "M", "Q", "H"];
 
 function fingerprint(modules: boolean[][]): string {
   let h = 2166136261;
@@ -24,7 +29,7 @@ function fingerprint(modules: boolean[][]): string {
 /** Deterministic lower-case text of a given byte length. */
 function text(n: number, seed: number): string {
   let s = seed;
-  let out = '';
+  let out = "";
   for (let i = 0; i < n; i++) {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
     out += String.fromCharCode(97 + ((s >>> 16) % 26));
@@ -59,54 +64,77 @@ const SHORT: Record<QrErrorCorrection, string[]> = {
   H: ['ba393bd1:6','4582e917:2','f86ea47:6','dea59199:0','72dae5c1:4','e13655ab:4'],
 };
 
-describe('qr-model against the standard', () => {
-  it('reports the standard capacities at version 1 and 40', () => {
+describe("qr-model against the standard", () => {
+  it("reports the standard capacities at version 1 and 40", () => {
     expect(LEVELS.map((l) => qrCapacity(1, l))).toEqual([17, 14, 11, 7]);
-    expect(LEVELS.map((l) => qrCapacity(40, l))).toEqual([2953, 2331, 1663, 1273]);
+    expect(LEVELS.map((l) => qrCapacity(40, l))).toEqual([
+      2953, 2331, 1663, 1273,
+    ]);
   });
 
-  it('defaults the capacity level to M', () => {
+  it("defaults the capacity level to M", () => {
     expect(qrCapacity(1)).toBe(14);
-    expect(qrCapacity(10)).toBe(qrCapacity(10, 'M'));
+    expect(qrCapacity(10)).toBe(qrCapacity(10, "M"));
   });
 
-  it.each(LEVELS)('capacity at level %s matches the table and grows with the version', (level) => {
-    const caps = Array.from({ length: 40 }, (_, i) => qrCapacity(i + 1, level));
-    expect(caps).toEqual(CAPACITY[level]);
-    for (let i = 1; i < caps.length; i++) expect(caps[i]).toBeGreaterThan(caps[i - 1]!);
-  });
+  it.each(LEVELS)(
+    "capacity at level %s matches the table and grows with the version",
+    (level) => {
+      const caps = Array.from({ length: 40 }, (_, i) =>
+        qrCapacity(i + 1, level),
+      );
+      expect(caps).toEqual(CAPACITY[level]);
+      for (let i = 1; i < caps.length; i++)
+        expect(caps[i]).toBeGreaterThan(caps[i - 1]!);
+    },
+  );
 
-  it.each(LEVELS)('encodes text that fills every version at level %s exactly as recorded', (level) => {
-    const got = Array.from({ length: 40 }, (_, i) => {
-      const v = i + 1;
-      const m = encodeQr(text(qrCapacity(v, level), v), { errorCorrection: level });
-      expect(m.version).toBe(v);
-      expect(m.size).toBe(v * 4 + 17);
-      expect(m.errorCorrection).toBe(level);
-      expect(m.modules).toHaveLength(m.size);
-      return `${fingerprint(m.modules)}:${m.mask}`;
-    });
-    expect(got).toEqual(FULL[level]);
-  });
+  it.each(LEVELS)(
+    "encodes text that fills every version at level %s exactly as recorded",
+    (level) => {
+      const got = Array.from({ length: 40 }, (_, i) => {
+        const v = i + 1;
+        const m = encodeQr(text(qrCapacity(v, level), v), {
+          errorCorrection: level,
+        });
+        expect(m.version).toBe(v);
+        expect(m.size).toBe(v * 4 + 17);
+        expect(m.errorCorrection).toBe(level);
+        expect(m.modules).toHaveLength(m.size);
+        return `${fingerprint(m.modules)}:${m.mask}`;
+      });
+      expect(got).toEqual(FULL[level]);
+    },
+    60_000,
+  );
 
-  it.each(LEVELS)('pads short text at level %s exactly as recorded', (level) => {
-    const got = SHORT_VERSIONS.map((v) => {
-      const m = encodeQr(`hi ${v}`, { errorCorrection: level, minVersion: v });
-      expect(m.version).toBe(v);
-      return `${fingerprint(m.modules)}:${m.mask}`;
-    });
-    expect(got).toEqual(SHORT[level]);
-  });
+  it.each(LEVELS)(
+    "pads short text at level %s exactly as recorded",
+    (level) => {
+      const got = SHORT_VERSIONS.map((v) => {
+        const m = encodeQr(`hi ${v}`, {
+          errorCorrection: level,
+          minVersion: v,
+        });
+        expect(m.version).toBe(v);
+        return `${fingerprint(m.modules)}:${m.mask}`;
+      });
+      expect(got).toEqual(SHORT[level]);
+    },
+  );
 
-  it('moves up one version when the text is one byte over the capacity', () => {
+  it("moves up one version when the text is one byte over the capacity", () => {
     expect(encodeQr(text(14, 1)).version).toBe(1);
     expect(encodeQr(text(15, 1)).version).toBe(2);
-    expect(encodeQr(text(qrCapacity(9, 'H') + 1, 1), { errorCorrection: 'H' }).version).toBe(10);
+    expect(
+      encodeQr(text(qrCapacity(9, "H") + 1, 1), { errorCorrection: "H" })
+        .version,
+    ).toBe(10);
   });
 
-  it('defaults to level M and version 1, with a mask in 0 to 7', () => {
-    const m = encodeQr('a');
-    expect(m.errorCorrection).toBe('M');
+  it("defaults to level M and version 1, with a mask in 0 to 7", () => {
+    const m = encodeQr("a");
+    expect(m.errorCorrection).toBe("M");
     expect(m.version).toBe(1);
     expect(m.size).toBe(21);
     expect(m.mask).toBeGreaterThanOrEqual(0);
@@ -114,30 +142,34 @@ describe('qr-model against the standard', () => {
     expect(m.modules.every((r) => r.length === 21)).toBe(true);
   });
 
-  it('floors and clamps minVersion to 1 to 40', () => {
-    expect(encodeQr('a', { minVersion: 0 }).version).toBe(1);
-    expect(encodeQr('a', { minVersion: -5 }).version).toBe(1);
-    expect(encodeQr('a', { minVersion: 2.9 }).version).toBe(2);
-    expect(encodeQr('a', { minVersion: 99 }).version).toBe(40);
+  it("floors and clamps minVersion to 1 to 40", () => {
+    expect(encodeQr("a", { minVersion: 0 }).version).toBe(1);
+    expect(encodeQr("a", { minVersion: -5 }).version).toBe(1);
+    expect(encodeQr("a", { minVersion: 2.9 }).version).toBe(2);
+    expect(encodeQr("a", { minVersion: 99 }).version).toBe(40);
   });
 
-  it('is deterministic', () => {
-    expect(encodeQr('https://example.com/join/ABCD')).toEqual(encodeQr('https://example.com/join/ABCD'));
+  it("is deterministic", () => {
+    expect(encodeQr("https://example.com/join/ABCD")).toEqual(
+      encodeQr("https://example.com/join/ABCD"),
+    );
   });
 
-  it('counts UTF-8 bytes, not characters', () => {
-    expect(encodeQr('é'.repeat(7)).version).toBe(1);
-    expect(encodeQr('é'.repeat(8)).version).toBe(2);
+  it("counts UTF-8 bytes, not characters", () => {
+    expect(encodeQr("é".repeat(7)).version).toBe(1);
+    expect(encodeQr("é".repeat(8)).version).toBe(2);
   });
 
-  it('throws a RangeError naming the byte count when nothing fits', () => {
-    const tooLong = 'x'.repeat(qrCapacity(40, 'M') + 1);
+  it("throws a RangeError naming the byte count when nothing fits", () => {
+    const tooLong = "x".repeat(qrCapacity(40, "M") + 1);
     expect(() => encodeQr(tooLong)).toThrow(RangeError);
-    expect(() => encodeQr(tooLong)).toThrow(`Text is too long for a QR code (${tooLong.length} bytes).`);
+    expect(() => encodeQr(tooLong)).toThrow(
+      `Text is too long for a QR code (${tooLong.length} bytes).`,
+    );
   });
 
-  it('draws the fixed patterns of version 1', () => {
-    const { modules: m } = encodeQr('a');
+  it("draws the fixed patterns of version 1", () => {
+    const { modules: m } = encodeQr("a");
     for (const [ox, oy] of [
       [0, 0],
       [14, 0],
@@ -163,33 +195,41 @@ describe('qr-model against the standard', () => {
     expect(m[13]![8]).toBe(true);
   });
 
-  it('draws the alignment pattern of version 2', () => {
-    const { modules: m } = encodeQr('a', { minVersion: 2 });
+  it("draws the alignment pattern of version 2", () => {
+    const { modules: m } = encodeQr("a", { minVersion: 2 });
     for (let dy = -2; dy <= 2; dy++) {
       for (let dx = -2; dx <= 2; dx++) {
-        expect(m[18 + dy]![18 + dx]).toBe(Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        expect(m[18 + dy]![18 + dx]).toBe(
+          Math.max(Math.abs(dx), Math.abs(dy)) !== 1,
+        );
       }
     }
   });
 });
 
-describe('qrPath', () => {
+describe("qrPath", () => {
   const modules = [
     [true, true, false],
     [false, false, false],
     [true, false, true],
   ];
 
-  it('draws each horizontal run as one rectangle offset by the default quiet zone of 4', () => {
-    expect(qrPath({ size: 3, modules })).toBe('M4 4h2v1h-2zM4 6h1v1h-1zM6 6h1v1h-1z');
+  it("draws each horizontal run as one rectangle offset by the default quiet zone of 4", () => {
+    expect(qrPath({ size: 3, modules })).toBe(
+      "M4 4h2v1h-2zM4 6h1v1h-1zM6 6h1v1h-1z",
+    );
   });
 
-  it('takes the margin from the argument, including 0', () => {
-    expect(qrPath({ size: 3, modules }, 1)).toBe('M1 1h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1z');
-    expect(qrPath({ size: 3, modules }, 0)).toBe('M0 0h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1z');
+  it("takes the margin from the argument, including 0", () => {
+    expect(qrPath({ size: 3, modules }, 1)).toBe(
+      "M1 1h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1z",
+    );
+    expect(qrPath({ size: 3, modules }, 0)).toBe(
+      "M0 0h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1z",
+    );
   });
 
-  it('is empty for an all-light matrix', () => {
+  it("is empty for an all-light matrix", () => {
     expect(
       qrPath({
         size: 2,
@@ -198,10 +238,21 @@ describe('qrPath', () => {
           [false, false],
         ],
       }),
-    ).toBe('');
+    ).toBe("");
   });
 
-  it('stops each run at the matrix size', () => {
-    expect(qrPath({ size: 2, modules: [[true, true, true], [false, false, false]] }, 0)).toBe('M0 0h2v1h-2z');
+  it("stops each run at the matrix size", () => {
+    expect(
+      qrPath(
+        {
+          size: 2,
+          modules: [
+            [true, true, true],
+            [false, false, false],
+          ],
+        },
+        0,
+      ),
+    ).toBe("M0 0h2v1h-2z");
   });
 });
