@@ -45,4 +45,28 @@ describe('a Q&A board filled by players who have left', () => {
     const after = applyRoomEvent(roomWith(s), ask('m1', 'What now?'), 'ann', settings);
     expect(held(after).map((q) => q.id)).toEqual(['q1', 'q251']);
   });
+
+  it('keeps the newest id when a departed player holds it, so the next ask never reuses it', () => {
+    // bob (still here) asked q1, q250 belongs to a player who left; ann's vote on q1 pushes the slice over the limit.
+    const s = slice(250, (i) => (i === 0 ? 'bob' : `gone${i}`));
+    const r = { ...applyRoomEvent(roomWith(s), { type: 'join', playerId: 'bob', name: 'Bob' }, 'bob', settings), shared: { [BOARD_KEY]: s } };
+    const vote = { type: 'submit', playerId: 'ann', id: 'v1', key: BOARD_KEY, action: { type: 'vote', id: 'q1' }, at: 5000 } as never;
+    const after = applyRoomEvent(r, vote, 'ann', settings);
+    expect(held(after).map((q) => q.id)).toEqual(['q1', 'q250']);
+  });
+
+  it('keeps departed players\' questions when dropping the dismissed lands exactly on the limit', () => {
+    // q1..q50 dismissed, q51..q70 asked by players who left; ann's ask becomes q71 either way.
+    const board = (pad: number, dismissed: boolean) => {
+      const live = Array.from({ length: 20 }, (_, i) => question(50 + i, `gone${i}`));
+      live[0] = { ...live[0]!, text: live[0]!.text + 'x'.repeat(pad) };
+      const gone = Array.from({ length: 50 }, (_, i) => ({ ...question(i, `gone${i}`), status: 'dismissed' }));
+      return { questions: dismissed ? [...gone, ...live] : live, moderated: false, open: true, pinned: null, seq: 70 };
+    };
+    const slot = (r: RoomState) => JSON.stringify((r.shared as Record<string, unknown>)[BOARD_KEY]).length;
+    const pad = MAX_SHARED_SIZE - slot(applyRoomEvent(roomWith(board(0, false)), ask('m1', 'What now?'), 'ann', settings));
+    const after = applyRoomEvent(roomWith(board(pad, true)), ask('m1', 'What now?'), 'ann', settings);
+    expect(slot(after)).toBe(MAX_SHARED_SIZE);
+    expect(held(after)).toHaveLength(21);
+  });
 });
