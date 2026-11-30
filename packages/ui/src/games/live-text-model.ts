@@ -24,7 +24,7 @@
  */
 
 import type { ActivityReducer, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared } from './room-model.js';
 import { cleanLabel, finite, isId, isRecord, isStr, presentIds } from './room-activity-kit.js';
 import type { BoardMove, BoardNote } from './note-board-model.js';
 import { checkText, foldText, type TextRules } from './text-safety-model.js';
@@ -189,11 +189,15 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
     if (mine.some((p) => foldText(p.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (mine.length >= POSTS_PER_PLAYER) return { refuse: 'rate-limited' };
     // Dismissed posts are archived and shown nowhere: when the wall is full they make room, so a few dismissed posts cannot lock everyone out.
-    const kept = state.posts.length >= MAX_POSTS_IN_ROOM ? state.posts.filter((p) => p.status !== 'dismissed') : state.posts;
-    if (kept.length >= MAX_POSTS_IN_ROOM) return { refuse: 'full' };
     const n = state.n + 1;
     const post: WallEntry = { id: `w${n}`, text: checked.text, by: ctx.playerId, at: ctx.at, status: state.moderated ? 'review' : 'live' };
-    return { slice: { ...state, posts: [...kept, post], n } };
+    // Long posts reach the room's size limit before the 300-post cap: the same applies, or the room refuses every post as full.
+    const withPost = (posts: WallEntry[]) => ({ ...state, posts: [...posts, post], n });
+    let kept = state.posts;
+    if (kept.length >= MAX_POSTS_IN_ROOM || JSON.stringify(withPost(kept)).length > MAX_SHARED_SIZE) kept = kept.filter((p) => p.status !== 'dismissed');
+    const next = withPost(kept);
+    if (kept.length >= MAX_POSTS_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
+    return { slice: next };
   }
   if (action.type === 'approve' || action.type === 'dismiss' || action.type === 'spotlight' || action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
