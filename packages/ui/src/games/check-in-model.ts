@@ -161,7 +161,8 @@ export const checkInActivity: ActivityReducer = (slice, action, ctx) => {
     const round = currentRound(state);
     // A pick made in an earlier round, sent again after the host asked the next, is not this round's.
     if (action.round !== undefined && action.round !== round) return { refuse: 'wrong-phase' };
-    return { slice: fitRoom({ ...state, picks: { ...state.picks, [round]: { ...state.picks[round], [ctx.playerId]: action.mood } } }, ctx.players) };
+    const mine: Record<string, string> = { ...state.picks[round], [ctx.playerId]: action.mood as string };
+    return { slice: fitRoom({ ...state, picks: { ...state.picks, [round]: mine } }, ctx.players) };
   }
   if (action.type === 'round' || action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
