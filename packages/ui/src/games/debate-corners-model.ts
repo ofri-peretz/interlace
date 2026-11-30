@@ -159,7 +159,7 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.corners.some((c) => c.id === action.corner)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
-    return { slice: fitRoom({ ...state, picks: { ...state.picks, [ctx.playerId]: action.corner } }, ctx.players) };
+    return { slice: fitRoom({ ...state, picks: { ...state.picks, [ctx.playerId]: action.corner as string } }, ctx.players) };
   }
   if (action.type === 'lock' || action.type === 'call' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
