@@ -6,6 +6,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { allowReaction } from '../src/games/reactions-model.js';
+import { cornersActivity } from '../src/games/debate-corners-model.js';
+import { checkInActivity } from '../src/games/check-in-model.js';
+import { exitTicketActivity } from '../src/games/exit-ticket-model.js';
+import { quadrantActivity, ratingActivity } from '../src/games/live-collect-model.js';
 import {
   BOARD_KEY, HANDS_KEY, REACTIONS_KEY, RECENT_REACTIONS, SPECTRUM_KEY,
   boardActivity, handsActivity, reactionsActivity, readBoard, readHands, readReactions, readSpectrum, spectrumActivity,
@@ -359,5 +363,23 @@ describe('the reaction budget: a reaction exactly one window old no longer count
     const out = allowReaction(full, 'ann', 1000, opts); // exactly 1000 ms: the first is out
     expect(out.ok).toBe(true);
     expect(out.budget.ann).toEqual([500, 1000]);
+  });
+});
+
+describe('one-answer activities refuse a player whose id the room cannot read back', () => {
+  const host = (r: ActivityReducer, action: unknown) => (as(r, null, action, 'host') as { slice: unknown }).slice;
+  const cases: [string, ActivityReducer, unknown, unknown][] = [
+    ['debate corners', cornersActivity, { type: 'start', statement: 'S', corners: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] }, { type: 'pick', corner: 'a' }],
+    ['check-in', checkInActivity, { type: 'start' }, { type: 'pick', mood: 'good' }],
+    ['exit ticket', exitTicketActivity, { type: 'start', questions: [{ id: 'q', kind: 'nps', prompt: 'How likely?' }] }, { type: 'send', answers: { q: 5 } }],
+    ['rating', ratingActivity, { type: 'start', min: 1, max: 5 }, { type: 'send', value: 3 }],
+    ['quadrant', quadrantActivity, { type: 'start' }, { type: 'send', value: { x: 1, y: 2 } }],
+  ];
+  it.each(cases)('%s: a move from an id over 64 characters or __proto__ is refused, not accepted then lost', (_n, r, start, move) => {
+    const slice = host(r, start);
+    expect(as(r, slice, move, 'ann')).toHaveProperty('slice');
+    expect(as(r, slice, move, long(64))).toHaveProperty('slice');
+    expect(as(r, slice, move, long(65))).toEqual(BAD);
+    expect(as(r, slice, move, '__proto__')).toEqual(BAD);
   });
 });

@@ -34,7 +34,7 @@ import { cleanPoints, type QuadPoint } from './quadrant-model.js';
 import { isFullRanking } from './ranking-model.js';
 import type { ActivityReducer, RoomState } from './room-model.js';
 import { readShared } from './room-model.js';
-import { finite, isId, isRecord, isStr, presentIds, safeKey } from './room-activity-kit.js';
+import { finite, isId, isRecord, isStr, presentIds, readablePlayer, safeKey } from './room-activity-kit.js';
 import { checkText, type TextRules } from './text-safety-model.js';
 
 export const RATING_KEY = 'rating';
@@ -93,7 +93,7 @@ export function collectActivity<M, V, R = never>(spec: CollectSpec<M, V, R>): Ac
     }
     const state = decode(spec, slice);
     if (action.type === 'send') {
-      if (ctx.host) return { refuse: 'bad-action' };
+      if (ctx.host || !readablePlayer(ctx.playerId)) return { refuse: 'bad-action' };
       if (!state) return { refuse: 'wrong-phase' };
       const value = spec.value(action.value, state.meta);
       if (value === null) return { refuse: 'bad-action' };
