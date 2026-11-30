@@ -91,6 +91,13 @@ describe('open wall edges', () => {
     expect(run({ ...start(), n: 300, posts: posts.map((p) => ({ ...p, status: 'live' })) }, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
   });
 
+  it('keeps the dismissed posts while the wall has room: only a full wall lets go of them', () => {
+    const posts = many(299, (i) => entry(`w${i}`, { by: `q${i}`, status: i < 100 ? 'dismissed' : 'live' }));
+    const out = run({ ...start({ moderated: false }), n: 299, posts }, { type: 'post', text: 'Hi' }) as { slice: WallState };
+    expect(out.slice.posts).toHaveLength(300);
+    expect(out.slice.posts.filter((p) => p.status === 'dismissed')).toHaveLength(100);
+  });
+
   it('reads a post only when its id, text, writer, time and status are sound', () => {
     const id24 = 'i'.repeat(24);
     const id25 = 'j'.repeat(25);
