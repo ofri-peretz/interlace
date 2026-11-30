@@ -205,7 +205,8 @@ describe('note board', () => {
     for (let i = 0; i < NOTES_PER_PLAYER; i++) s = add(s, 'now', `Note ${i}`);
     expect(run(s, { type: 'add', column: 'now', text: 'More' })).toEqual({ refuse: 'rate-limited' });
     const lots = { ...start(), notes: Array.from({ length: MAX_NOTES_IN_ROOM }, (_, i) => ({ id: `n${i}`, column: 'now', text: 't', by: `q${i}`, at: i })) };
-    expect(run(lots, { type: 'add', column: 'now', text: 'Hi' })).toEqual({ refuse: 'full' });
+    const crowd = Array.from({ length: MAX_NOTES_IN_ROOM }, (_, i) => ({ id: `q${i}`, name: `q${i}`, connected: true }));
+    expect(act(lots, { type: 'add', column: 'now', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] })).toEqual({ refuse: 'full' });
   });
 
   it('lets any phone move a note to another column, keeping only its latest move', () => {

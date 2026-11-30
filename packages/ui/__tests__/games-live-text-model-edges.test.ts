@@ -203,8 +203,22 @@ describe('note board edges', () => {
     expect(s.notes).toHaveLength(10);
     expect(run(s, { type: 'add', column: 'now', text: 'Eleven' })).toEqual({ refuse: 'rate-limited' });
     const lots = (n: number) => ({ ...begin(), n, notes: many(n, (i) => note(`n${i}`, { by: `q${i}` })) });
-    expect(run(lots(200), { type: 'add', column: 'now', text: 'Hi' })).toEqual({ refuse: 'full' });
+    const crowd = many(200, (i) => ({ id: `q${i}`, name: `q${i}`, connected: true }));
+    const crowded = (slice: unknown) => act(slice, { type: 'add', column: 'now', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] });
+    expect(crowded(lots(200))).toEqual({ refuse: 'full' });
     expect(run(lots(199), { type: 'add', column: 'now', text: 'Hi' })).toMatchObject({ slice: {} });
+  });
+
+  it('lets a full board take a note by letting go of notes from phones that left, and their moves', () => {
+    const notes = [...many(199, (i) => note(`n${i}`, { by: `q${i}` })), note('n199', { by: 'p2' })];
+    const full = { ...begin(), n: 200, notes, moves: [{ id: 'n0', column: 'later', at: 1 }, { id: 'n199', column: 'later', at: 2 }] };
+    const out = (run(full, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState }).slice;
+    expect(out.notes.map((n) => n.id)).toEqual(['n199', 'n201']);
+    expect(out.moves).toEqual([{ id: 'n199', column: 'later', at: 2 }]);
+    expect(out.n).toBe(201);
+    // Nothing is let go of while the board has room.
+    const room199 = { ...full, notes: notes.slice(1), moves: [] };
+    expect((run(room199, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState }).slice.notes).toHaveLength(200);
   });
 
   it('holds at most 200 notes', () => {
