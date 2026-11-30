@@ -51,4 +51,15 @@ describe('closing a note board at the room size limit', () => {
     expect(slice(after).notes.map((n) => n.id)).toEqual(['n1', 'n2', 'n3']);
     expect(JSON.stringify(slice(after)).length).toBe(MAX_SHARED_SIZE);
   });
+
+  it('drops the moves of the notes it lets go and keeps the others', () => {
+    const r = roomWithCloseLanding(MAX_SHARED_SIZE + 1);
+    const raw = slice(r) as unknown as { moves: { id: string; column: string; at: number }[] };
+    raw.moves = [
+      { id: 'n1', column: 'b', at: 1 },
+      { id: 'n2', column: 'b', at: 2 },
+    ];
+    const after = applyRoomEvent(r, close, 'host', settings);
+    expect((slice(after) as unknown as { moves: { id: string }[] }).moves.map((m) => m.id)).toEqual(['n1']);
+  });
 });
