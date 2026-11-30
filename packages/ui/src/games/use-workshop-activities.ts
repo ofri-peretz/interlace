@@ -108,7 +108,7 @@ export function useRoomCheckIn(api: Api, selfId: string) {
           before: state.rounds.length > 1 ? (state.picks[state.rounds[state.rounds.length - 2] as string] as Record<string, string>) : undefined,
           value: mine,
           closed: !state.open,
-          onPick: (mood: string) => submit({ type: 'pick', mood }),
+          onPick: (mood: string) => submit({ type: 'pick', mood, ...(round ? { round } : {}) }),
         }
       : null,
     start: (options: { round?: string; moods?: readonly Mood[] } = {}) => submit({ type: 'start', ...options }),
