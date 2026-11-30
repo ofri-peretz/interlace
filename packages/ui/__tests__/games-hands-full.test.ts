@@ -47,4 +47,15 @@ describe('raised hands at the room size limit', () => {
     const left = applyRoomEvent(roomWith(300, true, { by: gone(999), name: 'Gone', at: 2 }), raise, 'ann', settings);
     expect((left.shared as Record<string, { speaking: unknown }>)[HANDS_KEY]!.speaking).toBeNull();
   });
+
+  it('drops nothing when the raise lands exactly on the limit', () => {
+    const r = roomWith(10, false);
+    const slice = (r.shared as Record<string, { hands: { name: string }[] }>)[HANDS_KEY]!;
+    // `ann`'s hand adds 36 characters; pad one departed hand's name until the result is exactly the limit.
+    slice.hands[0]!.name += 'x'.repeat(MAX_SHARED_SIZE - 36 - size(r));
+    const after = applyRoomEvent(r, raise, 'ann', settings);
+    expect(size(after)).toBe(MAX_SHARED_SIZE);
+    expect(slice.hands).toHaveLength(10);
+    expect((after.shared as Record<string, { hands: unknown[] }>)[HANDS_KEY]!.hands).toHaveLength(11);
+  });
 });
