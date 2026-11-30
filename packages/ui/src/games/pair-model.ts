@@ -247,7 +247,6 @@ export function placeNewcomers(state: PairsState, players: readonly RoomPlayer[]
   let n = 0;
   const nextId = () => {
     while (taken.has(`a${++n}`));
-    taken.add(`a${n}`);
     return `a${n}`;
   };
   const rest = shuffled(loose, random);
