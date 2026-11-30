@@ -184,6 +184,17 @@ describe('partners, newcomers and cards', () => {
     expect(ids.size).toBe(4);
   });
 
+  it('never gives two pairs one id, even when an id reads as an infinite number', () => {
+    const room = roomOf(4);
+    const s = decodePairs({
+      ...JSON.parse(JSON.stringify(startPairs(room.players.slice(0, 1), DECK, { now: NOW })!)),
+      pairs: [{ id: 'a1e999', members: ['gone'], prompt: '' }],
+    })!;
+    const ids = placeNewcomers(s, room.players).pairs.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toHaveLength(3);
+  });
+
   it('makes a lone newcomer a trio when there is a pair, and a waiting pair when there is none', () => {
     const room = roomOf(4);
     const s = startPairs(room.players.slice(0, 3), DECK, { now: NOW, random: seededRandom(1) })!; // one trio
@@ -286,6 +297,16 @@ describe('reading pairs from a room', () => {
     ['a pair without members', () => ({ ...good(), pairs: [{ id: 'a1', members: 'x', prompt: '' }] })],
     ['a pair with no usable member', () => ({ ...good(), pairs: [{ id: 'a1', members: [3], prompt: '' }] })],
     ['a group of four', () => ({ ...good(), pairs: [{ id: 'a1', members: ['a', 'b', 'c', 'd'], prompt: '' }] })],
+    [
+      'two pairs with the same id',
+      () => ({
+        ...good(),
+        pairs: [
+          { id: 'a1', members: ['x', 'y'], prompt: '' },
+          { id: 'a1', members: ['z'], prompt: '' },
+        ],
+      }),
+    ],
   ])('reads %s as no pairs', (_label, make) => {
     expect(decodePairs(make())).toBeNull();
   });

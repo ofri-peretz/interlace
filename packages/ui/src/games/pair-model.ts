@@ -192,7 +192,7 @@ export function decodePairs(raw: unknown): PairsState | null {
   const pairs: Pair[] = [];
   const placed = new Set<string>();
   for (const p of raw.pairs) {
-    if (!isRecord(p) || !isId(p.id) || typeof p.prompt !== 'string' || !Array.isArray(p.members)) return null;
+    if (!isRecord(p) || !isId(p.id) || pairs.some((x) => x.id === p.id) || typeof p.prompt !== 'string' || !Array.isArray(p.members)) return null;
     const members: string[] = [];
     for (const m of p.members) {
       if (typeof m === 'string' && !placed.has(m)) {
@@ -242,7 +242,14 @@ export function placeNewcomers(state: PairsState, players: readonly RoomPlayer[]
   const pairs = state.pairs.map((p) => ({ ...p, members: [...p.members] }));
   const deal = dealer(state, random);
   const seen = new Set(state.seen);
-  const nextId = () => `a${pairs.reduce((n, p) => Math.max(n, Number(p.id.slice(1)) || 0), 0) + 1}`;
+  // The first `aN` no pair holds, so an id that does not read as a count cannot make two alike.
+  const taken = new Set(pairs.map((p) => p.id));
+  let n = 0;
+  const nextId = () => {
+    while (taken.has(`a${++n}`));
+    taken.add(`a${n}`);
+    return `a${n}`;
+  };
   const rest = shuffled(loose, random);
   while (rest.length >= 2) {
     const members = [rest.pop() as string, rest.pop() as string];
