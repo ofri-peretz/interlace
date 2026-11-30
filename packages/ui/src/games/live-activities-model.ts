@@ -53,9 +53,9 @@ export const SPECTRUM_KEY = 'spectrum';
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-/** A key that is safe to use on a plain object (`__proto__` would set its prototype). */
-const safe = (k: string) => k !== '__proto__';
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
+/** The room does not bound a player's id, but every reader here drops one over 64 characters: such a move would be accepted, then vanish. */
+const readable = (playerId: string) => isStr(playerId, 64);
 
 /** `submit` for `key`: what a phone (or the host) sends. `id` must be unique per move. */
 export function submitEvent(
@@ -138,7 +138,7 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
     if (!board) return { refuse: 'wrong-phase' };
     let event: BoardEvent;
     if (PLAYER_BOARD.has(action.type as string)) {
-      if (ctx.host) return { refuse: 'bad-action' };
+      if (ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
       if (action.type === 'ask') {
         if (typeof action.text !== 'string') return { refuse: 'bad-action' };
         // The same question again from the same person (not yet dismissed) is a double tap, not a second question.
@@ -206,8 +206,10 @@ function decodeReactions(raw: unknown): ReactionsState | null {
     if (isRecord(r) && isStr(r.id, 20) && isStr(r.kind, MAX_KIND) && isStr(r.by, 64) && finite(r.at))
       recent.push({ id: r.id, kind: r.kind, by: r.by, at: r.at });
   }
-  const budget: Record<string, number[]> = {};
-  for (const [k, v] of Object.entries(raw.budget)) if (safe(k) && Array.isArray(v)) budget[k] = v.filter(finite);
+  // `fromEntries` keeps an id of `__proto__` as data, so its rate limit survives a save and restore.
+  const budget: Record<string, number[]> = Object.fromEntries(
+    Object.entries(raw.budget).filter((e): e is [string, unknown[]] => Array.isArray(e[1])).map(([k, v]) => [k, v.filter(finite)]),
+  );
   return { totals, recent: recent.slice(-RECENT_REACTIONS), n: raw.n, budget };
 }
 
@@ -228,7 +230,7 @@ export function reactionsActivity(options: ReactionsOptions): ActivityReducer {
   return (slice, action, ctx) => {
     if (!isRecord(action)) return { refuse: 'bad-action' };
     if (action.type === 'start' || action.type === 'clear') return ctx.host ? { slice: empty() } : { refuse: 'not-host' };
-    if (action.type !== 'react' || ctx.host) return { refuse: 'bad-action' };
+    if (action.type !== 'react' || ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
     const state = decodeReactions(slice);
     if (!state) return { refuse: 'wrong-phase' };
     const kind = action.kind as string; // anything that is not one of `kinds` (a number, say) is not in the list
@@ -290,7 +292,7 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
   const state = decodeHands(slice);
   if (!state) return { refuse: 'wrong-phase' };
   if (action.type === 'raise' || action.type === 'lower') {
-    if (ctx.host) return { refuse: 'bad-action' };
+    if (ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
     const me = ctx.players.find((p) => p.id === ctx.playerId);
     if (!me) return { refuse: 'bad-action' };
     // The person who has the word is not also in the line: a second phone's raise would leave a ghost hand after `done`.
@@ -331,8 +333,10 @@ export interface SpectrumState {
 
 function decodeSpectrum(raw: unknown): SpectrumState | null {
   if (!isRecord(raw) || !isRecord(raw.placed)) return null;
-  const placed: Record<string, number> = {};
-  for (const [k, v] of Object.entries(raw.placed)) if (isStr(k, 64) && finite(v)) placed[k] = v;
+  // `fromEntries` keeps an id of `__proto__` as data; assigning it with `placed[k] = v` would drop that player's dot.
+  const placed: Record<string, number> = Object.fromEntries(
+    Object.entries(raw.placed).filter((e): e is [string, number] => isStr(e[0], 64) && finite(e[1])),
+  );
   return { placed, open: raw.open !== false };
 }
 
@@ -360,7 +364,7 @@ export function spectrumActivity(options: SpectrumOptions = {}): ActivityReducer
       if (!ctx.host) return { refuse: 'not-host' };
       return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
     }
-    if (action.type !== 'place' || ctx.host || !finite(action.value)) return { refuse: 'bad-action' };
+    if (action.type !== 'place' || ctx.host || !readable(ctx.playerId) || !finite(action.value)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
     const [value] = cleanValues([action.value], options);
     return { slice: { ...state, placed: { ...state.placed, [ctx.playerId]: value as number } } };
