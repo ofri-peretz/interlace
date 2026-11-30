@@ -81,6 +81,11 @@
  * | card surface / border   | `transition-[border-color,box-shadow]` | preflight duration clamp |
  * | hover `ExternalLink`    | `transition-opacity`                   | preflight duration clamp |
  *
+ * Every hover response has a keyboard twin (`group-focus-visible:`): the
+ * cover zooms, the title turns primary and the `ExternalLink` shows when the
+ * card is tabbed to, not only when a pointer rests on it
+ * (`hover-focus-twin-lock`).
+ *
  * The cover zoom is the one that carries its own gate. `motion-safe:` compiles
  * to `@media (prefers-reduced-motion: no-preference)` inside the utility
  * itself, so it holds on the à-la-carte import path — a consumer taking
@@ -571,7 +576,7 @@ function CoverImage({
         // `motion-safe:` on the SCALE, not on the transition. The transition
         // is inert once nothing transforms, and gating the transform is what
         // survives the à-la-carte import path — see the file header.
-        'h-full w-full object-cover object-center transition-transform duration-(--duration-slow) ease-move motion-safe:group-hover:scale-105',
+        'h-full w-full object-cover object-center transition-transform duration-(--duration-slow) ease-move motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105',
         className,
       ),
     };
@@ -741,7 +746,7 @@ function StackBody({
         <CardTitle
           data-slot="article-card-title"
           data-testid={`${testId}-title`}
-          className="group-hover:text-primary line-clamp-2 text-base font-semibold leading-snug transition-colors"
+          className="group-hover:text-primary group-focus-visible:text-primary line-clamp-2 text-base font-semibold leading-snug transition-colors"
         >
           {title}
         </CardTitle>
@@ -790,7 +795,7 @@ function StackBody({
           className="text-muted-foreground mt-2 gap-4 border-t border-border pt-3"
         >
           <MetaChips meta={meta} tone="muted" testId={testId} />
-          <span className="ms-auto opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="ms-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <ExternalLink className="text-primary h-4 w-4" aria-hidden />
           </span>
         </CardFooter>
@@ -937,7 +942,7 @@ function OverlayBody({
         </div>
       </div>
 
-      <span className="absolute top-3 end-14 z-raised opacity-0 transition-opacity group-hover:opacity-100">
+      <span className="absolute top-3 end-14 z-raised opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         <ExternalLink className="h-5 w-5 text-scrim-foreground drop-shadow" aria-hidden />
       </span>
     </>
