@@ -90,6 +90,7 @@ describe('the Q&A board', () => {
     const s = chain(board, [[HOST, { type: 'begin', moderated: false }], ['ann', { type: 'ask', text: 'Why now?' }]]);
     expect(run(board, s, { type: 'ask', text: '  why NOW? ' }, 'ann')).toBe('refuse:bad-action');
     expect(readBoard(room({ qa: run(board, s, { type: 'ask', text: 'Why now?' }, 'bo') }))?.questions).toHaveLength(2);
+    expect(readBoard(room({ qa: run(board, s, { type: 'ask', text: 'Why not later?' }, 'ann') }))?.questions).toHaveLength(2);
     const dismissed = run(board, s, { type: 'dismiss', id: 'q1' }, HOST);
     expect(readBoard(room({ qa: run(board, dismissed, { type: 'ask', text: 'Why now?' }, 'ann') }))?.questions).toHaveLength(2);
   });
@@ -296,6 +297,14 @@ describe('raised hands', () => {
     const s = withHands();
     expect(run(handsActivity, s, { type: 'raise' }, 'ann')).toEqual(s);
     expect(readHands(room({ hands: run(handsActivity, s, { type: 'lower' }, 'ann') }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy']);
+  });
+
+  it('refuses a raise from the person who has the word, so they are never in the line and speaking at once', () => {
+    const s = run(handsActivity, withHands(), { type: 'call' }, HOST);
+    expect(run(handsActivity, s, { type: 'raise' }, 'ann')).toBe('refuse:wrong-phase');
+    expect(readHands(room({ hands: s }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy']);
+    const done = run(handsActivity, s, { type: 'done' }, HOST);
+    expect(readHands(room({ hands: run(handsActivity, done, { type: 'raise' }, 'ann') }))?.hands.map((h) => h.by)).toEqual(['bo', 'cy', 'ann']);
   });
 
   it('lets the host call the next, call by name, finish, send a hand down and clear', () => {
