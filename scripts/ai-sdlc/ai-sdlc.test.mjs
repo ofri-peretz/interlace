@@ -1,7 +1,7 @@
 // node --test scripts/ai-sdlc/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, loadedLines, claudeMdPath, CONTEXT_BUDGET_LINES } from './audit.mjs';
+import { evaluate, loadedLines, claudeMdPath, CONTEXT_BUDGET_LINES, slug, REPOS } from './audit.mjs';
 import { repoOf, emptyStats, add, summarize } from './scorecard.mjs';
 
 const ready = {
@@ -130,4 +130,15 @@ test('install reports a user skill that is missing or edited, and none once copi
   assert.deepEqual(drift(dest), []);
   writeFileSync(join(dest, SKILLS[0], 'SKILL.md'), 'edited by hand');
   assert.deepEqual(drift(dest), [SKILLS[0]]);
+});
+
+test('slug keeps owner/name entries and prefixes bare names with the owner', () => {
+  assert.equal(slug('eslint'), 'ofri-peretz/eslint');
+  assert.equal(slug('lanaihq/lanai'), 'lanaihq/lanai');
+  assert.ok(REPOS.includes('lanaihq/lanai'));
+});
+
+test('an owner/name repo keys sessions by its entry, matched on the clone name', () => {
+  assert.equal(repoOf('/Users/o/repos/lanai/src'), 'lanaihq/lanai');
+  assert.equal(repoOf('/Users/o/repos/ofriperetz.dev/lanai-wt-3'), 'lanaihq/lanai');
 });
