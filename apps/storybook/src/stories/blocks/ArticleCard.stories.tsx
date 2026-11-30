@@ -282,12 +282,12 @@ const lockArgs = {
     'A walkthrough of axe-core, color contrast, reduced motion, and the layered self-test model.',
   href: 'https://example.com/post',
   imageUrl:
-    'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80&auto=format&fit=crop',
+    '/images/cover-c.svg',
   tags: ['accessibility', 'tailwind', 'fumadocs'],
   author: {
     name: 'Ofri Peretz',
     imageUrl:
-      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=64&q=80&auto=format&fit=crop',
+      '/images/avatar-a.svg',
   },
   publishedAt: '2026-05-10',
   meta: { reactions: 42, comments: 8, readingTimeMinutes: 7, views: 1240 },

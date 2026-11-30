@@ -49,7 +49,7 @@ import { withRtl } from '@/decorators';
  */
 
 const SAMPLE_SRC =
-  'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80&auto=format&fit=crop';
+  '/images/cover-c.svg';
 
 const MDX_COMPONENTS_SNIPPET = `// mdx-components.tsx
 import { Callout } from '@/components/ui/callout';
