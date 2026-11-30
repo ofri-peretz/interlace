@@ -115,7 +115,8 @@ describe('open wall', () => {
 
   it('stops at the room limit', () => {
     const lots = { ...start(), posts: Array.from({ length: MAX_POSTS_IN_ROOM }, (_, i) => ({ id: `w${i}`, text: 't', by: `q${i}`, at: i, status: 'live' })), n: MAX_POSTS_IN_ROOM };
-    expect(run(lots, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
+    const crowd = Array.from({ length: MAX_POSTS_IN_ROOM }, (_, i) => ({ id: `q${i}`, name: `q${i}`, connected: true }));
+    expect(act(lots, { type: 'post', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] })).toEqual({ refuse: 'full' });
   });
 
   it('approves, dismisses, spotlights and clears for the host only', () => {

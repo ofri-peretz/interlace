@@ -61,6 +61,9 @@ describe('open wall edges', () => {
   const post = (s: unknown, text: string, who = 'p1', at = 1) => (run(s, { type: 'post', text }, who, false, at) as { slice: WallState }).slice;
   const hostDo = (s: unknown, action: unknown) => run(s, action, 'host', true);
   const entry = (id: string, extra: Record<string, unknown> = {}) => ({ id, text: 't', by: 'p1', at: 1, status: 'live', ...extra });
+  // Everyone who wrote q0..q299 is still in the room, so only a dismissed post can be let go of.
+  const crowd = many(300, (i) => ({ id: `q${i}`, name: `q${i}`, connected: true }));
+  const runHere = (slice: unknown) => act(slice, { type: 'post', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] });
 
   it('starts as exactly an empty open wall', () => {
     expect(start()).toEqual({ posts: [], moderated: true, open: true, spotlight: null, n: 0 });
@@ -76,7 +79,7 @@ describe('open wall edges', () => {
 
   it('stops the room at 300 posts, and holds no more than 300', () => {
     const lots = (n: number) => ({ ...start(), n, posts: many(n, (i) => entry(`w${i}`, { by: `q${i}`, status: 'live' })) });
-    expect(run(lots(300), { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
+    expect(runHere(lots(300))).toEqual({ refuse: 'full' });
     expect(run(lots(299), { type: 'post', text: 'Hi' })).toMatchObject({ slice: {} });
     const slice = { n: 301, posts: many(301, (i) => entry(`w${i}`)) };
     expect(readWall(room(WALL_KEY, slice))?.posts).toHaveLength(300);
@@ -84,12 +87,30 @@ describe('open wall edges', () => {
 
   it('lets a full wall take a new post by letting go of the dismissed ones, which no screen shows', () => {
     const posts = many(300, (i) => entry(`w${i}`, { by: `q${i}`, status: i < 100 ? 'dismissed' : 'live' }));
-    const out = run({ ...start({ moderated: false }), n: 300, posts }, { type: 'post', text: 'Hi' }) as { slice: WallState };
+    const out = runHere({ ...start({ moderated: false }), n: 300, posts }) as { slice: WallState };
     expect(out.slice.posts).toHaveLength(201);
     expect(out.slice.posts.some((p) => p.status === 'dismissed')).toBe(false);
     expect(out.slice.posts.at(-1)).toMatchObject({ id: 'w301', text: 'Hi', status: 'live' });
     // Nothing to let go of: still full.
-    expect(run({ ...start(), n: 300, posts: posts.map((p) => ({ ...p, status: 'live' })) }, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
+    expect(runHere({ ...start(), n: 300, posts: posts.map((p) => ({ ...p, status: 'live' })) })).toEqual({ refuse: 'full' });
+  });
+
+  it('lets a full wall take a new post by letting go of posts from phones that left', () => {
+    // A phone that rejoins gets a new id: its old posts show nowhere but still fill the 300 posts.
+    const crowded = (slice: unknown) => act(slice, { type: 'post', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd.slice(250)] });
+    const posts = many(300, (i) => entry(`w${i}`, { by: `q${i}`, status: i % 2 ? 'live' : 'review' }));
+    const out = crowded({ ...start({ moderated: false }), n: 300, posts }) as { slice: WallState };
+    // The 50 posts of phones still here stay; the 250 of phones that left go; the new one is added with a fresh id.
+    expect(out.slice.posts.map((p) => p.id)).toEqual([...many(50, (i) => `w${250 + i}`), 'w301']);
+    expect(out.slice.n).toBe(301);
+    // Every post is from someone still here: nothing to let go of, still full.
+    expect(crowded({ ...start(), n: 300, posts: posts.map((p, i) => ({ ...p, by: `q${i % 50 + 250}` })) })).toEqual({ refuse: 'full' });
+    // The same holds at the room size limit before 300 posts.
+    const long = 'x'.repeat(200);
+    const fat = many(240, (i) => entry(`w${i}`, { by: `q${i}`, text: `${long}${i}` }));
+    const big = crowded({ ...start({ moderated: false }), n: 240, posts: fat }) as { slice: WallState };
+    expect(JSON.stringify(big.slice).length).toBeLessThanOrEqual(MAX_SHARED_SIZE);
+    expect(big.slice.posts.at(-1)).toMatchObject({ id: 'w241', text: 'Hi' });
   });
 
   it('lets go of dismissed posts when long posts fill the wall past the room size limit before 300 posts', () => {
@@ -97,13 +118,13 @@ describe('open wall edges', () => {
     const posts = many(240, (i) => entry(`w${i}`, { by: `q${i}`, text: `${long}${i}`, status: i < 100 ? 'dismissed' : 'live' }));
     const before = { ...start({ moderated: false }), n: 240, posts };
     expect(JSON.stringify({ ...before, posts: [...posts, entry('w241', { text: 'Hi' })] }).length).toBeGreaterThan(MAX_SHARED_SIZE);
-    const out = run(before, { type: 'post', text: 'Hi' }) as { slice: WallState };
+    const out = runHere(before) as { slice: WallState };
     expect(JSON.stringify(out.slice).length).toBeLessThanOrEqual(MAX_SHARED_SIZE);
     expect(out.slice.posts.some((p) => p.status === 'dismissed')).toBe(false);
     expect(out.slice.posts.at(-1)).toMatchObject({ id: 'w241', text: 'Hi' });
     // Nothing dismissed to let go of: the room's limit still refuses it.
     const live = { ...before, posts: posts.map((p) => ({ ...p, status: 'live' })) };
-    expect(run(live, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
+    expect(runHere(live)).toEqual({ refuse: 'full' });
   });
 
   it('keeps the dismissed posts while the wall has room: only a full wall lets go of them', () => {
