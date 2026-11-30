@@ -168,7 +168,7 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
       if (target && !ctx.players.some((p) => p.id === target.by)) return { refuse: 'bad-action' };
     }
     const result = applyBoardEvent(board, event, rules);
-    return result.ok ? { slice: fitRoom(result.state) } : { refuse: 'bad-action' };
+    return result.ok ? { slice: fitRoom(result.state, new Set(ctx.players.map((p) => p.id))) } : { refuse: 'bad-action' };
   };
 }
 
@@ -186,10 +186,13 @@ function nextQuestionId(board: BoardState): string {
  * The room refuses a slice over its size limit, which would leave even the host's `dismiss` refused: dismissed
  * questions are shown nowhere, so they make room. The newest id stays even when dismissed, so the next one is never a reuse.
  */
-function fitRoom(state: BoardState): BoardState {
+function fitRoom(state: BoardState, here: ReadonlySet<string>): BoardState {
   if (JSON.stringify(state).length <= MAX_SHARED_SIZE) return state;
   const newest = Math.max(0, ...state.questions.map(questionNumber));
-  return { ...state, questions: state.questions.filter((q) => q.status !== 'dismissed' || questionNumber(q) === newest) };
+  const kept = { ...state, questions: state.questions.filter((q) => q.status !== 'dismissed' || questionNumber(q) === newest) };
+  if (JSON.stringify(kept).length <= MAX_SHARED_SIZE) return kept;
+  // Still over: a rejoining phone has a new id, so questions of players no longer in the room (shown nowhere) pile up and would leave every ask refused as full.
+  return { ...kept, questions: kept.questions.filter((q) => here.has(q.by) || questionNumber(q) === newest) };
 }
 
 // --- Reactions ---------------------------------------------------------------------
