@@ -432,3 +432,22 @@ describe('the spectrum', () => {
     expect(got).toEqual({ open: false, placed: { ann: 4 }, values: [4] });
   });
 });
+
+describe('a player whose id is longer than the room can read back', () => {
+  // The room does not bound a player's id, but every reader here drops anything over 64 characters,
+  // so a move from such a player would be acknowledged and then vanish from every screen.
+  const long = 'x'.repeat(65);
+  const crowd = [...players, { id: long, name: 'LONG', connected: true, joinedAt: 0 }];
+  const as = (reducer: ActivityReducer, from: unknown, action: unknown) =>
+    slice(reducer(from, action, { playerId: long, host: false, at: 1000, players: crowd as unknown as ActivityContext['players'] }));
+
+  it('is refused a dot, a reaction, a raised hand and a question, not accepted and lost', () => {
+    const spectrum = spectrumActivity();
+    expect(as(spectrum, { placed: {}, open: true }, { type: 'place', value: 5 })).toBe('refuse:bad-action');
+    const reactions = reactionsActivity({ kinds: ['clap'] });
+    expect(as(reactions, chain(reactions, [[HOST, { type: 'start' }]]), { type: 'react', kind: 'clap' })).toBe('refuse:bad-action');
+    expect(as(handsActivity, chain(handsActivity, [[HOST, { type: 'start' }]]), { type: 'raise' })).toBe('refuse:bad-action');
+    const board = boardActivity();
+    expect(as(board, chain(board, [[HOST, { type: 'begin', moderated: false }]]), { type: 'ask', text: 'Why?' })).toBe('refuse:bad-action');
+  });
+});
