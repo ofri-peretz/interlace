@@ -90,8 +90,17 @@ export const cloudActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     if (!state.open) return { refuse: 'wrong-phase' };
     const mine = state.entries.filter((e) => e.by === ctx.playerId);
     if (mine.length >= state.maxWords || mine.some((e) => foldText(e.text) === foldText(checked.text))) return { refuse: 'bad-action' };
-    if (state.entries.length >= MAX_WORDS_IN_ROOM) return { refuse: 'full' };
-    return { slice: { ...state, entries: [...state.entries, { by: ctx.playerId, text: checked.text }] } };
+    // A phone that rejoins gets a new id, so the words of the old one are shown nowhere: a full cloud (by count, or by the room's size limit) lets them go before it refuses.
+    const word = { by: ctx.playerId, text: checked.text };
+    const withWord = (entries: CloudState['entries']) => ({ ...state, entries: [...entries, word] });
+    let kept = state.entries;
+    if (kept.length >= MAX_WORDS_IN_ROOM || JSON.stringify(withWord(kept)).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      kept = kept.filter((e) => here.has(e.by));
+    }
+    const next = withWord(kept);
+    if (kept.length >= MAX_WORDS_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
+    return { slice: next };
   }
   if (action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };

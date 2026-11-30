@@ -47,10 +47,44 @@ describe('word cloud edges', () => {
   it('holds at most 600 words in the room and stops accepting at 600', () => {
     const slice = { entries: many(601, (i) => ({ by: 'p1', text: `w${i}` })), maxWords: 10, open: true };
     expect(readCloud(room(CLOUD_KEY, slice))?.entries).toHaveLength(600);
+    // Everyone in the cloud is still in the room, so there is nothing to let go of.
+    const crowd = many(600, (i) => ({ id: `q${i}`, name: `q${i}`, connected: true }));
+    const crowded = (slice: unknown) => act(slice, { type: 'word', text: 'Sea' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] });
     const full = { entries: many(600, (i) => ({ by: `q${i}`, text: `w${i}` })), maxWords: 10, open: true };
-    expect(run(full, { type: 'word', text: 'Sea' })).toEqual({ refuse: 'full' });
+    expect(crowded(full)).toEqual({ refuse: 'full' });
     const almost = { entries: many(599, (i) => ({ by: `q${i}`, text: `w${i}` })), maxWords: 10, open: true };
-    expect(run(almost, { type: 'word', text: 'Sea' })).toMatchObject({ slice: {} });
+    expect(crowded(almost)).toMatchObject({ slice: {} });
+  });
+
+  it('lets go of departed words only when the new word would pass the size limit: exactly at it is kept, one over is not', () => {
+    // 599 departed words, `extra` of them one character longer and the last one padded (its writer's id) so the cloud with the new word is exactly `target` characters.
+    const build = (tl: number, extra: number, pad: number) => {
+      const entries = [...many(598, (i) => ({ by: 'g'.repeat(61) + String(i).padStart(3, '0'), text: 't'.repeat(i < extra ? tl + 1 : tl) + String(i).padStart(3, '0') })), { by: 'g'.repeat(pad), text: 'z' }];
+      const slice = { entries, maxWords: 10, open: true };
+      return { slice, size: JSON.stringify({ ...slice, entries: [...entries, { by: 'p1', text: 'Sea' }] }).length };
+    };
+    const at = (target: number) => {
+      for (let tl = 1; tl <= 20; tl++) {
+        const r = target - build(tl, 0, 1).size;
+        if (r >= 0 && r <= 597 + 63) return build(tl, Math.min(r, 597), 1 + r - Math.min(r, 597)).slice;
+      }
+      throw new Error(`no padding makes ${target}`);
+    };
+    const fits = at(MAX_SHARED_SIZE);
+    expect(JSON.stringify({ ...fits, entries: [...fits.entries, { by: 'p1', text: 'Sea' }] })).toHaveLength(MAX_SHARED_SIZE);
+    expect((run(fits, { type: 'word', text: 'Sea' }) as { slice: CloudState }).slice.entries).toHaveLength(600);
+    const over = at(MAX_SHARED_SIZE + 1);
+    expect((run(over, { type: 'word', text: 'Sea' }) as { slice: CloudState }).slice.entries).toEqual([{ by: 'p1', text: 'Sea' }]);
+  });
+
+  it('lets a full cloud take a word by letting go of words from phones that left (a rejoining phone gets a new id)', () => {
+    const full = { entries: many(600, (i) => ({ by: i === 0 ? 'p2' : `gone${i}`, text: `w${i}` })), maxWords: 10, open: true };
+    const out = run(full, { type: 'word', text: 'Sea' }) as { slice: CloudState };
+    expect(out.slice.entries).toEqual([{ by: 'p2', text: 'w0' }, { by: 'p1', text: 'Sea' }]);
+    // The room's size limit, not the 600 cap, is what a cloud of long ids reaches.
+    const heavy = { entries: many(599, (i) => ({ by: `${'g'.repeat(60)}${i}`.slice(0, 64), text: `${'t'.repeat(20)}${i}`.slice(0, 25) })), maxWords: 10, open: true };
+    expect(JSON.stringify({ ...heavy, entries: [...heavy.entries, { by: 'p1', text: 'Sea' }] }).length).toBeGreaterThan(MAX_SHARED_SIZE);
+    expect((run(heavy, { type: 'word', text: 'Sea' }) as { slice: CloudState }).slice.entries).toEqual([{ by: 'p1', text: 'Sea' }]);
   });
 });
 
