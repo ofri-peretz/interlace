@@ -42,6 +42,12 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
+      // The phone bar at 320 and 375px: one row, 44px targets (visual/topbar-row.spec.ts).
+      name: 'topbar-row',
+      testMatch: 'topbar-row.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
       // Axe, reflow and visible focus across the same matrix. No baselines:
       // results are judged against visual/a11y-known.json.
       name: 'a11y',

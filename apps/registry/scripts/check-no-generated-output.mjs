@@ -11,6 +11,13 @@
 //
 // Exit 1 lists the generated files the PR changed against its merge base and says how to put
 // them back. Exit 0 means the diff holds sources only.
+//
+//   node apps/registry/scripts/check-no-generated-output.mjs --staged
+//
+// The same rule at commit time (lefthook pre-commit), so the file never reaches a push: #321
+// committed public/r/prose.json and merged with this gate red. A merge commit may carry the
+// generated files main changed (staged exactly as MERGE_HEAD has them); the release branch
+// (`changeset-release/*`) is exempt, as in CI.
 
 import { execFileSync } from 'node:child_process';
 
@@ -18,11 +25,48 @@ import { isGenerated } from './lib/generated-paths.mjs';
 
 const base = process.argv[2];
 if (!base) {
-  console.error('usage: node check-no-generated-output.mjs <base ref>');
+  console.error('usage: node check-no-generated-output.mjs <base ref> | --staged');
   process.exit(2);
 }
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+
+if (base === '--staged') checkStaged();
+
+function checkStaged() {
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
+  if (branch.startsWith('changeset-release/')) process.exit(0);
+  let merging = true;
+  try {
+    git('rev-parse', '-q', '--verify', 'MERGE_HEAD');
+  } catch {
+    merging = false;
+  }
+  /** Staged exactly as the branch being merged in has it: main's change, not this branch's. */
+  const fromMerge = (file) => {
+    if (!merging) return false;
+    try {
+      execFileSync('git', ['diff', '--cached', '--quiet', 'MERGE_HEAD', '--', file]);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const staged = git('diff', '--cached', '--name-only')
+    .split('\n')
+    .filter(Boolean)
+    .filter(isGenerated)
+    .filter((file) => !fromMerge(file));
+  if (staged.length === 0) process.exit(0);
+  console.error(
+    `This commit stages ${staged.length} generated registry file(s):\n\n` +
+      staged.map((f) => `  ${f}`).join('\n') +
+      '\n\nGenerated output is committed by the release, never by a feature branch (the CI gate\n' +
+      '`registry (no generated output in PRs)` fails it). Unstage them and commit again:\n\n' +
+      '  git restore --staged apps/registry/public\n',
+  );
+  process.exit(1);
+}
 const mergeBase = git('merge-base', base, 'HEAD');
 const changed = git('diff', '--name-only', mergeBase, 'HEAD')
   .split('\n')

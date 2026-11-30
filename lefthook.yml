@@ -4,6 +4,7 @@
 #
 #   commit-msg  commitlint
 #   pre-commit  npm run hook:staged -- <staged files>   oxlint on the staged files only
+#               registry-no-generated                   no generated registry output (local step below)
 #   pre-push    npm run hook:verify                     turbo typecheck, test, build (--affected)
 #               npm run lint:guidance                   agent guidance lint (local step below)
 #               npm run hook:test-integrity             truepass diff --base origin/main: weakened
@@ -13,11 +14,17 @@
 # `npm run ci:local` runs the pre-push battery over every file, as CI does.
 remotes:
   - git_url: https://github.com/ofri-peretz/burgee
-    ref: hookset@1.6.0
+    ref: hookset@1.7.0
     configs:
       - packages/hookset/presets/lefthook/commit-msg.yml
       - packages/hookset/presets/lefthook/pre-commit.yml
       - packages/hookset/presets/lefthook/pre-push.yml
+
+pre-commit:
+  commands:
+    # A feature branch never commits generated registry output; see check-no-generated-output.mjs.
+    registry-no-generated:
+      run: node apps/registry/scripts/check-no-generated-output.mjs --staged
 
 pre-push:
   commands:

@@ -8,7 +8,8 @@
  *
  * `cleanBallot` makes one person's dots valid: unknown ideas dropped, whole
  * non-negative counts, at most `maxPerIdea` on one idea and `dots` in all
- * (dots past the limit are dropped from the ideas listed last). `tallyDots`
+ * (dots past the limit are dropped from the ideas listed last; an idea listed
+ * twice counts once). `tallyDots`
  * takes ballots keyed by person, so a ballot sent twice counts once and the
  * latest ballot a person sends replaces the earlier one. Ties keep the
  * ideas' own order, so every screen ranks them the same way.
@@ -67,7 +68,7 @@ export function cleanBallot(
   const { dots, cap } = limits(rules);
   const out: Record<string, number> = {};
   let left = dots;
-  for (const id of ideaIds) {
+  for (const id of new Set(ideaIds)) {
     if (left <= 0) break;
     const n = Math.min(cap, whole(ballot[id], 0), left);
     if (n > 0) {

@@ -109,10 +109,12 @@ export type { Account, AccountState };
 export const MIN_VIEWPORT = 320 as const;
 
 /**
- * A floor for the root's width, under the invisible Sign in copy that sets it. An app that wants
+ * A floor for the root's width, under the invisible Sign in copy that sets it. It is 0 because
+ * that copy already makes the root as wide as Sign in at its own label; a floor above it only
+ * widened the bar (72px for a 61px button was 11px a phone could not spare). An app that wants
  * more room sets `--account-menu-room` on the control or above it.
  */
-const DEFAULT_ROOM = '4.5rem';
+const DEFAULT_ROOM = '0px';
 
 export interface AccountMenuLink {
   label: string;
