@@ -21,4 +21,12 @@ describe('check-in: a pick belongs to the round it was made in', () => {
     expect(currentRound(state!)).toBe('after');
     expect(state!.picks.after).toEqual({});
   });
+
+  it('refuses it as wrong-phase, and still takes a pick for the open round', () => {
+    let s = slice(checkInActivity(undefined, { type: 'start', round: 'before' }, host));
+    s = slice(checkInActivity(s, { type: 'round', id: 'after' }, host));
+    expect(checkInActivity(s, { type: 'pick', mood: 'rough', round: 'before' }, phone)).toEqual({ refuse: 'wrong-phase' });
+    const ok = slice(checkInActivity(s, { type: 'pick', mood: 'rough', round: 'after' }, phone)) as { picks: Record<string, Record<string, string>> };
+    expect(ok.picks.after).toEqual({ p1: 'rough' });
+  });
 });
