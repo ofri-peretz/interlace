@@ -66,7 +66,7 @@ const UNKNOWN_FLAGS = process.argv.slice(2).filter((a) => a !== '--check');
  * `Grid36` → `['Grid', '36']`, `CTASection` → `['CTA', 'Section']`,
  * `RTL` → `['RTL']`.
  */
-const WORDS_RE = /[A-Z]{2,}(?=[A-Z][a-z]|\b)|[A-Z]?[a-z]+|[A-Z]+|[0-9]+/g;
+const WORDS_RE = /[A-Z]+(?=[A-Z][a-z]|\b)|[A-Z]?[a-z]+|[A-Z]+|[0-9]+/g;
 
 /** Storybook's `sanitize` — lowercase, non-alphanumerics collapsed to `-`. */
 const sanitize = (s) =>
@@ -79,7 +79,7 @@ const sanitize = (s) =>
 const storyNameFromExport = (exportName) =>
   (exportName.match(WORDS_RE) ?? [exportName]).join(' ');
 
-const storyId = (title, exportName) =>
+export const storyId = (title, exportName) =>
   `${sanitize(title)}--${sanitize(storyNameFromExport(exportName))}`;
 
 /* ─── Source extraction ───────────────────────────────────────────────── */
