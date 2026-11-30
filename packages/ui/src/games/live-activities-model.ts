@@ -288,6 +288,8 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
     if (ctx.host) return { refuse: 'bad-action' };
     const me = ctx.players.find((p) => p.id === ctx.playerId);
     if (!me) return { refuse: 'bad-action' };
+    // The person who has the word is not also in the line: a second phone's raise would leave a ghost hand after `done`.
+    if (action.type === 'raise' && state.speaking?.by === me.id) return { refuse: 'wrong-phase' };
     return {
       slice:
         action.type === 'raise'
