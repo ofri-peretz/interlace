@@ -177,6 +177,17 @@ const preview: Preview = {
     // silently ignored.
     a11y: { manual: false },
   },
+  // ui-nightly takes its frame when this attribute exists. Storybook shows the story before its
+  // `play` function has run, so a story that clicks through states (AccountMenu / In Topbar,
+  // BreakoutRoom / Journey) was photographed mid-play, at a different step every run. `afterEach`
+  // runs once `play` has finished, so the frame is always the finished one. See .ui-nightly.json.
+  // Cleared before each story so a client-side navigation never shows the last story's marker.
+  beforeEach: () => {
+    document.body.removeAttribute('data-play-done');
+  },
+  afterEach: () => {
+    document.body.setAttribute('data-play-done', 'true');
+  },
   decorators: [
     withThemeByClassName({
       themes: {

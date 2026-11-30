@@ -106,7 +106,7 @@ const samplePost = {
   title: 'Templates are the distribution surface',
   description: 'Why we ship full pages, not just primitives.',
   href: '/articles/templates-distribution',
-  imageUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=400&fit=crop',
+  imageUrl: '/images/cover-c.svg',
   tags: ['ds', 'arch'],
   author: { name: 'Ofri Peretz' },
   publishedAt: '2026-05-30',

@@ -58,7 +58,7 @@ export const Default: Story = {
     children: (
       <>
         <AvatarImage
-          src="https://avatars.githubusercontent.com/u/8528983?v=4"
+          src="/images/avatar-b.svg"
           alt="Ofri Peretz"
         />
         <AvatarFallback>OP</AvatarFallback>
