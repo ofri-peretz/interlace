@@ -313,6 +313,12 @@ describe('note board edges', () => {
     const gone = { ...base, notes: [{ ...notes[0], text: long + 'y'.repeat(pad) }, ...notes.slice(1)] };
     expect(JSON.stringify(gone).length).toBeLessThan(MAX_SHARED_SIZE);
     expect(withHi(gone)).toBe(MAX_SHARED_SIZE + 1);
+    // Exactly at the limit still fits: nothing is let go of, and the note is taken.
+    const exact = { ...gone, notes: [{ ...notes[0], text: long + 'y'.repeat(pad - 1) }, ...notes.slice(1)] };
+    expect(withHi(exact)).toBe(MAX_SHARED_SIZE);
+    const kept = run(exact, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState };
+    expect(kept.slice.notes).toHaveLength(151);
+    expect(JSON.stringify(kept.slice).length).toBe(MAX_SHARED_SIZE);
     const out = (run(gone, { type: 'add', column: 'now', text: 'Hi' }) as { slice: NotesState }).slice;
     expect(out.notes.map((n) => n.id)).toEqual(['n151']);
     expect(out.moves).toEqual([]);
