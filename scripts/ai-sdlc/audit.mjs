@@ -9,7 +9,9 @@ import { execFileSync } from 'node:child_process';
 
 export const OWNER = 'ofri-peretz';
 // ponytail: hand-kept list; the forks under the account are upstream contributions, not ours.
-export const REPOS = ['eslint', 'interlace', 'burgee', 'serverless', 'blog', 'subagent-gateway', 'workshops', 'agents', 'impact-ingest'];
+export const REPOS = ['eslint', 'interlace', 'burgee', 'serverless', 'blog', 'subagent-gateway', 'workshops', 'agents', 'impact-ingest', 'lanaihq/lanai'];
+// A bare name is under OWNER; an `owner/name` entry is audited where it lives.
+export const slug = (r) => (r.includes('/') ? r : `${OWNER}/${r}`);
 // Anthropic: "keep CLAUDE.md under 200 lines" (code.claude.com/docs/en/best-practices).
 export const CONTEXT_BUDGET_LINES = 200;
 const OUR_PLUGINS = /eslint-plugin-(secure-coding|browser-security|node-security|jwt|express-security|lambda-security|mongodb-security|nestjs-security|vercel-ai-security|pg|maintainability|reliability|modernization|conventions|modularity|operability|react-a11y|react-features|import-next)\b|packages\/eslint-plugin-/;
@@ -19,7 +21,7 @@ const gh = (args) => {
   catch { return null; }
 };
 const file = (repo, path) => {
-  const out = gh(['api', `repos/${OWNER}/${repo}/contents/${path}`, '-H', 'Accept: application/vnd.github.raw']);
+  const out = gh(['api', `repos/${slug(repo)}/contents/${path}`, '-H', 'Accept: application/vnd.github.raw']);
   return out ?? null;
 };
 
@@ -84,12 +86,12 @@ function latestMajors() {
 }
 
 function audit(repo, latestMajor) {
-  const tree = JSON.parse(gh(['api', `repos/${OWNER}/${repo}/git/trees/HEAD?recursive=1`]) ?? '{"tree":[]}');
+  const tree = JSON.parse(gh(['api', `repos/${slug(repo)}/git/trees/HEAD?recursive=1`]) ?? '{"tree":[]}');
   const paths = new Set(tree.tree.map((t) => t.path));
   const claudePath = claudeMdPath(paths);
   const claudeMd = claudePath ? file(repo, claudePath) : null;
   const eslintPath = [...paths].find((p) => /^eslint\.config\.(m?js|ts|cjs)$/.test(p));
-  const secrets = gh(['secret', 'list', '-R', `${OWNER}/${repo}`]);
+  const secrets = gh(['secret', 'list', '-R', slug(repo)]);
   return {
     repo,
     ...evaluate({

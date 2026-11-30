@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { createInterface } from 'node:readline';
 import { execFileSync } from 'node:child_process';
-import { OWNER, REPOS } from './audit.mjs';
+import { REPOS, slug } from './audit.mjs';
 
 // Local clones whose name starts with one of ours but are other repos.
 const NOT_OURS = /^agents-(routines|footprint)/;
@@ -21,7 +21,9 @@ export function repoOf(cwd) {
   const m = cwd?.match(/\/repos\/(?:ofriperetz\.dev\/)?([^/]+)/);
   if (!m || NOT_OURS.test(m[1])) return null;
   const seg = m[1].replace(/^blog-public/, 'blog');
-  return [...REPOS].sort((a, b) => b.length - a.length).find((r) => seg === r || seg.startsWith(`${r}-`) || seg.startsWith(`${r}.`)) ?? null;
+  // `owner/name` entries match on the name; the entry itself is what keys the table.
+  const short = (r) => r.split('/').pop();
+  return [...REPOS].sort((a, b) => short(b).length - short(a).length).find((r) => seg === short(r) || seg.startsWith(`${short(r)}-`) || seg.startsWith(`${short(r)}.`)) ?? null;
 }
 
 export function emptyStats() {
@@ -90,9 +92,14 @@ async function scan(days) {
 
 function mergedPRs(days) {
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-  const out = execFileSync('gh', ['search', 'prs', '--owner', OWNER, '--merged', '--merged-at', `>=${since}`, '--limit', '1000', '--json', 'repository'], { encoding: 'utf8' });
   const counts = {};
-  for (const { repository } of JSON.parse(out)) counts[repository.name] = (counts[repository.name] ?? 0) + 1;
+  for (const owner of new Set(REPOS.map((r) => slug(r).split('/')[0]))) {
+    const out = execFileSync('gh', ['search', 'prs', '--owner', owner, '--merged', '--merged-at', `>=${since}`, '--limit', '1000', '--json', 'repository'], { encoding: 'utf8' });
+    for (const { repository } of JSON.parse(out)) {
+      const key = REPOS.find((r) => slug(r) === repository.nameWithOwner);
+      if (key) counts[key] = (counts[key] ?? 0) + 1;
+    }
+  }
   return counts;
 }
 
