@@ -38,4 +38,22 @@ describe('corners at the room size limit', () => {
     const after = applyRoomEvent(roomWith(10, false), pick(), 'ann', settings);
     expect(Object.keys((after.shared as Record<string, { picks: object }>)[CORNERS_KEY]!.picks)).toHaveLength(11);
   });
+
+  it('keeps every pick when the result lands exactly on the limit', () => {
+    const r = roomWith(10, false);
+    const slice = (r.shared as Record<string, { picks: Record<string, string> }>)[CORNERS_KEY]!;
+    // ann's pick adds `,"ann":"b"` (10 characters); one padded key brings the result to exactly the limit.
+    let room = MAX_SHARED_SIZE - 10 - JSON.stringify(slice).length;
+    // Ids are read back only up to 64 characters, so the padding is several keys, the last one making up the rest.
+    for (let i = 0; room > 0; i++) {
+      const len = room - 7 > 64 + 7 ? 60 : room - 7;
+      slice.picks[`${i}`.padEnd(len, 'p')] = 'a';
+      room -= len + 7;
+    }
+    expect(size(r)).toBe(MAX_SHARED_SIZE - 10);
+    const before = Object.keys(slice.picks).length;
+    const after = applyRoomEvent(r, pick(), 'ann', settings);
+    expect(size(after)).toBe(MAX_SHARED_SIZE);
+    expect(Object.keys((after.shared as Record<string, { picks: object }>)[CORNERS_KEY]!.picks)).toHaveLength(before + 1);
+  });
 });
