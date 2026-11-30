@@ -1,0 +1,10 @@
+{
+  "bands": [
+    {
+      "id": "primitives-tested",
+      "baseline": 65,
+      "worse": "lower",
+      "measured": "2026-11-29"
+    }
+  ]
+}
