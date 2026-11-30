@@ -136,12 +136,17 @@ jobs:
   # saved with `if: always()` so a shard that finished but failed a later step still warms the next
   # night, and it is the file itself (packages/ui/reports/oxmutate-incremental.json), not a folder.
   # Measured 2026-11-29 (run 46258585494, 8 shards): 17-19 min each, except shard 7 at >25 min.
+  # Measured with 12 shards, same ~1150 mutants each: run 46262485048 (2026-11-29) 11-19 min; run
+  # 46413995706 (2026-11-30) 23-25 min for the four shards that finished and a --timeout 25m exit 6
+  # for eight (2,3,4,6,7,10,11,12). The same work took up to 2x as long between two nights (dry run
+  # 60-97 s -> 103-137 s), so a 25m budget had no margin. A timed-out shard saves no cache, so it
+  # would time out again every night. 45m budget in a 55m job leaves ~1.8x the slowest measured.
   shard:
     name: mutation / nightly (shard ${{ matrix.shard }} of 12)
     if: github.event_name != 'pull_request'
     needs: control
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -169,7 +174,7 @@ jobs:
           npx oxmutate run
           --shard ${{ matrix.shard }}/12
           --incremental
-          --timeout 25m
+          --timeout 45m
           --reporter clear-text,json,sarif,html
           --report-dir ../../reports/shard-${{ matrix.shard }}
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
