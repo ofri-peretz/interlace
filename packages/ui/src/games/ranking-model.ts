@@ -30,7 +30,7 @@ export function isFullRanking(order: readonly string[], items: readonly string[]
   const ids = [...new Set(items)];
   if (order.length !== ids.length) return false;
   const set = new Set(order);
-  return set.size === ids.length && ids.every((id) => set.has(id));
+  return ids.every((id) => set.has(id));
 }
 
 /**
