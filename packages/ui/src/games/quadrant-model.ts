@@ -37,12 +37,25 @@ export interface QuadrantSummary {
   median: QuadPoint | null;
 }
 
-const clamp = (v: number) => Math.min(100, Math.max(0, v));
+// ponytail: cap of 100 cells per side (10,000 cells), so a hostile or mistyped size cannot allocate a huge grid.
+const MAX_CELLS = 100;
+const DEFAULT_CELLS = 10;
 
-/** Drops dots that are not two finite numbers and pulls the rest onto the grid. */
+/** A grid side: a whole number from 1 to MAX_CELLS; anything that is not a number gets the default. */
+function gridSize(v: unknown): number {
+  if (typeof v !== 'number' || Number.isNaN(v)) return DEFAULT_CELLS;
+  return Math.min(MAX_CELLS, Math.max(1, Math.floor(v)));
+}
+
+const clamp = (v: number) => (Number.isNaN(v) ? 50 : Math.min(100, Math.max(0, v)));
+
+/** Drops dots that are not two finite numbers and pulls the rest onto the grid. A non-array list is empty. */
 export function cleanPoints(points: readonly QuadPoint[]): QuadPoint[] {
+  if (!Array.isArray(points)) return [];
   return points
-    .filter((p) => p != null && Number.isFinite(p.x) && Number.isFinite(p.y))
+    .filter(
+      (p) => p != null && typeof p === 'object' && typeof p.x === 'number' && typeof p.y === 'number' && Number.isFinite(p.x) && Number.isFinite(p.y),
+    )
     .map((p) => ({ x: clamp(p.x), y: clamp(p.y) }));
 }
 
@@ -58,14 +71,14 @@ function median(sorted: readonly number[]): number {
 
 /** The cell a dot falls in, as [row from the top, column from the start]. */
 export function cellOf(p: QuadPoint, cells = 10): [number, number] {
-  const n = Math.max(1, Math.floor(cells));
+  const n = gridSize(cells);
   const col = Math.min(n - 1, Math.floor((clamp(p.x) / 100) * n));
   const rowFromBottom = Math.min(n - 1, Math.floor((clamp(p.y) / 100) * n));
   return [n - 1 - rowFromBottom, col];
 }
 
-export function summarizeQuadrant(points: readonly QuadPoint[], options: { cells?: number } = {}): QuadrantSummary {
-  const n = Math.max(1, Math.floor(options.cells ?? 10));
+export function summarizeQuadrant(points: readonly QuadPoint[], options: { cells?: number } | null = {}): QuadrantSummary {
+  const n = gridSize(options?.cells);
   const clean = cleanPoints(points);
   const quarters: Record<Quarter, number> = { 'top-start': 0, 'top-end': 0, 'bottom-start': 0, 'bottom-end': 0 };
   const cells = Array.from({ length: n }, () => Array.from({ length: n }, () => 0));
@@ -100,6 +113,10 @@ export function quadrantShift(before: readonly QuadPoint[], after: readonly Quad
 
 /** A dot moved by a key: arrows by `step`, never off the grid. `dir` flips start and end. */
 export function nudgePoint(p: QuadPoint, key: string, step = 5, dir: 'ltr' | 'rtl' = 'ltr'): QuadPoint | null {
+  // A dot or step that is not a finite number falls back to the centre and the default step.
+  const at = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v) : 50);
+  p = { x: at(p?.x), y: at(p?.y) };
+  if (typeof step !== 'number' || !Number.isFinite(step)) step = 5;
   const flip = dir === 'rtl' ? -1 : 1;
   switch (key) {
     case 'ArrowRight':
