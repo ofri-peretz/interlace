@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { extendBreakouts, openBreakouts, reopenBreakouts, recallBreakouts } from '../src/games/breakout-model.js';
-import { extendPairs, startPairs } from '../src/games/pair-model.js';
+import { extendPairs, startPairs, swapPartners } from '../src/games/pair-model.js';
 import type { RoomPlayer } from '../src/games/room-model.js';
 
 const players = ['a', 'b', 'c', 'd'].map((id) => ({ id, name: id, connected: true }) as unknown as RoomPlayer);
@@ -30,6 +30,11 @@ describe('non-finite timer lengths', () => {
   it.each([Number.NaN, Infinity])('starts pairs with %s seconds as no timer', (seconds) => {
     const s = startPairs(players, ['q'], { now: 1000, seconds });
     expect(s?.endsAt).toBeNull();
+  });
+
+  it.each([Number.NaN, Infinity])('swaps partners with %s seconds as no timer', (seconds) => {
+    const s = startPairs(players, ['q'], { now: 1000, seconds: 60 }) as NonNullable<ReturnType<typeof startPairs>>;
+    expect(swapPartners(s, players, { now: 2000, seconds })?.endsAt).toBeNull();
   });
 
   it('ignores a pair extension of Infinity', () => {
