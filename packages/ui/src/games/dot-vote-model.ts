@@ -70,9 +70,11 @@ export function cleanBallot(
   let left = dots;
   for (const id of new Set(ideaIds)) {
     if (left <= 0) break;
-    const n = Math.min(cap, whole(ballot[id], 0), left);
+    const own = Object.prototype.hasOwnProperty.call(ballot, id) ? ballot[id] : 0;
+    const n = Math.min(cap, whole(own, 0), left);
     if (n > 0) {
-      out[id] = n;
+      // defineProperty: a plain `out['__proto__'] = n` would be swallowed.
+      Object.defineProperty(out, id, { value: n, enumerable: true, writable: true, configurable: true });
       left -= n;
     }
   }
