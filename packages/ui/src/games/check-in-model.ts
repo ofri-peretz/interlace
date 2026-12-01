@@ -126,7 +126,7 @@ export function readCheckIn(room: Pick<RoomState, 'shared' | 'players'> | null |
 export const currentRound = (state: Pick<CheckInState, 'rounds'>): string => state.rounds[state.rounds.length - 1] as string;
 
 /**
- * Over the room's limit every `pick` and `round` would be refused as full: the picks of players no longer in the
+ * Over the room's limit every `pick`, `round` and close (`"open":false` is a character longer than `true`) would be refused as full: the picks of players no longer in the
  * room are counted nowhere, so they make room. While there is space nothing is dropped, so a rejoining player keeps their mood.
  */
 function fitRoom(state: CheckInState, players: readonly { id: string }[]): CheckInState {
@@ -168,7 +168,7 @@ export const checkInActivity: ActivityReducer = (slice, action, ctx) => {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'clear') return { slice: { ...state, picks: { ...state.picks, [currentRound(state)]: {} }, open: true } };
-    if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: fitRoom({ ...state, open: action.on }, ctx.players) } : { refuse: 'bad-action' };
     if (!isId(action.id) || state.rounds.includes(action.id) || state.rounds.length >= MAX_ROUNDS) return { refuse: 'bad-action' };
     return { slice: fitRoom({ ...state, rounds: [...state.rounds, action.id], picks: { ...state.picks, [action.id]: {} }, open: true }, ctx.players) };
   }
