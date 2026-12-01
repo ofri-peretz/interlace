@@ -61,4 +61,19 @@ describe('dot-vote-model hostile state', () => {
     expect(t.rows).toHaveLength(5000);
     expect(t.total).toBe(3);
   });
+
+  it('hands back ballot entries that behave like ordinary properties, even for __proto__', () => {
+    const out = cleanBallot(JSON.parse('{"__proto__":2,"a":1}') as never, ['__proto__', 'a']);
+    for (const id of ['__proto__', 'a']) {
+      expect(Object.getOwnPropertyDescriptor(out, id)).toMatchObject({
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    }
+    out.a = 5;
+    expect(out.a).toBe(5);
+    expect(delete out.a).toBe(true);
+    expect(Object.keys(out)).toEqual(['__proto__']);
+  });
 });
