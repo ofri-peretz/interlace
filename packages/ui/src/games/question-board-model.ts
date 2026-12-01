@@ -92,11 +92,11 @@ export function createBoard(init: { moderated?: boolean; open?: boolean } = {}):
   return { questions: [], moderated: init.moderated ?? true, open: init.open ?? true, pinned: null, seq: 0 };
 }
 
-const isQuestion = (q: unknown): q is BoardQuestion => typeof q === 'object' && q !== null;
+const isQuestion = (q: unknown): q is BoardQuestion => Boolean(q);
 /** A room's slice is the room's to forge: a question may arrive without a votes list. */
 const votesOf = (q: BoardQuestion): string[] => (Array.isArray(q.votes) ? q.votes : []);
-/** A forged time (NaN, Infinity) waits behind every real one. */
-const whenOf = (q: BoardQuestion): number => (Number.isFinite(q.at) ? q.at : Number.POSITIVE_INFINITY);
+/** A forged time (NaN, Infinity) waits behind every real one, and stays a number a sort can subtract. */
+const whenOf = (q: BoardQuestion): number => (Number.isFinite(q.at) ? q.at : Number.MAX_VALUE);
 
 const FROM: Record<'approve' | 'dismiss' | 'restore' | 'answer', readonly QuestionStatus[]> = {
   approve: ['review'],
@@ -205,11 +205,6 @@ export function rankQuestions(
   options: { viewer?: string; status?: QuestionStatus } = {},
 ): RankedQuestion[] {
   const { viewer, status = 'live' } = options;
-  const byAge = (a: BoardQuestion, b: BoardQuestion) => {
-    const x = whenOf(a);
-    const y = whenOf(b);
-    return x < y ? -1 : x > y ? 1 : 0;
-  };
   return state.questions
     .filter((q) => isQuestion(q) && q.status === status)
     .map(
@@ -222,7 +217,7 @@ export function rankQuestions(
         voted: viewer !== undefined && votesOf(q).includes(viewer),
       }),
     )
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.count - a.count || byAge(a, b));
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.count - a.count || whenOf(a) - whenOf(b));
 }
 
 /** How many questions are in each status. */

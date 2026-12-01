@@ -72,6 +72,30 @@ describe('question-board-model hostile input', () => {
     expect(applyBoardEvent(state, { type: 'unvote', id: 'f', by: 'z' })).toMatchObject({ ok: false, reason: 'not-voted' });
   });
 
+  it('does not mark a question voted for a viewer nobody named, whatever a forged votes list holds', () => {
+    const state = stateOf([q({ id: 'a', votes: [undefined as never, 'x'] })]);
+    expect(rankQuestions(state)[0]).toMatchObject({ voted: false, mine: false, count: 2 });
+    expect(rankQuestions(state, { viewer: 'x' })[0]).toMatchObject({ voted: true });
+  });
+
+  it('takes back only the vote that was asked for', () => {
+    const state = stateOf([q({ id: 'a', votes: ['x', 'y', 'z'] })]);
+    const r = applyBoardEvent(state, { type: 'unvote', id: 'a', by: 'y' });
+    expect(r.ok && r.state.questions[0]?.votes).toEqual(['x', 'z']);
+  });
+
+  it('ranks equal votes oldest first, and keeps the order of equal ages, whatever the input order', () => {
+    const old = q({ id: 'old', at: 2 });
+    const young = q({ id: 'young', at: 7 });
+    for (const list of [[old, young], [young, old]]) {
+      expect(rankQuestions(stateOf(list)).map((x) => x.id)).toEqual(['old', 'young']);
+    }
+    const twinA = q({ id: 'ta', at: 4 });
+    const twinB = q({ id: 'tb', at: 4 });
+    expect(rankQuestions(stateOf([twinA, twinB])).map((x) => x.id)).toEqual(['ta', 'tb']);
+    expect(rankQuestions(stateOf([twinB, twinA])).map((x) => x.id)).toEqual(['tb', 'ta']);
+  });
+
   it('keeps each question of a duplicated id as it was when one of them changes', () => {
     const state = stateOf([q({ id: 'd', text: 'first' }), q({ id: 'd', text: 'second' })]);
     const voted = applyBoardEvent(state, { type: 'vote', id: 'd', by: 'z' });

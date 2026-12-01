@@ -44,8 +44,8 @@ export function foldBoard(
   moves: readonly BoardMove[] = [],
 ): BoardColumn[] {
   // The slice is the room's to forge: notes or moves that are not lists are no notes or moves.
-  const posted = Array.isArray(notes) ? notes : [];
-  const moved = Array.isArray(moves) ? moves : [];
+  const posted = Array.isArray(notes) ? notes : Array.of<BoardNote>();
+  const moved = Array.isArray(moves) ? moves : Array.of<BoardMove>();
   const rank = new Map(columnIds.map((id, i) => [id, i]));
   const first = new Map<string, BoardNote>();
   for (const n of posted) {
