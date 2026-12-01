@@ -9,7 +9,7 @@ import {
 } from '../src/games/reactions-model.js';
 
 const any = (v: unknown) => v as never;
-const ZW = '​';
+const ZW = '\u200b';
 
 describe('quiz-model hostile input', () => {
   it('never scores NaN or Infinity, whatever the clock or options hold', () => {
