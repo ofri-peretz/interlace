@@ -51,7 +51,7 @@ export interface Tally {
 const MAX_COUNT = 1e12;
 
 const clampCount = (n: number): number =>
-  Number.isFinite(n) && n >= 1 ? Math.min(Math.floor(n), MAX_COUNT) : 0;
+  Number.isFinite(n) ? Math.min(Math.max(Math.floor(n), 0), MAX_COUNT) : 0;
 
 /** Whole percents that sum to 100 (largest remainder). All 0 when the total is 0. */
 export function wholePercents(input: readonly number[]): number[] {
