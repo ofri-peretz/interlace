@@ -107,6 +107,10 @@ describe('duel-model: the link', () => {
     expect(decodeDuel(link([DUEL_LIMITS.points + 1]))).toBeNull();
     expect(decodeDuel(link([-DUEL_LIMITS.points - 1]))).toBeNull();
     expect(decodeDuel(link([DUEL_LIMITS.points, -DUEL_LIMITS.points]))?.from.rounds).toEqual([DUEL_LIMITS.points, -DUEL_LIMITS.points]);
+    // The limit itself, spelled out: a billion points a round is allowed, one more is not.
+    expect(DUEL_LIMITS.points).toBe(1_000_000_000);
+    expect(decodeDuel(link([1_000_000_000]))).not.toBeNull();
+    expect(decodeDuel(link([1_000_000_001]))).toBeNull();
     expect(() => encodeDuel({ ...CHALLENGE, from: { name: 'A', rounds: [1e308] } })).toThrow(TypeError);
     const full = Array<number>(DUEL_LIMITS.rounds).fill(DUEL_LIMITS.points);
     const { totals, margin } = compareDuel({ rounds: full }, { rounds: full });
