@@ -1,0 +1,7 @@
+# fix(ui): CodeBlock header conditional was dead code — docs now match
+id: control-69
+kind: control
+pr: 69
+base: "cfb2d9673d59"
+head: "d8f1baadb1de"
+set: tune

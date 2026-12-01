@@ -1,0 +1,8 @@
+# feat(ui): site chrome without custom classes, and claim card on the heading face (#106)
+id: bug-106
+kind: bug
+pr: 106
+base: "96d5ca2fa8a2"
+head: "7124e14b532c"
+answer: "The site chrome overflows at mid-size screens, and Prose headings hide under a sticky header that sets --reading-offset (#139, #321)."
+set: tune

@@ -1,0 +1,8 @@
+# feat(ui): FeaturedIcon, an icon in a tinted square or circle with a soft ring (#141)
+id: bug-141
+kind: bug
+pr: 141
+base: "7db345b2dfa8"
+head: "1cc887b4e256"
+answer: "FeaturedIcon's neutral ring is a translucent tint instead of an opaque mix with the background like the other tones (#142)."
+set: tune

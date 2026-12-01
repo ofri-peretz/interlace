@@ -1,0 +1,8 @@
+# feat(landing): one brand source for Interlace copy, published at /brand.json (#90)
+id: bug-90
+kind: bug
+pr: 90
+base: "fa99b3d47077"
+head: "8fc84fd75645"
+answer: "The brand source counts only 1.x releases as packages, skipping real 0.x packages instead of only 0.0.x reservations (#95)."
+set: test

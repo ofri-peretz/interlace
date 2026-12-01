@@ -48,6 +48,8 @@ export const DUEL_LIMITS = {
   seed: 80,
   name: 24,
   rounds: 50,
+  /** The most points (either sign) one round may carry: 50 of them still sum to a finite total. */
+  points: 1e9,
   sig: 200,
   token: 4096,
 } as const;
@@ -92,7 +94,7 @@ function clean(input: unknown): DuelChallenge | null {
   if (o.v !== 1 || typeof o.game !== 'string' || typeof o.seed !== 'string') return null;
   if (!from || typeof from !== 'object' || typeof from.name !== 'string' || !Array.isArray(from.rounds)) return null;
   if (from.rounds.length > DUEL_LIMITS.rounds) return null;
-  if (!from.rounds.every((r) => typeof r === 'number' && Number.isFinite(r))) return null;
+  if (!from.rounds.every((r) => typeof r === 'number' && Math.abs(r) <= DUEL_LIMITS.points)) return null;
   const game = clip(o.game, DUEL_LIMITS.game);
   const name = clip(from.name, DUEL_LIMITS.name);
   if (!game || !name) return null;

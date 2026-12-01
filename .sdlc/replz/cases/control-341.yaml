@@ -1,0 +1,7 @@
+# fix(ui): count a repeated leaderboard entry once
+id: control-341
+kind: control
+pr: 341
+base: "f34c2a65dcf6"
+head: "49c39053242e"
+set: tune

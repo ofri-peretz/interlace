@@ -1,0 +1,8 @@
+# feat(ui): live-room facilitation: presenter notes, teams, breakouts and pair talk (#247)
+id: bug-247
+kind: bug
+pr: 247
+base: "1c9d8a605595"
+head: "5e1b7e94819c"
+answer: "Pair talk can hold two pairs under one id, so a newcomer joins an existing pair's id (#360)."
+set: test

@@ -1,0 +1,8 @@
+# feat(ui): TopbarMenu opens a swipeable Drawer (#136)
+id: bug-136
+kind: bug
+pr: 136
+base: "abddacef7d45"
+head: "e3581d45f0fc"
+answer: "With the TopbarMenu Drawer, the Topbar does not fit mid-size screens (#139)."
+set: tune

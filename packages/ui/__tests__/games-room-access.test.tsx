@@ -30,6 +30,14 @@ const T = 1_800_000_000_000;
 describe('code expiry', () => {
   const room = createRoom({ code: 'K7Q4MZ', hostId: 'h', codeExpiresAt: T });
 
+  it('fails closed on a join stamp that is not a real time (NaN, null from JSON, text)', () => {
+    for (const bad of [Number.NaN, null, 'soon', Number.POSITIVE_INFINITY] as unknown as number[]) {
+      expect(codeExpired({ codeExpiresAt: T }, bad)).toBe(true);
+      const join = { type: 'join' as const, playerId: 'ben', name: 'ben', at: bad };
+      expect(rejectRoomEvent(room, join, 'ben')).toBe('expired');
+    }
+  });
+
   it('admits new players until the code expires, and returning ones after', () => {
     expect(createRoom({ code: 'A', hostId: 'h' }).codeExpiresAt).toBeNull();
     const join = (id: string, at?: number) => ({ type: 'join' as const, playerId: id, name: id, at });
@@ -163,5 +171,20 @@ describe('JoinCode expiry', () => {
     cleanup();
     render(<JoinCode code="K7Q4MZ" href="https://example.com/play" />);
     expect(document.querySelector('[data-slot="join-code-expiry"]')).toBeNull();
+  });
+});
+
+describe('reveal scoring with an id that is a prototype key', () => {
+  it('keeps and sums the score of a player whose id is __proto__ (interlace#412 follow-up)', () => {
+    let s = createRoom({ code: 'K7Q4MZ', hostId: 'h' });
+    s = applyRoomEvent(s, { type: 'join', playerId: '__proto__', name: 'Pat' }, '__proto__');
+    s = applyRoomEvent(s, { type: 'countdown', startsAt: T }, 'h');
+    for (const points of [10, 5]) {
+      s = applyRoomEvent(s, { type: 'question', endsAt: null }, 'h');
+      s = applyRoomEvent(s, { type: 'reveal', points: Object.fromEntries([['__proto__', points]]) }, 'h');
+      expect(s.phase).toBe('reveal');
+    }
+    expect(Object.hasOwn(s.scores, '__proto__')).toBe(true);
+    expect(Object.getOwnPropertyDescriptor(s.scores, '__proto__')?.value).toBe(15);
   });
 });

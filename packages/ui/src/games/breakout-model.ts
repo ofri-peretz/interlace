@@ -98,7 +98,7 @@ export function openBreakouts(players: readonly RoomPlayer[], options: OpenOptio
     groups: list,
     members,
     startedAt: now,
-    endsAt: seconds === null ? null : now + Math.max(0, seconds) * 1000,
+    endsAt: seconds === null || !Number.isFinite(seconds) ? null : now + Math.max(0, seconds) * 1000,
     message: null,
     recalledAt: null,
   };
@@ -182,7 +182,7 @@ export function reopenBreakouts(state: BreakoutsState, now: number, seconds: num
     ...state,
     status: 'open',
     startedAt: now,
-    endsAt: seconds === null ? null : now + Math.max(0, seconds) * 1000,
+    endsAt: seconds === null || !Number.isFinite(seconds) ? null : now + Math.max(0, seconds) * 1000,
     message: null,
     recalledAt: null,
   };
@@ -190,7 +190,7 @@ export function reopenBreakouts(state: BreakoutsState, now: number, seconds: num
 
 /** Gives the groups `seconds` more (from now, if time is up or there was no timer). */
 export function extendBreakouts(state: BreakoutsState, seconds: number, now: number): BreakoutsState {
-  if (state.status !== 'open' || !(seconds > 0)) return state;
+  if (state.status !== 'open' || !(seconds > 0) || !Number.isFinite(seconds)) return state;
   return { ...state, endsAt: Math.max(state.endsAt ?? now, now) + seconds * 1000 };
 }
 

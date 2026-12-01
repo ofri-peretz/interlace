@@ -62,6 +62,15 @@ body,
   max-width: 100%;
 }
 
+/* A fullscreen story has no padding and no in-flow content when it is only a portalled, fixed
+ * overlay (Dialog, Sheet, AlertDialog, Drawer, the photo cropper). `body` then has zero height and
+ * Playwright's `waitForSelector('body[data-play-done]')`, which waits for a *visible* element,
+ * times out in ui-nightly although the attribute is set. Give the root a box. Scoped to fullscreen:
+ * centered and padded stories already have one, and their screenshots must not move. */
+.sb-main-fullscreen #storybook-root {
+  min-height: 100vh;
+}
+
 .sb-show-main {
   padding: 1.5rem;
   background: var(--background);

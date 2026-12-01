@@ -1,0 +1,8 @@
+# feat(ui): debate corners, exit ticket, check-in and sound cues on the live room (#272)
+id: bug-272
+kind: bug
+pr: 272
+base: "21568e3fa245"
+head: "aa9a55f7d501"
+answer: "A check-in pick is counted in the wrong round, and at the room size limit corners, check-in and exit ticket keep departed players' entries, so picks and the host's close or call are refused as full (#339, #373, #397, #404)."
+set: test

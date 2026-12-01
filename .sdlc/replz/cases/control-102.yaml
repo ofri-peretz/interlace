@@ -1,0 +1,7 @@
+# feat(ui)!: adding a component no longer restyles the host app
+id: control-102
+kind: control
+pr: 102
+base: "0877dfcf756d"
+head: "cc9dd1cdca26"
+set: test

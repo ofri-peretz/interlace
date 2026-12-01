@@ -1,0 +1,8 @@
+# feat(ui): site polish: band token, Wordmark size, Prose quote captions, phone footer (#224)
+id: bug-224
+kind: bug
+pr: 224
+base: "ab26c299fae6"
+head: "16077782f40f"
+answer: "On phones a Callout kicker takes a full-height column beside the body, and the Topbar and Footer gutters do not match Container's (#239)."
+set: tune

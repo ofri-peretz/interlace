@@ -1,0 +1,8 @@
+# feat(ui)!: stop rewriting the host app's Tailwind theme, plus a contributor front door (#100)
+id: bug-100
+kind: bug
+pr: 100
+base: "3fb51e0725c5"
+head: "0877dfcf756d"
+answer: "Form fields lose their own face on brand bands, a pricing tier's inner spacing ignores density, and TocPopover overflows a phone and stays open after a pick (#126, #117, #129)."
+set: tune

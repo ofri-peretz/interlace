@@ -1,0 +1,8 @@
+# fix(ui): a text wall of long posts lets go of dismissed ones at the room size limit (#380)
+id: bug-380
+kind: bug
+pr: 380
+base: "9f779c5c428f"
+head: "5b9cc1d64792"
+answer: "An open wall full of long posts still refuses new ones at the room size limit, because posts from phones that left are never let go (#385)."
+set: tune

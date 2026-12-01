@@ -1,0 +1,8 @@
+# feat(ui): the other live activities of #243 run on a live room (#278)
+id: bug-278
+kind: bug
+pr: 278
+base: "aa9a55f7d501"
+head: "2a726c386787"
+answer: "The live activities accept a move from a player id the room cannot read back, and at the room size limit they keep departed players' entries, so every send and the host's close are refused as full (#362, #365, #384, #394)."
+set: tune

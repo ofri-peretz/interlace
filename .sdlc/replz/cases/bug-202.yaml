@@ -1,0 +1,8 @@
+# feat(ui): session composer, per-person recap, and live-room code expiry and guess limits (#202)
+id: bug-202
+kind: bug
+pr: 202
+base: "6e9afbfe9d09"
+head: "d898eed017b6"
+answer: "The per-person recap's \"keep going\" link underlines on hover but shows nothing on keyboard focus (#356)."
+set: test

@@ -1,0 +1,23 @@
+{
+  "$comment": "Escapes `replz scorecard` traced that are not escapes, each with why (burgee .sdlc/intents/replz-scorecard/). Triaged from the fix diffs on 2026-12-01. Kept as suspects: every fix that repaired behaviour a pull request shipped, including #149 (OTP boxes overflow at 150% text, #226) and #202 (recap focus parity, #356).",
+  "dismissed": {
+    "404": "the fix (#405) extracts one fitRoom and removes a check its own review showed equivalent; no behaviour was wrong",
+    "403": "the fix (#405) extracts one fitRoom and removes a check its own review showed equivalent; no behaviour was wrong",
+    "394": "the fix (#405) extracts one fitRoom and removes a check its own review showed equivalent; no behaviour was wrong",
+    "373": "the fix (#405) extracts one fitRoom and removes a check its own review showed equivalent; no behaviour was wrong",
+    "360": "the fix (#361) deletes a dead write that a mutation survivor showed changed nothing; no behaviour was wrong",
+    "286": "the fixes add tests for mutation survivors and simplify unreachable branches (#288, no behaviour change) and sweep focus for forced colours across 51 controls (#284); no regression came from it",
+    "253": "the fix (#265) restores intent spec files and test scripts for the pre-push; no shipped behaviour was wrong",
+    "232": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#249, script animations read the motion tokens); it touched this pull request's lines, but no regression came from it",
+    "223": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#307 and #356, rem label sizes and hover-focus twins); it touched this pull request's lines, but no regression came from it",
+    "201": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#249, script animations read the motion tokens); it touched this pull request's lines, but no regression came from it",
+    "195": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#249, script animations read the motion tokens); it touched this pull request's lines, but no regression came from it",
+    "182": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#249, script animations read the motion tokens); it touched this pull request's lines, but no regression came from it",
+    "168": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#249, script animations read the motion tokens); it touched this pull request's lines, but no regression came from it",
+    "138": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#249, script animations read the motion tokens); it touched this pull request's lines, but no regression came from it",
+    "137": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#249, script animations read the motion tokens); it touched this pull request's lines, but no regression came from it",
+    "113": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#162, logical sides for right-to-left); it touched this pull request's lines, but no regression came from it",
+    "109": "the fix (#241) makes the registry generators write atomically so the pre-push never reads half a file; no shipped behaviour was wrong",
+    "107": "the fix is a quality-audit sweep that raised the bar for every component after this shipped (#226 and #249, 150% text and motion tokens); it touched this pull request's lines, but no regression came from it"
+  }
+}

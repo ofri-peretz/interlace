@@ -342,12 +342,12 @@ const NEXT: Partial<Record<RoomEvent['type'], readonly RoomPhase[]>> = {
 
 /**
  * True when a join at `at` (host clock) comes after the code stopped admitting new players.
- * Fails closed: when the room has an expiry, a join without `at` counts as expired, so a server
+ * Fails closed: when the room has an expiry, a join without a finite `at` (missing, NaN, null) counts as expired, so a server
  * that forgets to stamp joins cannot let people in late. Stamp `join.at` with the host clock.
  */
 export function codeExpired(state: Pick<RoomState, 'codeExpiresAt'>, at: number | undefined): boolean {
   if (state.codeExpiresAt === null) return false;
-  return at === undefined || at >= state.codeExpiresAt;
+  return !Number.isFinite(at) || (at as number) >= state.codeExpiresAt;
 }
 
 /** A display name, trimmed, inner spaces collapsed, and cut to `max` characters. */
@@ -370,7 +370,7 @@ function runSubmit(
 ): { slice: unknown } | { refuse: RoomRejection } {
   if (event.playerId !== state.hostId && !state.players.some((p) => p.id === event.playerId))
     return { refuse: 'unknown-player' };
-  if (typeof event.id !== 'string' || !event.id || event.id.length > 64 || typeof event.at !== 'number' || !Number.isFinite(event.at))
+  if (typeof event.id !== 'string' || !event.id || event.id.length > 64 || !Number.isFinite(event.at))
     return { refuse: 'bad-action' };
   if (Object.hasOwn(state.acked ?? {}, event.playerId) && (state.acked as Record<string, string[]>)[event.playerId]!.includes(event.id))
     return { refuse: 'duplicate' };
@@ -379,7 +379,7 @@ function runSubmit(
   const slice = state.shared && Object.hasOwn(state.shared, event.key) ? state.shared[event.key] : null;
   let result: ReturnType<ActivityReducer>;
   try {
-    result = reducer(slice, event.action, { playerId: event.playerId, host: event.playerId === state.hostId, at: event.at, players: state.players });
+    result = reducer(slice, event.action, { playerId: event.playerId, host: event.playerId === state.hostId, at: event.at as number, players: state.players });
   } catch {
     return { refuse: 'bad-action' };
   }
@@ -432,7 +432,7 @@ export function rejectRoomEvent(
     case 'answer':
       if (state.phase !== 'question') return 'wrong-phase';
       if (!state.players.some((p) => p.id === event.playerId)) return 'unknown-player';
-      if (event.playerId in state.answers) return 'already-answered';
+      if (Object.hasOwn(state.answers, event.playerId)) return 'already-answered';
       return null;
     case 'remove':
       return state.players.some((p) => p.id === event.playerId) ? null : 'unknown-player';
@@ -521,13 +521,13 @@ export function applyRoomEvent(
         lastPoints: {},
       });
     case 'reveal': {
-      const scores = { ...state.scores };
-      const lastPoints: Record<string, number> = {};
-      for (const p of state.players) {
-        const won = Number.isFinite(event.points[p.id]) ? event.points[p.id]! : 0;
-        lastPoints[p.id] = won;
-        scores[p.id] = (scores[p.id] ?? 0) + won;
-      }
+      // Own keys only, and `fromEntries` below: an id of `__proto__` is data, not the prototype setter.
+      const won = (id: string) => (Object.hasOwn(event.points, id) && Number.isFinite(event.points[id]) ? event.points[id]! : 0);
+      const lastPoints: Record<string, number> = Object.fromEntries(state.players.map((p) => [p.id, won(p.id)]));
+      const scores: Record<string, number> = Object.fromEntries([
+        ...Object.entries(state.scores),
+        ...state.players.map((p) => [p.id, (Object.hasOwn(state.scores, p.id) ? state.scores[p.id]! : 0) + won(p.id)] as const),
+      ]);
       return next({ phase: 'reveal', scores, lastPoints, endsAt: null, solution: event.solution ?? null });
     }
     case 'podium':
@@ -682,7 +682,7 @@ export function answerProgress(state: RoomState): {
 } {
   const live = connectedPlayers(state);
   return {
-    answered: live.filter((p) => p.id in state.answers).length,
+    answered: live.filter((p) => Object.hasOwn(state.answers, p.id)).length,
     total: live.length,
   };
 }
