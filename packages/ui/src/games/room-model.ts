@@ -370,7 +370,7 @@ function runSubmit(
 ): { slice: unknown } | { refuse: RoomRejection } {
   if (event.playerId !== state.hostId && !state.players.some((p) => p.id === event.playerId))
     return { refuse: 'unknown-player' };
-  if (typeof event.id !== 'string' || !event.id || event.id.length > 64 || typeof event.at !== 'number' || !Number.isFinite(event.at))
+  if (typeof event.id !== 'string' || !event.id || event.id.length > 64 || !Number.isFinite(event.at))
     return { refuse: 'bad-action' };
   if (Object.hasOwn(state.acked ?? {}, event.playerId) && (state.acked as Record<string, string[]>)[event.playerId]!.includes(event.id))
     return { refuse: 'duplicate' };
@@ -379,7 +379,7 @@ function runSubmit(
   const slice = state.shared && Object.hasOwn(state.shared, event.key) ? state.shared[event.key] : null;
   let result: ReturnType<ActivityReducer>;
   try {
-    result = reducer(slice, event.action, { playerId: event.playerId, host: event.playerId === state.hostId, at: event.at, players: state.players });
+    result = reducer(slice, event.action, { playerId: event.playerId, host: event.playerId === state.hostId, at: event.at as number, players: state.players });
   } catch {
     return { refuse: 'bad-action' };
   }
