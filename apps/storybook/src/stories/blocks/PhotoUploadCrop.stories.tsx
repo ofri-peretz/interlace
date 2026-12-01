@@ -39,6 +39,17 @@ const meta = {
       },
     },
   },
+  // The dialog is portalled and fixed, so nothing else is in the page's flow and `body` collapses
+  // to zero height. Playwright's `waitForSelector('body[data-play-done]')` waits for a *visible*
+  // element, so ui-nightly timed out on every story here although the attribute was set. A backdrop
+  // in the flow gives `body` a box.
+  decorators: [
+    (Story) => (
+      <div className="min-h-screen">
+        <Story />
+      </div>
+    ),
+  ],
   args: { item: ITEM, aspect: 1, shape: 'rect', onApply: () => {}, onCancel: () => {} },
   argTypes: {
     aspect: { control: 'number', table: { category: 'Shape' } },
