@@ -13,7 +13,7 @@ const timeout = Number(process.argv[3] ?? 10000);
 const concurrency = Number(process.argv[4] ?? 4);
 
 const server = createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  const path = normalize(decodeURIComponent(req.url.split('?')[0]));
   const file = join(dir, path.endsWith('/') ? `${path}index.html` : path);
   if (!file.startsWith(dir)) return res.writeHead(403).end();
   try {
