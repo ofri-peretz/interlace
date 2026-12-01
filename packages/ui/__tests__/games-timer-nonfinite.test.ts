@@ -36,4 +36,29 @@ describe('non-finite timer lengths', () => {
     const s = startPairs(players, ['q'], { now: 1000, seconds: 60 }) as NonNullable<ReturnType<typeof startPairs>>;
     expect(extendPairs(s, Infinity, 2000)).toBe(s);
   });
+
+  it('keeps no timer (omitted or null seconds) as no timer, and a finite length as an end time', () => {
+    expect(openBreakouts(players, { now: 1000 })?.endsAt).toBeNull();
+    expect(openBreakouts(players, { now: 1000, seconds: null })?.endsAt).toBeNull();
+    expect(openBreakouts(players, { now: 1000, seconds: 60 })?.endsAt).toBe(61000);
+    const open = openBreakouts(players, { now: 1000 }) as NonNullable<ReturnType<typeof openBreakouts>>;
+    const closed = recallBreakouts(open, 2000);
+    expect(reopenBreakouts(closed, 3000).endsAt).toBeNull();
+    expect(reopenBreakouts(closed, 3000, null).endsAt).toBeNull();
+    expect(reopenBreakouts(closed, 3000, 60).endsAt).toBe(63000);
+    expect(startPairs(players, ['q'], { now: 1000 })?.endsAt).toBeNull();
+    expect(startPairs(players, ['q'], { now: 1000, seconds: null })?.endsAt).toBeNull();
+    expect(startPairs(players, ['q'], { now: 1000, seconds: 60 })?.endsAt).toBe(61000);
+  });
+
+  it('extends by a sub-second positive length, and ignores zero', () => {
+    const open = openBreakouts(players, { now: 1000, seconds: 60 }) as NonNullable<ReturnType<typeof openBreakouts>>;
+    expect(extendBreakouts(open, 1, 2000).endsAt).toBe(62000);
+    expect(extendBreakouts(open, 0.5, 2000).endsAt).toBe(61500);
+    expect(extendBreakouts(open, 0, 2000)).toBe(open);
+    const s = startPairs(players, ['q'], { now: 1000, seconds: 60 }) as NonNullable<ReturnType<typeof startPairs>>;
+    expect(extendPairs(s, 1, 2000).endsAt).toBe(62000);
+    expect(extendPairs(s, 0.5, 2000).endsAt).toBe(61500);
+    expect(extendPairs(s, 0, 2000)).toBe(s);
+  });
 });
