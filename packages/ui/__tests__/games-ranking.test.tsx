@@ -26,6 +26,12 @@ describe('ranking-model', () => {
     expect(isFullRanking(['a', 'b', 'x'], ids)).toBe(false);
   });
 
+  it('refuses a ranking that repeats an item on top of holding every item', () => {
+    expect(isFullRanking(['a', 'b', 'c', 'c'], ids)).toBe(false);
+    expect(isFullRanking(['a', 'b', 'c', 'a'], ids)).toBe(false);
+    expect(tallyRankings({ p1: ['a', 'b', 'c', 'c'] }, ids).people).toBe(0);
+  });
+
   it('counts an item once when its id is listed twice', () => {
     const twice = ['a', 'b', 'a', 'c'];
     expect(isFullRanking(['b', 'a', 'c'], twice)).toBe(true);
