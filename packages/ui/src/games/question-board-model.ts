@@ -92,6 +92,12 @@ export function createBoard(init: { moderated?: boolean; open?: boolean } = {}):
   return { questions: [], moderated: init.moderated ?? true, open: init.open ?? true, pinned: null, seq: 0 };
 }
 
+const isQuestion = (q: unknown): q is BoardQuestion => typeof q === 'object' && q !== null;
+/** A room's slice is the room's to forge: a question may arrive without a votes list. */
+const votesOf = (q: BoardQuestion): string[] => (Array.isArray(q.votes) ? q.votes : []);
+/** A forged time (NaN, Infinity) waits behind every real one. */
+const whenOf = (q: BoardQuestion): number => (Number.isFinite(q.at) ? q.at : Number.POSITIVE_INFINITY);
+
 const FROM: Record<'approve' | 'dismiss' | 'restore' | 'answer', readonly QuestionStatus[]> = {
   approve: ['review'],
   dismiss: ['review', 'live', 'answered'],
@@ -112,13 +118,22 @@ export function applyBoardEvent(state: BoardState, event: BoardEvent, rules: Boa
     ok: true,
     state: { ...state, ...patch, seq: state.seq + 1 },
   });
-  const find = (id: string) => state.questions.find((q) => q.id === id);
-  const replace = (q: BoardQuestion) => state.questions.map((x) => (x.id === q.id ? q : x));
+  const find = (id: string) => state.questions.find((q) => isQuestion(q) && q.id === id);
+  // Only the first question of an id is the one `find` returned; a forged twin keeps its own text.
+  const replace = (q: BoardQuestion) => {
+    let done = false;
+    return state.questions.map((x) => {
+      if (done || !isQuestion(x) || x.id !== q.id) return x;
+      done = true;
+      return q;
+    });
+  };
 
   switch (event.type) {
     case 'ask': {
       if (!state.open) return no('closed');
       if (find(event.id)) return no('duplicate-id');
+      if (typeof event.text !== 'string') return no('empty');
       const { maxLength = 200, maxPerPerson = 5, ...textRules } = rules;
       const check = checkText(event.text, { ...textRules, maxLength });
       if (!check.ok) return no(check.reason);
@@ -138,14 +153,15 @@ export function applyBoardEvent(state: BoardState, event: BoardEvent, rules: Boa
       const q = find(event.id);
       if (!q) return no('unknown');
       if (q.status !== 'live') return no('not-live');
-      const has = q.votes.includes(event.by);
+      const votes = votesOf(q);
+      const has = votes.includes(event.by);
       if (event.type === 'vote') {
         if (q.by === event.by) return no('own');
         if (has) return no('already');
-        return next({ questions: replace({ ...q, votes: [...q.votes, event.by] }) });
+        return next({ questions: replace({ ...q, votes: [...votes, event.by] }) });
       }
       if (!has) return no('not-voted');
-      return next({ questions: replace({ ...q, votes: q.votes.filter((v) => v !== event.by) }) });
+      return next({ questions: replace({ ...q, votes: votes.filter((v) => v !== event.by) }) });
     }
     case 'approve':
     case 'dismiss':
@@ -189,23 +205,29 @@ export function rankQuestions(
   options: { viewer?: string; status?: QuestionStatus } = {},
 ): RankedQuestion[] {
   const { viewer, status = 'live' } = options;
+  const byAge = (a: BoardQuestion, b: BoardQuestion) => {
+    const x = whenOf(a);
+    const y = whenOf(b);
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
   return state.questions
-    .filter((q) => q.status === status)
+    .filter((q) => isQuestion(q) && q.status === status)
     .map(
       (q): RankedQuestion => ({
         ...q,
-        count: q.votes.length,
+        votes: votesOf(q),
+        count: votesOf(q).length,
         pinned: state.pinned === q.id,
         mine: viewer !== undefined && q.by === viewer,
-        voted: viewer !== undefined && q.votes.includes(viewer),
+        voted: viewer !== undefined && votesOf(q).includes(viewer),
       }),
     )
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.count - a.count || a.at - b.at);
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.count - a.count || byAge(a, b));
 }
 
 /** How many questions are in each status. */
 export function boardCounts(state: BoardState): Record<QuestionStatus, number> {
   const out: Record<QuestionStatus, number> = { review: 0, live: 0, answered: 0, dismissed: 0 };
-  for (const q of state.questions) out[q.status]++;
+  for (const q of state.questions) if (isQuestion(q) && Object.hasOwn(out, q.status)) out[q.status]++;
   return out;
 }
