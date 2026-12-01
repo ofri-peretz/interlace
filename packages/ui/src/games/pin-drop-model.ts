@@ -66,8 +66,9 @@ export function pinDistance(a: PinPoint, b: PinPoint, aspect = 1): number {
 
 /** Points for a pin this far from the answer: all of them on the spot, none past `radius`, a straight line between. */
 export function pinPoints(distance: number, scoring: PinScoring = {}): number {
-  const { max = 1000, exact = 3, radius = 40 } = scoring;
-  if (!Number.isFinite(distance) || !Number.isFinite(max) || !(max > 0)) return 0;
+  const { max: ceiling = 1000, exact = 3, radius = 40 } = scoring;
+  const max = Number.isFinite(ceiling) ? Math.max(0, ceiling) : 0;
+  if (!Number.isFinite(distance)) return 0;
   if (distance <= exact) return Math.round(max);
   if (distance >= radius || radius <= exact) return 0;
   return Math.round(max * (1 - (distance - exact) / (radius - exact)));
