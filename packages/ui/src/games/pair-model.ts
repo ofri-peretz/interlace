@@ -160,7 +160,7 @@ function build(
     ...deal.position(),
     seen: [...seen].slice(-MAX_SEEN),
     startedAt: now,
-    endsAt: seconds === null ? null : now + Math.max(0, seconds) * 1000,
+    endsAt: seconds === null || !Number.isFinite(seconds) ? null : now + Math.max(0, seconds) * 1000,
   };
 }
 
@@ -276,7 +276,7 @@ export function newCard(state: PairsState, pairId: string, random?: Random): Pai
 
 /** Gives the pairs `seconds` more (from now, if time is up or there was no timer). */
 export function extendPairs(state: PairsState, seconds: number, now: number): PairsState {
-  if (!(seconds > 0)) return state;
+  if (!(seconds > 0) || !Number.isFinite(seconds)) return state;
   return { ...state, endsAt: Math.max(state.endsAt ?? now, now) + seconds * 1000 };
 }
 
