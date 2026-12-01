@@ -192,7 +192,10 @@ function fitRoom(state: BoardState, here: ReadonlySet<string>): BoardState {
   const kept = { ...state, questions: state.questions.filter((q) => q.status !== 'dismissed' || questionNumber(q) === newest) };
   if (JSON.stringify(kept).length <= MAX_SHARED_SIZE) return kept;
   // Still over: a rejoining phone has a new id, so questions of players no longer in the room (shown nowhere) pile up and would leave every ask refused as full.
-  return { ...kept, questions: kept.questions.filter((q) => here.has(q.by) || questionNumber(q) === newest) };
+  const present = { ...kept, questions: kept.questions.filter((q) => here.has(q.by) || questionNumber(q) === newest) };
+  if (JSON.stringify(present).length <= MAX_SHARED_SIZE) return present;
+  // Still over: the votes of players no longer in the room sit on questions that stay, and are counted nowhere (`readBoard` hides them).
+  return { ...present, questions: present.questions.map((q) => ({ ...q, votes: q.votes.filter((v) => here.has(v)) })) };
 }
 
 // --- Reactions ---------------------------------------------------------------------
