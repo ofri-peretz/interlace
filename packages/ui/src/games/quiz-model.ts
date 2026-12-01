@@ -50,11 +50,12 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /** Score one answer against the right option's id. */
 export function scoreAnswer(input: QuizAnswerInput, correct: string, options: QuizScoreOptions = {}): QuizResult {
-  const { maxPoints = 1000 } = options;
-  const speedShare = clamp01(options.speedShare ?? 0.5);
+  // A host config that is NaN, infinite or negative would score NaN and poison the standings: use the defaults.
+  const maxPoints = Number.isFinite(options.maxPoints) && (options.maxPoints as number) >= 0 ? (options.maxPoints as number) : 1000;
+  const speedShare = clamp01(Number.isFinite(options.speedShare) ? (options.speedShare as number) : 0.5);
   const { choice, elapsedMs, limitMs } = input;
   const limited = typeof limitMs === 'number' && limitMs > 0;
-  const timed = limited && typeof elapsedMs === 'number' && Number.isFinite(elapsedMs);
+  const timed = limited && Number.isFinite(elapsedMs);
   const outcome: QuizOutcome = choice === null ? 'timeout' : choice === correct ? 'correct' : 'wrong';
   let points = 0;
   if (outcome === 'correct') {
