@@ -1,0 +1,7 @@
+# fix(ui): script animations follow the brand's motion tokens
+id: control-249
+kind: control
+pr: 249
+base: "4bab726f6dcf"
+head: "1705983d9085"
+set: test

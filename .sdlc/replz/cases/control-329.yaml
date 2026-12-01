@@ -1,0 +1,7 @@
+# test(ui): kill the surviving mutants in the qr, photo-upload and share-image models
+id: control-329
+kind: control
+pr: 329
+base: "7dc130e8962e"
+head: "cacfb4b9a1ed"
+set: tune

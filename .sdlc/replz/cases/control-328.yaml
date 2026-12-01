@@ -1,0 +1,7 @@
+# fix(docs): ai-sdlc audit checks typescript-lsp, finds .claude/CLAUDE.md and docs/ intents
+id: control-328
+kind: control
+pr: 328
+base: "4ced65450e73"
+head: "3bff67be83c5"
+set: test

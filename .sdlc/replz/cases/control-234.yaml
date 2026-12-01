@@ -1,0 +1,7 @@
+# docs(docs): how to set up a new Interlace repo, each step with its proof
+id: control-234
+kind: control
+pr: 234
+base: "0bce310334b1"
+head: "53083b8b23bf"
+set: tune
