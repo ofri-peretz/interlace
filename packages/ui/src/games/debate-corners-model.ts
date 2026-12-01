@@ -132,6 +132,17 @@ export function readCorners(room: Pick<RoomState, 'shared' | 'players'> | null |
 }
 
 /**
+ * Over the room's limit every `pick`, and the host's lock and call (`false` and a corner id are longer than the
+ * `true` and `null` they replace), would be refused as full: the picks of players no longer in the room are
+ * counted nowhere, so they make room, and only when the result would not fit.
+ */
+function fitRoom(state: CornersState, players: readonly { id: string }[]): CornersState {
+  if (JSON.stringify(state).length <= MAX_SHARED_SIZE) return state;
+  const here = new Set(players.map((p) => p.id));
+  return { ...state, picks: Object.fromEntries(Object.entries(state.picks).filter(([id]) => here.has(id))) };
+}
+
+/**
  * The corners as an activity. The host starts (`{ type: 'start', statement, corners }`), locks
  * (`lock`), calls one corner (`call`) and clears; a phone picks (`{ type: 'pick', corner }`).
  */
@@ -148,13 +159,7 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.corners.some((c) => c.id === action.corner)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
-    const picks = { ...state.picks, [ctx.playerId]: action.corner };
-    // Over the room's limit every `pick` would be refused as full: the picks of players no longer in it are counted nowhere, so they make room.
-    if (JSON.stringify({ ...state, picks }).length > MAX_SHARED_SIZE) {
-      const here = new Set(ctx.players.map((p) => p.id));
-      return { slice: { ...state, picks: Object.fromEntries(Object.entries(picks).filter(([id]) => here.has(id))) } };
-    }
-    return { slice: { ...state, picks } };
+    return { slice: fitRoom({ ...state, picks: { ...state.picks, [ctx.playerId]: action.corner as string } }, ctx.players) };
   }
   if (action.type === 'lock' || action.type === 'call' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
@@ -162,16 +167,12 @@ export const cornersActivity: ActivityReducer = (slice, action, ctx) => {
     if (action.type === 'clear') return { slice: { ...state, picks: {}, speaking: null, open: true } };
     if (action.type === 'lock') {
       if (typeof action.on !== 'boolean') return { refuse: 'bad-action' };
-      const next = { ...state, open: !action.on };
-      // Locking writes `false`, one character longer than `true`: at the room's size limit it would be refused as full, locking the host out. The picks of players no longer in the room are counted nowhere, so they make room first.
-      if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
-      const here = new Set(ctx.players.map((p) => p.id));
-      return { slice: { ...next, picks: Object.fromEntries(Object.entries(next.picks).filter(([id]) => here.has(id))) } };
+      return { slice: fitRoom({ ...state, open: !action.on }, ctx.players) };
     }
     if (action.corner === null) return { slice: { ...state, speaking: null } };
-    return isStr(action.corner, 24) && state.corners.some((c) => c.id === action.corner)
-      ? { slice: { ...state, speaking: action.corner } }
-      : { refuse: 'bad-action' };
+    // Only a corner the room holds (ids are at most 24 characters, checked when it was started) can be called.
+    const called = state.corners.find((c) => c.id === action.corner);
+    return called ? { slice: fitRoom({ ...state, speaking: called.id }, ctx.players) } : { refuse: 'bad-action' };
   }
   return { refuse: 'bad-action' };
 };
