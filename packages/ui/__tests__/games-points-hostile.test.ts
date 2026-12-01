@@ -118,4 +118,8 @@ describe('points-model nudge hostile input', () => {
     expect(nudge({ a: 90 }, 'a', 30)).toEqual({ a: 100 });
     expect(nudge({ a: 10 }, 'a', -30)).toEqual({ a: 0 });
   });
+
+  it('totals nothing when the options are not an array', () => {
+    expect(totalPoints({}, null as never)).toEqual({ totals: [], people: 0 });
+  });
 });
