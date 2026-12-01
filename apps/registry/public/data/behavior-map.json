@@ -32,10 +32,13 @@
       "src/patterns/time-slot-model.ts",
       "src/patterns/share-image-model.ts",
       "src/patterns/{interest-model,commitment-model,session-plan-model,recap-model}.ts",
-      "src/primitives/{alert,aspect-ratio,avatar,badge,box,breadcrumb,button,callout,card,checkbox,code-editor,container,data-state,direction,focus-ring,grade-badge,grid,input,kbd,label,list,meter,pagination,published-date,reading-time,section,section-boundary,separator,skip-link,spinner,stack,stat-strip,tag,textarea,thread-mark,typography,visually-hidden}.tsx",
-      "src/patterns/{lint-playground,multi-step-form,share-image,thread-steps,tab-bar,app-header,app-header-edge,app-shell,pull-to-refresh,install-prompt,carousel}.tsx",
-      "src/effects/{weave-texture,view-transition,presence}.tsx",
-      "src/primitives/choice-card.tsx"
+      "src/primitives/{file-model.ts,file-drop.tsx}",
+      "src/patterns/avatar-upload.tsx",
+      "s first steps.\n        ",
+      ",\n        // The 37 components with real render coverage. See the ledger above.\n        ",
+      ",\n        // Patterns with full render coverage — the same ledger rule: a\n        // file is in at 100 or it is out, and joining is a one-line diff.\n        ",
+      ",\n        // Effects with full render coverage, on the same rule.\n        ",
+      ",\n        "
     ]
   },
   "contrastFloors": {
@@ -890,7 +893,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "answer-pad": {
@@ -1126,7 +1129,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "app-header": {
@@ -1216,7 +1219,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "app-shell": {
@@ -1229,7 +1232,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "article-card": {
@@ -1434,7 +1437,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "audio-player": {
@@ -1683,6 +1686,172 @@
         "inGate": false
       }
     },
+    "avatar-upload": {
+      "sourcePath": "packages/ui/src/patterns/avatar-upload.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "destructive",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive on the page",
+          "ratios": [
+            8.05,
+            10.29,
+            7.6,
+            10.03
+          ],
+          "worst": 7.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive in a card",
+          "ratios": [
+            8.31,
+            9.66,
+            8.02,
+            9.09
+          ],
+          "worst": 8.02,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring (SC 2.4.13)",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary on the page",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring inside a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary in a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": true
+      }
+    },
     "avatar": {
       "sourcePath": "packages/ui/src/primitives/avatar.tsx",
       "keyboard": null,
@@ -1693,7 +1862,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "badge": {
@@ -2087,7 +2256,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "banner": {
@@ -2471,7 +2640,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "brand-logo": {
@@ -2576,7 +2745,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "breakout-room": {
@@ -3342,7 +3511,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "calendar-model": {
@@ -3649,7 +3818,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "card": {
@@ -3758,7 +3927,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "carousel": {
@@ -3810,7 +3979,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "celebrate": {
@@ -4341,7 +4510,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "choice-card": {
@@ -4602,7 +4771,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "choropleth-map": {
@@ -5345,7 +5514,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "code-window": {
@@ -6210,7 +6379,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "context-menu": {
@@ -6927,7 +7096,7 @@
         "idle"
       ],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "data-table": {
@@ -7717,7 +7886,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "distribution": {
@@ -9202,6 +9371,280 @@
         "inGate": false
       }
     },
+    "file-drop": {
+      "sourcePath": "packages/ui/src/primitives/file-drop.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "input",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "control border inside a card",
+          "ratios": [
+            3.62,
+            3.11,
+            3.62,
+            3.85
+          ],
+          "worst": 3.11,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "input",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "control border (SC 1.4.11)",
+          "ratios": [
+            3.5,
+            3.31,
+            3.43,
+            4.25
+          ],
+          "worst": 3.31,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "muted",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a muted surface",
+          "ratios": [
+            8.81,
+            10.48,
+            7.34,
+            8.64
+          ],
+          "worst": 7.34,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive on the page",
+          "ratios": [
+            8.05,
+            10.29,
+            7.6,
+            10.03
+          ],
+          "worst": 7.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive in a card",
+          "ratios": [
+            8.31,
+            9.66,
+            8.02,
+            9.09
+          ],
+          "worst": 8.02,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring (SC 2.4.13)",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary on the page",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring inside a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary in a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "card-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy in a card",
+          "ratios": [
+            19.65,
+            15.71,
+            18.72,
+            14.69
+          ],
+          "worst": 14.69,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "body copy",
+          "ratios": [
+            19.02,
+            16.73,
+            17.74,
+            16.19
+          ],
+          "worst": 16.19,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": true
+      }
+    },
+    "file-model": {
+      "sourcePath": "packages/ui/src/primitives/file-model.ts",
+      "keyboard": null,
+      "contrast": [],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": true
+      }
+    },
     "flip-card": {
       "sourcePath": "packages/ui/src/patterns/flip-card.tsx",
       "keyboard": {
@@ -9450,7 +9893,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "footer": {
@@ -10019,7 +10462,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "gradient-mesh": {
@@ -10058,7 +10501,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "groups": {
@@ -10894,7 +11337,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "install-prompt": {
@@ -10984,7 +11427,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "intent": {
@@ -11326,7 +11769,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "label": {
@@ -11339,7 +11782,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "landing-template": {
@@ -11763,7 +12206,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "list": {
@@ -11872,7 +12315,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "live-room": {
@@ -12196,7 +12639,7 @@
         "idle"
       ],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "metric-table": {
@@ -12772,7 +13215,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "network-graph": {
@@ -13721,7 +14164,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "pair-talk": {
@@ -15050,7 +15493,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "prev-next-post": {
@@ -15880,7 +16323,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "pull-to-refresh": {
@@ -16008,7 +16451,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "qr-code": {
@@ -17434,7 +17877,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "recall-card": {
@@ -18738,7 +19181,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "section-header": {
@@ -18969,7 +19412,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "select": {
@@ -19235,7 +19678,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "series-table": {
@@ -19483,6 +19926,210 @@
       "textAlternative": {
         "kind": null,
         "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "setup-checklist": {
+      "sourcePath": "packages/ui/src/patterns/setup-checklist.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "input",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "control border inside a card",
+          "ratios": [
+            3.62,
+            3.11,
+            3.62,
+            3.85
+          ],
+          "worst": 3.11,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "input",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "control border (SC 1.4.11)",
+          "ratios": [
+            3.5,
+            3.31,
+            3.43,
+            4.25
+          ],
+          "worst": 3.31,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "muted",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a muted surface",
+          "ratios": [
+            8.81,
+            10.48,
+            7.34,
+            8.64
+          ],
+          "worst": 7.34,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary on the page",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary-foreground",
+          "bg": "primary",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a primary face",
+          "ratios": [
+            8.8,
+            11.79,
+            8.86,
+            10.03
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary in a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "card-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy in a card",
+          "ratios": [
+            19.65,
+            15.71,
+            18.72,
+            14.69
+          ],
+          "worst": 14.69,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "body copy",
+          "ratios": [
+            19.02,
+            16.73,
+            17.74,
+            16.19
+          ],
+          "worst": 16.19,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": "sr-only-copy",
+        "detail": "Ships sr-only copy for what the visual carries by position, colour or icon alone — a label, not a full data equivalent."
       },
       "states": [],
       "coverage": {
@@ -20223,7 +20870,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "sky-backdrop": {
@@ -20689,7 +21336,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "split-text": {
@@ -20715,7 +21362,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "stagger-list": {
@@ -21333,7 +21980,7 @@
         "idle"
       ],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "stats-template": {
@@ -21990,7 +22637,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "tabs": {
@@ -22370,7 +23017,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "tally-bars": {
@@ -23086,7 +23733,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "theme-script": {
@@ -23396,7 +24043,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "thread-steps": {
@@ -23562,7 +24209,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "time-series": {
@@ -26152,7 +26799,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "underline-link": {
@@ -26359,7 +27006,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "visually-hidden": {
@@ -26372,7 +27019,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "weave-texture": {
@@ -26385,7 +27032,7 @@
       },
       "states": [],
       "coverage": {
-        "inGate": true
+        "inGate": false
       }
     },
     "word-cloud": {

@@ -1,5 +1,466 @@
 # @interlace/ui
 
+## 2.5.0
+
+### Minor Changes
+
+- b313967: New FileDrop and AvatarUpload, for handing over files. `FileDrop` is a real file field drawn as a drop area: press it or drop files on it, see each file with its size, and take one back out. `accept`, `maxSize` and `maxFiles` are checked again on every pick and drop (the picker's filter only suggests, and a drop skips it), and a file that breaks a rule is turned away with the reason said in a polite live region, in words `messages` can replace. Removing a file moves focus to the next Remove button, or back to the field. `AvatarUpload` is a profile photo the reader can choose, change or remove, with a live preview; its value tells "new photo", "no photo" and "unchanged" apart for the save. The rules live in `file-model` (`acceptsFile`, `checkFiles`, `formatBytes`), pure, so a server can apply the same ones.
+
+  Components: file-model, file-drop, avatar-upload
+  Kind: Feature
+
+- 087cc42: A page with no Tailwind and no React can now use Interlace. `styles/page/plain.css` is opt-in with `class="interlace-plain"` on the body: it sets box-sizing, the Inter and JetBrains Mono stacks (`--font-sans` and `--font-mono` were only declared inside Tailwind's `@theme`, so `--font-body` resolved to nothing on a plain page), the heading scale, and styles for fields, buttons, fieldsets, tables and a `data-callout` note, all from existing tokens. Every rule sits in `base`, so a utility still wins.
+
+  Components: interlace-foundation
+  Kind: Feature
+
+- b313967: New SetupChecklist: the few things a new member does to get going, in a card that shows how far they are and what to do next. Tasks (`SetupTask`) can be done in any order; the first one not done is put forward with its description and action, and carries `aria-current="step"`. Progress is a `progressbar` read as "2 of 5 done", with the same words beside it in a polite live region. A done task says Done in words, and its tick pops only when it is finished while the card is on screen. An optional `reward` ("+20 XP") rides beside each task. Once every task is done the card says so (`completeTitle`, `completeDescription`) and offers `onDismiss`.
+
+  Components: setup-checklist
+  Kind: Feature
+
+### Patch Changes
+
+- 5e19e93: A Q&A board no longer fills up with questions from phones that left. A phone that rejoins gets a new player id, so the questions of the old id stay in the room's slice, shown nowhere, and over a long session they pushed the board past the room's size limit until every live player's `ask` was refused as `full`. When a move would leave the board over the limit it now drops the dismissed questions first and then the questions of players no longer in the room. The newest id is kept so an id is never reused, and nothing is dropped while the board fits.
+
+  Components: question-board
+  Kind: Fix
+
+- 48de7c4: A Q&A board no longer locks up when the votes on a question come from phones that left. A phone that rejoins gets a new player id, so the votes of the old id stay on a question that is still shown (nothing reads them: `readBoard` hides them) and over a long session a popular question's vote list filled the room's size limit, after which every ask, vote and host move was refused as `full`. When dropping dismissed questions and the questions of players who left still leaves the board over the limit, it now also drops the votes of players no longer in the room. Nothing is dropped while the board fits.
+
+  Components: question-board
+  Kind: Fix
+
+- b904a3e: A Q&A board at the room's size limit no longer locks everyone out. The room refuses any move that leaves a board over its limit, so once a crowd's long questions filled it, even the host's `dismiss` was refused as `full` and nothing could be freed. When a move would leave the board over the limit it now drops the dismissed questions, which are shown nowhere. New questions are numbered above every id the board holds, and the newest id is never dropped, so an id is never reused. Votes are unchanged.
+
+  Components: question-board
+  Kind: Fix
+
+- c0e65cd: The Q&A board no longer pins or takes votes for a question whose asker has left. A host screen that still listed such a question could pin it; every screen hides it, so the visible pin was replaced by an invisible one, and a vote went to a question nobody can see. The room now refuses a pin or vote on a departed player's question as `bad-action`.
+
+  Components: reactions
+  Kind: Fix
+
+- 107f670: The Q&A board, the note board and the spectrum no longer crash or give wrong answers on forged room state. The board refuses a question whose text is not a string, keeps a forged time (NaN, Infinity) behind every real question, copes with a missing votes list or an entry that is not a question, changes only the first of two questions sharing an id, and counts only the four real statuses. The note board gives empty columns when notes or moves are not lists, and drops notes with no string id or a non-string text, so two id-less notes no longer merge into one. The spectrum summarises nothing for values that are not a list, falls back to ten bins and the 0 to 100 line for a bin count, `min` or `max` that is not a finite number, caps the bin count at 1000 (a huge one crashed or exhausted memory), and `binOf` returns -1 for a value that is not a number.
+
+  Components: question-board, note-board, spectrum
+  Kind: Fix
+
+- 8342bdc: A check-in whose room has filled up no longer refuses every pick, or the host's next round. It keeps a pick for everyone who ever chose a mood, in every round, and a phone that rejoins gets a new id, so over a long session the picks of players who left reached the room's size limit and each `pick` and `round` was refused as full. A move that would leave the check-in over the limit now drops the picks of players no longer in the room, which are counted nowhere. While there is space nothing is dropped, so a player who rejoins with the same id keeps their mood.
+
+  Components: check-in, live-room
+  Kind: Fix
+
+- f34c2a6: CheckIn no longer counts a late-arriving mood in the wrong round. A phone that tapped during one round and had its pick delivered after the host asked the next was recorded as an answer to the new round, skewing the shift between rounds. `useRoomCheckIn` now sends the round with each pick and the room refuses one for a round that is no longer open.
+
+  Components: check-in
+  Kind: Fix
+
+- 7deabab: The source chip on a `Citation` no longer clips its text. The label is `overflow: hidden` so a long publisher list can end in an ellipsis, but it sat on a `leading-none` line box one em tall, which cut about 3px off descenders and ascenders (g, y, p, and accents). The label now has its own 16px line box, so the chip stays 16px tall and its tap target is unchanged.
+
+  Components: citation
+  Kind: Fix
+
+- 6c0da86: Rating, quadrant, pin drop, ranking, points split, dot vote, prediction and typed answer whose room has filled up no longer refuse every answer. They keep an answer for everyone who ever sent one, and a phone that rejoins gets a new id, so over a long session the answers of players who left reached the room's size limit and every `send` was refused as full for the players still there. A move that would leave the activity over the limit now drops the answers of players no longer in the room, which are shown nowhere. While there is space nothing is dropped, so a player who rejoins with the same id keeps their answer.
+
+  Components: rating, quadrant, pin-drop, ranking, points-split, dot-vote, prediction, live-room
+  Kind: Fix
+
+- 794fea6: A rating, quadrant, pin, ranking, points split, dot vote, prediction or typed-answer room at the size limit no longer locks the host out of closing or revealing it. Closing (`open: false`) or revealing makes the slice a few characters longer, so on a room sitting at the limit the move was refused as full while answers from phones that left (shown nowhere) filled it. Such a move now lets go of the answers of players no longer in the room, and only when the result would pass the limit.
+
+  Components: rating, quadrant, pin-drop, ranking, points-split, dot-vote, prediction, live-room
+  Kind: Fix
+
+- 3722025: The guard that keeps a revealed live activity shut now sits inside the `open` branch of the live collect model instead of repeating the action type on its own line. Behaviour is unchanged: `open: true` on a revealed activity is still refused as `wrong-phase`, and every condition of the guard is now covered by the prediction tests.
+
+  Components: prediction
+  Kind: Fix
+
+- ca70b63: A revealed live activity (a prediction, a pin drop) can no longer be reopened by an `open` move. Reopening kept the revealed outcome on screen and let phones answer after seeing it, so a late or duplicated `open: true` from the host undid the point of the reveal. `open: true` on a revealed activity is now refused as `wrong-phase`; `clear` is the way to run it again.
+
+  Components: prediction
+  Kind: Fix
+
+- 39bff11: Corners share one size check for a pick, a lock and a call, and a call names only a corner the room holds. Behaviour is unchanged: a corner id longer than the 24 characters a started room allows was never one it held, so the extra length check was redundant.
+
+  Components: debate-corners, live-room
+  Kind: Fix
+
+- edc9e6f: Debate corners whose room has filled up no longer refuse every pick. They keep a pick for everyone who ever chose a corner, and a phone that rejoins gets a new id, so over a long session the picks of players who left reached the room's size limit and every `pick` was refused as full for the players still there. A move that would leave the corners over the limit now drops the picks of players no longer in the room, which are counted nowhere. While there is space nothing is dropped, so a player who rejoins with the same id keeps their corner.
+
+  Components: debate-corners, live-room
+  Kind: Fix
+
+- 47f53ec: DialogueStepper no longer drops keyboard focus to the page. Back from the second step and Start over disable themselves while focused, so focus fell to the body and the page jumped to the top; both now hand focus to the first step's choice. Toggling "Show the whole conversation" also scrolls the focused control into view, so on a small phone the toggle no longer ends up below the fold.
+
+  Components: dialogue-stepper
+  Kind: Fix
+
+- 36507fc: Dot vote's cleaned ballot is now pinned to hand back ordinary properties (writable, deletable and listed), including for an idea named `__proto__`, so a later change to how the ballot is built cannot quietly make its entries read-only.
+
+  Components: dot-vote
+  Kind: Fix
+
+- 4a9b506: The dot vote model drops three redundant checks (a `typeof` test beside `Number.isFinite`, a `left <= 0` break, and an explicit tie-break map beside a stable sort), so no mutant survives them. Behaviour is unchanged: dots are cleaned and ranked as before, and ties keep the ideas' own order.
+
+  Components: dot-vote
+  Kind: Test
+
+- d38d1ef: A dot vote no longer loses the dots on an idea whose id is named like an object member, such as `__proto__`. The cleaned ballot was a plain object, so assigning to that key was swallowed and the idea showed no dots while the person's dots were still spent. The ballot is now read by own key and the cleaned ballot written with a defined property, so every idea counts the dots it was given.
+
+  Components: dot-vote
+  Kind: Fix
+
+- ac500e3: DotVote no longer loses dots when the same idea id appears twice in the list. `cleanBallot` spent the dot limit once per repeat, so ideas after the repeat got fewer dots than the person placed, and `tallyDots` (which already counted an idea once) disagreed with it.
+
+  Components: dot-vote
+  Kind: Fix
+
+- c7d7cd7: The drawer's corner close button is now a 44 by 44 pixel tap target. It was only as big as its 16 pixel icon, which is too small to hit reliably on a phone. The icon stays centred and the button moved in from the corner so it sits where it did.
+
+  Components: drawer
+  Kind: Fix
+
+- 449d73a: A duel link no longer carries a round score so large that the totals overflow. A link is untrusted input, and a round of `1e308` is a finite number, so two of them summed to `Infinity`: against another such link the duel was a tie with a margin of `NaN`, and against an honest one the margin read `Infinity`. `decodeDuel` and `encodeDuel` now refuse a challenge with a round beyond a billion points either way (`DUEL_LIMITS.points`), so every total and margin stays a finite number.
+
+  Components: duel
+  Kind: Fix
+
+- a7e6521: An exit ticket whose room sits at the size limit no longer refuses every answer and the host's close. A ticket keeps each player's answers for as long as the room does, so after a long session the answers of phones that left (shown nowhere) filled it, and a new `send`, or closing it (`close`), was refused as full. Such a move now lets go of the answers of players no longer in the room, and only when the result would pass the limit.
+
+  Components: exit-ticket, live-room
+  Kind: Fix
+
+- d80284c: A form label that wraps onto a second line no longer collapses onto itself. `Label` and `FieldLabel` used `leading-none` (line-height 1), so two wrapped lines touched; WhyLikeDis hit this at 320px on its sessions page. Both now use `leading-snug`, which keeps a single-line label visually close to before and keeps wrapped lines apart. A caller can still override the leading with `className`.
+
+  Components: label, form
+  Kind: Fix
+
+- c3d1931: Raised hands no longer give the word to someone who has left. A host screen that still listed a departed player's hand could call them by name; the room accepted it, every screen then hid the speaker, and the person who really had the word was dropped. The room now refuses a named call for a player who is not in the room as `bad-action`; calling the next in line already skipped them.
+
+  Components: reactions
+  Kind: Fix
+
+- 64f86d8: Raised hands whose room has filled up no longer refuse every raise. They keep a hand for everyone who ever raised one, and a phone that rejoins gets a new id, so over a long session the hands of players who left reached the room's size limit and every `raise` was refused as full for the players still there. A raise that would leave the hands over the limit now drops the hands of players no longer in the room, which are shown nowhere. While there is space nothing is dropped, so a player who rejoins with the same id keeps their place in line.
+
+  Components: reactions, live-room
+  Kind: Fix
+
+- c0376fd: Raised hands no longer put the person who has the word back in the line. A raise from the current speaker (a second phone, or a tap that was already in flight when the host called them) was accepted, so they showed as speaking and as next in line at once, and kept a hand up after the host finished. The room now refuses it as `wrong-phase`; a hand raised after `done` still joins the line.
+
+  Components: reactions
+  Kind: Fix
+
+- e29d481: A check-in or corners room the players who left have filled up can still be moved on by the host. Closing a check-in writes `"open":false`, one character longer than `"open":true`, and calling a corner writes its id where `null` stood, so a room whose size sat at the room's limit had every close or call refused as full. A move that would not fit now drops the picks of players no longer in the room, which are shown nowhere. While there is space nothing is dropped.
+
+  Components: check-in, debate-corners, live-room
+  Kind: Fix
+
+- 95b0c25: A keyboard user now sees what a pointer user sees on a linked card. Tabbing to an article card turns its title primary, zooms the cover (unless motion is reduced) and shows the external-link mark, as hovering already did; a recap link underlines on focus as on hover.
+
+  Components: article-card, recap
+  Kind: Fix
+
+- 49c3905: Leaderboard no longer counts one player twice when the same entry arrives twice (a repeated or re-sent message). `rankEntries` gave each copy its own row and rank, and `buildBoard` counted both toward `minPlayers`, so one person sending twice could lift a small board over its privacy minimum. An id now counts once and the latest entry wins.
+
+  Components: leaderboard
+  Kind: Fix
+
+- 97a8144: Tooling only: the file model behind file-drop and avatar-upload (`src/primitives/file-model.ts`) joins the mutation-testing scope, with a floor recorded once it is measured. No shipped component changes.
+
+  Components: none
+
+- a738258: Moving a sticky note at the room's size limit no longer fails. A move adds a record to the room's state, and the room refuses a state over its limit, so a board filled by notes from phones that left (a rejoining phone gets a new id) refused every move as `full` until someone added a note. A move that does not fit now lets those notes, and their moves, go first, as adding a note does.
+
+  Components: note-board
+  Kind: Fix
+
+- 0e908c7: A note board the room has filled up can still be closed by the host. Closing writes `"open":false`, one character longer than `"open":true`, so a board whose size sat at the room's limit (filled by notes of phones that left, which rejoin with new ids) had every close refused as full. A close that would not fit now drops the notes of players no longer in the room, and their moves, which are shown nowhere. While there is space nothing is dropped.
+
+  Components: note-board, live-room
+  Kind: Fix
+
+- d2a40c2: A sticky-note board no longer fills up with notes from phones that left. A phone that rejoins gets a new player id, so the notes of the old id stay in the room's slice, shown nowhere, and over a long session they pushed the board to its 200-note limit until every live player's `add` was refused as `full`. When the board is full, an `add` now lets go of the notes (and moves) of players no longer in the room before it refuses. Nothing is dropped while the board has room.
+
+  Components: note-board
+  Kind: Fix
+
+- 6a37c08: A sticky-note board at the room's size limit no longer locks everyone out. Only the 200-note count let go of notes from phones that left (a rejoining phone gets a new id), so a board of long notes could reach the size limit first and the room refused every new note as `full`. The board now lets those notes, and their moves, go at either limit before it refuses.
+
+  Components: note-board
+  Kind: Fix
+
+- 6852cc3: Debate corners, check-in, exit ticket, rating, quadrant and the other one-answer activities refuse a move from a player whose id is over 64 characters or `__proto__`. The room accepts any id, but every reader drops those, so the answer was accepted, shown for a moment and then lost on the next read. The move is now refused up front, as the Q&A board, reactions, hands and spectrum already do.
+
+  Components: debate-corners, check-in, exit-ticket, rating, quadrant, live-room
+  Kind: Fix
+
+- afdc19e: Order game no longer throws a TypeError, hangs or scores NaN on malformed input from a phone. A non-array order is refused with a RangeError, a list over 500 items is refused instead of running a quadratic pair score (50,000 items took about 22 seconds), a non-finite `maxPoints` falls back to 100, and a move with a NaN position leaves the order unchanged instead of shifting the first item.
+
+  Components: order-game
+  Kind: Fix
+
+- c740746: Dialog and Sheet close buttons are 44px targets, like Drawer's. The corner X was the 16px icon
+  alone, under the 24px floor of WCAG 2.2 SC 2.5.8, so a thumb that missed it hit the page behind.
+  DialogHeader and SheetHeader keep their titles clear of it. `close-target-lock` keeps every
+  icon-only close at 24px or more, and 44px in a corner.
+
+  Components: dialog, sheet
+  Kind: Fix
+
+- f870c90: Pair talk no longer ends up with two pairs under one id. A corrupted pairs slice could hold two pairs with the same id, so "new card" changed both, and a newcomer pair was numbered from the largest id, which an id like `a1e999` turns into infinity, so every newcomer pair got the same id. A slice with a repeated pair id now reads as no pairs, and a newcomer pair takes the first `aN` that is free.
+
+  Components: pair-talk
+  Kind: Fix
+
+- 47150f6: Pair talk's newcomer numbering drops a redundant write to its taken-id set; the ids it hands out are unchanged.
+
+  Components: pair-talk
+  Kind: Fix
+
+- af6657d: Debate corners and check-in no longer test the length of a picked id before looking it up. The lookup already refuses an id that is not on the list, with the same refusal, so the extra check could never change an outcome. No visible change.
+
+  Components: debate-corners, check-in
+  Kind: Fix
+
+- 5697fc9: A pin drop room's points ceiling is now held at zero or more before it scores, so a negative or non-finite ceiling scores nothing and a fractional one rounds the way a whole one does.
+
+  Components: pin-drop
+  Kind: Fix
+
+- a246a6d: A pin drop room no longer scores against an answer, an aspect or a points ceiling that a hostile or malformed link made absurd. An answer placed off the picture is held to its edge, as the pins are, so the median distance and the on-the-spot count stay measured on the picture. An aspect that overflowed the distance to infinity is held between 0.01 and 100. A points ceiling that is not a finite number scores nothing instead of infinity.
+
+  Components: pin-drop
+  Kind: Fix
+
+- 4ced654: Podium and Standings wrap long player names instead of cutting them with an ellipsis. At 320 to 360px a 24-character name with no spaces showed about 12 characters, so two names with the same start looked identical. The names now use `wrap-anywhere` and `min-w-0`, so they break onto a second line with no horizontal overflow. New slots: `podium-rest-name` and `standings-name-text`.
+
+  Components: podium, standings
+  Kind: Fix
+
+- 30bdc65: The points split no longer breaks on hostile or malformed room state. One person's `null`, array or text split used to throw inside `totalPoints` and take the whole room's totals down with it; it is now left out like any other invalid split. A host rule of `NaN`, `Infinity`, a negative budget or a zero step used to make every split pass (or none); each now falls back to its default (100 points, steps of 10). Duplicate option ids are listed and counted once, a `NaN` or infinite nudge changes nothing, and amounts that are not finite numbers count as nothing in `spentOf`.
+
+  Components: points-split
+  Kind: Fix
+
+- 2443ada: The points model drops guards that `Number.isFinite` already covers, so each remaining check is tested on its own. Behaviour is unchanged: a split amount or host rule that is not a finite number is still refused or falls back, and a room whose options are not a list totals nothing.
+
+  Components: points-split
+  Kind: Test
+
+- 7f8538a: A prediction no longer breaks on a corrupted room. A prize that overflowed (a `points` of 1e308, or a bold bonus on it) paid out an infinite score; a right call is now worth at most 1000000 points before the bold bonus. A room whose picks or option list went missing threw while the room settled; it now settles with no calls and no scorers.
+
+  Components: prediction
+  Kind: Fix
+
+- 8d844f2: Prediction sends a call once. With a controlled `value`, the call stays unlocked until the room echoes it back, so a second tap on "Lock it in" in that gap called `onLock` again, against its "Called once" contract. The component now remembers it has sent the call.
+
+  Components: prediction
+  Kind: Fix
+
+- b70355c: Prose headings clear a sticky header. Their scroll margin was a fixed 4rem, so on a page whose header is taller (the one that sets `--reading-offset`, as `ReadingLayout` already honours) a deep link landed the heading underneath it. The margin is now 4rem plus `--reading-offset`; with the variable unset it is the 4rem it always was.
+
+  Components: prose
+  Kind: Fix
+
+- 986dcc7: Quadrant no longer throws or runs out of memory on bad input. A point list that is not an array counts as empty, dots that are not objects with two finite numbers are dropped, and a grid size that is huge, infinite or not a number is capped at 100 cells a side (10 when it is not a number) instead of allocating a giant grid. A key nudge with a non-finite step or a dot with a missing coordinate falls back to the default step and the centre.
+
+  Components: quadrant
+  Kind: Fix
+
+- 5a0849c: Quiz scoring and reactions no longer break on forged or malformed state. `scoreAnswer` used a `NaN` or infinite `speedShare` or `maxPoints` and scored `NaN`, which poisoned the standings: it now uses the defaults. `allowReaction` accepted a reaction whose time was `NaN` or infinite without spending any budget, threw on a budget that was not an object or held a non-array entry, and counted `null` or string entries as times: it now refuses a time that is not finite and ignores entries that are not numbers. `tallyReactions` threw on a `null` reaction and returned a kind listed twice as two rows: it skips the null and returns one row per kind.
+
+  Components: reactions, quiz-question
+  Kind: Fix
+
+- a195103: Dropped a size check from the ranking room's "is this a full ranking" test that could never change its answer: a ranking with the same number of places as items that names every item once already cannot hold anything else. Which rankings count is unchanged.
+
+  Components: ranking
+  Kind: Fix
+
+- 64854d6: Ranking no longer drops every ranking when the same item id appears twice in the list. `isFullRanking` compared a ranking's length with the listed items, so a repeated id made every ranking look incomplete: `tallyRankings` counted nobody and `roomAgreement` read null. An id listed twice now counts as one item.
+
+  Components: ranking
+  Kind: Fix
+
+- 9fb5044: Rating whose scale has an infinite or huge bound no longer hangs. A host config with a `max` of Infinity, a `min` of -Infinity or a range of a billion steps built a step list that never ended, and froze the page. A bound that is not a finite number now falls back to the default (1 to 5), and a scale holds at most 1000 steps.
+
+  Components: rating
+  Kind: Fix
+
+- 56e23ef: `ReactionStream` no longer replays the room's recent reactions on a phone or screen that joins late, refreshes or reconnects. Its state arrives after the first render, and it used to float all of it at once. `useRoomReactions` now returns `ready`; wire it to `ReactionStream.ready`.
+
+  Components: reactions
+
+- 8d7e530: The reaction budget decides a repeated reaction (same person, same time) from the stamps it still counts, so a duplicate and a first reaction are told apart by the same window rule as every other. No behaviour change for a room: a resent reaction is still one reaction and spends no budget.
+
+  Components: reactions
+  Kind: Fix
+
+- 22f5bbe: Reactions no longer go silent after the host clears or restarts them. The room numbered each reaction from its count (`r1`, `r2`, …) and a clear started the count again at zero, but a screen floats each id once and remembers every id it has seen, so after a clear the new `r1` to `rN` looked already seen and nothing floated until the count passed the old one. The count now carries on through a clear or restart, so an id is never reused. Totals and the rate limit still start over.
+
+  Components: reactions
+  Kind: Fix
+
+- 4fed754: A person whose phone clock ran ahead is no longer rate-limited from reacting until the room's time catches up. Their stamps, later than the reaction being judged, counted as inside the window for good; they now count as out of it, so the next reaction is allowed and the budget forgets them.
+
+  Components: reactions
+  Kind: Fix
+
+- 8e2ac74: A live-room reaction from a player whose id is an Object.prototype key (`constructor`, `toString`, `__proto__`) no longer throws. The rate limit looked the id up on a plain object and got an inherited function, so `allowReaction` raised a TypeError and the room could not count that player's reaction. The budget now reads own keys only, and a `__proto__` player's rate limit survives a JSON save and restore.
+
+  Components: reactions, live-room
+  Kind: Fix
+
+- 25782a7: ReflectionCard saves a reflection once. After "Save", a second tap with nothing changed called `onSave` again, so a shared reflection reached the room's wall twice. Editing the text or the share box makes it a new reflection that can be saved again.
+
+  Components: reflection-card
+  Kind: Fix
+
+- 07f8f24: A live room's `reveal` now scores a player whose id is `__proto__`. The round's points were read and written with plain property access, so that player's points were read as 0 and their entry in `lastPoints` was dropped. Points are now read from own keys and `lastPoints` is built with `Object.fromEntries`, so the id is kept as data.
+
+  Components: live-room
+  Kind: Fix
+
+- 0a6a107: A word cloud, spectrum or debate corners round the room has filled up can still be closed by the host. Closing (or locking) writes `"open":false`, one character longer than `"open":true`, so a room whose size sat at its limit (filled by the words, dots or picks of phones that left, which rejoin with new ids) had every close refused as full. A close that would not fit now drops what players no longer in the room hold, which is shown nowhere. While there is space nothing is dropped.
+
+  Components: word-cloud, spectrum, debate-corners, live-room
+  Kind: Fix
+
+- 219c6cc: The room join-code expiry check no longer carries a redundant `typeof` test. `Number.isFinite` is already false for anything that is not a number, so a missing or non-numeric join time still counts as expired and behaviour is unchanged.
+
+  Components: live-room
+  Kind: Fix
+
+- 54c0a2b: The room goal tally now keeps the highest points a person scored in a round with one `Math.max` instead of a compare-and-replace, and sorts the milestones without a redundant copy. Behaviour is the same; new tests pin a non-string round, zero points, a milestone exactly at the total, milestone order and the streak bar.
+
+  Components: room-goal
+  Kind: Fix
+
+- a1b6b73: An expired room code no longer admits a join whose time stamp is not a real number. `codeExpired` only treated a missing stamp as expired, so a join with `at: NaN`, `null` (what JSON makes of NaN) or text compared false against the expiry and got in after the code had closed. Any stamp that is not a finite number now counts as expired while the room has an expiry; reconnects of known players are unchanged.
+
+  Components: live-room
+  Kind: Fix
+
+- b23e692: A player whose id is longer than 64 characters no longer has their moves swallowed. The room does not bound a player's id, but every reader of a live activity drops anything over 64 characters, so a dot, reaction, raised hand or question from such a player was acknowledged and then never appeared on any screen. The activities now refuse it as `bad-action`, so the phone learns the move did not land.
+
+  Components: live-room, question-board, reactions, spectrum
+  Kind: Fix
+
+- 5ad995d: A player whose id is also an Object.prototype name (`constructor`, `toString`, `valueOf`) can now answer in a live room. The room checked "already answered" with `in`, which also matches inherited keys, so that player's first answer was refused as `already-answered` and the host's progress count showed them as answered before they had. Both checks now look at the room's own answers only.
+
+  Components: live-room
+  Kind: Fix
+
+- c30daff: Two redundant `typeof` tests are gone from the live room's input checks: a move's timestamp and the numbers read back from a saved activity are now tested with `Number.isFinite` alone, which is already false for anything that is not a number. A missing, string or NaN timestamp is still refused as `bad-action`; behaviour is unchanged.
+
+  Components: live-room
+  Kind: Fix
+
+- a1b6b73: A reveal now adds points to a player whose id is `__proto__`. The reveal still wrote scores with `scores[id] = ...` on a copied object, which hits the prototype setter for that id, so the player's total stayed where it was. Scores are now built with `Object.fromEntries`, the way `lastPoints` already was. Follow-up to the `__proto__` fix in #412.
+
+  Components: live-room
+  Kind: Fix
+
+- 724a9dc: The open wall, the note board and the Q&A board no longer count the same text twice from one person. A double tap or a retry under a new id used to add a second post, note or question; the room now refuses it (a dismissed post or question does not block asking again, and another person or another note column may repeat it).
+
+  Components: text-wall, note-board, question-board
+  Kind: Fix
+
+- 3fd23af: Scroller is keyboard reachable when reduced motion turns it into a plain scroll box. With `prefers-reduced-motion: reduce` the viewport scrolls by hand, so it now takes focus (`tabIndex=0`) and shows an inset focus ring, letting keyboard users scroll it.
+
+  Components: scroller
+  Kind: Fix
+
+- 4304b79: A spectrum whose room has filled up no longer refuses every dot. It keeps a dot for everyone who ever placed one, and a phone that rejoins gets a new id, so over a long session the dots of players who left reached the room's size limit and every `place` was refused as full for the players still there. A move that would leave the spectrum over the limit now drops the dots of players no longer in the room, which are shown nowhere. While there is space nothing is dropped, so a player who rejoins with the same id still finds their dot.
+
+  Components: spectrum, live-room
+  Kind: Fix
+
+- 4041467: The spectrum no longer loses the dot of a player whose id is `__proto__`. The room accepts any id, the spectrum took that player's dot, and the next read (or the next player's dot) dropped it because the dots were assigned onto a plain object. They are now read as plain data, so every screen shows the dot.
+
+  Components: spectrum, live-room
+  Kind: Fix
+
+- cfc072f: Harden the tally model against hostile room state: a repeated option id is counted once, counts inherited from a prototype are ignored, counts that would overflow the total are capped, and a very large option list no longer overflows the stack.
+
+  Components: none
+
+- 35b6599: The tally model's count clamp and leader check are written so each condition is tested on its own. Behaviour is unchanged: a fractional or zero count is still no vote, tied leaders are all marked leading, and an empty room has no leader.
+
+  Components: tally-bars, poll, prediction, quiz-question, type-answer
+  Kind: Test
+
+- 59531eb: The word cloud, open wall and note board refuse a word, post or note from a player whose id is empty or over 64 characters. The room accepts any id, but their readers drop those, so the contribution was accepted, shown for a moment and then lost on the next read. It is now refused up front, as the one-answer activities, Q&A board, reactions, hands and spectrum already do.
+
+  Components: word-cloud, text-wall, note-board, live-room
+  Kind: Fix
+
+- 5b13d11: A breakout or pair timer given a length that is not a finite number (an emptied field is NaN, a runaway extension is Infinity) no longer ends up as an end time of NaN or Infinity. JSON turns both into null, so the room silently lost its timer. Opening or reopening with such a length now means no timer, and extending by one is ignored.
+
+  Components: breakout-room, pair-talk
+  Kind: Fix
+
+- 04436ed: A bar with a mark, one action, a Sign in button and an account or Menu button stays on one row from 320px up. On a 375px phone it was about 13px too wide and wrapped the buttons under the mark (and at 320px it wrapped more). Two causes are fixed. `AccountMenu` reserved a 72px minimum width (`--account-menu-room`) even though its invisible Sign in copy already sets the width, so the floor now defaults to 0 (set the variable for more room, as before). `Topbar`'s row and its actions no longer wrap below the `sm` breakpoint, so the actions share the mark's line instead of dropping under it; from `sm` up the row still wraps. Targets keep the height the app gives them, and the mark's name is untouched.
+
+  Components: account-menu, topbar
+  Kind: Fix
+
+- b3b2352: `Topbar` wraps its actions under the mark again when they do not fit, so 150% text on a phone no longer puts the action buttons over the mark (the mark's link then failed the 24px target-size check). The mark takes a zero flex basis below the collapse width, so a phone bar of mark, button, Sign in and Menu still stays on one row from 320px: only the actions' own width can break the line.
+
+  Components: topbar
+  Kind: Fix
+
+- 005e369: Typed answer no longer throws or stalls on input that is not what a phone normally sends. An answer, an accepted answer, an ignore list or a rules object that was not the expected type (a number, null, an object) crashed the match, and a very long answer made the comparison slow because the edit distance grows with the square of its length. A value that is not a string now counts as no answer, an answer is cut to 500 characters, and at most 100 accepted answers, 50 ignored words and 10000 answers are read.
+
+  Components: type-answer
+  Kind: Fix
+
+- 35d49d8: Type answer's long-input test no longer times itself against the clock, which failed on busy CI machines. It now checks that two answers differing only past the 500-character cut are scored as the same answer, which fails if the cut is ever removed.
+
+  Components: type-answer
+  Kind: Fix
+
+- 82e115d: An open wall no longer fills up with posts from phones that left. A phone that rejoins gets a new player id, so the posts of the old id stay in the room's slice, read by no screen, and over a long session they pushed the wall to its 300-post (or room size) limit until every live player's `post` was refused as `full`. When the wall is full, a `post` now lets go of the posts of players no longer in the room, as it already did for dismissed ones, before it refuses. The newest id is kept so an id is never reused, and nothing is dropped while the wall has room.
+
+  Components: text-wall, live-room
+  Kind: Fix
+
+- 9f2fdff: The open wall no longer locks everyone out once 300 posts have gone through it. Dismissed posts are archived and shown nowhere, but they kept counting toward the 300-post cap, so a few spammers whose posts the host dismissed could fill the wall and every later post was refused as `full` until the host cleared it. A full wall now lets go of its dismissed posts to take a new one, and refuses as `full` only when 300 posts are waiting or showing.
+
+  Components: text-wall
+  Kind: Fix
+
+- 77e968f: The open wall no longer locks the host out of moderating when it is at the room's size limit. Dismissing a post, spotlighting one or closing the wall makes the slice a few characters longer, so on a wall sitting just under the limit the room refused the move as full, and posts from phones that left (shown nowhere) kept filling it. Such a move now lets go of the posts of players no longer in the room, and only when the result would pass the limit.
+
+  Components: text-wall
+  Kind: Fix
+
+- 5b9cc1d: The open wall no longer locks everyone out when long posts fill it past the room's size limit. A wall of long posts reaches the room's 60,000-character limit well before 300 posts, and dismissed posts (archived, shown nowhere) kept counting toward it, so the room refused every later post as `full` until the host cleared it. The wall now lets go of its dismissed posts when a new post would not fit, and refuses as `full` itself only when nothing is left to let go of.
+
+  Components: text-wall
+  Kind: Fix
+
+- fc36892: The open wall no longer spotlights a post whose author has left. A host screen that still listed such a post could spotlight it; every screen hides it, so the host's spotlight landed on nothing. The room now refuses it as `bad-action`, as the Q&A board does for a pin.
+
+  Components: text-wall
+  Kind: Fix
+
+- 19c682f: The open wall's spotlight no longer repeats an id-length check that reading the wall already makes. A post whose id is over 24 characters never survives the read, so removing the check changes no behaviour.
+
+  Components: text-wall
+  Kind: Fix
+
+- 4ad56e7: A word cloud no longer fills up with words from phones that left. A phone that rejoins gets a new player id, so the words of the old id stay in the room's slice, shown nowhere, and they counted toward the 600-word cap (and the room's size limit) until every live player's word was refused as `full`. When the cloud is at either limit it now lets go of the words of players no longer in the room before it refuses, and keeps everything while it fits.
+
+  Components: word-cloud, live-room
+  Kind: Fix
+
+- 11b8886: A forged message can no longer break the word cloud or the ranking for the whole room. A cloud entry that is null, a number or has no text is now left out instead of throwing, and a ranking that is a string, null or array-like is left out instead of throwing in the tally. A NaN or infinite `steps` falls back to 5 sizes instead of giving NaN steps, and `cloudOrder` gives every rank one finite slot for a NaN, negative, fractional or infinite size or `middle`.
+
+  Components: word-cloud, ranking
+  Kind: Fix
+
 ## 2.4.2
 
 ### Patch Changes

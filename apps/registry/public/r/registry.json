@@ -53,7 +53,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "3.3.0",
+        "version": "3.4.0",
         "since": "2.0.0"
       }
     },
@@ -71,7 +71,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.1",
+        "version": "5.9.0",
         "since": "1.0.0"
       }
     },
@@ -89,7 +89,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.1",
+        "version": "5.9.0",
         "since": "1.0.0"
       }
     },
@@ -107,7 +107,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.1",
+        "version": "5.9.0",
         "since": "1.0.0"
       }
     },
@@ -809,7 +809,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -845,7 +845,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -886,6 +886,42 @@
       }
     },
     {
+      "name": "file-drop",
+      "type": "registry:ui",
+      "title": "File Drop",
+      "description": "A place to hand over files: drop them on it or press it to pick, see what was chosen, take one back out. For a document with a request, photos for a gallery, a sheet to import.",
+      "categories": [
+        "form",
+        "primitive"
+      ],
+      "meta": {
+        "tier": "primitive",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "2.5.0"
+      }
+    },
+    {
+      "name": "file-model",
+      "type": "registry:ui",
+      "title": "File Model",
+      "description": "The rules a file picker applies before anything is uploaded: does the file match what the field accepts, is it small enough, and is there room for another. Pure, so a server can apply the same rules to the same files and a reader is never told \"yes\" in the…",
+      "categories": [
+        "form",
+        "primitive"
+      ],
+      "meta": {
+        "tier": "primitive",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.5.0"
+      }
+    },
+    {
       "name": "focus-ring",
       "type": "registry:ui",
       "title": "Focus Ring",
@@ -917,7 +953,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "1.0.0"
       }
     },
@@ -1025,7 +1061,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "1.0.0"
       }
     },
@@ -1187,7 +1223,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.1",
+        "version": "3.6.2",
         "since": "1.0.0"
       }
     },
@@ -1403,7 +1439,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.3.0",
+        "version": "2.3.1",
         "since": "1.0.0"
       }
     },
@@ -2087,7 +2123,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -2285,7 +2321,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.2",
+        "version": "1.0.3",
         "since": "2.3.0"
       }
     },
@@ -2357,7 +2393,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.4.1",
+        "version": "3.4.2",
         "since": "1.0.0"
       }
     },
@@ -2413,6 +2449,24 @@
         "loading": true,
         "version": "2.0.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "avatar-upload",
+      "type": "registry:ui",
+      "title": "Avatar Upload",
+      "description": "A profile photo the reader can set, change or take away: the round photo as it will appear, a Choose photo button, and Remove once there is a photo. Dropping an image on the photo works too.",
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.5.0"
       }
     },
     {
@@ -2483,7 +2537,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -2591,7 +2645,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.1.2",
         "since": "2.0.0"
       }
     },
@@ -3041,7 +3095,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -3133,6 +3187,24 @@
         "loading": false,
         "version": "1.0.1",
         "since": "2.0.0"
+      }
+    },
+    {
+      "name": "setup-checklist",
+      "type": "registry:ui",
+      "title": "Setup Checklist",
+      "description": "The few things a new member does to get going (add a photo, pick topics, try a first game), in a card that shows how far they are and what to do next. Tasks can be done in any order; the first one not yet done is the next, and it is the one the card puts…",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.5.0"
       }
     },
     {
@@ -3491,7 +3563,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.8.0",
+        "version": "2.8.2",
         "since": "1.0.0"
       }
     },
@@ -3833,7 +3905,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.1",
+        "version": "1.5.8",
         "since": "2.0.0"
       }
     },
@@ -3851,7 +3923,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.11",
         "since": "2.2.0"
       }
     },
@@ -3905,7 +3977,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.12",
         "since": "2.2.0"
       }
     },
@@ -3923,7 +3995,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -3941,7 +4013,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -3959,7 +4031,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.8",
         "since": "2.2.0"
       }
     },
@@ -4013,7 +4085,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.0",
+        "version": "1.5.6",
         "since": "2.0.0"
       }
     },
@@ -4031,7 +4103,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -4067,7 +4139,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.6",
         "since": "2.0.0"
       }
     },
@@ -4121,7 +4193,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -4139,7 +4211,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.1",
+        "version": "1.5.10",
         "since": "2.0.0"
       }
     },
@@ -4175,7 +4247,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -4193,7 +4265,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.3",
         "since": "2.0.0"
       }
     },
@@ -4247,7 +4319,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -4283,7 +4355,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -4319,7 +4391,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -4337,7 +4409,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.2.3",
         "since": "2.0.0"
       }
     },
@@ -4355,7 +4427,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -4373,7 +4445,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.4",
         "since": "2.0.0"
       }
     },
@@ -4409,7 +4481,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4553,7 +4625,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.3",
         "since": "2.0.0"
       }
     },
@@ -4607,7 +4679,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.1",
+        "version": "1.5.7",
         "since": "2.0.0"
       }
     },
@@ -4661,7 +4733,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -4679,7 +4751,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
