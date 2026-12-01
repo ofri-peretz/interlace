@@ -282,6 +282,16 @@
     "previewDark": "primitives-avatar--dark",
     "skeleton": "primitives-avatar--loading"
   },
+  "avatar-upload": {
+    "title": "Blocks/AvatarUpload",
+    "storyIds": [
+      "blocks-avatarupload--default",
+      "blocks-avatarupload--large"
+    ],
+    "preview": "blocks-avatarupload--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "badge": {
     "title": "Primitives/Badge",
     "storyIds": [
@@ -357,8 +367,8 @@
       "primitives-breadcrumb--loading",
       "primitives-breadcrumb--dark",
       "primitives-breadcrumb--rtl",
-      "primitives-breadcrumb--on-ab-rand-band",
-      "primitives-breadcrumb--on-ab-rand-band-dark",
+      "primitives-breadcrumb--on-a-brand-band",
+      "primitives-breadcrumb--on-a-brand-band-dark",
       "primitives-breadcrumb--below-min-viewport"
     ],
     "preview": "primitives-breadcrumb--variants",
@@ -429,7 +439,7 @@
       "primitives-callout--default",
       "primitives-callout--variants",
       "primitives-callout--kicker",
-      "primitives-callout--on-ab-rand-band",
+      "primitives-callout--on-a-brand-band",
       "primitives-callout--dark",
       "primitives-callout--rtl",
       "primitives-callout--below-min-viewport"
@@ -769,7 +779,7 @@
       "effects-countup--compact",
       "effects-countup--percent",
       "effects-countup--currency",
-      "effects-countup--in-as-entence"
+      "effects-countup--in-a-sentence"
     ],
     "preview": "effects-countup--default",
     "previewDark": null,
@@ -1207,6 +1217,18 @@
     "previewDark": "blocks-figure--dark",
     "skeleton": null
   },
+  "file-drop": {
+    "title": "Primitives/FileDrop",
+    "storyIds": [
+      "primitives-filedrop--default",
+      "primitives-filedrop--remove-file",
+      "primitives-filedrop--single",
+      "primitives-filedrop--disabled"
+    ],
+    "preview": "primitives-filedrop--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "flip-card": {
     "title": "Blocks/FlipCard",
     "storyIds": [
@@ -1476,9 +1498,9 @@
   "interlace-weave": {
     "title": "Effects/InterlaceWeave",
     "storyIds": [
-      "effects-interlaceweave--on-ac-ard"
+      "effects-interlaceweave--on-a-card"
     ],
-    "preview": "effects-interlaceweave--on-ac-ard",
+    "preview": "effects-interlaceweave--on-a-card",
     "previewDark": null,
     "skeleton": null
   },
@@ -1563,7 +1585,7 @@
     "title": "Games/LevelMeter",
     "storyIds": [
       "games-levelmeter--default",
-      "games-levelmeter--after-ag-ain",
+      "games-levelmeter--after-a-gain",
       "games-levelmeter--level-up",
       "games-levelmeter--right-to-left"
     ],
@@ -1958,7 +1980,7 @@
     "storyIds": [
       "games-poll--default",
       "games-poll--voted",
-      "games-poll--cast-av-ote",
+      "games-poll--cast-a-vote",
       "games-poll--held-back",
       "games-poll--right-to-left"
     ],
@@ -2460,7 +2482,7 @@
       "primitives-scrollarea--default",
       "primitives-scrollarea--keyboard-flow",
       "primitives-scrollarea--no-overflow",
-      "primitives-scrollarea--on-at-inted-card",
+      "primitives-scrollarea--on-a-tinted-card",
       "primitives-scrollarea--without-fades",
       "primitives-scrollarea--dark",
       "primitives-scrollarea--rtl"
@@ -2577,7 +2599,7 @@
     "title": "Primitives/SectionIndex",
     "storyIds": [
       "primitives-sectionindex--default",
-      "primitives-sectionindex--in-as-ection-header",
+      "primitives-sectionindex--in-a-section-header",
       "primitives-sectionindex--with-decode-gesture"
     ],
     "preview": "primitives-sectionindex--default",
@@ -2653,6 +2675,16 @@
     "previewDark": "templates-settingstemplate--dark",
     "skeleton": "templates-settingstemplate--page-skeleton"
   },
+  "setup-checklist": {
+    "title": "Blocks/SetupChecklist",
+    "storyIds": [
+      "blocks-setupchecklist--default",
+      "blocks-setupchecklist--finishing"
+    ],
+    "preview": "blocks-setupchecklist--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "share-buttons": {
     "title": "Blocks/ShareButtons",
     "storyIds": [
@@ -2712,10 +2744,10 @@
   "sheen": {
     "title": "Effects/Sheen",
     "storyIds": [
-      "effects-sheen--on-ap-rimary-button",
+      "effects-sheen--on-a-primary-button",
       "effects-sheen--on-highlight"
     ],
-    "preview": "effects-sheen--on-ap-rimary-button",
+    "preview": "effects-sheen--on-a-primary-button",
     "previewDark": null,
     "skeleton": null
   },
@@ -2979,7 +3011,7 @@
     "title": "Games/Standings",
     "storyIds": [
       "games-standings--default",
-      "games-standings--on-ap-hone",
+      "games-standings--on-a-phone",
       "games-standings--still",
       "games-standings--replay",
       "games-standings--right-to-left"
@@ -3064,7 +3096,7 @@
     "title": "Blocks/StatusPills",
     "storyIds": [
       "blocks-statuspills--default",
-      "blocks-statuspills--on-ab-rand-band"
+      "blocks-statuspills--on-a-brand-band"
     ],
     "preview": "blocks-statuspills--default",
     "previewDark": null,
@@ -3379,8 +3411,8 @@
     "title": "Blocks/Timeline",
     "storyIds": [
       "blocks-timeline--default",
-      "blocks-timeline--in-ac-ontent-column",
-      "blocks-timeline--in-an-arrow-column"
+      "blocks-timeline--in-a-content-column",
+      "blocks-timeline--in-a-narrow-column"
     ],
     "preview": "blocks-timeline--default",
     "previewDark": null,
@@ -3500,7 +3532,9 @@
       "blocks-topbar--link-groups-dark",
       "blocks-topbar--clear-until-scroll",
       "blocks-topbar--full-screen-menu",
-      "blocks-topbar--hide-on-scroll"
+      "blocks-topbar--hide-on-scroll",
+      "blocks-topbar--phone-row-signed-out",
+      "blocks-topbar--phone-row-signed-in"
     ],
     "preview": "blocks-topbar--default",
     "previewDark": "blocks-topbar--dark",
@@ -3669,7 +3703,7 @@
       "blocks-wordmark--default",
       "blocks-wordmark--several-scripts",
       "blocks-wordmark--label-that-does-not-match",
-      "blocks-wordmark--on-ab-rand-band",
+      "blocks-wordmark--on-a-brand-band",
       "blocks-wordmark--sizes",
       "blocks-wordmark--in-the-topbar"
     ],
