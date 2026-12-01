@@ -90,6 +90,13 @@ describe('points-model duplicate options', () => {
     expect(totalPoints({ p: { a: 100 } }, null as never).totals).toEqual([]);
     expect(checkSplit({ a: 100 }, undefined as never)).toEqual({ ok: false, reason: 'unknown-option' });
   });
+
+  it('does not invent a known option when options are not an array', () => {
+    expect(checkSplit({ 'Stryker was here': 100 }, null as never)).toEqual({
+      ok: false,
+      reason: 'unknown-option',
+    });
+  });
 });
 
 describe('points-model nudge hostile input', () => {

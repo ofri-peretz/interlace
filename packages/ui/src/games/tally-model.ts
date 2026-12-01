@@ -47,8 +47,15 @@ export interface Tally {
   total: number;
 }
 
+/** Largest count kept per option, so a hostile 1e308 can never push a total to Infinity. */
+const MAX_COUNT = 1e12;
+
+const clampCount = (n: number): number =>
+  Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), MAX_COUNT) : 0;
+
 /** Whole percents that sum to 100 (largest remainder). All 0 when the total is 0. */
-export function wholePercents(counts: readonly number[]): number[] {
+export function wholePercents(input: readonly number[]): number[] {
+  const counts = input.map(clampCount);
   const total = counts.reduce((a, b) => a + b, 0);
   if (!(total > 0)) return counts.map(() => 0);
   const exact = counts.map((c) => (c / total) * 100);
@@ -73,14 +80,16 @@ export function tally(
   options: TallyOptions = {},
 ): Tally {
   const { vote = null, countsIncludeVote = false } = options;
+  // A repeated id would be counted twice; an inherited count is not a vote.
+  ids = [...new Set(ids)];
   const raw = ids.map((id) => {
-    const n = counts[id];
-    const base = typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    const n = Object.prototype.hasOwnProperty.call(counts, id) ? counts[id] : 0;
+    const base = typeof n === 'number' ? clampCount(n) : 0;
     return id === vote && !countsIncludeVote ? base + 1 : base;
   });
   const total = raw.reduce((a, b) => a + b, 0);
   const percents = wholePercents(raw);
-  const top = Math.max(0, ...raw);
+  const top = raw.reduce((a, b) => (b > a ? b : a), 0);
   return {
     total,
     rows: ids.map((id, i) => ({
