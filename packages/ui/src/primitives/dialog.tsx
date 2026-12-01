@@ -108,8 +108,9 @@ function DialogContent({
       <BaseDialog.Popup
         data-slot="dialog-content"
         data-min-viewport={String(MIN_VIEWPORT)}
+        data-close-button={showCloseButton ? '' : undefined}
         className={cn(
-          'bg-background data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 fixed top-[50%] left-[50%] z-modal grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border p-6 shadow-lg xs:max-w-(--container-prose)',
+          'group/dialog bg-background data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 fixed top-[50%] left-[50%] z-modal grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border p-6 shadow-lg xs:max-w-(--container-prose)',
           className,
         )}
         {...props}
@@ -118,7 +119,7 @@ function DialogContent({
         {showCloseButton ? (
           <BaseDialog.Close
             data-slot="dialog-close"
-            className="ring-offset-background focus-visible:ring-ring data-[open]:bg-accent data-[open]:text-muted-foreground absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="ring-offset-background focus-visible:ring-ring data-[open]:bg-accent data-[open]:text-muted-foreground absolute top-2 end-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
             <span className="sr-only">Close</span>
@@ -133,7 +134,11 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-2 text-center xs:text-start', className)}
+      className={cn(
+        // Clear the 44px close button only when DialogContent renders one.
+        'flex flex-col gap-2 text-center xs:text-start group-data-[close-button]/dialog:px-8 xs:group-data-[close-button]/dialog:ps-0',
+        className,
+      )}
       {...props}
     />
   );
