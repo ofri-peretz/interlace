@@ -116,7 +116,7 @@ export function nudgePoint(p: QuadPoint, key: string, step = 5, dir: 'ltr' | 'rt
   // A dot or step that is not a finite number falls back to the centre and the default step.
   const at = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v) : 50);
   p = { x: at(p?.x), y: at(p?.y) };
-  if (typeof step !== 'number' || !Number.isFinite(step)) step = 5;
+  if (!Number.isFinite(step)) step = 5;
   const flip = dir === 'rtl' ? -1 : 1;
   switch (key) {
     case 'ArrowRight':

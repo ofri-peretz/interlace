@@ -55,6 +55,8 @@ describe('quadrant-model hostile input', () => {
     expect(nudgePoint({ x: 10, y: 10 }, 'ArrowUp', Infinity)).toEqual({ x: 10, y: 15 });
     expect(nudgePoint(bad(null), 'Home')).toEqual({ x: 0, y: 50 });
     expect(nudgePoint({ x: NaN, y: 10 }, 'ArrowUp')).toEqual({ x: 50, y: 15 });
+    expect(nudgePoint({ x: 10, y: 10 }, 'ArrowRight', bad('7'))).toEqual({ x: 15, y: 10 });
+    expect(nudgePoint({ x: 10, y: 10 }, 'ArrowRight', 10)).toEqual({ x: 20, y: 10 });
     expect(nudgePoint({ x: 1, y: 1 }, bad(7))).toBeNull();
   });
 
