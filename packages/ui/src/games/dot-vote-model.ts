@@ -43,7 +43,7 @@ export interface DotTally {
 }
 
 function whole(n: unknown, fallback: number): number {
-  return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+  return Number.isFinite(n) && (n as number) >= 0 ? Math.floor(n as number) : fallback;
 }
 
 function limits(rules: DotRules): { dots: number; cap: number } {
@@ -69,7 +69,6 @@ export function cleanBallot(
   const out: Record<string, number> = {};
   let left = dots;
   for (const id of new Set(ideaIds)) {
-    if (left <= 0) break;
     const own = Object.prototype.hasOwnProperty.call(ballot, id) ? ballot[id] : 0;
     const n = Math.min(cap, whole(own, 0), left);
     if (n > 0) {
@@ -98,10 +97,10 @@ export function tallyDots(
       people.set(id, (people.get(id) as number) + 1);
     }
   }
-  const order = new Map(ideaIds.map((id, i) => [id, i]));
   const rows = [...new Set(ideaIds)]
     .map((id) => ({ id, dots: dots.get(id) as number, people: people.get(id) as number, rank: 0 }))
-    .sort((a, b) => b.dots - a.dots || (order.get(a.id) as number) - (order.get(b.id) as number));
+    // Array sort is stable, so ties keep the ideas' own order.
+    .sort((a, b) => b.dots - a.dots);
   let rank = 0;
   rows.forEach((row, i) => {
     if (row.dots === 0) return;
