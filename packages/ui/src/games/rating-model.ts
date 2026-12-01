@@ -31,9 +31,20 @@ export interface RatingSummary {
   recommend: number | null;
 }
 
+// ponytail: MAX_STEPS = 1000, far past any real scale (1 to 5, 0 to 10, 1 to 100); it stops a
+// host-config scale of Infinity or 1e9 from building an endless step list.
+const MAX_STEPS = 1000;
+
+/** A scale the host sent, held to finite bounds and at most MAX_STEPS steps. */
+function bounds(scale: RatingScale): { min: number; max: number } {
+  const min = Number.isFinite(scale.min) ? (scale.min as number) : 1;
+  const max = Number.isFinite(scale.max) ? (scale.max as number) : 5;
+  return { min, max: Math.min(max, Math.ceil(min) + MAX_STEPS - 1) };
+}
+
 /** The steps of a scale, `min` to `max`. */
 export function ratingSteps(scale: RatingScale = {}): number[] {
-  const { min = 1, max = 5 } = scale;
+  const { min, max } = bounds(scale);
   const out: number[] = [];
   for (let v = Math.ceil(min); v <= max; v++) out.push(v);
   return out;
@@ -41,12 +52,12 @@ export function ratingSteps(scale: RatingScale = {}): number[] {
 
 /** Keeps whole steps on the scale; drops anything else. */
 export function cleanRatings(values: readonly number[], scale: RatingScale = {}): number[] {
-  const { min = 1, max = 5 } = scale;
+  const { min, max } = bounds(scale);
   return values.filter((v) => Number.isInteger(v) && v >= min && v <= max);
 }
 
 export function summarizeRatings(values: readonly number[], scale: RatingScale = {}): RatingSummary {
-  const { min = 1, max = 5 } = scale;
+  const { min, max } = bounds(scale);
   const steps = ratingSteps(scale);
   const clean = cleanRatings(values, scale);
   const counts = steps.map(() => 0);
