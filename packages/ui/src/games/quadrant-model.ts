@@ -53,9 +53,7 @@ const clamp = (v: number) => Math.min(100, Math.max(0, v));
 export function cleanPoints(points: readonly QuadPoint[]): QuadPoint[] {
   if (!Array.isArray(points)) return [];
   return points
-    .filter(
-      (p) => p != null && typeof p === 'object' && typeof p.x === 'number' && typeof p.y === 'number' && Number.isFinite(p.x) && Number.isFinite(p.y),
-    )
+    .filter((p) => p != null && Number.isFinite(p.x) && Number.isFinite(p.y))
     .map((p) => ({ x: clamp(p.x), y: clamp(p.y) }));
 }
 
@@ -114,7 +112,7 @@ export function quadrantShift(before: readonly QuadPoint[], after: readonly Quad
 /** A dot moved by a key: arrows by `step`, never off the grid. `dir` flips start and end. */
 export function nudgePoint(p: QuadPoint, key: string, step = 5, dir: 'ltr' | 'rtl' = 'ltr'): QuadPoint | null {
   // A dot or step that is not a finite number falls back to the centre and the default step.
-  const at = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v) : 50);
+  const at = (v: unknown) => (Number.isFinite(v) ? clamp(v as number) : 50);
   p = { x: at(p?.x), y: at(p?.y) };
   if (!Number.isFinite(step)) step = 5;
   const flip = dir === 'rtl' ? -1 : 1;
