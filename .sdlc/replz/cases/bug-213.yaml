@@ -1,0 +1,8 @@
+# feat(ui): duel by link, and live rounds that reach every phone (#213)
+id: bug-213
+kind: bug
+pr: 213
+base: "f893ac204ff1"
+head: "822b29fd10bc"
+answer: "Podium and Standings truncate long player names instead of wrapping them (#327)."
+set: test

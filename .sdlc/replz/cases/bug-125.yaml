@@ -1,0 +1,8 @@
+# feat(ui): DialogueStepper, a conversation the reader steps through (#125)
+id: bug-125
+kind: bug
+pr: 125
+base: "e6ce81dd026e"
+head: "51e6e4330fe0"
+answer: "DialogueStepper fails in a server component and without JS, and focus leaves the controls or scrolls out of view as the reader steps (#127, #377)."
+set: test

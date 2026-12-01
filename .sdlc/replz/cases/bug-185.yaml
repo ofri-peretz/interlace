@@ -1,0 +1,8 @@
+# feat(ui): data storytelling: TimeSlider and ScrollStory (#185)
+id: bug-185
+kind: bug
+pr: 185
+base: "a3d1cf28cac1"
+head: "6b777042fce6"
+answer: "On phones ScrollStory cards cover the graphic, and CountUp shows fractional numbers while counting (#250)."
+set: tune

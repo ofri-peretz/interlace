@@ -1,0 +1,8 @@
+# fix(ui): phone polish for Callout kickers and page-chrome gutters (#239)
+id: bug-239
+kind: bug
+pr: 239
+base: "7d4522403e39"
+head: "3b62dd8561ce"
+answer: "The phone Topbar with Sign in and the account menu wraps onto a second row, because the new gutters leave too little room (#330)."
+set: test

@@ -1,0 +1,8 @@
+# feat(ui): eighteen live room activities for workshops (#243)
+id: bug-243
+kind: bug
+pr: 243
+base: "9af5748b2f8c"
+head: "1c9b80ded43b"
+answer: "DotVote drops dots when an idea id is listed twice, a late-joining phone floats the room's old reactions, and a second tap on lock before the echo sends the call twice (#323, #332, #333)."
+set: tune

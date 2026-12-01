@@ -1,0 +1,8 @@
+# feat(ui): PhotoUpload, photos from a dialog, a drop, a paste or the camera, cleaned in the browser (#268)
+id: bug-268
+kind: bug
+pr: 268
+base: "54ee126cdb82"
+head: "d7e37f985599"
+answer: "PhotoUpload's hint drops below readable contrast when the control is disabled or full (#276)."
+set: tune

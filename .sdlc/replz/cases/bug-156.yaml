@@ -1,0 +1,8 @@
+# fix(ui): reflow at 150% text size; breadcrumb on brand bands (#156)
+id: bug-156
+kind: bug
+pr: 156
+base: "d5e0419b2d19"
+head: "a9642f289880"
+answer: "At 150% text the Topbar's actions overlap the mark and the phone Topbar breaks onto two rows (#335, #330)."
+set: tune

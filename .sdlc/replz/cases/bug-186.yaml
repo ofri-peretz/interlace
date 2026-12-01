@@ -1,0 +1,8 @@
+# feat(ui): live room kit: QrCode, JoinCode, useRoom, lobby, countdown, podium (#186)
+id: bug-186
+kind: bug
+pr: 186
+base: "e64b2e5a73d0"
+head: "9dbbd0e613de"
+answer: "Podium truncates long player names instead of wrapping them (#327)."
+set: test

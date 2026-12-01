@@ -1,0 +1,8 @@
+# feat(ui): DailyPuzzle size="page" titles a daily-game page like any other page (#259)
+id: bug-259
+kind: bug
+pr: 259
+base: "7cf9693d4585"
+head: "c2c428ebb0c5"
+answer: "DailyPuzzle size=\"page\" titles the page at a different size from every other page title instead of text-h1 (#260)."
+set: tune
