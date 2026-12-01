@@ -10,6 +10,7 @@ import { cornersActivity } from '../src/games/debate-corners-model.js';
 import { checkInActivity } from '../src/games/check-in-model.js';
 import { exitTicketActivity } from '../src/games/exit-ticket-model.js';
 import { quadrantActivity, ratingActivity } from '../src/games/live-collect-model.js';
+import { cloudActivity, notesActivity, wallActivity } from '../src/games/live-text-model.js';
 import {
   BOARD_KEY, HANDS_KEY, REACTIONS_KEY, RECENT_REACTIONS, SPECTRUM_KEY,
   boardActivity, handsActivity, reactionsActivity, readBoard, readHands, readReactions, readSpectrum, spectrumActivity,
@@ -381,5 +382,20 @@ describe('one-answer activities refuse a player whose id the room cannot read ba
     expect(as(r, slice, move, long(64))).toHaveProperty('slice');
     expect(as(r, slice, move, long(65))).toEqual(BAD);
     expect(as(r, slice, move, '__proto__')).toEqual(BAD);
+  });
+});
+
+describe('text activities refuse a player whose id the room cannot read back', () => {
+  const host = (r: ActivityReducer, action: unknown) => (as(r, null, action, 'host') as { slice: unknown }).slice;
+  const cases: [string, ActivityReducer, unknown, unknown][] = [
+    ['word cloud', cloudActivity(), { type: 'start' }, { type: 'word', text: 'coffee' }],
+    ['open wall', wallActivity(), { type: 'start' }, { type: 'post', text: 'hello there' }],
+    ['note board', notesActivity(), { type: 'start', columns: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] }, { type: 'add', column: 'a', text: 'a note' }],
+  ];
+  it.each(cases)('%s: a move from an empty id or one over 64 characters is refused, not accepted then lost', (_n, r, start, move) => {
+    const slice = host(r, start);
+    expect(as(r, slice, move, long(64))).toHaveProperty('slice');
+    expect(as(r, slice, move, long(65))).toEqual(BAD);
+    expect(as(r, slice, move, '')).toEqual(BAD);
   });
 });

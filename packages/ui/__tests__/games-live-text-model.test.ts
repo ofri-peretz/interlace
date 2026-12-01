@@ -61,7 +61,9 @@ describe('word cloud', () => {
 
   it('stops growing at the room limit', () => {
     const lots = { ...start(), maxWords: 10, entries: Array.from({ length: MAX_WORDS_IN_ROOM }, (_, i) => ({ by: `q${i}`, text: `w${i}` })) };
-    expect(run(lots, { type: 'word', text: 'Sea' })).toEqual({ refuse: 'full' });
+    // Everyone in the cloud is still in the room: nothing to let go of, so it is full.
+    const crowd = lots.entries.map((e) => ({ id: e.by, name: e.by, connected: true }));
+    expect(act(lots, { type: 'word', text: 'Sea' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] })).toEqual({ refuse: 'full' });
   });
 
   it('reads the room as untrusted, and drops words of people who left', () => {
@@ -114,8 +116,9 @@ describe('open wall', () => {
   });
 
   it('stops at the room limit', () => {
-    const lots = { ...start(), posts: Array.from({ length: MAX_POSTS_IN_ROOM }, (_, i) => ({ id: `w${i}`, text: 't', by: `q${i}`, at: i, status: 'dismissed' })), n: MAX_POSTS_IN_ROOM };
-    expect(run(lots, { type: 'post', text: 'Hi' })).toEqual({ refuse: 'full' });
+    const lots = { ...start(), posts: Array.from({ length: MAX_POSTS_IN_ROOM }, (_, i) => ({ id: `w${i}`, text: 't', by: `q${i}`, at: i, status: 'live' })), n: MAX_POSTS_IN_ROOM };
+    const crowd = Array.from({ length: MAX_POSTS_IN_ROOM }, (_, i) => ({ id: `q${i}`, name: `q${i}`, connected: true }));
+    expect(act(lots, { type: 'post', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] })).toEqual({ refuse: 'full' });
   });
 
   it('approves, dismisses, spotlights and clears for the host only', () => {
@@ -205,7 +208,8 @@ describe('note board', () => {
     for (let i = 0; i < NOTES_PER_PLAYER; i++) s = add(s, 'now', `Note ${i}`);
     expect(run(s, { type: 'add', column: 'now', text: 'More' })).toEqual({ refuse: 'rate-limited' });
     const lots = { ...start(), notes: Array.from({ length: MAX_NOTES_IN_ROOM }, (_, i) => ({ id: `n${i}`, column: 'now', text: 't', by: `q${i}`, at: i })) };
-    expect(run(lots, { type: 'add', column: 'now', text: 'Hi' })).toEqual({ refuse: 'full' });
+    const crowd = Array.from({ length: MAX_NOTES_IN_ROOM }, (_, i) => ({ id: `q${i}`, name: `q${i}`, connected: true }));
+    expect(act(lots, { type: 'add', column: 'now', text: 'Hi' }, { playerId: 'p1', host: false, at: 1, players: [...players, ...crowd] })).toEqual({ refuse: 'full' });
   });
 
   it('lets any phone move a note to another column, keeping only its latest move', () => {

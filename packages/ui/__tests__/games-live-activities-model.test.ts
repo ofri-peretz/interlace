@@ -228,8 +228,19 @@ describe('reactions', () => {
     expect(run(reactions, null, { type: 'start' }, 'ann')).toBe('refuse:not-host');
     expect(readReactions(room({ reactions: started() }))).toEqual({ totals: { clap: 0, heart: 0 }, recent: [], n: 0, budget: {} });
     const s = chain(reactions, [[HOST, { type: 'start' }], ['ann', { type: 'react', kind: 'clap' }]]);
-    expect(readReactions(room({ reactions: run(reactions, s, { type: 'clear' }, HOST) }))?.n).toBe(0);
+    const cleared = readReactions(room({ reactions: run(reactions, s, { type: 'clear' }, HOST) }))!;
+    expect(cleared.totals).toEqual({ clap: 0, heart: 0 });
+    expect(cleared.recent).toEqual([]);
     expect(run(reactions, s, { type: 'clear' }, 'bo')).toBe('refuse:not-host');
+  });
+
+  it('never reuses an id after the host clears or restarts it, which a screen that floats each id once would swallow', () => {
+    const s = chain(reactions, [[HOST, { type: 'start' }], ['ann', { type: 'react', kind: 'clap' }], ['bo', { type: 'react', kind: 'heart' }]]);
+    for (const type of ['clear', 'start']) {
+      const again = run(reactions, s, { type }, HOST);
+      const next = run(reactions, again, { type: 'react', kind: 'clap' }, 'cy');
+      expect(readReactions(room({ reactions: next }))?.recent.map((r) => r.id)).toEqual(['r3']);
+    }
   });
 
   it('counts each reaction, gives it an id for the screen to float once, and stamps it with the room\'s clock', () => {

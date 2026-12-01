@@ -11,7 +11,7 @@
  */
 
 import type { ActivityReducer, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared } from './room-model.js';
 import { cleanLabel, finite, isId, isRecord, isStr, presentIds, readablePlayer } from './room-activity-kit.js';
 
 export const CHECK_IN_KEY = 'check-in';
@@ -126,6 +126,19 @@ export function readCheckIn(room: Pick<RoomState, 'shared' | 'players'> | null |
 export const currentRound = (state: Pick<CheckInState, 'rounds'>): string => state.rounds[state.rounds.length - 1] as string;
 
 /**
+ * Over the room's limit every `pick`, `round` and close (`"open":false` is a character longer than `true`) would be refused as full: the picks of players no longer in the
+ * room are counted nowhere, so they make room. While there is space nothing is dropped, so a rejoining player keeps their mood.
+ */
+function fitRoom(state: CheckInState, players: readonly { id: string }[]): CheckInState {
+  if (JSON.stringify(state).length <= MAX_SHARED_SIZE) return state;
+  const here = new Set(players.map((p) => p.id));
+  return {
+    ...state,
+    picks: Object.fromEntries(Object.entries(state.picks).map(([r, p]) => [r, Object.fromEntries(Object.entries(p).filter(([by]) => here.has(by)))])),
+  };
+}
+
+/**
  * The check-in as an activity. The host starts it (`{ type: 'start', round?, moods? }`), asks again
  * (`{ type: 'round', id }`, which keeps the earlier rounds), closes (`open`) and clears the round
  * that is open; a phone picks its mood (`{ type: 'pick', mood, round? }`; with `round`, a pick for a round no longer open is refused) and picks again to change it.
@@ -141,22 +154,23 @@ export const checkInActivity: ActivityReducer = (slice, action, ctx) => {
   }
   const state = decodeCheckIn(slice);
   if (action.type === 'pick') {
-    if (ctx.host || !readablePlayer(ctx.playerId) || !isStr(action.mood, 24)) return { refuse: 'bad-action' };
+    if (ctx.host || !readablePlayer(ctx.playerId)) return { refuse: 'bad-action' };
     if (!state) return { refuse: 'wrong-phase' };
     if (!state.moods.some((m) => m.id === action.mood)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
     const round = currentRound(state);
     // A pick made in an earlier round, sent again after the host asked the next, is not this round's.
     if (action.round !== undefined && action.round !== round) return { refuse: 'wrong-phase' };
-    return { slice: { ...state, picks: { ...state.picks, [round]: { ...state.picks[round], [ctx.playerId]: action.mood } } } };
+    const mine: Record<string, string> = { ...state.picks[round], [ctx.playerId]: action.mood as string };
+    return { slice: fitRoom({ ...state, picks: { ...state.picks, [round]: mine } }, ctx.players) };
   }
   if (action.type === 'round' || action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'clear') return { slice: { ...state, picks: { ...state.picks, [currentRound(state)]: {} }, open: true } };
-    if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: fitRoom({ ...state, open: action.on }, ctx.players) } : { refuse: 'bad-action' };
     if (!isId(action.id) || state.rounds.includes(action.id) || state.rounds.length >= MAX_ROUNDS) return { refuse: 'bad-action' };
-    return { slice: { ...state, rounds: [...state.rounds, action.id], picks: { ...state.picks, [action.id]: {} }, open: true } };
+    return { slice: fitRoom({ ...state, rounds: [...state.rounds, action.id], picks: { ...state.picks, [action.id]: {} }, open: true }, ctx.players) };
   }
   return { refuse: 'bad-action' };
 };
