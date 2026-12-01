@@ -84,7 +84,9 @@ export function buildCloud(entries: readonly (CloudEntry | string)[], options: C
   let total = 0;
 
   entries.forEach((entry, i) => {
-    const e: CloudEntry = typeof entry === 'string' ? { text: entry } : entry;
+    const e = (typeof entry === 'string' ? { text: entry } : entry) as CloudEntry | null | undefined;
+    // A forged message (null, a number, no text) is left out, not a crash for the whole room.
+    if (!e || typeof e.text !== 'string') return;
     const text = tidyText(e.text);
     const key = foldText(text);
     if (!key || stop.has(key)) return;
@@ -113,7 +115,8 @@ export function buildCloud(entries: readonly (CloudEntry | string)[], options: C
   const top = kept[0]?.[1].count ?? 0;
   const lowest = kept[kept.length - 1]?.[1].count ?? 0;
   const span = Math.sqrt(top) - Math.sqrt(lowest);
-  const n = Math.max(1, Math.floor(steps));
+  // A host config that is NaN or infinite falls back to the default, not a NaN step.
+  const n = Number.isFinite(steps) ? Math.max(1, Math.floor(steps)) : 5;
 
   const words = kept.map(([key, g], rank): CloudWord => {
     let best = '';
@@ -149,8 +152,9 @@ export function buildCloud(entries: readonly (CloudEntry | string)[], options: C
  *   centerOut(5) → [2, 3, 1, 4, 0]   (rank 0 at slot 2, rank 1 at slot 3, …)
  */
 export function centerOut(n: number): number[] {
-  const mid = Math.floor((n - 1) / 2);
-  return Array.from({ length: Math.max(0, n) }, (_, rank) => {
+  const size = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
+  const mid = Math.floor((size - 1) / 2);
+  return Array.from({ length: size }, (_, rank) => {
     const off = Math.ceil(rank / 2);
     return rank % 2 === 1 ? mid + off : mid - off;
   });
@@ -172,8 +176,9 @@ export const CLOUD_BREAKS = [999, 1999] as const;
  * small words frame the big ones.
  */
 export function cloudOrder(n: number, middle?: number): CloudPlace[] {
-  const count = Math.max(0, n);
-  const mid = Math.min(count, middle ?? Math.min(7, Math.max(1, Math.ceil(count / 3))));
+  const count = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
+  const wanted = middle === undefined || Number.isNaN(middle) ? Math.min(7, Math.max(1, Math.ceil(count / 3))) : Math.floor(Math.max(0, middle));
+  const mid = Math.min(count, wanted);
   const rest = count - mid;
   const aboveN = Math.ceil(rest / 2);
   const slotsMid = centerOut(mid);
