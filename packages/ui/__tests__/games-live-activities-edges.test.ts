@@ -367,6 +367,17 @@ describe('the reaction budget: a reaction exactly one window old no longer count
   });
 });
 
+describe('the reaction budget: a stamp from a clock that ran ahead does not lock a person out', () => {
+  const opts = { perWindow: 2, windowMs: 1000 };
+  it('does not count stamps later than the reaction being judged', () => {
+    // A phone whose clock was an hour fast sent two reactions, then the clock was corrected.
+    const ahead = { ann: [3_600_000, 3_600_001] };
+    const out = allowReaction(ahead, 'ann', 5000, opts);
+    expect(out.ok).toBe(true);
+    expect(out.budget.ann).toEqual([5000]);
+  });
+});
+
 describe('one-answer activities refuse a player whose id the room cannot read back', () => {
   const host = (r: ActivityReducer, action: unknown) => (as(r, null, action, 'host') as { slice: unknown }).slice;
   const cases: [string, ActivityReducer, unknown, unknown][] = [
