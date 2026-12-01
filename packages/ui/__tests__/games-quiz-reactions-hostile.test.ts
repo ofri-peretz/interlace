@@ -53,7 +53,36 @@ describe('quiz-model hostile input', () => {
   });
 });
 
+describe('quiz-model time limits', () => {
+  it('treats a limit that is zero or not a number as no limit, and a limit under 1 ms as a limit', () => {
+    for (const limitMs of [0, -1, '5', null, true]) {
+      const r = scoreAnswer(any({ choice: 'a', elapsedMs: 5, limitMs }), 'a');
+      expect(r).toMatchObject({ points: 1000, timed: false });
+    }
+    expect(scoreAnswer({ choice: 'a', elapsedMs: 0.5, limitMs: 0.5 }, 'a')).toMatchObject({ points: 500, timed: true });
+    expect(scoreAnswer(any({ choice: 'a', elapsedMs: '5', limitMs: 10 }), 'a')).toMatchObject({ points: 500, timed: false });
+  });
+});
+
 describe('reactions-model hostile input', () => {
+  it('allows six reactions in three seconds by default, and the window ends at 3000 ms', () => {
+    let budget = {};
+    for (let at = 0; at < 6; at++) {
+      const r = allowReaction(budget, 'p', at);
+      expect(r.ok).toBe(true);
+      budget = r.budget;
+    }
+    expect(allowReaction(budget, 'p', 6).ok).toBe(false);
+    expect(allowReaction(budget, 'p', 2999).ok).toBe(false);
+    expect(allowReaction(budget, 'p', 3000).ok).toBe(true);
+  });
+
+  it('keeps other people and only the live times in the budget of a refused reaction', () => {
+    const r = allowReaction({ p: [1, 2], q: [7] }, 'p', 3001, { perWindow: 1, windowMs: 3000 });
+    expect(r.ok).toBe(false);
+    expect(r.budget).toEqual({ p: [2], q: [7] });
+  });
+
   it('refuses a reaction whose time is not a finite number, and spends no budget on it', () => {
     for (const at of [NaN, Infinity, -Infinity]) {
       const r = allowReaction({}, 'p', at);
@@ -126,6 +155,16 @@ describe('raised hands hostile input', () => {
     expect(s.hands.map((h) => h.by)).toEqual(['a', `a${ZW}`, '__proto__', 'constructor']);
     expect(placeInLine(s, `a${ZW}`)).toBe(2);
     expect(placeInLine(s, 'toString')).toBeNull();
+  });
+
+  it('lowering a hand leaves the speaker as they were', () => {
+    let s = createHands();
+    for (const by of ['a', 'b']) s = applyHandEvent(s, { type: 'raise', by, name: by, at: 1 });
+    s = applyHandEvent(s, { type: 'call', by: 'a' });
+    s = applyHandEvent(s, { type: 'lower', by: 'b' });
+    expect(s.hands).toEqual([]);
+    expect(s.speaking?.by).toBe('a');
+    expect(applyHandEvent(s, { type: 'lower', by: 'zzz' })).toBe(s);
   });
 
   it('calls nobody for an id that is not in line, and an empty line', () => {

@@ -55,7 +55,7 @@ export function scoreAnswer(input: QuizAnswerInput, correct: string, options: Qu
   const speedShare = clamp01(Number.isFinite(options.speedShare) ? (options.speedShare as number) : 0.5);
   const { choice, elapsedMs, limitMs } = input;
   const limited = typeof limitMs === 'number' && limitMs > 0;
-  const timed = limited && typeof elapsedMs === 'number' && Number.isFinite(elapsedMs);
+  const timed = limited && Number.isFinite(elapsedMs);
   const outcome: QuizOutcome = choice === null ? 'timeout' : choice === correct ? 'correct' : 'wrong';
   let points = 0;
   if (outcome === 'correct') {
