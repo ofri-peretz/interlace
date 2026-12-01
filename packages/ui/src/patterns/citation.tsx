@@ -220,16 +220,18 @@ function Citation({
         ) : marker === 'chip' ? (
           <>
             {children}{' '}
-            {/* The pill is 16px tall so it sits in the line; the ::after
+            {/* The pill is 16px tall (the label's line box) so it sits in the line; the ::after
                 pad grows its hit area to --spacing-target (24px, or 44px
                 under comfortable density) without moving text. */}
             <PopoverTrigger
               data-slot="citation-trigger"
-              className="bg-primary/10 text-primary hover:bg-primary/15 relative inline-flex max-w-[min(var(--citation-chip-max-width,24ch),100%)] items-center rounded-md px-1.5 py-0.5 align-baseline text-xs leading-none font-semibold whitespace-nowrap after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+              className="bg-primary/10 text-primary hover:bg-primary/15 relative inline-flex max-w-[min(var(--citation-chip-max-width,24ch),100%)] items-center rounded-md px-1.5 align-baseline text-xs font-semibold whitespace-nowrap after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
             >
               {/* A long publisher list ends in an ellipsis instead of widening
-                  the page; the whole text stays in the name and the popover. */}
-              <span data-slot="citation-chip-label" className="truncate">
+                  the page; the whole text stays in the name and the popover.
+                  `truncate` is overflow:hidden, so the label owns a 16px line
+                  box (leading-4): a 1em box clipped descenders by ~3px. */}
+              <span data-slot="citation-chip-label" className="truncate leading-4">
                 {chipLabel ?? chipText(sources)}
               </span>
               <span className="sr-only">, {label}</span>
