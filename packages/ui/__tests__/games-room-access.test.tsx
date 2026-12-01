@@ -30,6 +30,14 @@ const T = 1_800_000_000_000;
 describe('code expiry', () => {
   const room = createRoom({ code: 'K7Q4MZ', hostId: 'h', codeExpiresAt: T });
 
+  it('fails closed on a join stamp that is not a real time (NaN, null from JSON, text)', () => {
+    for (const bad of [Number.NaN, null, 'soon', Number.POSITIVE_INFINITY] as unknown as number[]) {
+      expect(codeExpired({ codeExpiresAt: T }, bad)).toBe(true);
+      const join = { type: 'join' as const, playerId: 'ben', name: 'ben', at: bad };
+      expect(rejectRoomEvent(room, join, 'ben')).toBe('expired');
+    }
+  });
+
   it('admits new players until the code expires, and returning ones after', () => {
     expect(createRoom({ code: 'A', hostId: 'h' }).codeExpiresAt).toBeNull();
     const join = (id: string, at?: number) => ({ type: 'join' as const, playerId: id, name: id, at });

@@ -342,12 +342,12 @@ const NEXT: Partial<Record<RoomEvent['type'], readonly RoomPhase[]>> = {
 
 /**
  * True when a join at `at` (host clock) comes after the code stopped admitting new players.
- * Fails closed: when the room has an expiry, a join without `at` counts as expired, so a server
+ * Fails closed: when the room has an expiry, a join without a finite `at` (missing, NaN, null) counts as expired, so a server
  * that forgets to stamp joins cannot let people in late. Stamp `join.at` with the host clock.
  */
 export function codeExpired(state: Pick<RoomState, 'codeExpiresAt'>, at: number | undefined): boolean {
   if (state.codeExpiresAt === null) return false;
-  return at === undefined || at >= state.codeExpiresAt;
+  return typeof at !== 'number' || !Number.isFinite(at) || at >= state.codeExpiresAt;
 }
 
 /** A display name, trimmed, inner spaces collapsed, and cut to `max` characters. */
