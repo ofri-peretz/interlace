@@ -124,4 +124,15 @@ describe('word-cloud-model hostile input', () => {
       expect(new Set(slots).size).toBe(9);
     }
   });
+
+  it('puts nothing on the middle band for a zero or negative `middle`', () => {
+    for (const middle of [0, -2, -Infinity, 0.9]) {
+      expect(cloudOrder(4, middle).map((p) => p.band)).toEqual(['above', 'below', 'above', 'below']);
+    }
+  });
+
+  it('sizes the default middle band at a third, between 1 and 7', () => {
+    const middles = (n: number) => cloudOrder(n).filter((p) => p.band === 'middle').length;
+    expect([middles(1), middles(2), middles(3), middles(4), middles(21), middles(30)]).toEqual([1, 1, 1, 2, 7, 7]);
+  });
 });

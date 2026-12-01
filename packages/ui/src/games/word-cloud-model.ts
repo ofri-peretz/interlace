@@ -177,7 +177,9 @@ export const CLOUD_BREAKS = [999, 1999] as const;
  */
 export function cloudOrder(n: number, middle?: number): CloudPlace[] {
   const count = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
-  const wanted = middle === undefined || Number.isNaN(middle) ? Math.min(7, Math.max(1, Math.ceil(count / 3))) : Math.floor(Math.max(0, middle));
+  // A third of the words, at most 7 (ceil gives at least 1 for any word at all).
+  const wanted =
+    middle === undefined || Number.isNaN(middle) ? Math.min(7, Math.ceil(count / 3)) : Math.floor(Math.max(0, middle));
   const mid = Math.min(count, wanted);
   const rest = count - mid;
   const aboveN = Math.ceil(rest / 2);
