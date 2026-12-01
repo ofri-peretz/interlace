@@ -432,7 +432,7 @@ export function rejectRoomEvent(
     case 'answer':
       if (state.phase !== 'question') return 'wrong-phase';
       if (!state.players.some((p) => p.id === event.playerId)) return 'unknown-player';
-      if (event.playerId in state.answers) return 'already-answered';
+      if (Object.hasOwn(state.answers, event.playerId)) return 'already-answered';
       return null;
     case 'remove':
       return state.players.some((p) => p.id === event.playerId) ? null : 'unknown-player';
@@ -682,7 +682,7 @@ export function answerProgress(state: RoomState): {
 } {
   const live = connectedPlayers(state);
   return {
-    answered: live.filter((p) => p.id in state.answers).length,
+    answered: live.filter((p) => Object.hasOwn(state.answers, p.id)).length,
     total: live.length,
   };
 }
