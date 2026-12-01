@@ -24,7 +24,7 @@
  */
 
 import type { ActivityReducer, RoomEvent, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared } from './room-model.js';
 import {
   applyBoardEvent,
   type BoardEvent,
@@ -144,7 +144,7 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
         // The same question again from the same person (not yet dismissed) is a double tap, not a second question.
         const folded = foldText(action.text);
         if (board.questions.some((q) => q.by === ctx.playerId && q.status !== 'dismissed' && foldText(q.text) === folded)) return { refuse: 'bad-action' };
-        event = { type: 'ask', id: `q${board.questions.length + 1}`, text: action.text, by: ctx.playerId, at: ctx.at };
+        event = { type: 'ask', id: nextQuestionId(board), text: action.text, by: ctx.playerId, at: ctx.at };
       } else {
         if (!isStr(action.id, 64)) return { refuse: 'bad-action' };
         event = { type: action.type as 'vote' | 'unvote', id: action.id, by: ctx.playerId };
@@ -168,8 +168,31 @@ export function boardActivity(rules: BoardRules = {}): ActivityReducer {
       if (target && !ctx.players.some((p) => p.id === target.by)) return { refuse: 'bad-action' };
     }
     const result = applyBoardEvent(board, event, rules);
-    return result.ok ? { slice: result.state } : { refuse: 'bad-action' };
+    return result.ok ? { slice: fitRoom(result.state, new Set(ctx.players.map((p) => p.id))) } : { refuse: 'bad-action' };
   };
+}
+
+const questionNumber = (q: BoardQuestion): number => {
+  const m = /^q(\d+)$/.exec(q.id);
+  return m ? Number(m[1]) : 0;
+};
+
+/** `q1`, `q2`, … by the count of questions, and above every `qN` already held, so a stored board whose count is behind its ids cannot collide. */
+function nextQuestionId(board: BoardState): string {
+  return `q${Math.max(board.questions.length, ...board.questions.map(questionNumber)) + 1}`;
+}
+
+/**
+ * The room refuses a slice over its size limit, which would leave even the host's `dismiss` refused: dismissed
+ * questions are shown nowhere, so they make room. The newest id stays even when dismissed, so the next one is never a reuse.
+ */
+function fitRoom(state: BoardState, here: ReadonlySet<string>): BoardState {
+  if (JSON.stringify(state).length <= MAX_SHARED_SIZE) return state;
+  const newest = Math.max(0, ...state.questions.map(questionNumber));
+  const kept = { ...state, questions: state.questions.filter((q) => q.status !== 'dismissed' || questionNumber(q) === newest) };
+  if (JSON.stringify(kept).length <= MAX_SHARED_SIZE) return kept;
+  // Still over: a rejoining phone has a new id, so questions of players no longer in the room (shown nowhere) pile up and would leave every ask refused as full.
+  return { ...kept, questions: kept.questions.filter((q) => here.has(q.by) || questionNumber(q) === newest) };
 }
 
 // --- Reactions ---------------------------------------------------------------------
@@ -187,7 +210,7 @@ export interface ReactionsState {
   totals: Record<string, number>;
   /** The latest few, for a screen to float. */
   recent: LiveReaction[];
-  /** How many there have been, which is also the number in the newest id. */
+  /** The number in the newest id: how many there have been, counted on through a clear so an id is never reused. */
   n: number;
   /** Each player's recent times, for the rate limit. */
   budget: ReactionBudget;
@@ -226,10 +249,11 @@ export interface ReactionsOptions extends ReactionLimitOptions {
 /** Reactions as an activity: the host starts (`{ type: 'start' }`) or clears them; a phone reacts. */
 export function reactionsActivity(options: ReactionsOptions): ActivityReducer {
   const { kinds, ...limits } = options;
-  const empty = (): ReactionsState => ({ totals: Object.fromEntries(kinds.map((k) => [k, 0])), recent: [], n: 0, budget: {} });
+  // `n` carries on past a clear or restart: a screen floats each id once, so a reused `r1` would never float again.
+  const empty = (n: number): ReactionsState => ({ totals: Object.fromEntries(kinds.map((k) => [k, 0])), recent: [], n, budget: {} });
   return (slice, action, ctx) => {
     if (!isRecord(action)) return { refuse: 'bad-action' };
-    if (action.type === 'start' || action.type === 'clear') return ctx.host ? { slice: empty() } : { refuse: 'not-host' };
+    if (action.type === 'start' || action.type === 'clear') return ctx.host ? { slice: empty(decodeReactions(slice)?.n ?? 0) } : { refuse: 'not-host' };
     if (action.type !== 'react' || ctx.host || !readable(ctx.playerId)) return { refuse: 'bad-action' };
     const state = decodeReactions(slice);
     if (!state) return { refuse: 'wrong-phase' };
@@ -297,12 +321,19 @@ export const handsActivity: ActivityReducer = (slice, action, ctx) => {
     if (!me) return { refuse: 'bad-action' };
     // The person who has the word is not also in the line: a second phone's raise would leave a ghost hand after `done`.
     if (action.type === 'raise' && state.speaking?.by === me.id) return { refuse: 'wrong-phase' };
-    return {
-      slice:
-        action.type === 'raise'
-          ? applyHandEvent(state, { type: 'raise', by: me.id, name: me.name, at: ctx.at })
-          : applyHandEvent(state, { type: 'lower', by: me.id }),
-    };
+    if (action.type === 'lower') return { slice: applyHandEvent(state, { type: 'lower', by: me.id }) };
+    const next = applyHandEvent(state, { type: 'raise', by: me.id, name: me.name, at: ctx.at });
+    // Over the room's limit every `raise` would be refused as full: the hands of players no longer in it are shown nowhere, so they make room.
+    if (JSON.stringify(next).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      return {
+        slice: {
+          hands: next.hands.filter((h) => here.has(h.by)),
+          speaking: next.speaking && here.has(next.speaking.by) ? next.speaking : null,
+        },
+      };
+    }
+    return { slice: next };
   }
   if (action.type === 'call' || action.type === 'done' || action.type === 'clear' || action.type === 'dismiss') {
     if (!ctx.host) return { refuse: 'not-host' };
@@ -362,11 +393,22 @@ export function spectrumActivity(options: SpectrumOptions = {}): ActivityReducer
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'open') {
       if (!ctx.host) return { refuse: 'not-host' };
-      return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+      if (typeof action.on !== 'boolean') return { refuse: 'bad-action' };
+      const next = { ...state, open: action.on };
+      // `false` is one character longer than `true`: at the room's size limit a close would be refused as full, locking the host out. The dots of players no longer in the room are shown nowhere, so they make room first.
+      if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+      const here = new Set(ctx.players.map((p) => p.id));
+      return { slice: { ...next, placed: Object.fromEntries(Object.entries(next.placed).filter(([id]) => here.has(id))) } };
     }
     if (action.type !== 'place' || ctx.host || !readable(ctx.playerId) || !finite(action.value)) return { refuse: 'bad-action' };
     if (!state.open) return { refuse: 'wrong-phase' };
     const [value] = cleanValues([action.value], options);
-    return { slice: { ...state, placed: { ...state.placed, [ctx.playerId]: value as number } } };
+    const placed = { ...state.placed, [ctx.playerId]: value as number };
+    // Over the room's limit every `place` would be refused as full: the dots of players no longer in it are shown nowhere, so they make room.
+    if (JSON.stringify({ ...state, placed }).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      return { slice: { ...state, placed: Object.fromEntries(Object.entries(placed).filter(([id]) => here.has(id))) } };
+    }
+    return { slice: { ...state, placed } };
   };
 }

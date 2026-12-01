@@ -24,7 +24,7 @@
  */
 
 import type { ActivityReducer, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared } from './room-model.js';
 import { cleanLabel, finite, isId, isRecord, isStr, presentIds } from './room-activity-kit.js';
 import type { BoardMove, BoardNote } from './note-board-model.js';
 import { checkText, foldText, type TextRules } from './text-safety-model.js';
@@ -90,14 +90,28 @@ export const cloudActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     if (!state.open) return { refuse: 'wrong-phase' };
     const mine = state.entries.filter((e) => e.by === ctx.playerId);
     if (mine.length >= state.maxWords || mine.some((e) => foldText(e.text) === foldText(checked.text))) return { refuse: 'bad-action' };
-    if (state.entries.length >= MAX_WORDS_IN_ROOM) return { refuse: 'full' };
-    return { slice: { ...state, entries: [...state.entries, { by: ctx.playerId, text: checked.text }] } };
+    // A phone that rejoins gets a new id, so the words of the old one are shown nowhere: a full cloud (by count, or by the room's size limit) lets them go before it refuses.
+    const word = { by: ctx.playerId, text: checked.text };
+    const withWord = (entries: CloudState['entries']) => ({ ...state, entries: [...entries, word] });
+    let kept = state.entries;
+    if (kept.length >= MAX_WORDS_IN_ROOM || JSON.stringify(withWord(kept)).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      kept = kept.filter((e) => here.has(e.by));
+    }
+    const next = withWord(kept);
+    if (kept.length >= MAX_WORDS_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
+    return { slice: next };
   }
   if (action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'clear') return { slice: { ...state, entries: [], open: true } };
-    return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (typeof action.on !== 'boolean') return { refuse: 'bad-action' };
+    const next = { ...state, open: action.on };
+    // `false` is one character longer than `true`: at the room's size limit a close would be refused as full, locking the host out. The words of phones that left are shown nowhere, so they make room first.
+    if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+    const here = new Set(ctx.players.map((p) => p.id));
+    return { slice: { ...next, entries: next.entries.filter((e) => here.has(e.by)) } };
   }
   return { refuse: 'bad-action' };
 };
@@ -188,32 +202,45 @@ export const wallActivity = (rules: TextRules = {}): ActivityReducer => (slice, 
     // The same text again from the same person is a double tap, not a second post.
     if (mine.some((p) => foldText(p.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (mine.length >= POSTS_PER_PLAYER) return { refuse: 'rate-limited' };
-    if (state.posts.length >= MAX_POSTS_IN_ROOM) return { refuse: 'full' };
+    // Dismissed posts are archived, and the posts of phones that left (a rejoining phone gets a new id) are read by no screen: when the wall is full they make room, so they cannot lock everyone out.
     const n = state.n + 1;
     const post: WallEntry = { id: `w${n}`, text: checked.text, by: ctx.playerId, at: ctx.at, status: state.moderated ? 'review' : 'live' };
-    return { slice: { ...state, posts: [...state.posts, post], n } };
+    // Long posts reach the room's size limit before the 300-post cap: the same applies, or the room refuses every post as full.
+    const withPost = (posts: WallEntry[]) => ({ ...state, posts: [...posts, post], n });
+    let kept = state.posts;
+    if (kept.length >= MAX_POSTS_IN_ROOM || JSON.stringify(withPost(kept)).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      kept = kept.filter((p) => p.status !== 'dismissed' && here.has(p.by));
+    }
+    const next = withPost(kept);
+    if (kept.length >= MAX_POSTS_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
+    return { slice: next };
   }
   if (action.type === 'approve' || action.type === 'dismiss' || action.type === 'spotlight' || action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
+    // A host move can grow the slice (`dismissed` is longer than `live`, a spotlight adds an id): at the room's size limit it would be refused as full, locking the host out of moderating. Posts of phones that left are shown nowhere, so they make room first.
+    const here = new Set(ctx.players.map((p) => p.id));
+    const fit = (next: WallState): { slice: WallState } => {
+      if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+      return { slice: { ...next, posts: next.posts.filter((p) => here.has(p.by)) } };
+    };
     if (action.type === 'clear') return { slice: { ...state, posts: [], spotlight: null, open: true } };
-    if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (action.type === 'open') return typeof action.on === 'boolean' ? fit({ ...state, open: action.on }) : { refuse: 'bad-action' };
     if (action.type === 'spotlight') {
       if (action.id === null) return { slice: { ...state, spotlight: null } };
       // A post whose author has left is hidden on every screen: spotlighting it would put the spotlight on nothing.
-      return isStr(action.id, 24) && state.posts.some((p) => p.id === action.id && p.status === 'live' && ctx.players.some((q) => q.id === p.by))
-        ? { slice: { ...state, spotlight: action.id } }
+      return state.posts.some((p) => p.id === action.id && p.status === 'live' && ctx.players.some((q) => q.id === p.by))
+        ? fit({ ...state, spotlight: action.id as string })
         : { refuse: 'bad-action' };
     }
     if (!isStr(action.id, 24) || !state.posts.some((p) => p.id === action.id)) return { refuse: 'bad-action' };
     const status: PostStatus = action.type === 'approve' ? 'live' : 'dismissed';
-    return {
-      slice: {
-        ...state,
-        posts: state.posts.map((p) => (p.id === action.id ? { ...p, status } : p)),
-        spotlight: status === 'dismissed' && state.spotlight === action.id ? null : state.spotlight,
-      },
-    };
+    return fit({
+      ...state,
+      posts: state.posts.map((p) => (p.id === action.id ? { ...p, status } : p)),
+      spotlight: status === 'dismissed' && state.spotlight === action.id ? null : state.spotlight,
+    });
   }
   return { refuse: 'bad-action' };
 };
@@ -285,7 +312,13 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     if (action.type === 'move') {
       if (!isStr(action.id, 24) || !state.notes.some((n) => n.id === action.id)) return { refuse: 'bad-action' };
       if (!state.open) return { refuse: 'wrong-phase' };
-      return { slice: { ...state, moves: [...state.moves.filter((m) => m.id !== action.id), { id: action.id, column: action.column, at: ctx.at }] } };
+      const moved = { ...state, moves: [...state.moves.filter((m) => m.id !== action.id), { id: action.id, column: action.column, at: ctx.at }] };
+      if (JSON.stringify(moved).length <= MAX_SHARED_SIZE) return { slice: moved };
+      // The move does not fit: the notes of phones that left are shown nowhere, so they make room, as for `add`.
+      const here = new Set(ctx.players.map((p) => p.id));
+      const notes = moved.notes.filter((x) => here.has(x.by));
+      const kept = new Set(notes.map((x) => x.id));
+      return { slice: { ...moved, notes, moves: moved.moves.filter((m) => kept.has(m.id)) } };
     }
     if (typeof action.text !== 'string' || !isStr(ctx.playerId, 64)) return { refuse: 'bad-action' };
     const checked = checkText(action.text, { maxLength: 140, ...rules });
@@ -294,15 +327,32 @@ export const notesActivity = (rules: TextRules = {}): ActivityReducer => (slice,
     // The same note again in the same column from the same person is a double tap, not a second note.
     if (state.notes.some((n) => n.by === ctx.playerId && n.column === action.column && foldText(n.text) === foldText(checked.text))) return { refuse: 'bad-action' };
     if (state.notes.filter((n) => n.by === ctx.playerId).length >= NOTES_PER_PLAYER) return { refuse: 'rate-limited' };
-    if (state.notes.length >= MAX_NOTES_IN_ROOM) return { refuse: 'full' };
+    // A phone that rejoins gets a new id, so the notes of the old one are shown nowhere: a board full by count, or by the room's size limit, lets them go before it refuses.
     const n = state.n + 1;
-    return { slice: { ...state, notes: [...state.notes, { id: `n${n}`, column: action.column, text: checked.text, by: ctx.playerId, at: ctx.at }], n } };
+    const withNote = (s: NotesState): NotesState => ({ ...s, notes: [...s.notes, { id: `n${n}`, column: action.column as string, text: checked.text, by: ctx.playerId, at: ctx.at }], n });
+    let kept = state;
+    if (state.notes.length >= MAX_NOTES_IN_ROOM || JSON.stringify(withNote(state)).length > MAX_SHARED_SIZE) {
+      const here = new Set(ctx.players.map((p) => p.id));
+      const notes = state.notes.filter((x) => here.has(x.by));
+      const ids = new Set(notes.map((x) => x.id));
+      kept = { ...state, notes, moves: state.moves.filter((m) => ids.has(m.id)) };
+    }
+    const next = withNote(kept);
+    if (kept.notes.length >= MAX_NOTES_IN_ROOM || JSON.stringify(next).length > MAX_SHARED_SIZE) return { refuse: 'full' };
+    return { slice: next };
   }
   if (action.type === 'open' || action.type === 'clear') {
     if (!ctx.host) return { refuse: 'not-host' };
     if (!state) return { refuse: 'wrong-phase' };
     if (action.type === 'clear') return { slice: { ...state, notes: [], moves: [], open: true } };
-    return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+    if (typeof action.on !== 'boolean') return { refuse: 'bad-action' };
+    const next = { ...state, open: action.on };
+    // `false` is one character longer than `true`: at the room's size limit a close would be refused as full, locking the host out. The notes of phones that left are shown nowhere, so they make room first.
+    if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return { slice: next };
+    const here = new Set(ctx.players.map((p) => p.id));
+    const notes = next.notes.filter((x) => here.has(x.by));
+    const ids = new Set(notes.map((x) => x.id));
+    return { slice: { ...next, notes, moves: next.moves.filter((m) => ids.has(m.id)) } };
   }
   return { refuse: 'bad-action' };
 };

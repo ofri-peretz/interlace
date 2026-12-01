@@ -33,7 +33,7 @@ import { checkSplit, type Split } from './points-model.js';
 import { cleanPoints, type QuadPoint } from './quadrant-model.js';
 import { isFullRanking } from './ranking-model.js';
 import type { ActivityReducer, RoomState } from './room-model.js';
-import { readShared } from './room-model.js';
+import { MAX_SHARED_SIZE, readShared } from './room-model.js';
 import { finite, isId, isRecord, isStr, presentIds, readablePlayer, safeKey } from './room-activity-kit.js';
 import { checkText, type TextRules } from './text-safety-model.js';
 
@@ -99,15 +99,27 @@ export function collectActivity<M, V, R = never>(spec: CollectSpec<M, V, R>): Ac
       if (value === null) return { refuse: 'bad-action' };
       if (!state.open) return { refuse: 'wrong-phase' };
       if (spec.once && Object.hasOwn(state.entries, ctx.playerId)) return { refuse: 'bad-action' };
-      return { slice: { ...state, entries: { ...state.entries, [ctx.playerId]: value } } };
+      const entries = { ...state.entries, [ctx.playerId]: value };
+      // Over the room's limit every `send` would be refused as full: the answers of players no longer in it are shown nowhere, so they make room.
+      if (JSON.stringify({ ...state, entries }).length > MAX_SHARED_SIZE) {
+        const here = new Set(ctx.players.map((p) => p.id));
+        return { slice: { ...state, entries: Object.fromEntries(Object.entries(entries).filter(([id]) => here.has(id))) } };
+      }
+      return { slice: { ...state, entries } };
     }
     if (action.type === 'open' || action.type === 'clear' || action.type === 'reveal') {
       if (!ctx.host) return { refuse: 'not-host' };
       if (!state) return { refuse: 'wrong-phase' };
       if (action.type === 'clear') return { slice: { ...state, entries: {}, open: true, revealed: null } };
-      if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: { ...state, open: action.on } } : { refuse: 'bad-action' };
+      // Closing or revealing makes the slice a few characters longer: over the limit the host's move would be refused as full, so the answers of players no longer in the room make room.
+      const fit = (next: typeof state) => {
+        if (JSON.stringify(next).length <= MAX_SHARED_SIZE) return next;
+        const here = new Set(ctx.players.map((p) => p.id));
+        return { ...next, entries: Object.fromEntries(Object.entries(next.entries).filter(([id]) => here.has(id))) };
+      };
+      if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: fit({ ...state, open: action.on }) } : { refuse: 'bad-action' };
       const revealed = spec.reveal ? spec.reveal(action.value, state.meta) : null;
-      return revealed === null ? { refuse: 'bad-action' } : { slice: { ...state, revealed, open: false } };
+      return revealed === null ? { refuse: 'bad-action' } : { slice: fit({ ...state, revealed, open: false }) };
     }
     return { refuse: 'bad-action' };
   };
