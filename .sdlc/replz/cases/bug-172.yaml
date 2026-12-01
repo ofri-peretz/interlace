@@ -1,0 +1,8 @@
+# feat(ui): DailyPuzzle shell, a spoiler-free ShareCard and a group Leaderboard (#172)
+id: bug-172
+kind: bug
+pr: 172
+base: "0c23558850ee"
+head: "6ea351edf57b"
+answer: "DailyPuzzle shows nothing for its first round until after hydration, and the Leaderboard counts a repeated entry twice (#280, #341)."
+set: test

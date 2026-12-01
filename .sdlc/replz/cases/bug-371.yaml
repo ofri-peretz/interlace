@@ -1,0 +1,8 @@
+# fix(ui): a full Q&A board lets go of dismissed questions instead of locking the host out (#371)
+id: bug-371
+kind: bug
+pr: 371
+base: "d80284ce5573"
+head: "b904a3e0733f"
+answer: "A Q&A board over the room limit keeps departed askers' questions, so every new question and the host's moves are refused as full (#376)."
+set: test

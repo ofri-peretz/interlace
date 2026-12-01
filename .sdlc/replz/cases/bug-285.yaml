@@ -1,0 +1,8 @@
+# feat(ui): AccountMenu, the account control for a top bar, and a hook for any sign-in service (#285)
+id: bug-285
+kind: bug
+pr: 285
+base: "fae9f41d3142"
+head: "75559b4a8560"
+answer: "AccountMenu reserves a fixed width for Sign in, so in a wider font the bar overflows and on a phone Sign in and the menu break onto two rows (#295, #330)."
+set: test

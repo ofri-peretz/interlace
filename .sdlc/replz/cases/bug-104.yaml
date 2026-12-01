@@ -1,0 +1,8 @@
+# feat(ui): patterns for writing that shows its work (citation, claim card, stances, compare, dialogue, audio) (#104)
+id: bug-104
+kind: bug
+pr: 104
+base: "66d1bd501ca9"
+head: "96d5ca2fa8a2"
+answer: "The new patterns carry non-neutral colours, and ClaimCard's section title and meta break apart instead of wrapping as one run (#123, #258)."
+set: test

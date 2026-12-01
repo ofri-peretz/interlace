@@ -1,0 +1,8 @@
+# fix(ui): keep the new patterns neutral, and fix three layout faults (#123)
+id: bug-123
+kind: bug
+pr: 123
+base: "8e65d263e1dc"
+head: "06c89615e141"
+answer: "The grid column gap can outgrow its tracks on narrow screens (#157)."
+set: tune

@@ -1,0 +1,8 @@
+# feat(ui): RecallCard and UpdateFeed, for a daily self-check and a feed of what is new (#212)
+id: bug-212
+kind: bug
+pr: 212
+base: "e061ad5e3c9d"
+head: "d592fe9f9359"
+answer: "RecallCard and UpdateFeed collections pick their column count from the viewport, not their own width, so they cram columns in a narrow container (#254)."
+set: tune

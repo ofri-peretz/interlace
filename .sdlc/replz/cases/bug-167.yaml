@@ -1,0 +1,8 @@
+# ci(storybook): screenshot and accessibility guard rails for every component (#167)
+id: bug-167
+kind: bug
+pr: 167
+base: "6ea351edf57b"
+head: "79dc7a5e18ae"
+answer: "The accessibility guard runs axe before a story's play function and late motion have finished, so it checks a half-rendered story (#345)."
+set: test

@@ -1,0 +1,8 @@
+# fix(ui): Timeline, Container and Topbar fit wide and mid-size screens (#139)
+id: bug-139
+kind: bug
+pr: 139
+base: "e2231c007615"
+head: "b6ab07c73c12"
+answer: "At 150% text the Timeline, Container and Topbar do not reflow, and the breadcrumb is unreadable on brand bands (#156)."
+set: test
