@@ -1,0 +1,7 @@
+# chore(ci): dogfood Interlace ESLint + oxlint dual linters with turbo --affected
+id: control-8
+kind: control
+pr: 8
+base: "1c5bd74194e7"
+head: "007fc7382b94"
+set: test

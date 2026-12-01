@@ -1,0 +1,7 @@
+# feat(ui): SocialSignIn, continue with Google, Apple, X and the rest, plus an email link
+id: control-146
+kind: control
+pr: 146
+base: "e2e084a68e0d"
+head: "6c929b1cf780"
+set: test
