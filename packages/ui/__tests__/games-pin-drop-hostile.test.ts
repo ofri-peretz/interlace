@@ -37,6 +37,16 @@ describe('pin-drop-model hostile state', () => {
   it('scores nothing when the ceiling is not a finite number of points', () => {
     expect(pinPoints(0, { max: Infinity })).toBe(0);
     expect(pinPoints(10, { max: Infinity })).toBe(0);
+    expect(pinPoints(0, { max: -Infinity })).toBe(0);
+    expect(pinPoints(0, { max: NaN })).toBe(0);
     expect(pinPoints(0, { max: 1000 })).toBe(1000);
+  });
+
+  it('scores nothing for a ceiling of zero or less, and rounds a small one', () => {
+    expect(pinPoints(0, { max: 0 })).toBe(0);
+    expect(pinPoints(0, { max: -5 })).toBe(0);
+    expect(pinPoints(10, { max: -5 })).toBe(0);
+    expect(pinPoints(0, { max: 0.5 })).toBe(1);
+    expect(pinPoints(0, { max: 1 })).toBe(1);
   });
 });
