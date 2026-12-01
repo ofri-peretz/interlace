@@ -27,6 +27,8 @@ export interface RankedItem {
 
 /** True when `order` holds every item exactly once. */
 export function isFullRanking(order: readonly string[], items: readonly string[]): boolean {
+  // A string or array-like is not a ranking: only a real array counts.
+  if (!Array.isArray(order)) return false;
   const ids = [...new Set(items)];
   if (order.length !== ids.length) return false;
   const set = new Set(order);
