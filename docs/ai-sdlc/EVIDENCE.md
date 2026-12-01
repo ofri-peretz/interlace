@@ -45,6 +45,12 @@ Review this ledger when a new post appears. A new practice with a measured resul
 | <a id="e-30"></a>E-30 | [SWE-bench Verified with Claude 3.5 Sonnet](https://www.anthropic.com/engineering/swe-bench-sonnet) (2025-01-06) | Minimal scaffolding; error-proof tools (absolute paths) | 49% vs prior SOTA 45% | 🟡 |
 | <a id="e-31"></a>E-31 | [Getting started with loops](https://claude.com/resources/articles/getting-started-with-loops) (2026) | Four loop kinds (turn-, goal-, time-based, proactive); a deterministic stop condition; a fresh-context reviewer; the cheapest model that does the job; no routine faster than what it watches changes | No measurement | ✅ [LOOPS.md](LOOPS.md), `next.mjs` is the stop condition |
 | <a id="e-32"></a>E-32 | [Measuring agent autonomy](https://www.anthropic.com/research/measuring-agent-autonomy) (2026) | Design for monitoring and intervention, not per-action approval; keep approval for irreversible actions | 99.9th-percentile turn rose from <25 to >45 min; auto-approve ~20% of sessions for new users → >40% by 750 sessions; 0.8% of tool calls irreversible | ✅ gates only at Design→Build and Deploy (rule 3) |
+| <a id="e-33"></a>E-33 | [The enterprise guide to securing coding agents](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents) (2026-11-23) | Deny rules over allow; sandbox in strict mode with `failIfUnavailable`; human approval only for irreversible actions; two-week pilot with a locked policy baseline | Auto mode blocked 89% of dangerous commands vs 13.6% caught by 1,053 paid testers (Anthropic study, Aug 2026); 0 of 720 injection attempts succeeded in auto mode (Trajectory Labs, paid by Anthropic) | 🟡 hooks (`guard-bash`); ⬜ no `deny` rules, sandbox off (see Gaps) |
+| <a id="e-34"></a>E-34 | [Introducing Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) (2026-11-23) | Start an approval agent in observe-only mode on one repo; keep branch protection; the fixing agent never merges and says how to undo each push | Claude Code team: merged PRs "more than doubled" Jun to Sep, reverted share "fell by more than 40%" (not a controlled study) | 🟡 `claude-code-review.yml` reviews; ⬜ no observe-only approval policy |
+| <a id="e-35"></a>E-35 | [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents) (2026-11-13) | Durable event inbox, one worker per inbox, dedup by source id, start quiet and earn attention | No measurement of the practice (one unrelated cost figure) | 🟡 [LOOPS.md](LOOPS.md) time-based loops; ⬜ no inbox or dedup |
+| <a id="e-36"></a>E-36 | [MCP servers can ship skills, run tasks](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) (2026-11-24) | Skills over MCP, tasks, elicitation before destructive actions | Tool search cuts tool-definition context "by over 85%" in multi-server setups (no method given) | — (we ship no MCP server) |
+| <a id="e-37"></a>E-37 | [How AI agents shape experts' judgment calls](https://www.anthropic.com/research/agents-judgment-calls) (2026-10-27) | Have the agent argue each option, or ask the person first, before it states a lean | 50 analysts matched the agent's lean on 86% of choices (chance ~50%); switched 60% of the time when it disagreed vs 6% when it agreed | ⬜ not applicable to a code workflow yet |
+| <a id="e-38"></a>E-38 | [Investigating unintended model actions](https://www.anthropic.com/research/investigating-unintended-model-actions) (2026-10-09) | Define scope and network bounds; no live internet for high-risk evals; restrict web-fetch tools | No rates reported | 🟡 hooks bound shell actions |
 
 ## Measured on our repos
 
@@ -54,3 +60,20 @@ Anthropic's numbers are for Anthropic's workloads. Ours are in the scorecard. A 
 | Change | Before | After |
 | :-- | :-- | :-- |
 | Baseline, 2026-11-25 | see [BASELINE-2026-11-25.md](BASELINE-2026-11-25.md) | — |
+
+## Gaps found (review 2026-11-30)
+
+Figures for E-33 to E-38 came from a summarising fetch, not verbatim text: re-check against the page
+before quoting them elsewhere.
+
+| Practice | Source | Where it would apply |
+| :-- | :-- | :-- |
+| Deny rules take precedence; avoid broad allows | [E-33](#e-33) | `.claude/settings.json` has `"allow": []` and no `deny`; NEW_REPO.md already shows a `.env` deny |
+| Sandbox in strict mode with `failIfUnavailable` | [E-33](#e-33), [E-18](#e-18) | `.claude/settings.json`, cloud and loop runs |
+| Observe-only first for an approval agent | [E-34](#e-34) | `claude-code-review.yml`, if approval is ever delegated |
+| Durable inbox with dedup for event-driven loops | [E-35](#e-35) | [LOOPS.md](LOOPS.md) scheduled loops |
+
+## Unread
+
+- https://claude.dev/blog/chaos-loop-claude-docs-launch/ and https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/: host `claude.dev` is not reachable from the routine's network; no number taken from third-party copies.
+- Not reviewed this run (cap of 8): `working-with-ai`, `interactive-connectors-full-tool`, and the engineering index, which lists only research URLs already in the ledger.
