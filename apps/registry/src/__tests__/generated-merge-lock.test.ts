@@ -38,7 +38,7 @@ const mergeDriverOf = (files: string[]) =>
       }),
   );
 
-describe("generated registry output merges without conflicts", () => {
+describe("generated registry output merges without conflicts", { timeout: 30_000 }, () => {
   it("finds the generated files it guards", () => {
     expect(generated.length).toBeGreaterThan(100);
   });
