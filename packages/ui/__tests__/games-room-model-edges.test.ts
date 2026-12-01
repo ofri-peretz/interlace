@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  applyRoomEvent, checkJoinAttempt, cleanName, createBroadcastRoomTransport, createJoinGuard, createMemoryRoomHub,
+  answerProgress, applyRoomEvent, checkJoinAttempt, cleanName, createBroadcastRoomTransport, createJoinGuard, createMemoryRoomHub,
   createRoom, createRoomStore, formatJoinCode, makeJoinCode, MAX_SHARED_SIZE, recordJoinAttempt, rejectRoomEvent,
   restoreRoom, RESTORE_SEQ_JUMP, serializeRoom,
   type RoomEvent, type RoomMessage, type RoomState,
@@ -274,5 +274,22 @@ describe('a room kept in storage', () => {
       expect(store.load()).toBeNull();
       expect(() => { store.save(joined(1)); store.clear(); }).not.toThrow();
     }
+  });
+});
+
+describe('a player id that is also an Object.prototype name', () => {
+  const ids = ['constructor', 'toString', 'valueOf', 'hasOwnProperty'];
+
+  it.each(ids)('lets %s answer once, and counts it only after it has', (id) => {
+    let s = createRoom({ code: 'ABC234', hostId: 'host' });
+    s = applyRoomEvent(s, { type: 'join', playerId: id, name: 'Odd', at: 1 }, id);
+    s = applyRoomEvent(s, { type: 'countdown', startsAt: 1 }, 'host');
+    s = applyRoomEvent(s, { type: 'question', endsAt: 9 }, 'host');
+    expect(answerProgress(s).answered).toBe(0);
+    const answer: RoomEvent = { type: 'answer', playerId: id, value: 1, at: 2 };
+    expect(rejectRoomEvent(s, answer, id)).toBeNull();
+    s = applyRoomEvent(s, answer, id);
+    expect(answerProgress(s).answered).toBe(1);
+    expect(rejectRoomEvent(s, answer, id)).toBe('already-answered');
   });
 });
