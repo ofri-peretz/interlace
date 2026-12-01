@@ -44,9 +44,9 @@ export function allowReaction(
   const { perWindow = 6, windowMs = 3000 } = options;
   // Own keys only: a player id of `constructor` or `toString` would otherwise read an inherited function.
   const mine = Object.hasOwn(budget, by) ? budget[by] : undefined;
-  if (mine?.includes(at)) return { ok: false, budget, duplicate: true };
   // A stamp later than this reaction came from a clock that ran ahead and was corrected: it would otherwise count for good.
-  const recent = (mine ?? []).filter((t) => t <= at && at - t < windowMs);
+  const recent = mine?.filter((t) => t <= at && at - t < windowMs) ?? [];
+  if (recent.includes(at)) return { ok: false, budget, duplicate: true };
   if (recent.length >= perWindow) return { ok: false, budget: { ...budget, [by]: recent } };
   return { ok: true, budget: { ...budget, [by]: [...recent, at] } };
 }

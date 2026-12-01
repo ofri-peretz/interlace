@@ -378,6 +378,17 @@ describe('the reaction budget: a stamp from a clock that ran ahead does not lock
   });
 });
 
+describe('the reaction budget: what it keeps of a person', () => {
+  it('holds exactly the new stamp for a person it has not seen', () => {
+    expect(allowReaction({}, 'new', 7).budget).toEqual({ new: [7] });
+  });
+  it('calls a reaction at an already-held time a duplicate and leaves the budget as it was', () => {
+    const held = { ann: [100, 200] };
+    const out = allowReaction(held, 'ann', 200, { perWindow: 5, windowMs: 1000 });
+    expect(out).toEqual({ ok: false, budget: held, duplicate: true });
+  });
+});
+
 describe('one-answer activities refuse a player whose id the room cannot read back', () => {
   const host = (r: ActivityReducer, action: unknown) => (as(r, null, action, 'host') as { slice: unknown }).slice;
   const cases: [string, ActivityReducer, unknown, unknown][] = [
