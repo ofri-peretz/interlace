@@ -31,7 +31,7 @@ function isSplit(split: unknown): split is Split {
 
 /** A host rule that is not a usable number falls back to its default. */
 function rule(value: number | undefined, fallback: number, min: number): number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fallback;
+  return Number.isFinite(value) && (value as number) >= min ? (value as number) : fallback;
 }
 
 function rulesOf(rules: PointsRules): { budget: number; step: number; partial: boolean } {
@@ -43,7 +43,7 @@ function rulesOf(rules: PointsRules): { budget: number; step: number; partial: b
 export function spentOf(split: Split): number {
   if (!isSplit(split)) return 0;
   let spent = 0;
-  for (const n of Object.values(split)) if (typeof n === 'number' && Number.isFinite(n)) spent += n;
+  for (const n of Object.values(split)) if (Number.isFinite(n)) spent += n as number;
   return spent;
 }
 
@@ -54,11 +54,11 @@ export function checkSplit(
 ): { ok: true } | { ok: false; reason: SplitRefusal } {
   if (!isSplit(split)) return { ok: false, reason: 'unknown-option' };
   const { budget, step, partial } = rulesOf(rules);
-  const known = new Set(Array.isArray(options) ? options : []);
+  const known = new Set(Array.isArray(options) ? options : undefined);
   for (const [id, n] of Object.entries(split)) {
     if (!known.has(id)) return { ok: false, reason: 'unknown-option' };
-    if (typeof n !== 'number' || !Number.isFinite(n) || n < 0) return { ok: false, reason: 'negative' };
-    if (n % step !== 0) return { ok: false, reason: 'not-a-step' };
+    if (!Number.isFinite(n) || (n as number) < 0) return { ok: false, reason: 'negative' };
+    if ((n as number) % step !== 0) return { ok: false, reason: 'not-a-step' };
   }
   const spent = spentOf(split);
   if (spent > budget) return { ok: false, reason: 'over-budget' };
