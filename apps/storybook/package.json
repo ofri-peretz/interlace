@@ -8,6 +8,7 @@
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "node scripts/clean-stale-cache.mjs",
     "build-storybook": "storybook build -o storybook-static",
+    "probe:play-done": "node scripts/play-done-probe.mjs storybook-static",
     "visual": "playwright test",
     "visual:update": "playwright test --update-snapshots",
     "lint": "npm run lint:eslint && npm run lint:oxlint",
