@@ -9,22 +9,16 @@ name: mutation
 # It is CPU-heavy, so it never runs in a hook: pull requests mutate the changed lines only, the full
 # run is nightly and sharded, and a human runs one file at a time, by hand.
 #
-# These are NEW checks and are not required: making `mutation / pr` required is a branch-protection
-# change, an owner's step at Deploy.
+# `mutation / pr` reports on EVERY pull request, so it can be a required check: a workflow filtered
+# by `paths` never reports on a PR outside them, and a required check that never reports blocks that
+# PR forever. The scope job below decides whether the PR touches mutated code; when it does not,
+# `mutation / pr` passes in seconds without installing anything. Making it required is a
+# branch-protection change, an owner's step (docs/lessons.md, 2026-11-30: 20 pull requests merged
+# with it red in one day).
 
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "packages/ui/src/games/**"
-      - "packages/ui/src/patterns/**"
-      - "packages/ui/src/lib/**"
-      - "packages/ui/__tests__/**"
-      - "packages/ui/mutation/**"
-      - "packages/ui/oxmutate.config.json"
-      - ".sdlc/bands/mutation-*"
-      - "scripts/mutation-*"
-      - ".github/workflows/mutation.yml"
   schedule:
     - cron: "30 2 * * *"
   workflow_dispatch:
@@ -41,10 +35,39 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  # Does this run need to mutate anything? Off a pull request, always. On one, only when the diff
+  # touches a mutated file (read from oxmutate.config.json, so the two cannot drift: the old `paths`
+  # filter missed src/primitives/file-model.ts), a test, or the gate's own files.
+  scope:
+    name: mutation / scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      hit: ${{ steps.scope.outputs.hit }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          GATE: '^(packages/ui/__tests__/|packages/ui/mutation/|packages/ui/oxmutate\.config\.json$|\.sdlc/bands/mutation-|scripts/mutation-|\.github/workflows/mutation\.yml$)'
+        run: |
+          if [ "${{ github.event_name }}" != pull_request ]; then echo hit=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          mutated=$(node -e '
+            const { mutate } = require("./packages/ui/oxmutate.config.json");
+            const re = (g) => "packages/ui/" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*");
+            console.log("^(" + mutate.map(re).join("|") + ")$");')
+          touched=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E -e "$mutated" -e "$GATE" || true)
+          if [ -n "$touched" ]; then echo hit=true; else echo hit=false; fi >> "$GITHUB_OUTPUT"
+          echo "in scope:"; echo "${touched:-  (nothing: mutation / pr passes without running)}"
+
   # The control: a twenty-line gate with a weak test and a strong one. The weak one must fail and
   # name its survivors; the strong one must pass. A gate that cannot go red is not a gate.
   control:
     name: mutation / control
+    needs: scope
+    if: needs.scope.outputs.hit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -76,27 +99,43 @@ jobs:
         run: CONTROL=strong npx oxmutate run --break 100
 
   # Pull requests: the changed lines only, and whether the change weakened its own tests.
+  # It runs even when the control is skipped or failed (a job whose `needs` failed is skipped, and a
+  # skipped required check counts as passed), so a broken control turns this red, not grey.
   pr:
     name: mutation / pr
-    if: github.event_name == 'pull_request'
-    needs: control
+    if: github.event_name == 'pull_request' && !cancelled()
+    needs: [scope, control]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Out of scope, or the control must have passed
+        env:
+          HIT: ${{ needs.scope.outputs.hit }}
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          CONTROL_RESULT: ${{ needs.control.result }}
+        run: |
+          test "$SCOPE_RESULT" = success || { echo "::error::mutation / scope ended '$SCOPE_RESULT'"; exit 1; }
+          if [ "$HIT" != true ]; then echo "No mutated file changed: nothing to mutate."; exit 0; fi
+          test "$CONTROL_RESULT" = success || { echo "::error::mutation / control ended '$CONTROL_RESULT': the gate itself is broken"; exit 1; }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: needs.scope.outputs.hit == 'true'
         with:
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: needs.scope.outputs.hit == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+        if: needs.scope.outputs.hit == 'true'
       - name: "Monotone and shaped: no floor lowered, no file dropped, no exclusion added, no untriaged survivor"
+        if: needs.scope.outputs.hit == 'true'
         run: node scripts/mutation-ratchet.mjs --check --base origin/${{ github.base_ref }}
       # `--since` reads `git diff` paths, which are relative to the repository, while the project root
       # here is packages/ui: without `diff.relative` no changed line ever matches a file and the lane
       # scores 0 mutants and passes. Found by running it (0 mutants), fixed by this setting.
       - name: Mutate the changed lines; fail a change that weakened its own tests
+        if: needs.scope.outputs.hit == 'true'
         working-directory: packages/ui
         env:
           GIT_CONFIG_COUNT: 1
@@ -109,18 +148,18 @@ jobs:
           --reporter clear-text,json,sarif,html
           --report-dir ../../reports/mutation
       - name: No survivor outside the ledger
-        if: always()
+        if: always() && needs.scope.outputs.hit == 'true'
         run: |
           touched=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | tr '\n' ',')
           node scripts/mutation-ratchet.mjs --check --base origin/${{ github.base_ref }} \
             --lane pr --report reports/mutation/mutation.json --touched "$touched" --summary
       - uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
-        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository && needs.scope.outputs.hit == 'true'
         continue-on-error: true
         with:
           sarif_file: reports/mutation/mutation.sarif
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && needs.scope.outputs.hit == 'true'
         with:
           name: mutation-pr-report
           path: reports/mutation
