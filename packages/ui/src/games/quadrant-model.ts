@@ -47,7 +47,7 @@ function gridSize(v: unknown): number {
   return Math.min(MAX_CELLS, Math.max(1, Math.floor(v)));
 }
 
-const clamp = (v: number) => (Number.isNaN(v) ? 50 : Math.min(100, Math.max(0, v)));
+const clamp = (v: number) => Math.min(100, Math.max(0, v));
 
 /** Drops dots that are not two finite numbers and pulls the rest onto the grid. A non-array list is empty. */
 export function cleanPoints(points: readonly QuadPoint[]): QuadPoint[] {
