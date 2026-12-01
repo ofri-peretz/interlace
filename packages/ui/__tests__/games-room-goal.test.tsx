@@ -53,6 +53,41 @@ describe('room-goal-model', () => {
     expect(tallyRoomGoal([], { target: 0 }).done).toBe(false);
   });
 
+  it('drops a non-string round, a zero and keeps the highest points whatever the order', () => {
+    const tally = (events: object[]) => tallyRoomGoal(events as never[], { target: 1 });
+    expect(tally([{ by: 'a', round: 7, points: 10 }])).toMatchObject({ total: 0, people: 0 });
+    expect(tally([{ by: 'a', round: 'r', points: 0 }])).toMatchObject({ people: 0 });
+    expect(tally([{ by: 'a', round: 'r', points: 1 }])).toMatchObject({ total: 1, done: true });
+    expect(tally([{ by: 'a', round: 'r', points: 0.5 }]).total).toBe(0.5);
+    const hi = { by: 'a', round: 'r', points: 100 };
+    const lo = { by: 'a', round: 'r', points: 40 };
+    expect(tally([hi, lo]).total).toBe(100);
+    expect(tally([lo, hi]).total).toBe(100);
+  });
+
+  it('sorts milestones, skips a non-finite one and passes one exactly at the total', () => {
+    const ms = [
+      { at: 300, label: 'c' },
+      { at: Number.NaN, label: 'bad' },
+      { at: 200, label: 'b' },
+      { at: 100, label: 'a' },
+      { at: 400, label: 'd' },
+    ];
+    const ev = [{ by: 'a', round: 'r', points: 200 }];
+    expect(tallyRoomGoal(ev, { target: 1000, milestones: ms })).toMatchObject({
+      reached: [
+        { at: 100, label: 'a' },
+        { at: 200, label: 'b' },
+      ],
+      next: { at: 300, label: 'c' },
+    });
+    expect(
+      tallyRoomGoal([{ by: 'a', round: 'r', points: 350 }], { target: 1000, milestones: ms }),
+    ).toMatchObject({ reached: ms.slice(2, 4).concat(ms[0]!).sort((a, b) => a.at - b.at), next: ms[4] });
+    expect(ms[0]?.at).toBe(300);
+    expect(tallyRoomGoal(ev, { target: 1000 })).toMatchObject({ reached: [], next: null });
+  });
+
   it('is the same in any order and with every message twice', () => {
     const events = Array.from({ length: 60 }, (_, i) => ({
       by: `p${i % 30}`,
@@ -76,6 +111,8 @@ describe('room-goal-model', () => {
     ];
     expect(roomStreak(rounds)).toEqual({ current: 2, best: 2 });
     expect(roomStreak(rounds, { threshold: 0.1 })).toEqual({ current: 2, best: 4 });
+    expect(roomStreak(Array(3).fill({ right: 7, answered: 10 }))).toEqual({ current: 3, best: 3 });
+    expect(roomStreak([{ right: 3, answered: 0 }])).toEqual({ current: 0, best: 0 });
     expect(roomStreak([])).toEqual({ current: 0, best: 0 });
   });
 });
