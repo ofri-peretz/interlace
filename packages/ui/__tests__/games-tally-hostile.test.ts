@@ -76,4 +76,16 @@ describe('tally hostile room state', () => {
   it('wholePercents clamps negative and fractional input', () => {
     expect(wholePercents([-5, 1.9, 1])).toEqual([0, 50, 50]);
   });
+
+  it('counts exactly one vote and leaves a fractional or zero count at zero', () => {
+    const t = tally(['a', 'b', 'c'], { a: 1, b: 0.9, c: 0 });
+    expect(t.rows.map((r) => r.count)).toEqual([1, 0, 0]);
+    expect(t.rows.map((r) => r.leading)).toEqual([true, false, false]);
+  });
+
+  it('marks every tied leader and nobody when there are no votes', () => {
+    expect(tally(['a', 'b'], { a: 2, b: 2 }).rows.map((r) => r.leading)).toEqual([true, true]);
+    expect(tally(['a'], {}).rows[0]?.leading).toBe(false);
+    expect(tally([], {})).toEqual({ rows: [], total: 0 });
+  });
 });
