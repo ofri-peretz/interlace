@@ -32,6 +32,20 @@ export interface SpectrumOptions {
   max?: number;
 }
 
+/** The most bins one summary draws; a forged count cannot make the room allocate more. */
+const MAX_BINS = 1000;
+
+/** The line and its bins, with every forged or non-finite option replaced by its default. */
+function lineOf(options: SpectrumOptions) {
+  const { bins, min, max } = options;
+  const n = Number.isFinite(bins) ? Math.floor(bins as number) : 10;
+  return {
+    count: Math.min(MAX_BINS, Math.max(1, n)),
+    min: Number.isFinite(min) ? (min as number) : 0,
+    max: Number.isFinite(max) ? (max as number) : 100,
+  };
+}
+
 function quantile(sorted: readonly number[], q: number): number {
   const pos = (sorted.length - 1) * q;
   const lo = Math.floor(pos);
@@ -43,13 +57,13 @@ function quantile(sorted: readonly number[], q: number): number {
 
 /** Clamps to the line; non-numbers are dropped. */
 export function cleanValues(values: readonly number[], options: SpectrumOptions = {}): number[] {
-  const { min = 0, max = 100 } = options;
+  const { min, max } = lineOf(options);
+  if (!Array.isArray(values)) return [];
   return values.filter((v) => Number.isFinite(v)).map((v) => Math.min(max, Math.max(min, v)));
 }
 
 export function summarizeSpectrum(values: readonly number[], options: SpectrumOptions = {}): SpectrumSummary {
-  const { bins: n = 10, min = 0, max = 100 } = options;
-  const count = Math.max(1, Math.floor(n));
+  const { count, min, max } = lineOf(options);
   const clean = cleanValues(values, options);
   const bins = Array.from({ length: count }, () => 0);
   const span = max - min || 1;
@@ -80,10 +94,10 @@ export function spectrumShift(
   return a === null || b === null ? null : b - a;
 }
 
-/** The bin a value falls in. */
+/** The bin a value falls in, or -1 for a value that is not a number. */
 export function binOf(value: number, options: SpectrumOptions = {}): number {
-  const { bins: n = 10, min = 0, max = 100 } = options;
-  const count = Math.max(1, Math.floor(n));
+  const { count, min, max } = lineOf(options);
+  if (typeof value !== 'number' || Number.isNaN(value)) return -1;
   const v = Math.min(max, Math.max(min, value));
   return Math.min(count - 1, Math.floor(((v - min) / (max - min || 1)) * count));
 }
