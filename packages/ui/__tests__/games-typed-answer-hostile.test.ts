@@ -32,11 +32,10 @@ describe('typed-answer-model hostile input', () => {
 
   it('cuts a huge answer to 500 characters before comparing', () => {
     expect(normalizeAnswer('a'.repeat(100000)).length).toBe(500);
+    // ponytail: no wall clock; a difference past character 500 only vanishes if both sides were cut first.
     const long = 'a'.repeat(20000);
-    const t = Date.now();
-    matchAnswer(long, [long.slice(0, -1) + 'b']);
-    groupTyped([long, long], [long]);
-    expect(Date.now() - t).toBeLessThan(1000);
+    expect(matchAnswer(long, [long.slice(0, -1) + 'b'])).toMatchObject({ outcome: 'exact', distance: 0 });
+    expect(groupTyped([long, long], [long])).toEqual([{ text: long, count: 2, correct: true }]);
   });
 
   it('looks at no more than 100 accepted answers', () => {
