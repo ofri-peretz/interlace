@@ -108,8 +108,9 @@ function DialogContent({
       <BaseDialog.Popup
         data-slot="dialog-content"
         data-min-viewport={String(MIN_VIEWPORT)}
+        data-close-button={showCloseButton ? '' : undefined}
         className={cn(
-          'bg-background data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 fixed top-[50%] left-[50%] z-modal grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border p-6 shadow-lg xs:max-w-(--container-prose)',
+          'group/dialog bg-background data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 fixed top-[50%] left-[50%] z-modal grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border p-6 shadow-lg xs:max-w-(--container-prose)',
           className,
         )}
         {...props}
@@ -133,7 +134,11 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-2 px-8 text-center xs:ps-0 xs:text-start', className)}
+      className={cn(
+        // Clear the 44px close button only when DialogContent renders one.
+        'flex flex-col gap-2 text-center xs:text-start group-data-[close-button]/dialog:px-8 xs:group-data-[close-button]/dialog:ps-0',
+        className,
+      )}
       {...props}
     />
   );
