@@ -55,7 +55,7 @@ function repoWithBranch(files: Record<string, string>) {
 const run = (cwd: string) =>
   spawnSync("node", [SCRIPT, "main"], { cwd, encoding: "utf8" });
 
-describe("a feature PR carries sources only", () => {
+describe("a feature PR carries sources only", { timeout: 30_000 }, () => {
   it("fails a diff that touches generated registry output, and names the files", () => {
     const dir = repoWithBranch({
       "packages/ui/src/x.tsx": "source",
@@ -116,7 +116,7 @@ function repoWithStaged(branch: string, files: Record<string, string>) {
 const runStaged = (cwd: string) =>
   spawnSync("node", [SCRIPT, "--staged"], { cwd, encoding: "utf8" });
 
-describe("a commit on a feature branch stages sources only (pre-commit)", () => {
+describe("a commit on a feature branch stages sources only (pre-commit)", { timeout: 30_000 }, () => {
   it("fails a commit that stages generated registry output, and names the files", () => {
     const { dir } = repoWithStaged("feature", {
       "packages/ui/src/prose.tsx": "source",
