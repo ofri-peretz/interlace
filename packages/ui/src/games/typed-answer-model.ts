@@ -35,16 +35,28 @@ export interface TypedRules {
   ignore?: readonly string[];
 }
 
+// ponytail: caps on what one phone or a host config can make the comparison chew on.
+// 500 characters is longer than any typed answer; edit distance is quadratic in length.
+const MAX_TEXT = 500;
+// 100 accepted answers and 50 ignored words cover any real question.
+const MAX_ACCEPTED = 100;
+const MAX_IGNORE = 50;
+// A room answers once per player, far under 10000; the cap bounds the grouping loop.
+const MAX_TEXTS = 10000;
+
 /** Folds case, accents and punctuation; keeps letters, digits, and a point or comma between digits. */
 export function normalizeAnswer(text: string, ignore: readonly string[] = []): string {
+  if (typeof text !== 'string') return '';
+  const words = Array.isArray(ignore) ? ignore.slice(0, MAX_IGNORE) : [];
   const folded = text
+    .slice(0, MAX_TEXT)
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLocaleLowerCase()
     .replace(/(?<=\d)[.,](?=\d)/g, '\uE000')
     .replace(/[\p{P}\p{S}]/gu, ' ')
     .replace(/\uE000/g, '.');
-  const skip = new Set(ignore.map((w) => normalizeAnswer(w)));
+  const skip = new Set(words.map((w) => normalizeAnswer(w)));
   return folded
     .split(/\s+/)
     .filter((w) => w && !skip.has(w))
@@ -79,17 +91,18 @@ export function editDistance(a: string, b: string, max = Infinity): number {
 
 /** Edits allowed for an accepted answer of this folded length. */
 export function allowedEdits(folded: string): number {
+  if (typeof folded !== 'string') return 0;
   if (/\d/.test(folded)) return 0;
   const n = [...folded.replace(/\s/g, '')].length;
   return n <= 4 ? 0 : n <= 8 ? 1 : 2;
 }
 
 export function matchAnswer(text: string, accepted: readonly string[], rules: TypedRules = {}): TypedMatch {
-  const { tolerance = 'close', ignore = [] } = rules;
+  const { tolerance = 'close', ignore = [] } = rules ?? {};
   const typed = normalizeAnswer(text, ignore);
   if (!typed) return { outcome: 'empty', matched: null, distance: Infinity };
   let best: TypedMatch = { outcome: 'wrong', matched: null, distance: Infinity };
-  for (const answer of accepted) {
+  for (const answer of Array.isArray(accepted) ? accepted.slice(0, MAX_ACCEPTED) : []) {
     const target = normalizeAnswer(answer, ignore);
     if (!target) continue;
     const limit = tolerance === 'exact' ? 0 : allowedEdits(target);
@@ -119,7 +132,7 @@ export function scoreTyped(
       : matchAnswer(input.text, accepted, options);
   const choice = match.outcome === 'empty' ? null : match.outcome === 'wrong' ? 'wrong' : 'right';
   const scored = scoreAnswer({ choice, elapsedMs: input.elapsedMs, limitMs: input.limitMs }, 'right', options);
-  return { ...scored, text: input.text, match };
+  return { ...scored, text: typeof input.text === 'string' ? input.text : null, match };
 }
 
 export interface TypedGroup {
@@ -136,7 +149,7 @@ export function groupTyped(
   rules: TypedRules = {},
 ): TypedGroup[] {
   const groups = new Map<string, TypedGroup & { first: number }>();
-  texts.forEach((text, i) => {
+  (Array.isArray(texts) ? texts.slice(0, MAX_TEXTS) : []).forEach((text, i) => {
     if (typeof text !== 'string') return;
     const m = matchAnswer(text, accepted, rules);
     if (m.outcome === 'empty') return;
@@ -146,7 +159,7 @@ export function groupTyped(
     const key = right ? `\uE000${main}` : normalizeAnswer(text, rules.ignore);
     const g = groups.get(key);
     if (g) g.count += 1;
-    else groups.set(key, { text: right ? main : text.trim(), count: 1, correct: right, first: i });
+    else groups.set(key, { text: right ? main : text.trim().slice(0, MAX_TEXT), count: 1, correct: right, first: i });
   });
   return [...groups.values()]
     .sort((a, b) => b.count - a.count || a.first - b.first)
