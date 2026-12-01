@@ -342,12 +342,12 @@ const NEXT: Partial<Record<RoomEvent['type'], readonly RoomPhase[]>> = {
 
 /**
  * True when a join at `at` (host clock) comes after the code stopped admitting new players.
- * Fails closed: when the room has an expiry, a join without `at` counts as expired, so a server
+ * Fails closed: when the room has an expiry, a join without a finite `at` (missing, NaN, null) counts as expired, so a server
  * that forgets to stamp joins cannot let people in late. Stamp `join.at` with the host clock.
  */
 export function codeExpired(state: Pick<RoomState, 'codeExpiresAt'>, at: number | undefined): boolean {
   if (state.codeExpiresAt === null) return false;
-  return at === undefined || at >= state.codeExpiresAt;
+  return typeof at !== 'number' || !Number.isFinite(at) || at >= state.codeExpiresAt;
 }
 
 /** A display name, trimmed, inner spaces collapsed, and cut to `max` characters. */
@@ -521,11 +521,13 @@ export function applyRoomEvent(
         lastPoints: {},
       });
     case 'reveal': {
-      const scores = { ...state.scores };
       // Own keys only, and `fromEntries` below: an id of `__proto__` is data, not the prototype setter.
       const won = (id: string) => (Object.hasOwn(event.points, id) && Number.isFinite(event.points[id]) ? event.points[id]! : 0);
       const lastPoints: Record<string, number> = Object.fromEntries(state.players.map((p) => [p.id, won(p.id)]));
-      for (const p of state.players) scores[p.id] = (Object.hasOwn(scores, p.id) ? scores[p.id]! : 0) + won(p.id);
+      const scores: Record<string, number> = Object.fromEntries([
+        ...Object.entries(state.scores),
+        ...state.players.map((p) => [p.id, (Object.hasOwn(state.scores, p.id) ? state.scores[p.id]! : 0) + won(p.id)] as const),
+      ]);
       return next({ phase: 'reveal', scores, lastPoints, endsAt: null, solution: event.solution ?? null });
     }
     case 'podium':
