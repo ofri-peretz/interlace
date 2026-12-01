@@ -173,3 +173,16 @@ describe('JoinCode expiry', () => {
     expect(document.querySelector('[data-slot="join-code-expiry"]')).toBeNull();
   });
 });
+
+describe('reveal scoring with an id that is a prototype key', () => {
+  it('keeps and sums the score of a player whose id is __proto__ (interlace#412 follow-up)', () => {
+    let s = createRoom({ code: 'K7Q4MZ', hostId: 'h' });
+    s = applyRoomEvent(s, { type: 'join', playerId: '__proto__', name: 'Pat' }, '__proto__');
+    for (const points of [10, 5]) {
+      s = applyRoomEvent(s, { type: 'question', endsAt: null }, 'h');
+      s = applyRoomEvent(s, { type: 'reveal', points: Object.fromEntries([['__proto__', points]]) }, 'h');
+    }
+    expect(Object.hasOwn(s.scores, '__proto__')).toBe(true);
+    expect(Object.getOwnPropertyDescriptor(s.scores, '__proto__')?.value).toBe(15);
+  });
+});

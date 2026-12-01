@@ -521,11 +521,13 @@ export function applyRoomEvent(
         lastPoints: {},
       });
     case 'reveal': {
-      const scores = { ...state.scores };
       // Own keys only, and `fromEntries` below: an id of `__proto__` is data, not the prototype setter.
       const won = (id: string) => (Object.hasOwn(event.points, id) && Number.isFinite(event.points[id]) ? event.points[id]! : 0);
       const lastPoints: Record<string, number> = Object.fromEntries(state.players.map((p) => [p.id, won(p.id)]));
-      for (const p of state.players) scores[p.id] = (Object.hasOwn(scores, p.id) ? scores[p.id]! : 0) + won(p.id);
+      const scores: Record<string, number> = Object.fromEntries([
+        ...Object.entries(state.scores),
+        ...state.players.map((p) => [p.id, (Object.hasOwn(state.scores, p.id) ? state.scores[p.id]! : 0) + won(p.id)] as const),
+      ]);
       return next({ phase: 'reveal', scores, lastPoints, endsAt: null, solution: event.solution ?? null });
     }
     case 'podium':
