@@ -347,7 +347,7 @@ const NEXT: Partial<Record<RoomEvent['type'], readonly RoomPhase[]>> = {
  */
 export function codeExpired(state: Pick<RoomState, 'codeExpiresAt'>, at: number | undefined): boolean {
   if (state.codeExpiresAt === null) return false;
-  return typeof at !== 'number' || !Number.isFinite(at) || at >= state.codeExpiresAt;
+  return !Number.isFinite(at) || (at as number) >= state.codeExpiresAt;
 }
 
 /** A display name, trimmed, inner spaces collapsed, and cut to `max` characters. */
