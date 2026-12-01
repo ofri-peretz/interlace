@@ -77,4 +77,25 @@ describe('prediction-model hostile state', () => {
       expect(r.points).toEqual({ ann: 0 });
     }
   });
+
+  it('drops options that are not ids, so a missing outcome never settles on one', () => {
+    const r = settlePredictions(bad({ ann: undefined, bo: null, cy: 7 }), bad([undefined, null, 7]), undefined);
+    expect(r.counts).toEqual({});
+    expect(r.total).toBe(0);
+    expect(r.outcome).toBeNull();
+    expect(r.winners).toEqual([]);
+  });
+
+  it('gives a lone right caller the whole room as its share', () => {
+    const r = settlePredictions({ ann: 'a' }, ['a', 'b'], 'a', { reward: 'bold' });
+    expect(r.total).toBe(1);
+    expect(r.share).toBe(1);
+    expect(r.points).toEqual({ ann: 500 });
+  });
+
+  it('pays nothing for a negative or zero prize and keeps a prize of one point', () => {
+    expect(predictionPoints(1, { points: -1 })).toBe(0);
+    expect(predictionPoints(1, { points: 0 })).toBe(0);
+    expect(predictionPoints(1, { points: 1 })).toBe(1);
+  });
 });
