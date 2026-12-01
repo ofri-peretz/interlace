@@ -16,7 +16,7 @@ describe('word-cloud-model hostile input', () => {
   });
 
   it('gives an empty cloud for nothing, blanks and invisible characters', () => {
-    for (const entries of [[], ['', '   ', '\t\n'], ['​‍⁠', '‮', '\u0000\u0007']]) {
+    for (const entries of [[], ['', '   ', '\t\n'], ['\u200b\u200d\u2060', '\u202e', '\u0000\u0007']]) {
       expect(buildCloud(entries)).toEqual({ words: [], total: 0, distinct: 0 });
     }
   });
@@ -29,7 +29,7 @@ describe('word-cloud-model hostile input', () => {
   }, 10_000);
 
   it('groups a trailing zero-width mark with its word but keeps a mid-word one apart', () => {
-    const c = buildCloud(['coffee', 'coffee​', 'co​ffee']);
+    const c = buildCloud(['coffee', 'coffee\u200b', 'co\u200bffee']);
     expect(c.words.find((w) => w.key === 'coffee')?.count).toBe(2);
     expect(c.distinct).toBe(2);
   });
