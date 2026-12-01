@@ -37,10 +37,13 @@ export interface PredictionResult {
   points: Record<string, number>;
 }
 
+/** The most a right call can be worth before the bold bonus, so a prize that is not sane never overflows. */
+export const MAX_PREDICTION_POINTS = 1_000_000;
+
 /** Points one right call earns, given the share of the room that made it. */
 export function predictionPoints(share: number, options: PredictionOptions = {}): number {
   const { points = 500, reward = 'flat' } = options;
-  const base = Number.isFinite(points) && points > 0 ? points : 0;
+  const base = Number.isFinite(points) ? Math.min(Math.max(0, points), MAX_PREDICTION_POINTS) : 0;
   if (reward === 'flat') return Math.round(base);
   const s = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 1;
   return Math.round(base * (2 - s));
@@ -52,18 +55,20 @@ export function settlePredictions(
   outcome: string | null | undefined,
   options: PredictionOptions = {},
 ): PredictionResult {
-  const known = new Set(optionIds);
-  const counts: Record<string, number> = Object.fromEntries(optionIds.map((id) => [id, 0]));
-  const valid = Object.entries(picks).filter(([, pick]) => known.has(pick));
+  const ids = Array.isArray(optionIds) ? optionIds.filter((id) => typeof id === 'string') : [];
+  const record = typeof picks === 'object' && picks !== null && !Array.isArray(picks) ? picks : {};
+  const known = new Set(ids);
+  const counts: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
+  const valid = Object.entries(record).filter(([, pick]) => known.has(pick));
   for (const [, pick] of valid) counts[pick] = (counts[pick] as number) + 1;
   const total = valid.length;
-  const settled = outcome != null && known.has(outcome) ? outcome : null;
-  const winners = settled === null ? [] : valid.filter(([, pick]) => pick === settled).map(([by]) => by);
+  const settled = known.has(outcome as string) ? (outcome as string) : null;
+  const winners = valid.filter(([, pick]) => pick === settled).map(([by]) => by);
   winners.sort();
   const share = total > 0 ? winners.length / total : 0;
   const award = predictionPoints(share, options);
   const points: Record<string, number> = Object.fromEntries(
-    valid.map(([by, pick]) => [by, settled !== null && pick === settled ? award : 0]),
+    valid.map(([by, pick]) => [by, pick === settled ? award : 0]),
   );
   return { counts, total, outcome: settled, winners, share, points };
 }
