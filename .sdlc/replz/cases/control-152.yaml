@@ -1,0 +1,7 @@
+# feat(ui): comfortable density reaches Topbar, Dialogue and Citation
+id: control-152
+kind: control
+pr: 152
+base: "a7ad8bb7d489"
+head: "4865ccaf0c51"
+set: test

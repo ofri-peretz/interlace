@@ -1,0 +1,7 @@
+# fix(ui): one-answer activities refuse a player whose id the room cannot read back
+id: control-362
+kind: control
+pr: 362
+base: "47150f6f3dc3"
+head: "6852cc3b6339"
+set: tune
