@@ -118,8 +118,10 @@ export function collectActivity<M, V, R = never>(spec: CollectSpec<M, V, R>): Ac
         return { ...next, entries: Object.fromEntries(Object.entries(next.entries).filter(([id]) => here.has(id))) };
       };
       // A revealed activity stays shut until `clear`: reopened, phones could answer after seeing the outcome.
-      if (action.type === 'open' && action.on === true && state.revealed !== null) return { refuse: 'wrong-phase' };
-      if (action.type === 'open') return typeof action.on === 'boolean' ? { slice: fit({ ...state, open: action.on }) } : { refuse: 'bad-action' };
+      if (action.type === 'open') {
+        if (action.on === true && state.revealed !== null) return { refuse: 'wrong-phase' };
+        return typeof action.on === 'boolean' ? { slice: fit({ ...state, open: action.on }) } : { refuse: 'bad-action' };
+      }
       const revealed = spec.reveal ? spec.reveal(action.value, state.meta) : null;
       return revealed === null ? { refuse: 'bad-action' } : { slice: fit({ ...state, revealed, open: false }) };
     }
