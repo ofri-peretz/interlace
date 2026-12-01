@@ -293,3 +293,16 @@ describe('a player id that is also an Object.prototype name', () => {
     expect(rejectRoomEvent(s, answer, id)).toBe('already-answered');
   });
 });
+
+describe('reveal points for a player whose id is a prototype key', () => {
+  it('awards and reports the points of a player with the id `__proto__`', () => {
+    let s = createRoom({ code: 'ABC234', hostId: 'host' });
+    s = applyRoomEvent(s, { type: 'join', playerId: '__proto__', name: 'Proto', at: 1 }, '__proto__');
+    s = applyRoomEvent(s, { type: 'countdown', startsAt: 2 }, 'host');
+    s = applyRoomEvent(s, { type: 'question', endsAt: 99 }, 'host');
+    const points = Object.fromEntries([['__proto__', 7]]);
+    s = applyRoomEvent(s, { type: 'reveal', points }, 'host');
+    expect(Object.hasOwn(s.scores, '__proto__') && s.scores['__proto__']).toBe(7);
+    expect(Object.hasOwn(s.lastPoints, '__proto__') && s.lastPoints['__proto__']).toBe(7);
+  });
+});
