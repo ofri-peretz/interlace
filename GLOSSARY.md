@@ -87,6 +87,59 @@ _Avoid_: Bar, minimum, floor (unqualified)
 Build the change and run it as its user would, then read back what it reports. The `verify` skill does it.
 _Avoid_: Verify for a test suite (say the command) or a staleness check (say **Staleness check**)
 
+### Quality
+
+**Certainty**:
+How sure we are, without reading the code, that a change works and keeps working. What the quality doctrine
+(docs/ai-sdlc/QUALITY.md) raises, through types, tests, lint and **Gates** rather than longer **Specs**.
+_Avoid_: Quality (alone), confidence score, CQ
+
+**Enforced**:
+A practice a **Gate** fails without. One of three statuses in QUALITY.md, with **Advice** and **Gap**.
+_Avoid_: Required (for something only a doc asks for)
+
+**Advice**:
+A practice a skill or doc asks for, where nothing fails if it is skipped.
+_Avoid_: Policy, rule (both imply a **Gate**)
+
+**Gap**:
+A practice with neither a **Gate** nor **Advice** yet. Listed in QUALITY.md or ENFORCERS.md until a check closes
+it, shown failing on the unfixed state first.
+_Avoid_: Debt, TODO
+
+**Hermetic test**:
+A test whose result depends only on the code under test: no network, clock, shared state or test order. Google
+ch. 11.
+_Avoid_: Isolated test (Beck uses it for order-independence only), unit test (that names the scope)
+
+**Flaky test**:
+A test that passes and fails on the same code. It is quarantined and fixed, never retried until green (Fowler).
+_Avoid_: Intermittent, unstable, load flake (when the cause is not yet known)
+
+**Mutation score**:
+The share of deliberate code changes (mutants) that make at least one test fail. Shows whether tests can fail;
+line coverage shows only that code ran. Runs **Post-submit**.
+_Avoid_: Test strength, coverage (they measure different things)
+
+**Test double**:
+A stand-in for a real dependency in a test. Prefer the real thing, then a fake, and a stub or mock last (Google
+ch. 13).
+_Avoid_: Mock (for every kind of double)
+
+**Observable contract**:
+Everything a caller can see a package do: exports, types, output, errors, timing. By Hyrum's Law every part of it
+has a dependent, so each change to it is checked, not only the documented API.
+_Avoid_: Public API (narrower), interface
+
+**Structure change**:
+A change that alters how code is arranged but not what it does. It lands apart from a **Behaviour change** (Beck,
+_Tidy First?_).
+_Avoid_: Refactor (when it also changes behaviour), cleanup
+
+**Behaviour change**:
+A change that alters what the code does, and so needs a test that fails without it.
+_Avoid_: Feature (for a fix), refactor
+
 ### Claims and products
 
 **Claim**:
