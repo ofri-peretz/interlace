@@ -47,6 +47,7 @@
     "scorecard:test": "node --test scripts/verification-scorecard-ci.test.mjs",
     "mutate:scope-lock": "node scripts/mutation-ratchet.mjs --scope-lock",
     "mutate:canaries": "node scripts/mutation-canaries.mjs",
+    "mutate:canaries:check": "node scripts/mutation-canaries.mjs --check",
     "mutate:control": "cd packages/ui/mutation/control && CONTROL=weak oxmutate run --break 100; CONTROL=strong oxmutate run --break 100",
     "changeset": "changeset",
     "changeset:check": "node scripts/require-changeset.mjs",
