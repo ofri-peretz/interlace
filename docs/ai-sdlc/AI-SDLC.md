@@ -109,6 +109,12 @@ review findings led to a change.
 Each change to context or tooling (a CLAUDE.md edit, codegraph in a new repo, a new MCP server)
 is judged by these numbers against [the baseline](BASELINE-2026-11-25.md), not by how it felt.
 
+The setup itself is scored by `node scripts/ai-sdlc/audit.mjs`: checks passed per repo, read from
+each default branch. `.sdlc/bands/ai-sdlc-audit.json` holds the best score each repo reached;
+`--check` (weekly in CI) fails a repo that drops below it, and `--record` raises it after an
+improvement lands. An improvement to the agent environment adds a check that fails today, then
+makes the repos pass it.
+
 ## Turning on Claude review in a repo
 
 1. The audit shows the repo's context is ready.
