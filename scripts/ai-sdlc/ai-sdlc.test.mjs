@@ -142,3 +142,26 @@ test('an owner/name repo keys sessions by its entry, matched on the clone name',
   assert.equal(repoOf('/Users/o/repos/lanai/src'), 'lanaihq/lanai');
   assert.equal(repoOf('/Users/o/repos/ofriperetz.dev/lanai-wt-3'), 'lanaihq/lanai');
 });
+
+test('glossary counts only when CLAUDE.md points the agent at it', async () => {
+  const withFile = { ...ready, paths: new Set([...ready.paths, 'GLOSSARY.md']) };
+  assert.equal(evaluate(withFile).checks.glossary, false);
+  assert.equal(evaluate({ ...withFile, claudeMd: 'Terms: GLOSSARY.md\n' }).checks.glossary, true);
+});
+
+test('planning skills need plan, grill-me and domain-modeling; the PR template needs the marker', async () => {
+  const { PR_CHECKLIST_MARKER } = await import('./audit.mjs');
+  const skills = ['plan', 'grill-me', 'domain-modeling'].map((s) => `.claude/skills/${s}/SKILL.md`);
+  assert.equal(evaluate({ ...ready, paths: new Set([...ready.paths, ...skills]) }).checks['planning skills'], true);
+  assert.equal(evaluate({ ...ready, paths: new Set([...ready.paths, ...skills.slice(1)]) }).checks['planning skills'], false);
+  assert.equal(evaluate({ ...ready, prTemplate: '## Why' }).checks['PR checklist'], false);
+  assert.equal(evaluate({ ...ready, prTemplate: `<!-- ${PR_CHECKLIST_MARKER} -->` }).checks['PR checklist'], true);
+});
+
+test('the score ratchet fails a drop, ignores an unreadable repo, and never lowers', async () => {
+  const { regressions, raise } = await import('./audit.mjs');
+  const row = (repo, n, readable = true) => ({ repo, readable, checks: Object.fromEntries([...Array(4)].map((_, i) => [i, i < n])) });
+  assert.deepEqual(regressions([row('a', 2), row('b', 3)], { a: 3, b: 3 }), ['a 2/4 < 3']);
+  assert.deepEqual(regressions([row('a', 0, false)], { a: 3 }), []);
+  assert.deepEqual(raise([row('a', 2), row('b', 4), row('c', 0, false)], { a: 3, b: 3, c: 2 }), { a: 3, b: 4, c: 2 });
+});

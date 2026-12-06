@@ -4,8 +4,11 @@
 //
 //   node scripts/ai-sdlc/audit.mjs            # markdown matrix
 //   node scripts/ai-sdlc/audit.mjs --json     # machine-readable
-//   node scripts/ai-sdlc/audit.mjs --check    # exit 1 if a repo runs Claude review before its context is ready
+//   node scripts/ai-sdlc/audit.mjs --check    # exit 1 if a repo runs Claude review before its context is ready,
+//                                             # or passes fewer checks than its ratchet in .sdlc/bands/ai-sdlc-audit.json
+//   node scripts/ai-sdlc/audit.mjs --record   # raise each repo's ratchet to today's count (never lowers it)
 import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 export const OWNER = 'ofri-peretz';
 // ponytail: hand-kept list; the forks under the account are upstream contributions, not ours.
@@ -50,7 +53,9 @@ export function lagging(pkg, latestMajor) {
 // --strict` rejects a CLAUDE.md at a plugin root).
 export const claudeMdPath = (paths) => ['CLAUDE.md', '.claude/CLAUDE.md'].find((p) => paths.has(p)) ?? null;
 
-export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig, hasSecret, latestMajor = {} }) {
+export const PR_CHECKLIST_MARKER = 'hookset:pr-checklist v1';
+
+export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig, prTemplate, hasSecret, latestMajor = {} }) {
   const has = (p) => paths.has(p);
   const anyPrefix = (pre) => [...paths].some((p) => p.startsWith(pre));
   const scripts = (() => { try { return JSON.parse(pkg ?? '{}').scripts ?? {}; } catch { return {}; } })();
@@ -69,6 +74,11 @@ export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig,
     evals: has('.github/workflows/evals.yml') || anyPrefix('evals/'),
     'control bands': has('.github/workflows/control-bands.yml'),
     'our eslint plugins': OUR_PLUGINS.test(eslintConfig ?? '') || OUR_PLUGINS.test(pkg ?? ''),
+    // One language across repos: a GLOSSARY.md the agent is pointed at from CLAUDE.md.
+    glossary: has('GLOSSARY.md') && /GLOSSARY\.md/.test(claudeMd ?? ''),
+    // Written by `hookset init --claude` (burgee#2008): settle a plan before code.
+    'planning skills': ['plan', 'grill-me', 'domain-modeling'].every((s) => has(`.claude/skills/${s}/SKILL.md`)),
+    'PR checklist': (prTemplate ?? '').includes(PR_CHECKLIST_MARKER),
   };
   const behind = lagging(pkg, latestMajor);
   c['plugins on latest major'] = c['our eslint plugins'] && behind.length === 0;
@@ -86,7 +96,8 @@ function latestMajors() {
 }
 
 function audit(repo, latestMajor) {
-  const tree = JSON.parse(gh(['api', `repos/${slug(repo)}/git/trees/HEAD?recursive=1`]) ?? '{"tree":[]}');
+  const raw = gh(['api', `repos/${slug(repo)}/git/trees/HEAD?recursive=1`]);
+  const tree = JSON.parse(raw ?? '{"tree":[]}');
   const paths = new Set(tree.tree.map((t) => t.path));
   const claudePath = claudeMdPath(paths);
   const claudeMd = claudePath ? file(repo, claudePath) : null;
@@ -94,6 +105,8 @@ function audit(repo, latestMajor) {
   const secrets = gh(['secret', 'list', '-R', slug(repo)]);
   return {
     repo,
+    // A token that cannot read the repo sees an empty tree: that is "unknown", not a regression.
+    readable: raw != null,
     ...evaluate({
       paths,
       claudeMd,
@@ -101,6 +114,7 @@ function audit(repo, latestMajor) {
       settings: paths.has('.claude/settings.json') ? file(repo, '.claude/settings.json') : null,
       pkg: paths.has('package.json') ? file(repo, 'package.json') : null,
       eslintConfig: eslintPath ? file(repo, eslintPath) : null,
+      prTemplate: paths.has('.github/PULL_REQUEST_TEMPLATE.md') ? file(repo, '.github/PULL_REQUEST_TEMPLATE.md') : null,
       // A token that cannot list secrets (CI's) must not read as "no secret": that would make
       // every repo look review-off and the --check vacuous. Unknown counts as on.
       hasSecret: secrets == null || /CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY/.test(secrets),
@@ -109,13 +123,24 @@ function audit(repo, latestMajor) {
   };
 }
 
+// The benchmark: checks passed per repo. The ratchet file holds the best count each repo reached;
+// --check fails a readable repo that falls below it, so an improvement, once made, stays made.
+export const RATCHET = '.sdlc/bands/ai-sdlc-audit.json';
+export const passed = (r) => Object.values(r.checks).filter(Boolean).length;
+export function regressions(rows, ratchet) {
+  return rows.filter((r) => r.readable !== false && passed(r) < (ratchet[r.repo] ?? 0))
+    .map((r) => `${r.repo} ${passed(r)}/${Object.keys(r.checks).length} < ${ratchet[r.repo]}`);
+}
+export const raise = (rows, ratchet) =>
+  Object.fromEntries(rows.map((r) => [r.repo, Math.max(ratchet[r.repo] ?? 0, r.readable === false ? 0 : passed(r))]));
+
 export function toMarkdown(rows) {
   const keys = Object.keys(rows[0].checks);
-  const head = `| repo | loaded lines | ${keys.join(' | ')} | context ready | Claude review |`;
-  const sep = `| :-- | --: | ${keys.map(() => ':-:').join(' | ')} | :-: | :-: |`;
+  const head = `| repo | score | loaded lines | ${keys.join(' | ')} | context ready | Claude review |`;
+  const sep = `| :-- | --: | --: | ${keys.map(() => ':-:').join(' | ')} | :-: | :-: |`;
   const body = rows.map((r) => {
     const review = r.premature ? '⚠️ on, context not ready' : r.reviewOn ? '✅ on' : r.contextReady ? '⏳ enable' : '— gated';
-    return `| ${r.repo} | ${r.loaded} | ${keys.map((k) => (r.checks[k] ? '✅' : '❌')).join(' | ')} | ${r.contextReady ? '✅' : '❌'} | ${review} |`;
+    return `| ${r.repo} | ${passed(r)}/${keys.length} | ${r.loaded} | ${keys.map((k) => (r.checks[k] ? '✅' : '❌')).join(' | ')} | ${r.contextReady ? '✅' : '❌'} | ${review} |`;
   });
   const behind = rows.filter((r) => r.behind.length).map((r) => `- **${r.repo}** pins ${r.behind.join(', ')}`);
   return [head, sep, ...body, '', ...(behind.length ? ['Plugins behind their latest major:', ...behind] : [])].join('\n');
@@ -125,8 +150,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const latest = latestMajors();
   const rows = REPOS.map((r) => audit(r, latest));
   console.log(process.argv.includes('--json') ? JSON.stringify(rows, null, 2) : toMarkdown(rows));
-  if (process.argv.includes('--check') && rows.some((r) => r.premature)) {
-    console.error(`Claude review runs before context is ready in: ${rows.filter((r) => r.premature).map((r) => r.repo).join(', ')}`);
-    process.exit(1);
+  const ratchet = JSON.parse(readFileSync(RATCHET, 'utf8'));
+  if (process.argv.includes('--record')) writeFileSync(RATCHET, `${JSON.stringify(raise(rows, ratchet), null, 2)}\n`);
+  if (process.argv.includes('--check')) {
+    const premature = rows.filter((r) => r.premature).map((r) => r.repo);
+    if (premature.length) console.error(`Claude review runs before context is ready in: ${premature.join(', ')}`);
+    const down = regressions(rows, ratchet);
+    if (down.length) console.error(`Fewer AI-SDLC checks than the ratchet in ${RATCHET}: ${down.join('; ')}`);
+    if (premature.length || down.length) process.exit(1);
   }
 }

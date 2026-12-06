@@ -1,0 +1,12 @@
+{
+  "eslint": 13,
+  "interlace": 13,
+  "burgee": 12,
+  "serverless": 13,
+  "blog": 13,
+  "subagent-gateway": 13,
+  "workshops": 13,
+  "agents": 10,
+  "impact-ingest": 0,
+  "lanaihq/lanai": 0
+}
