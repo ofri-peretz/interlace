@@ -24,7 +24,7 @@
  *               ├─ SheetHeader → SheetTitle + SheetDescription
  *               ├─ children
  *               ├─ SheetFooter       (mt-auto)
- *               └─ a Dialog.Close "X" (always rendered, sr-only label "Close")
+ *               └─ a Dialog.Close "X" (always rendered, sr-only `closeLabel`)
  *
  * `SheetContent` mounts its own `SheetPortal` and `SheetOverlay`, so neither is
  * needed at a call site — nesting one inside a hand-written `SheetPortal` +
@@ -128,12 +128,15 @@ function useSheetEdge(side: SheetSide): Exclude<SheetSide, 'start' | 'end'> {
 type SheetContentProps = React.ComponentProps<typeof BaseDialog.Popup> & {
   /** The edge the sheet slides from. `start` and `end` follow `DirectionProvider`. @default 'right' */
   side?: SheetSide;
+  /** What a screen reader says for the corner X. Translate it with the page. @default 'Close' */
+  closeLabel?: string;
 };
 
 function SheetContent({
   className,
   children,
   side = 'right',
+  closeLabel = 'Close',
   ...props
 }: SheetContentProps) {
   const edge = useSheetEdge(side);
@@ -166,7 +169,7 @@ function SheetContent({
           className="ring-offset-background focus-visible:ring-ring data-[open]:bg-secondary absolute top-2 end-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
         >
           <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{closeLabel}</span>
         </BaseDialog.Close>
       </BaseDialog.Popup>
     </SheetPortal>

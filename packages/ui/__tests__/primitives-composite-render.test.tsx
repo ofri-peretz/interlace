@@ -238,13 +238,15 @@ describe('Breadcrumb', () => {
     expect(page.getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('hides both separators and the ellipsis from the accessibility tree', () => {
+  it('hides both separators and the ellipsis glyph from the accessibility tree', () => {
     const { container } = render(tree);
     for (const el of container.querySelectorAll(
-      '[data-slot="breadcrumb-separator"], [data-slot="breadcrumb-ellipsis"]',
+      '[data-slot="breadcrumb-separator"], [data-slot="breadcrumb-ellipsis"] > svg',
     )) {
       expect(el.getAttribute('aria-hidden')).toBe('true');
     }
+    // The wrapper stays exposed, or its sr-only word is never heard.
+    expect(slot(container, 'breadcrumb-ellipsis')!.hasAttribute('aria-hidden')).toBe(false);
   });
 
   it('uses a chevron by default and a consumer glyph when given one', () => {

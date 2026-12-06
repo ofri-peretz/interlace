@@ -140,35 +140,44 @@ function PaginationLink({
   );
 }
 
+type PaginationStepProps = React.ComponentProps<typeof PaginationLink> & {
+  /** The word beside the chevron, shown from `xs` up. Translate it with the page, and `aria-label` with it. */
+  label?: string;
+};
+
 function PaginationPrevious({
   className,
+  label = 'Previous',
+  'aria-label': ariaLabel = 'Go to previous page',
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: PaginationStepProps) {
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label={ariaLabel}
       size="default"
       className={cn('gap-1 px-2.5 xs:ps-2.5', className)}
       {...props}
     >
       <ChevronLeftIcon className="rtl:-scale-x-100" />
-      <span className="hidden xs:block">Previous</span>
+      <span className="hidden xs:block">{label}</span>
     </PaginationLink>
   );
 }
 
 function PaginationNext({
   className,
+  label = 'Next',
+  'aria-label': ariaLabel = 'Go to next page',
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: PaginationStepProps) {
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label={ariaLabel}
       size="default"
       className={cn('gap-1 px-2.5 xs:pe-2.5', className)}
       {...props}
     >
-      <span className="hidden xs:block">Next</span>
+      <span className="hidden xs:block">{label}</span>
       <ChevronRightIcon className="rtl:-scale-x-100" />
     </PaginationLink>
   );
@@ -176,8 +185,12 @@ function PaginationNext({
 
 function PaginationEllipsis({
   className,
+  label = 'More pages',
   ...props
-}: React.ComponentProps<'span'>) {
+}: React.ComponentProps<'span'> & {
+  /** What a screen reader says for the gap. Translate it with the page. @default 'More pages' */
+  label?: string;
+}) {
   return (
     // `aria-hidden` sits on the ICON, not the wrapper: hiding the wrapper
     // would also hide the sr-only text inside it, leaving the gap in the page
@@ -188,7 +201,7 @@ function PaginationEllipsis({
       {...props}
     >
       <MoreHorizontalIcon aria-hidden className="size-4" />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 }

@@ -15,7 +15,7 @@
  *         ├─ BreadcrumbSeparator (li[role="presentation"] · ChevronRight)
  *         ├─ BreadcrumbItem
  *         │   └─ BreadcrumbPage (span[aria-current="page"])
- *         └─ BreadcrumbEllipsis (span · MoreHorizontal + sr-only "More")
+ *         └─ BreadcrumbEllipsis (span · MoreHorizontal + sr-only `label`, "More" by default)
  *
  * | Rule | Concept                          | Where in this file                                   |
  * | ---- | -------------------------------- | ---------------------------------------------------- |
@@ -211,17 +211,21 @@ BreadcrumbSeparator.displayName = 'BreadcrumbSeparator';
 // ─────────────────────────────────────────────────────────────────
 // BreadcrumbEllipsis (<span>) — collapsed-trail marker.
 // ─────────────────────────────────────────────────────────────────
-interface BreadcrumbEllipsisProps extends React.ComponentProps<'span'> {}
+interface BreadcrumbEllipsisProps extends React.ComponentProps<'span'> {
+  /** The word for the hidden segments. Translate it with the page. @default 'More' */
+  label?: string;
+}
 
 const BreadcrumbEllipsis = React.forwardRef<
   HTMLSpanElement,
   BreadcrumbEllipsisProps
->(({ className, ...props }, ref) => {
+>(({ className, label = 'More', ...props }, ref) => {
   return (
+    // `aria-hidden` sits on the glyph, not the wrapper, as in
+    // PaginationEllipsis: on the wrapper it silenced `label` too, so the
+    // collapsed segments (and a menu trigger wrapping this) had no name.
     <span
       ref={ref}
-      role="presentation"
-      aria-hidden="true"
       data-slot="breadcrumb-ellipsis"
       className={cn(
         'text-muted-foreground inline-flex size-4 items-center justify-center',
@@ -229,8 +233,8 @@ const BreadcrumbEllipsis = React.forwardRef<
       )}
       {...props}
     >
-      <MoreHorizontal className="size-4" />
-      <span className="sr-only">More</span>
+      <MoreHorizontal aria-hidden className="size-4" />
+      <span className="sr-only">{label}</span>
     </span>
   );
 });

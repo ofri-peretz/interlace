@@ -307,12 +307,15 @@ ToastDescription.displayName = 'ToastDescription';
 type ToastCloseProps = React.ComponentProps<typeof BaseToast.Close>;
 
 const ToastClose = React.forwardRef<HTMLButtonElement, ToastCloseProps>(
-  function ToastClose({ className, children, ...props }, ref) {
+  function ToastClose(
+    { className, children, 'aria-label': ariaLabel = 'Close', ...props },
+    ref,
+  ) {
     return (
       <BaseToast.Close
         ref={ref}
         data-slot="toast-close"
-        aria-label="Close"
+        aria-label={ariaLabel}
         className={cn(
           'ms-auto inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
           'text-muted-foreground hover:text-foreground',
@@ -322,12 +325,7 @@ const ToastClose = React.forwardRef<HTMLButtonElement, ToastCloseProps>(
         )}
         {...props}
       >
-        {children ?? (
-          <>
-            <XIcon className="size-4" aria-hidden />
-            <span className="sr-only">Close</span>
-          </>
-        )}
+        {children ?? <XIcon className="size-4" aria-hidden />}
       </BaseToast.Close>
     );
   },

@@ -22,6 +22,7 @@ component at once and, where a computer can check it, adds a lock so it stays fi
 | Forced colours | In Windows Contrast themes every focused control still shows where focus is, in a system colour. |
 | Responsive | Collections answer to their container; chrome answers to the viewport. |
 | Touch target | Every icon-only control is at least 24px (SC 2.5.8); the way out of an overlay is 44px. |
+| Language | Every word a component says, aloud or on screen, is a prop with an English default, so a page in any language can translate it. |
 
 ## Open and closed
 
@@ -42,6 +43,7 @@ component at once and, where a computer can check it, adds a lock so it stays fi
 | 13 | Text size | Three labels set their size in px (`text-[10px]`, `text-[11px]`), so they stayed small when a reader raised the browser's text size while everything around them grew (WCAG 1.4.4) | timeline map ticks and lanes, strand field labels | Closed: the same sizes in rem, plus `relative-font-size-lock` over components and stylesheets. Share images keep px: they render to a fixed-size picture |
 | 14 | Keyboard | Linked cards answered a pointer but not a keyboard: hovering an article card turned its title primary, zoomed the cover and showed the external-link mark, and hovering a recap link underlined it, while tabbing to the same card showed only the ring | article card (stack and hero), recap | Closed: each `group-hover:` response has a `group-focus-visible:` twin, plus `hover-focus-twin-lock` |
 | 15 | Touch target | The X in the corner of a dialog or a sheet was its 16px icon and nothing more, under the 24px floor of WCAG 2.2 SC 2.5.8, so a thumb that missed it closed nothing and tapped the page behind. The drawer's X was already 44px | dialog, sheet | Closed: both are 44px boxes like the drawer's, headers keep titles clear of them, plus `close-target-lock` (every icon-only close is 24px or more, 44px in a corner) |
+| 16 | Language | The corner X of a dialog, sheet and drawer told a screen reader "Close", the combobox X "Clear", the pagination gap "More pages" and the section index "Section 2:", in hidden text with no prop in front of it; pagination's "Previous" and "Next" were fixed too. A Hebrew or Arabic page translated everything it wrote and its overlays still spoke English | dialog, sheet, drawer, toast, combobox, pagination, breadcrumb, section index | Closed: `closeLabel`, `label` and `spokenIndex` props with the English defaults, plus `spoken-label-lock` over primitives. The topbar's "(opens in a new tab)", charts and template loading labels remain |
 
 ## Out of scope here
 
