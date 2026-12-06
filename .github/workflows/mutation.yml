@@ -278,3 +278,33 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run mutate:canaries
+
+  # A red night nobody hears about is a green night. The floors and canaries went red on 2026-12-05
+  # and 06 and nothing said so: no PR check runs them, and nobody reads scheduled runs. This keeps
+  # one open issue while the nightly is red, comments on it each red night, and closes it the first
+  # green night (docs/lessons.md, 2026-12-06).
+  alarm:
+    name: mutation / nightly alarm
+    if: github.event_name == 'schedule' && always()
+    needs: [floors, canaries]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FLOORS: ${{ needs.floors.result }}
+      CANARIES: ${{ needs.canaries.result }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, update or close the nightly issue
+        run: |
+          title="Mutation nightly is red"
+          n=$(gh issue list --state open --search "in:title \"$title\"" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ "$FLOORS" = success ] && [ "$CANARIES" = success ]; then
+            if [ -n "$n" ]; then gh issue close "$n" --comment "Green again: floors and canaries passed. $RUN"; fi
+            exit 0
+          fi
+          body="Floors: $FLOORS. Canaries: $CANARIES. Run: $RUN"$'\n\n'"Read the failing job: a survivor to assert or triage in .sdlc/bands/mutation-survivors.json, a file below its floor, or a canary patch to re-cut. Never lower a floor to get green."
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
