@@ -19,6 +19,8 @@ export default [
     // report the main config's disable comments as unknown rules.
     ignores: [
       "**/*.{js,mjs,cjs}",
+      // Vendored verbatim from mattpocock/skills (THIRD_PARTY_NOTICES.md); upstream wording, not ours.
+      "**/skills/{grill-me,grilling,domain-modeling}/**",
       "**/node_modules/**",
       "**/dist/**",
       "**/coverage/**",
