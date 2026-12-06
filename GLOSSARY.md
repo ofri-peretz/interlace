@@ -47,7 +47,7 @@ A test that fails when a repo invariant breaks, named `*-lock.test.*`. One kind 
 _Avoid_: Lock (alone), guard test
 
 **Presubmit**:
-The **Gates** that run on a PR before it merges. Budget: 3 minutes per app or package, 5 at most
+The **Gates** that run on a PR before it merges. Budget: 5 minutes per app or package, 10 at most
 (docs/ai-sdlc/FAST-CI.md). Google's term; Humble and Farley call it the commit stage.
 _Avoid_: PR checks (when you mean the budgeted set), commit stage, fast CI
 
