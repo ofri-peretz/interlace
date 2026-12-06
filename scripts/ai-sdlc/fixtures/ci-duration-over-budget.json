@@ -1,0 +1,352 @@
+{
+  "synthetic-over-budget": {
+    "required": ["lint", "test"],
+    "commits": [
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:07:30Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "storybook",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:30:00Z",
+          "conclusion": "success"
+        }
+      ]
+    ]
+  },
+  "synthetic-on-target": {
+    "required": ["lint", "test"],
+    "commits": [
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ],
+      [
+        {
+          "name": "lint",
+          "started_at": "2026-12-06T10:00:00Z",
+          "completed_at": "2026-12-06T10:02:00Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "started_at": "2026-12-06T10:00:10Z",
+          "completed_at": "2026-12-06T10:04:00Z",
+          "conclusion": "success"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "description": "Presubmit wall clock per repo, graded on p90 of the last `samples` PR commits. See docs/ai-sdlc/FAST-CI.md. A human changes these numbers; the watcher never does.",
+  "budgetMinutes": 5,
+  "ceilingMinutes": 10,
+  "samples": 20
+}
