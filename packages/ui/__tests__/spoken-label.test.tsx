@@ -71,3 +71,11 @@ describe('spoken labels', () => {
     expect(container.querySelector('.sr-only')!.textContent).toBe('פרק 2:');
   });
 });
+
+describe('breadcrumb ellipsis', () => {
+  it('is heard by its label; only the glyph is hidden', async () => {
+    const { BreadcrumbEllipsis } = await import('../src/primitives/breadcrumb.js');
+    render(<BreadcrumbEllipsis label="עוד" />);
+    expect(screen.getByText('עוד').closest('[aria-hidden]')).toBeNull();
+  });
+});
