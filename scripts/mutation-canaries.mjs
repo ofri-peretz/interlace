@@ -8,6 +8,10 @@
 //
 //   node scripts/mutation-canaries.mjs            # all five
 //   node scripts/mutation-canaries.mjs 3-expired  # the ones whose file name contains the argument
+//   node scripts/mutation-canaries.mjs --check    # each patch still applies; no tests, a second
+//
+// --check runs on every pull request (ci.yml), so an edit that moves a line a canary patches fails
+// there, not in the nightly run (2026-12-06: canary 5 stopped applying after room-model.ts moved).
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -38,13 +42,33 @@ const roomTests = () =>
     },
   );
 
-const only = process.argv[2];
+const check = process.argv[2] === "--check";
+const only = check ? undefined : process.argv[2];
 const patches = readdirSync(DIR)
   .filter((f) => f.endsWith(".patch") && (!only || f.includes(only)))
   .sort();
 if (patches.length === 0) {
   console.error("mutation-canaries: no patches found");
   process.exit(1);
+}
+
+if (check) {
+  const stale = patches.filter((patch) => {
+    try {
+      git("apply", "--check", join(DIR, patch));
+      return false;
+    } catch {
+      return true;
+    }
+  });
+  if (stale.length > 0) {
+    console.error(
+      `mutation-canaries: ${stale.join(", ")} no longer appl${stale.length > 1 ? "y" : "ies"} to the source. fix: re-cut the patch so it makes the same break on the current line (git diff > packages/ui/mutation/canaries/<name>.patch).`,
+    );
+    process.exit(1);
+  }
+  console.log(`mutation-canaries: all ${patches.length} patches apply`);
+  process.exit(0);
 }
 
 const base = roomTests();

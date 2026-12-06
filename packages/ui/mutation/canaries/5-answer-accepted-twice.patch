@@ -1,10 +1,12 @@
 diff --git a/packages/ui/src/games/room-model.ts b/packages/ui/src/games/room-model.ts
-index 8ae40fb9..648dfe31 100644
+index a5fe40b3..2ec847e2 100644
 --- a/packages/ui/src/games/room-model.ts
 +++ b/packages/ui/src/games/room-model.ts
-@@ -317,5 +317,4 @@ export function rejectRoomEvent(
+@@ -432,7 +432,6 @@ export function rejectRoomEvent(
+     case 'answer':
        if (state.phase !== 'question') return 'wrong-phase';
        if (!state.players.some((p) => p.id === event.playerId)) return 'unknown-player';
--      if (event.playerId in state.answers) return 'already-answered';
+-      if (Object.hasOwn(state.answers, event.playerId)) return 'already-answered';
        return null;
      case 'remove':
+       return state.players.some((p) => p.id === event.playerId) ? null : 'unknown-player';

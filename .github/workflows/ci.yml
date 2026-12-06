@@ -57,6 +57,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # The mutation ratchet's own tests (scripts/mutation-ratchet.mjs): no dependencies, a second.
       - run: npm run mutate:ratchet:test
+      # Each canary patch still applies, so moving a line it breaks fails here, not nightly.
+      - run: npm run mutate:canaries:check
       # triggerlist-protect.yml stays on every PR, against the base SHA, in observe mode.
       - run: npm run protect:test
       # verification-scorecard.yml scores pass^3 from CI re-runs (--ci) and holds it with minPassK.
