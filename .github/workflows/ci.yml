@@ -104,9 +104,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Check the published packages this PR changed
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch --no-tags origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
-          node scripts/package-contract.mjs --base origin/${{ github.base_ref }}
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          node scripts/package-contract.mjs --base "origin/$BASE_REF"
       - name: Check every published package
         if: github.event_name != 'pull_request'
         run: node scripts/package-contract.mjs --all
