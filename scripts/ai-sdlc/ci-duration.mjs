@@ -2,7 +2,7 @@
 // CI-duration control band (docs/ai-sdlc/FAST-CI.md): the presubmit wall clock of each repo's last
 // N PR commits, read through `gh api`, never a local tree.
 //
-// Clock: from the first check run that started (skipped ones excluded) to the last *required*
+// Clock: from the first check run that started (skipped and cancelled ones excluded; first attempts only) to the last *required*
 // check ending. Required means the default branch's ruleset `required_status_checks`; a repo with
 // none counts every check run. Graded on p90 against .sdlc/bands/ci-duration.json.
 //
@@ -21,7 +21,12 @@ export const band = () => JSON.parse(readFileSync(BAND, 'utf8'));
 // Pure: seconds from the first started check to the last required one ending, or null when a
 // required check has not completed (the commit is still running, or was cancelled before it).
 export function wallClock(runs, required = []) {
-  const ran = runs.filter((r) => r.started_at && r.conclusion && !['skipped', 'neutral'].includes(r.conclusion));
+  // First attempt of each check only: a re-run hours later would otherwise stretch the clock.
+  const first = new Map();
+  for (const r of runs.filter((r) => r.started_at && r.conclusion && !['skipped', 'neutral', 'cancelled'].includes(r.conclusion))) {
+    if (!first.has(r.name) || r.started_at < first.get(r.name).started_at) first.set(r.name, r);
+  }
+  const ran = [...first.values()];
   const req = required.length ? ran.filter((r) => required.includes(r.name)) : ran;
   if (!req.length || req.some((r) => !r.completed_at)) return null;
   const start = Math.min(...ran.map((r) => Date.parse(r.started_at)));
@@ -64,7 +69,7 @@ function measure(repo, n) {
   const out = [];
   for (const sha of shas) {
     if (out.length >= n) break;
-    const t = wallClock(gh([`repos/${s}/commits/${sha}/check-runs?per_page=100`])?.check_runs ?? [], required);
+    const t = wallClock(gh([`repos/${s}/commits/${sha}/check-runs?per_page=100&filter=all`])?.check_runs ?? [], required);
     if (t != null) out.push(t);
   }
   return out;

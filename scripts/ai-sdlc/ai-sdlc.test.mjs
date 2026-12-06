@@ -178,6 +178,7 @@ test('the clock runs from the first started check to the last required one endin
   assert.equal(wallClock(runs, ['lint', 'test']), 270); // storybook starts the clock, does not end it
   assert.equal(wallClock(runs, []), 1200); // no ruleset: every check counts
   assert.equal(wallClock([run('test', '00:00', null)], ['test']), null); // still running
+  assert.equal(wallClock([...runs, run('test', '50:00', '55:00')], ['lint', 'test']), 270); // a later re-run is ignored
 });
 
 test('p90 grades the repo: ≤5 on target, 5–10 over budget, >10 incident', () => {

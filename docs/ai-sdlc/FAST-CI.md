@@ -123,7 +123,8 @@ works through `REVIEW.md` and `.sdlc/checklist.yaml`.
 across every repo the AI-SDLC audit lists. For each repo it reads, through `gh api`, the last 20
 PR commits that finished, and times each one:
 
-- **The clock** starts when the first check run starts (skipped ones excluded) and stops when the
+- **The clock** starts when the first check run starts (skipped and cancelled ones excluded; only
+  the first attempt of each check counts, so a re-run does not stretch it) and stops when the
   last _required_ check ends. Required means the default branch ruleset's
   `required_status_checks`. A repo with none counts every check run. A check that is not required,
   such as a slow storybook job, can start the clock but never holds it open.
