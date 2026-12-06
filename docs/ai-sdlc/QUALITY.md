@@ -37,7 +37,7 @@ it and nothing fails. **Gap** means neither exists yet.
 | Give the agent a way to check its own work before it starts                    | Anthropic                   | Advice: rule 2, the `verify` skill, a Stop-hook nudge              |
 | Raise certainty in the code (types, tests, lint) rather than writing more spec | Matt Pocock                 | Enforced: strict TypeScript, oxlint then ESLint, tests at pre-push |
 | Every push builds and tests itself                                             | Fowler                      | Enforced: lefthook pre-push and CI on every PR                     |
-| Keep the build fast: Beck's ten-minute build, our 3 minutes                    | Beck, Fowler, Google ch. 23 | Budget set in [FAST-CI.md](FAST-CI.md); not measured yet (gap)     |
+| Keep the build fast: Beck's ten-minute build, our 5 minutes                    | Beck, Fowler, Google ch. 23 | Budget set in [FAST-CI.md](FAST-CI.md); not measured yet (gap)     |
 | Slow checks run post-submit and report, not block                              | Google ch. 23               | Model in eslint `integration-health.yml`; elsewhere a gap          |
 | A broken main is fixed before anything else lands                              | Fowler                      | Gap: no check stops merges while `main` is red                     |
 
