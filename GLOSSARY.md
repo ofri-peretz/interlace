@@ -46,6 +46,20 @@ _Avoid_: Detection gate (say **Precondition**), lock (for the check in general)
 A test that fails when a repo invariant breaks, named `*-lock.test.*`. One kind of **Gate**.
 _Avoid_: Lock (alone), guard test
 
+**Presubmit**:
+The **Gates** that run on a PR before it merges. Budget: 3 minutes per app or package, 5 at most
+(docs/ai-sdlc/FAST-CI.md). Google's term; Humble and Farley call it the commit stage.
+_Avoid_: PR checks (when you mean the budgeted set), commit stage, fast CI
+
+**Post-submit**:
+A check too slow for **Presubmit** that runs on a schedule after merge. A failure opens a GitHub issue,
+and a **Scout** fixes it with a PR. Google's term.
+_Avoid_: CQ, continuous quality, nightly (when you mean the concept rather than the cadence)
+
+**Scout**:
+The agent that picks up open **Post-submit** issues and opens a PR to fix each one.
+_Avoid_: Bot, fixer
+
 **Station**:
 A point in the workflow where **Hooks** run: pre-commit, commit-msg, pre-push, a Claude Code event, CI.
 hookset ships a **Preset** per station.

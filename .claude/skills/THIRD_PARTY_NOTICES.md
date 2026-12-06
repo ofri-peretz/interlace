@@ -1,5 +1,8 @@
 # Third-party notices
 
+grill-with-docs is adapted from the skill of that name in <https://github.com/mattpocock/skills> (main,
+2026-12-06): its body is reworded to say how the two skills it calls work together. Same MIT license as below.
+
 grill-me, grilling and domain-modeling are vendored from
 <https://github.com/mattpocock/skills> at commit c31e1691f9d22911b0819d8bf8e4624fdf190a9f. Changes: one
 provenance comment, and a `text` language on three code fences so markdownlint passes. License:
