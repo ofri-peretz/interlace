@@ -43,21 +43,20 @@ export function tallyRoomGoal(
   contributions: readonly RoomContribution[],
   options: { target: number; milestones?: readonly RoomMilestone[]; capPerPerson?: number },
 ): RoomGoalTally {
-  const { target, milestones = [], capPerPerson = Number.POSITIVE_INFINITY } = options;
+  const { target, milestones = Array.of<RoomMilestone>(), capPerPerson = Number.POSITIVE_INFINITY } = options;
   // Per person and round, the highest points: order-free, so every screen agrees.
   const best = new Map<string, { by: string; points: number }>();
   for (const c of contributions) {
     if (!c || typeof c.by !== 'string' || typeof c.round !== 'string') continue;
     if (!Number.isFinite(c.points) || c.points <= 0) continue;
     const key = `${c.by}\uE000${c.round}`;
-    const had = best.get(key);
-    if (!had || c.points > had.points) best.set(key, { by: c.by, points: c.points });
+    best.set(key, { by: c.by, points: Math.max(best.get(key)?.points ?? 0, c.points) });
   }
   const perPerson = new Map<string, number>();
   for (const { by, points } of best.values()) perPerson.set(by, (perPerson.get(by) ?? 0) + points);
   let total = 0;
   for (const n of perPerson.values()) total += Math.min(n, capPerPerson);
-  const sorted = [...milestones].filter((m) => Number.isFinite(m.at)).sort((a, b) => a.at - b.at);
+  const sorted = milestones.filter((m) => Number.isFinite(m.at)).sort((a, b) => a.at - b.at);
   return {
     total,
     people: perPerson.size,

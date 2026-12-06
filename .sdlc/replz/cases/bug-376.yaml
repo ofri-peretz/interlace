@@ -1,0 +1,8 @@
+# fix(ui): drop departed askers' questions when a Q&A board is over the room limit (#376)
+id: bug-376
+kind: bug
+pr: 376
+base: "1837a20ef7fb"
+head: "5e19e9321393"
+answer: "A full Q&A board drops departed askers' questions but keeps their votes, so votes from phones that left still fill the room and new moves are refused as full (#388)."
+set: tune

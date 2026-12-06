@@ -1,0 +1,8 @@
+# feat(ui): SeatChart, a half-circle of an assembly's seats (#159)
+id: bug-159
+kind: bug
+pr: 159
+base: "c41e12ca4078"
+head: "e4b7f600c9d0"
+answer: "SeatChart's second-round colours differ only in hue, not lightness, so they are hard to tell apart (#169)."
+set: test

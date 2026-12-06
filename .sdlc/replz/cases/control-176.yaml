@@ -1,0 +1,7 @@
+# feat(ui): DotPlot, values compared across rows on one axis
+id: control-176
+kind: control
+pr: 176
+base: "b7b9cebaf0eb"
+head: "7f7378b1aea7"
+set: tune

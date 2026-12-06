@@ -1,0 +1,7 @@
+# feat(e2e): page checks for an app built on Interlace
+id: control-299
+kind: control
+pr: 299
+base: "f0460b31651a"
+head: "bdb20c51b6f2"
+set: tune

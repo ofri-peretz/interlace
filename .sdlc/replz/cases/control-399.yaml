@@ -1,0 +1,7 @@
+# test(ui): pin the check-in size limit boundary
+id: control-399
+kind: control
+pr: 399
+base: "8342bdc24371"
+head: "7c66f3ffa4d0"
+set: tune

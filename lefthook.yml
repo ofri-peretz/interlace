@@ -7,6 +7,7 @@
 #               registry-no-generated                   no generated registry output (local step below)
 #   pre-push    npm run hook:verify                     turbo typecheck, test, build (--affected)
 #               npm run lint:guidance                   agent guidance lint (local step below)
+#               eslint (turbo --affected)               the `eslint (affected)` CI job (local step below)
 #               npm run hook:test-integrity             truepass diff --base origin/main: weakened
 #                                                       assertions, unexplained snapshots
 #               npm run intent:check                    provedone intent shape (local step below)
@@ -14,7 +15,7 @@
 # `npm run ci:local` runs the pre-push battery over every file, as CI does.
 remotes:
   - git_url: https://github.com/ofri-peretz/burgee
-    ref: hookset@1.7.0
+    ref: hookset@1.8.0
     configs:
       - packages/hookset/presets/lefthook/commit-msg.yml
       - packages/hookset/presets/lefthook/pre-commit.yml
@@ -28,6 +29,9 @@ pre-commit:
 
 pre-push:
   commands:
+    # Same command as the `eslint (affected)` job in .github/workflows/lint.yml, against origin/main.
+    eslint:
+      run: TURBO_SCM_BASE=origin/main npx --no turbo run lint:eslint --affected --output-logs=new-only
     guidance:
       run: npm run lint:guidance
     intents:

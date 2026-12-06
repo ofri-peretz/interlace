@@ -52,7 +52,7 @@ export const HANDS_KEY = 'hands';
 export const SPECTRUM_KEY = 'spectrum';
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const finite = (v: unknown): v is number => Number.isFinite(v);
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
 /** The room does not bound a player's id, but every reader here drops one over 64 characters: such a move would be accepted, then vanish. */
 const readable = (playerId: string) => isStr(playerId, 64);
@@ -192,7 +192,10 @@ function fitRoom(state: BoardState, here: ReadonlySet<string>): BoardState {
   const kept = { ...state, questions: state.questions.filter((q) => q.status !== 'dismissed' || questionNumber(q) === newest) };
   if (JSON.stringify(kept).length <= MAX_SHARED_SIZE) return kept;
   // Still over: a rejoining phone has a new id, so questions of players no longer in the room (shown nowhere) pile up and would leave every ask refused as full.
-  return { ...kept, questions: kept.questions.filter((q) => here.has(q.by) || questionNumber(q) === newest) };
+  const present = { ...kept, questions: kept.questions.filter((q) => here.has(q.by) || questionNumber(q) === newest) };
+  if (JSON.stringify(present).length <= MAX_SHARED_SIZE) return present;
+  // Still over: the votes of players no longer in the room sit on questions that stay, and are counted nowhere (`readBoard` hides them).
+  return { ...present, questions: present.questions.map((q) => ({ ...q, votes: q.votes.filter((v) => here.has(v)) })) };
 }
 
 // --- Reactions ---------------------------------------------------------------------

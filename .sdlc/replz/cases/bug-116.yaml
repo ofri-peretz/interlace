@@ -1,0 +1,8 @@
+# feat(ui): density on the collections (#116)
+id: bug-116
+kind: bug
+pr: 116
+base: "6344d711fb76"
+head: "f7dfe4f5b993"
+answer: "A pricing tier's inner spacing ignores the collection's density (#117)."
+set: tune

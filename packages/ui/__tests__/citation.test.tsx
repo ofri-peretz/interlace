@@ -98,6 +98,23 @@ describe('Citation', () => {
     await screen.findByText('The exact words from the page.');
   });
 
+  it('gives the truncating chip label a line box taller than its glyphs', () => {
+    // `truncate` is overflow:hidden. On a `leading-none` line box (1em) it
+    // clips descenders and ascenders by ~3px, so the label sets its own
+    // line-height and the pill keeps its 16px height through that, not padding.
+    render(
+      <Citation sources={SOURCES} marker="chip">
+        The claim.
+      </Citation>,
+    );
+    const button = screen.getByRole('button', { name: /Sources/ });
+    const label = button.querySelector('[data-slot="citation-chip-label"]')!;
+    const labelLeading = label.className.split(/\s+/).filter((c) => c.startsWith('leading-'));
+    expect(label.className).toContain('truncate');
+    expect(labelLeading.length).toBeGreaterThan(0);
+    expect(labelLeading).not.toContain('leading-none');
+  });
+
   it('lets chipLabel shorten the pill', () => {
     render(
       <Citation sources={SOURCES} marker="chip" chipLabel="Reuters">

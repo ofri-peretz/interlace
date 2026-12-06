@@ -1,0 +1,8 @@
+# feat(ui)!: replace the remaining borrowed motion with Interlace's own (#108)
+id: bug-108
+kind: bug
+pr: 108
+base: "1e12b5d03a33"
+head: "ed9596a6f1a6"
+answer: "CountUp counts in fractional numbers, and ScrollStory cards cover the graphic on phones (#250)."
+set: test

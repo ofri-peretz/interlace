@@ -135,6 +135,15 @@ describe('what only some of them have', () => {
     expect(readPrediction(room(PREDICTION_KEY, r.slice))?.revealed).toBe('no');
   });
 
+  it('a revealed prediction stays shut: reopening it would let phones lock a call after seeing the outcome', () => {
+    const s = started(predictionActivity, { options: ['yes', 'no'] });
+    const r = run(predictionActivity, s, { type: 'reveal', value: 'no' }, 'host', true) as { slice: unknown };
+    expect(run(predictionActivity, r.slice, { type: 'open', on: true }, 'host', true)).toEqual({ refuse: 'wrong-phase' });
+    expect(run(predictionActivity, r.slice, { type: 'open', on: false }, 'host', true)).toMatchObject({ slice: { open: false, revealed: 'no' } });
+    const cleared = run(predictionActivity, r.slice, { type: 'clear' }, 'host', true) as { slice: unknown };
+    expect(run(predictionActivity, cleared.slice, { type: 'open', on: true }, 'host', true)).toMatchObject({ slice: { open: true, revealed: null } });
+  });
+
   it('the others have no reveal to make', () => {
     const s = started(ratingActivity, {});
     expect(run(ratingActivity, s, { type: 'reveal', value: 3 }, 'host', true)).toEqual({ refuse: 'bad-action' });

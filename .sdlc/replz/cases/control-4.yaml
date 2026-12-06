@@ -1,0 +1,7 @@
+# ci: phase 1 quality gates + sitemap/robots + CodeQL
+id: control-4
+kind: control
+pr: 4
+base: "783e3a74aece"
+head: "a4ede72fbb95"
+set: tune

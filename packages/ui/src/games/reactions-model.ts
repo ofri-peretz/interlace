@@ -43,9 +43,13 @@ export function allowReaction(
 ): { ok: boolean; budget: ReactionBudget; duplicate?: true } {
   const { perWindow = 6, windowMs = 3000 } = options;
   // Own keys only: a player id of `constructor` or `toString` would otherwise read an inherited function.
-  const mine = Object.hasOwn(budget, by) ? budget[by] : undefined;
-  if (mine?.includes(at)) return { ok: false, budget, duplicate: true };
-  const recent = (mine ?? []).filter((t) => at - t < windowMs);
+  const mine = budget != null && Object.hasOwn(budget, by) ? budget[by] : undefined;
+  // A time that is not finite never expires, and NaN never fills the budget: refuse it.
+  if (!Number.isFinite(at)) return { ok: false, budget };
+  // A stamp later than this reaction came from a clock that ran ahead and was corrected: it would otherwise count for good.
+  // A forged entry that is not a number is not a reaction time.
+  const recent = Array.isArray(mine) ? mine.filter((t) => typeof t === 'number' && t <= at && at - t < windowMs) : [];
+  if (recent.includes(at)) return { ok: false, budget, duplicate: true };
   if (recent.length >= perWindow) return { ok: false, budget: { ...budget, [by]: recent } };
   return { ok: true, budget: { ...budget, [by]: [...recent, at] } };
 }
@@ -56,8 +60,9 @@ export function tallyReactions(
   reactions: readonly { kind: string }[],
 ): { kind: string; count: number }[] {
   const counts = new Map(kinds.map((k) => [k, 0]));
-  for (const r of reactions) if (counts.has(r.kind)) counts.set(r.kind, (counts.get(r.kind) as number) + 1);
-  return kinds.map((kind) => ({ kind, count: counts.get(kind) as number }));
+  // A null entry is skipped, and a kind listed twice is one row (the Map holds it once).
+  for (const r of reactions) if (counts.has(r?.kind)) counts.set(r.kind, (counts.get(r.kind) as number) + 1);
+  return [...counts].map(([kind, count]) => ({ kind, count }));
 }
 
 // --- Raised hands -----------------------------------------------------------------

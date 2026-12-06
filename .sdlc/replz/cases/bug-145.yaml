@@ -1,0 +1,8 @@
+# feat(ui): GuessReveal, a one-question quiz that marks the pick and opens the answer (#145)
+id: bug-145
+kind: bug
+pr: 145
+base: "9cfdea4a5b70"
+head: "e2e084a68e0d"
+answer: "GuessReveal's options pick their columns from the viewport, not their own width, so they cram in a narrow container (#254)."
+set: test

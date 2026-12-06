@@ -1,0 +1,8 @@
+# feat(ui): OtpField for one-time codes, SignInMethods to connect and disconnect sign-in methods (#149)
+id: bug-149
+kind: bug
+pr: 149
+base: "db18442fcb23"
+head: "3dced5c65d97"
+answer: "At 150% text on a phone the OTP field's boxes push the page sideways instead of shrinking to share the row (#226)."
+set: tune

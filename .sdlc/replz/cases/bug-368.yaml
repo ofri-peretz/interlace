@@ -1,0 +1,8 @@
+# fix(ui): a full text wall lets go of dismissed posts instead of locking everyone out (#368)
+id: bug-368
+kind: bug
+pr: 368
+base: "fc3689208dcd"
+head: "9f2fdffe9667"
+answer: "A text wall of long posts at the room size limit still refuses new posts instead of letting go of dismissed ones (#380)."
+set: tune

@@ -59,6 +59,8 @@ jobs:
       - run: npm run mutate:ratchet:test
       # triggerlist-protect.yml stays on every PR, against the base SHA, in observe mode.
       - run: npm run protect:test
+      # verification-scorecard.yml scores pass^3 from CI re-runs (--ci) and holds it with minPassK.
+      - run: npm run scorecard:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
       # test first, as registry (drift) does. The release branch keeps its own.

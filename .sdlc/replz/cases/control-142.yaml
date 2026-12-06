@@ -1,0 +1,7 @@
+# fix(ui): Hero keeps its media readable by screen readers
+id: control-142
+kind: control
+pr: 142
+base: "1cc887b4e256"
+head: "c3b71c6e70f7"
+set: tune

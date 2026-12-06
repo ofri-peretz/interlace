@@ -1,0 +1,8 @@
+# feat(ui): touch targets for small links, a whole-card CardLink, focus rings clear of text, logical text-align (#155)
+id: bug-155
+kind: bug
+pr: 155
+base: "cb53b4143a3a"
+head: "d5e0419b2d19"
+answer: "At 150% text small links and the breadcrumb on brand bands do not reflow, and collections pick their columns from the viewport, not their own width (#156, #254)."
+set: test

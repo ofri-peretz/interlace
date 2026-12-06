@@ -1,0 +1,8 @@
+# feat(ui): the Q&A board, reactions, raised hands and spectrum on a live room (#266)
+id: bug-266
+kind: bug
+pr: 266
+base: "dd4e6fea184a"
+head: "21568e3fa245"
+answer: "The Q&A board, reactions, hands and spectrum accept a player id that is an Object.prototype key or that the room cannot read back, so dots and reactions are lost or miscounted (#355, #357, #358)."
+set: test

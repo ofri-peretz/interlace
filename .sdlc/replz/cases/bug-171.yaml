@@ -1,0 +1,8 @@
+# feat(ui): direction provider, motion tokens everywhere, full-strength focus rings (#171)
+id: bug-171
+kind: bug
+pr: 171
+base: "cac4c4be8315"
+head: "4b979047a710"
+answer: "The drawer close button is smaller than the 44px tap target (#402)."
+set: tune

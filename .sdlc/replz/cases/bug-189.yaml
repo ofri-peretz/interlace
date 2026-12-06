@@ -1,0 +1,8 @@
+# feat(ui): multi-step form with a summary step (#189)
+id: bug-189
+kind: bug
+pr: 189
+base: "0c57b91bb7dd"
+head: "4dfe49a31be6"
+answer: "MultiStepForm does not say what is wrong with an invalid field, and its summary step overflows on long words (#229)."
+set: tune

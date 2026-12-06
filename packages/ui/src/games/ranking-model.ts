@@ -27,9 +27,12 @@ export interface RankedItem {
 
 /** True when `order` holds every item exactly once. */
 export function isFullRanking(order: readonly string[], items: readonly string[]): boolean {
-  if (order.length !== items.length) return false;
+  // A string or array-like is not a ranking: only a real array counts.
+  if (!Array.isArray(order)) return false;
+  const ids = [...new Set(items)];
+  if (order.length !== ids.length) return false;
   const set = new Set(order);
-  return set.size === items.length && items.every((id) => set.has(id));
+  return ids.every((id) => set.has(id));
 }
 
 /**
@@ -38,8 +41,10 @@ export function isFullRanking(order: readonly string[], items: readonly string[]
  */
 export function tallyRankings(
   rankings: Readonly<Record<string, readonly string[]>>,
-  items: readonly string[],
+  listed: readonly string[],
 ): { items: RankedItem[]; people: number } {
+  // An id listed twice is one item: counting it twice would drop every ranking.
+  const items = [...new Set(listed)];
   const n = items.length;
   const rows = new Map(items.map((id, i) => [id, { id, i, points: 0, places: 0, firsts: 0 }]));
   let people = 0;

@@ -1,0 +1,7 @@
+# test(e2e): prove every deliberate break of the page checks goes red
+id: control-301
+kind: control
+pr: 301
+base: "4a59ff2843b6"
+head: "b612aa82d18a"
+set: tune

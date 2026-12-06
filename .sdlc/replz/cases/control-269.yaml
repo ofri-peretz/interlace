@@ -1,0 +1,7 @@
+# feat(ui): FileDrop, AvatarUpload and SetupChecklist
+id: control-269
+kind: control
+pr: 269
+base: "a310804f6468"
+head: "b3139672a2cd"
+set: test

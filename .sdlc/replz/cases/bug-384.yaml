@@ -1,0 +1,8 @@
+# fix(ui): a full note board lets go of notes from phones that left (#384)
+id: bug-384
+kind: bug
+pr: 384
+base: "cb20d2b5c9ee"
+head: "d2a40c2713ea"
+answer: "At the room size limit a note board refuses new notes instead of letting go of notes from phones that left (#390)."
+set: test
