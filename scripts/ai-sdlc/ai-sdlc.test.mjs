@@ -165,3 +165,42 @@ test('the score ratchet fails a drop, ignores an unreadable repo, and never lowe
   assert.deepEqual(regressions([row('a', 0, false)], { a: 3 }), []);
   assert.deepEqual(raise([row('a', 2), row('b', 4), row('c', 0, false)], { a: 3, b: 3, c: 2 }), { a: 3, b: 4, c: 2 });
 });
+
+// CI-duration band (docs/ai-sdlc/FAST-CI.md).
+import { wallClock, percentile, grade, summarize as summarizeCi, issueBody } from './ci-duration.mjs';
+import { spawnSync } from 'node:child_process';
+
+const run = (name, start, end, conclusion = 'success') => ({ name, started_at: `2026-12-06T10:${start}Z`, completed_at: end && `2026-12-06T10:${end}Z`, conclusion });
+const b = { budgetMinutes: 5, ceilingMinutes: 10 };
+
+test('the clock runs from the first started check to the last required one ending', () => {
+  const runs = [run('lint', '00:30', '02:00'), run('test', '01:00', '04:30'), run('storybook', '00:00', '20:00'), run('canary', '00:00', '00:00', 'skipped')];
+  assert.equal(wallClock(runs, ['lint', 'test']), 270); // storybook starts the clock, does not end it
+  assert.equal(wallClock(runs, []), 1200); // no ruleset: every check counts
+  assert.equal(wallClock([run('test', '00:00', null)], ['test']), null); // still running
+});
+
+test('p90 grades the repo: ≤5 on target, 5–10 over budget, >10 incident', () => {
+  assert.equal(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 90), 9);
+  assert.equal(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50), 5);
+  assert.equal(grade(300, b), 'on target');
+  assert.equal(grade(301, b), 'over budget');
+  assert.equal(grade(601, b), 'incident');
+  assert.equal(grade(null, b), 'no data');
+  assert.equal(summarizeCi('x', [60, 60, 60, 60, 60, 60, 60, 60, 900, 900], b).status, 'incident'); // 2 slow runs in 10 reach p90
+});
+
+test('the issue carries an intent, and an incident says so', () => {
+  const r = { repo: 'x', n: 20, p50: 400, p90: 700, status: 'incident' };
+  assert.match(issueBody(r, b), /^\*\*Maintain-stage incident\*\*/);
+  assert.match(issueBody(r, b), /# Intent: bring x presubmit under 5 minutes/);
+  assert.doesNotMatch(issueBody({ ...r, status: 'over budget' }, b), /incident/);
+});
+
+test('--check fails on the synthetic over-budget fixture', () => {
+  const fixture = new URL('./fixtures/ci-duration-over-budget.json', import.meta.url).pathname;
+  const res = spawnSync(process.execPath, [new URL('./ci-duration.mjs', import.meta.url).pathname, '--fixture', fixture, '--check'], { encoding: 'utf8' });
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /OVER BUDGET synthetic-over-budget: p90 7m30s/);
+  assert.doesNotMatch(res.stderr, /synthetic-on-target/);
+});
