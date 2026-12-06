@@ -1,0 +1,8 @@
+# fix(ui): logical sides so right-to-left pages mirror cleanly (#162)
+id: bug-162
+kind: bug
+pr: 162
+base: "6171138d8c5b"
+head: "ad6ac956b431"
+answer: "The logical-side change leaves Callout kickers and the page-chrome gutters wrong on phones (#239)."
+set: tune

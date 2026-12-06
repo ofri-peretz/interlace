@@ -1,0 +1,26 @@
+# What `replz run` replays each case through (burgee .sdlc/intents/replz/). Every command runs in a
+# fresh worktree at the case's head, with REPLZ_BASE, REPLZ_HEAD, REPLZ_PR and REPLZ_REPO set.
+# Score the reviewer on the held-out cases with `replz run --set test --record`; tune on `tune`.
+
+# A worktree starts with nothing installed.
+setup: npm ci --ignore-scripts --no-audit --no-fund
+
+# The same rules as CI's reviewer (claude-code-review.yml): REVIEW.md and the fired checklist
+# items, from the base. The script is read from the repository replz runs in ($REPLZ_REPO), not
+# the case's worktree: a case's head can predate the script.
+reviewer: bash "$REPLZ_REPO/.sdlc/replz/reviewer.sh"
+
+# One grader call per finding, at most maxFindings per case. {model} is --model: the cheapest
+# current model, named on the command line so this file names none.
+grader: claude -p --model {model}
+maxFindings: 10
+
+stages: [raw, final]
+
+# A check fires when it exits non-zero; the report counts how often, and how often on a real bug.
+checks:
+  - { id: typecheck, command: npx turbo run typecheck --output-logs=errors-only }
+  - { id: test, command: npx turbo run test --output-logs=errors-only }
+  - { id: lint, command: npx turbo run lint --output-logs=errors-only }
+
+checklist: .sdlc/checklist.yaml

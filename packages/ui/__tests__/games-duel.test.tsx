@@ -100,6 +100,23 @@ describe('duel-model: the link', () => {
     expect(() => encodeDuel({ ...CHALLENGE, game: '' })).toThrow(TypeError);
   });
 
+  it('refuses a score so large that the totals overflow into a NaN margin', () => {
+    const link = (rounds: number[]) => b64(JSON.stringify({ ...CHALLENGE, from: { name: 'A', rounds } }));
+    // Two rounds of 1e308 sum to Infinity: a tie against another Infinity, with a margin of NaN.
+    expect(decodeDuel(link([1e308, 1e308]))).toBeNull();
+    expect(decodeDuel(link([DUEL_LIMITS.points + 1]))).toBeNull();
+    expect(decodeDuel(link([-DUEL_LIMITS.points - 1]))).toBeNull();
+    expect(decodeDuel(link([DUEL_LIMITS.points, -DUEL_LIMITS.points]))?.from.rounds).toEqual([DUEL_LIMITS.points, -DUEL_LIMITS.points]);
+    // The limit itself, spelled out: a billion points a round is allowed, one more is not.
+    expect(DUEL_LIMITS.points).toBe(1_000_000_000);
+    expect(decodeDuel(link([1_000_000_000]))).not.toBeNull();
+    expect(decodeDuel(link([1_000_000_001]))).toBeNull();
+    expect(() => encodeDuel({ ...CHALLENGE, from: { name: 'A', rounds: [1e308] } })).toThrow(TypeError);
+    const full = Array<number>(DUEL_LIMITS.rounds).fill(DUEL_LIMITS.points);
+    const { totals, margin } = compareDuel({ rounds: full }, { rounds: full });
+    expect(Number.isFinite(totals.a) && Number.isFinite(margin)).toBe(true);
+  });
+
   it('puts the token in a link, keeping its query and hash', () => {
     expect(duelHref('https://example.com/play', 'T')).toBe('https://example.com/play?duel=T');
     expect(duelHref('https://example.com/play?day=3#top', 'T', 'c h')).toBe(

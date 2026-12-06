@@ -1,0 +1,7 @@
+# feat(ui): labels and locale for the distribution and network graph
+id: control-180
+kind: control
+pr: 180
+base: "164eda0b002e"
+head: "5ba4000e49bd"
+set: test

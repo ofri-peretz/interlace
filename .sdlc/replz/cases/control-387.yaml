@@ -1,0 +1,7 @@
+# fix(ui): a full word cloud lets go of words from phones that left
+id: control-387
+kind: control
+pr: 387
+base: "de4c70aaec9f"
+head: "4ad56e75b342"
+set: tune

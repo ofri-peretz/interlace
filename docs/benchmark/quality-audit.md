@@ -21,6 +21,7 @@ component at once and, where a computer can check it, adds a lock so it stays fi
 | Motion | Every duration and easing is a token a brand can retune; nothing moves under reduced motion. |
 | Forced colours | In Windows Contrast themes every focused control still shows where focus is, in a system colour. |
 | Responsive | Collections answer to their container; chrome answers to the viewport. |
+| Touch target | Every icon-only control is at least 24px (SC 2.5.8); the way out of an overlay is 44px. |
 
 ## Open and closed
 
@@ -40,6 +41,7 @@ component at once and, where a computer can check it, adds a lock so it stays fi
 | 12 | Forced colours | Focus rings are box-shadows, and forced colours mode drops box-shadows. Controls also set `outline-none`, which Tailwind v4 made `outline-style: none` in every mode (v3's meaning moved to `outline-hidden`), so a keyboard user in a Contrast theme saw no focus at all | 52 files: buttons, inputs, select, combobox, tabs, switch, slider, menus, toasts, charts, room games | Closed: `focus-visible:outline-hidden`, a 2px system-colour outline on keyboard focus in forced colours only, plus `forced-colors-focus-lock` |
 | 13 | Text size | Three labels set their size in px (`text-[10px]`, `text-[11px]`), so they stayed small when a reader raised the browser's text size while everything around them grew (WCAG 1.4.4) | timeline map ticks and lanes, strand field labels | Closed: the same sizes in rem, plus `relative-font-size-lock` over components and stylesheets. Share images keep px: they render to a fixed-size picture |
 | 14 | Keyboard | Linked cards answered a pointer but not a keyboard: hovering an article card turned its title primary, zoomed the cover and showed the external-link mark, and hovering a recap link underlined it, while tabbing to the same card showed only the ring | article card (stack and hero), recap | Closed: each `group-hover:` response has a `group-focus-visible:` twin, plus `hover-focus-twin-lock` |
+| 15 | Touch target | The X in the corner of a dialog or a sheet was its 16px icon and nothing more, under the 24px floor of WCAG 2.2 SC 2.5.8, so a thumb that missed it closed nothing and tapped the page behind. The drawer's X was already 44px | dialog, sheet | Closed: both are 44px boxes like the drawer's, headers keep titles clear of them, plus `close-target-lock` (every icon-only close is 24px or more, 44px in a corner) |
 
 ## Out of scope here
 

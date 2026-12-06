@@ -1,0 +1,7 @@
+# fix(ui): count a reaction from a player whose id is an Object.prototype key
+id: control-358
+kind: control
+pr: 358
+base: "4041467b4d51"
+head: "8e2ac7495408"
+set: test

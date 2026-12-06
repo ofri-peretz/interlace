@@ -105,6 +105,7 @@ describe('submit in the room model', () => {
       expect(rejectRoomEvent(r, sub('a', { type: 'add' }, { id }), 'a', settings)).toBe('bad-action');
     expect(rejectRoomEvent(r, sub('a', { type: 'add' }, { at: undefined }), 'a', settings)).toBe('bad-action');
     expect(rejectRoomEvent(r, sub('a', { type: 'add' }, { at: Number.NaN }), 'a', settings)).toBe('bad-action');
+    expect(rejectRoomEvent(r, sub('a', { type: 'add' }, { at: '5' as unknown as number }), 'a', settings)).toBe('bad-action');
     expect(rejectRoomEvent(r, sub('a', { type: 'add' }, { key: 'other' }), 'a', settings)).toBe('unknown-activity');
     expect(rejectRoomEvent(r, sub('a', { type: 'add' }, { key: 'Bad Key' }), 'a', settings)).toBe('unknown-activity');
     expect(rejectRoomEvent(r, sub('a', { type: 'add' }, { key: 'constructor' }), 'a', { activities: {} })).toBe('unknown-activity');

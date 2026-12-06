@@ -1,0 +1,7 @@
+# feat(ui): reading settings, a text size control and a contrast toggle
+id: control-154
+kind: control
+pr: 154
+base: "3dced5c65d97"
+head: "cb53b4143a3a"
+set: test

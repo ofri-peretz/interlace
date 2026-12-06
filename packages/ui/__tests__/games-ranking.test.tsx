@@ -26,6 +26,21 @@ describe('ranking-model', () => {
     expect(isFullRanking(['a', 'b', 'x'], ids)).toBe(false);
   });
 
+  it('refuses a ranking that repeats an item on top of holding every item', () => {
+    expect(isFullRanking(['a', 'b', 'c', 'c'], ids)).toBe(false);
+    expect(isFullRanking(['a', 'b', 'c', 'a'], ids)).toBe(false);
+    expect(tallyRankings({ p1: ['a', 'b', 'c', 'c'] }, ids).people).toBe(0);
+  });
+
+  it('counts an item once when its id is listed twice', () => {
+    const twice = ['a', 'b', 'a', 'c'];
+    expect(isFullRanking(['b', 'a', 'c'], twice)).toBe(true);
+    const { items, people } = tallyRankings({ p1: ['b', 'a', 'c'], p2: ['b', 'c', 'a'] }, twice);
+    expect(people).toBe(2);
+    expect(items.map((r) => r.id)).toEqual(['b', 'a', 'c']);
+    expect(roomAgreement({ p1: ['b', 'a', 'c'] }, twice)).toBe(1);
+  });
+
   it('tallies places into the room order, leaving bad rankings out', () => {
     const { items, people } = tallyRankings(
       {

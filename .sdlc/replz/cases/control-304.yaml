@@ -1,0 +1,7 @@
+# perf(ui): split error-report so the first load carries only reportError and the handlers
+id: control-304
+kind: control
+pr: 304
+base: "9d724603695f"
+head: "7ae49d86ad1d"
+set: test

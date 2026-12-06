@@ -1,0 +1,7 @@
+# docs(landing): remove landscape comparison page
+id: control-14
+kind: control
+pr: 14
+base: "776b4d0cfebf"
+head: "fffa02bdf5cf"
+set: test

@@ -1,0 +1,8 @@
+# feat(ui): the Dugri pieces (source chips, lists, callout, transcript, timeline, band, pills, wordmark) (#122)
+id: bug-122
+kind: bug
+pr: 122
+base: "0a557aa66426"
+head: "8e65d263e1dc"
+answer: "The Dugri pieces carry brand-specific colours instead of neutral tokens, and the Timeline and Callout break at mid-size and phone widths (#123, #139)."
+set: test

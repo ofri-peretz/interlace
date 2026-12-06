@@ -1,0 +1,8 @@
+# fix(storybook): stage waits for a story's play and late motion before axe (#345)
+id: bug-345
+kind: bug
+pr: 345
+base: "a410d44f3d38"
+head: "8b6ea4dd49d8"
+answer: "The Storybook stage waits for the story's play and motion, but the visual and a11y runs never apply reduced motion (`use.reducedMotion` is not a Playwright option), so axe and screenshots run on animating stories (#350)."
+set: test

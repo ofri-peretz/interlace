@@ -1,0 +1,8 @@
+# fix(ui): keep a phone Topbar with Sign in and the account menu on one row (#330)
+id: bug-330
+kind: bug
+pr: 330
+base: "3bff67be83c5"
+head: "04436ed4b03b"
+answer: "At 150% text the phone Topbar's actions overlap the mark instead of wrapping (#335)."
+set: tune

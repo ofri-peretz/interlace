@@ -1,0 +1,7 @@
+# chore: drop npm-publish infrastructure
+id: control-3
+kind: control
+pr: 3
+base: "06c1a93b14c2"
+head: "783e3a74aece"
+set: test

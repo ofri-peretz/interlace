@@ -1,0 +1,7 @@
+# feat(ui): ChoroplethMap, a value per area in shades of one colour
+id: control-173
+kind: control
+pr: 173
+base: "197f5297daf6"
+head: "b7b9cebaf0eb"
+set: tune
