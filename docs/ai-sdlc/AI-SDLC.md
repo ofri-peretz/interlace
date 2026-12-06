@@ -40,12 +40,12 @@ multi-agent research system found token use alone explains 80% of the variance i
 
 A repo's context is **ready** when the audit shows all of these:
 
-| Check                                                               | Why                                                                                                                                                 |
-| :------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CLAUDE.md` exists, and with its `@imports` it is at most 200 lines | Anthropic's limit for CLAUDE.md ([E-25](EVIDENCE.md#e-25)). Everything else goes in skills, loaded on demand                                        |
-| `AGENTS.md` exists                                                  | The cross-tool map of the repo. `CLAUDE.md` holds only the Claude-specific contract                                                                 |
-| `.claude/settings.json` enables the `typescript-lsp` plugin           | Go-to-definition and references instead of a grep-and-read loop; replaced CodeGraph in hookset 1.7 (burgee#1933, [TOKEN-TOOLS.md](TOKEN-TOOLS.md)) |
-| `REVIEW.md` and `.sdlc/checklist.yaml` exist                        | What the reviewer checks, so a review reads one brief instead of the whole repo                                                                     |
+| Check                                                               | Why                                                                                                                                                |
+| :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md` exists, and with its `@imports` it is at most 200 lines | Anthropic's limit for CLAUDE.md ([E-25](EVIDENCE.md#e-25)). Everything else goes in skills, loaded on demand                                       |
+| `AGENTS.md` exists                                                  | The cross-tool map of the repo. `CLAUDE.md` holds only the Claude-specific contract                                                                |
+| `.claude/settings.json` enables the `typescript-lsp` plugin         | Go-to-definition and references instead of a grep-and-read loop; replaced CodeGraph in hookset 1.7 (burgee#1933, [TOKEN-TOOLS.md](TOKEN-TOOLS.md)) |
+| `REVIEW.md` and `.sdlc/checklist.yaml` exist                        | What the reviewer checks, so a review reads one brief instead of the whole repo                                                                    |
 
 **Claude review runs in a repo only once its context is ready.** `audit --check` fails
 when a repo has the review on before its context is ready, and the weekly
@@ -60,7 +60,7 @@ Each stage hands off through one committed Markdown file. Stage 6 writes back a 
 | :--------- | :------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
 | 1 Plan     | `intent.md` in `.sdlc/intents/<slug>/`      | Start with the simplest design, add complexity when measured ([E-27](EVIDENCE.md#e-27))                                                                  | intents                                                           |
 | 2 Design   | `spec.md` beside the intent, human-accepted | Evaluate on real tasks first, then build skills to close the gaps ([E-19](EVIDENCE.md#e-19))                                                             | intents (the burgee lock refuses an approved intent with no spec) |
-| 3 Build    | plan → PR, from a worktree                  | Parallel subagents with their own context windows ([E-26](EVIDENCE.md#e-26)); progress log + commits so a new session resumes ([E-15](EVIDENCE.md#e-15)) | context ready, typescript-lsp                                          |
+| 3 Build    | plan → PR, from a worktree                  | Parallel subagents with their own context windows ([E-26](EVIDENCE.md#e-26)); progress log + commits so a new session resumes ([E-15](EVIDENCE.md#e-15)) | context ready, typescript-lsp                                     |
 | 4 Test     | one command, plus evals                     | Quality tests are the verifier, keep their output short ([E-11](EVIDENCE.md#e-11)); start evals from 20–50 real failures ([E-14](EVIDENCE.md#e-14))      | feedback loop, lefthook, evals                                    |
 | 5 Deploy   | merged PR                                   | A separate, skeptical evaluator ([E-9](EVIDENCE.md#e-9)); hooks gate actions ([E-8](EVIDENCE.md#e-8))                                                    | REVIEW.md, checklist, Claude review                               |
 | 6 Maintain | breach → new `intent.md`                    | Run quality evals continuously and tie each change to its metrics ([E-21](EVIDENCE.md#e-21))                                                             | control bands                                                     |
@@ -69,6 +69,7 @@ Each stage hands off through one committed Markdown file. Stage 6 writes back a 
 loop: the `ai-sdlc-loop` skill drives it, and `node scripts/ai-sdlc/next.mjs <repo> <slugs>`
 decides each next step and is the stop condition. It pauses at the two human gates.
 [LOOPS.md](LOOPS.md) maps each stage to its loop and lists the practices every loop follows.
+[RESOURCES.md](RESOURCES.md) names the five outside sources this model draws on and what we took from each.
 
 Stage detail (templates, the Jev and Quint gates, σ bands): `burgee/.sdlc/` is the reference
 implementation, and `eslint/scripts/control-bands.ts` is the reference watcher.
