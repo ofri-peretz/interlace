@@ -72,6 +72,8 @@ decides each next step and is the stop condition. It pauses at the two human gat
 [RESOURCES.md](RESOURCES.md) names the five outside sources this model draws on and what we took from each.
 [FAST-CI.md](FAST-CI.md) sets the 3-minute presubmit budget, the post-submit loop, and the confidence
 checks for each product type.
+[QUALITY.md](QUALITY.md) is the quality doctrine: the practices that raise certainty in a change,
+who they come from, and what enforces each.
 [ENFORCERS.md](ENFORCERS.md) maps each step to the hook or check that enforces it, and names the gaps.
 
 Stage detail (templates, the Jev and Quint gates, σ bands): `burgee/.sdlc/` is the reference
