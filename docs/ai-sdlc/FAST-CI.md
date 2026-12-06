@@ -70,6 +70,17 @@ findings flow back as PRs:
 
 The existing model for this is `.github/workflows/integration-health.yml` in eslint.
 
+## Choosing a tool
+
+Paid quota is small, and we want tools we control. In order of preference:
+
+1. An open-source tool that runs in our own CI. Actions minutes are free on public repos.
+2. A tool we build. Agents make that affordable now.
+3. A paid product. Only with Ofri's agreement, and logged as a decision record.
+
+Hosted visual-regression services and paid security scanners are out of scope for presubmit. The
+Claude review spends quota, so it runs once per PR and not once per push.
+
 ## Confidence checks by product type
 
 A row is presubmit unless it says post-submit. Checks marked LLM are the Claude review, which
