@@ -70,6 +70,8 @@ loop: the `ai-sdlc-loop` skill drives it, and `node scripts/ai-sdlc/next.mjs <re
 decides each next step and is the stop condition. It pauses at the two human gates.
 [LOOPS.md](LOOPS.md) maps each stage to its loop and lists the practices every loop follows.
 [RESOURCES.md](RESOURCES.md) names the five outside sources this model draws on and what we took from each.
+[FAST-CI.md](FAST-CI.md) sets the 3-minute presubmit budget, the post-submit loop, and the confidence
+checks for each product type.
 [ENFORCERS.md](ENFORCERS.md) maps each step to the hook or check that enforces it, and names the gaps.
 
 Stage detail (templates, the Jev and Quint gates, σ bands): `burgee/.sdlc/` is the reference
