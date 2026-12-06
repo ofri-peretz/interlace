@@ -211,12 +211,15 @@ BreadcrumbSeparator.displayName = 'BreadcrumbSeparator';
 // ─────────────────────────────────────────────────────────────────
 // BreadcrumbEllipsis (<span>) — collapsed-trail marker.
 // ─────────────────────────────────────────────────────────────────
-interface BreadcrumbEllipsisProps extends React.ComponentProps<'span'> {}
+interface BreadcrumbEllipsisProps extends React.ComponentProps<'span'> {
+  /** The word for the hidden segments. Translate it with the page. @default 'More' */
+  label?: string;
+}
 
 const BreadcrumbEllipsis = React.forwardRef<
   HTMLSpanElement,
   BreadcrumbEllipsisProps
->(({ className, ...props }, ref) => {
+>(({ className, label = 'More', ...props }, ref) => {
   return (
     <span
       ref={ref}
@@ -230,7 +233,7 @@ const BreadcrumbEllipsis = React.forwardRef<
       {...props}
     >
       <MoreHorizontal className="size-4" />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 });

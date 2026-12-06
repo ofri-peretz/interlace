@@ -29,7 +29,7 @@
  *          │    ├─ DrawerHeader → DrawerTitle + DrawerDescription
  *          │    ├─ children
  *          │    └─ DrawerFooter      (mt-auto)
- *          └─ a Drawer.Close "X"     (always rendered, sr-only label "Close")
+ *          └─ a Drawer.Close "X"     (always rendered, sr-only `closeLabel`)
  *
  * `DrawerContent` mounts its own portal, scrim and viewport, as `SheetContent`
  * does, so a call site never stacks two scrims.
@@ -218,9 +218,17 @@ function DrawerHandle({ className }: { className?: string }) {
   );
 }
 
-type DrawerContentProps = React.ComponentProps<typeof BaseDrawer.Popup>;
+type DrawerContentProps = React.ComponentProps<typeof BaseDrawer.Popup> & {
+  /** What a screen reader says for the corner X. Translate it with the page. @default 'Close' */
+  closeLabel?: string;
+};
 
-function DrawerContent({ className, children, ...props }: DrawerContentProps) {
+function DrawerContent({
+  className,
+  children,
+  closeLabel = 'Close',
+  ...props
+}: DrawerContentProps) {
   const direction = React.useContext(DirectionContext);
   const vertical = direction === 'top' || direction === 'bottom';
   return (
@@ -269,7 +277,7 @@ function DrawerContent({ className, children, ...props }: DrawerContentProps) {
             className="ring-offset-background focus-visible:ring-ring absolute top-1 end-1 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
           >
             <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </BaseDrawer.Close>
         </BaseDrawer.Popup>
       </BaseDrawer.Viewport>

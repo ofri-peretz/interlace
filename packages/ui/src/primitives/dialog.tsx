@@ -98,9 +98,12 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = 'Close',
   ...props
 }: React.ComponentProps<typeof BaseDialog.Popup> & {
   showCloseButton?: boolean;
+  /** What a screen reader says for the corner X. Translate it with the page. @default 'Close' */
+  closeLabel?: string;
 }) {
   return (
     <DialogPortal>
@@ -122,7 +125,7 @@ function DialogContent({
             className="ring-offset-background focus-visible:ring-ring data-[open]:bg-accent data-[open]:text-muted-foreground absolute top-2 end-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </BaseDialog.Close>
         ) : null}
       </BaseDialog.Popup>

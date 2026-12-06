@@ -31,7 +31,7 @@ import { cn } from '../lib/cn.js';
  *
  *   p                (data-slot="section-index" — the eyebrow line)
  *     ├─ span        (data-slot="section-index-numeral", aria-hidden)
- *     ├─ span        (sr-only "Section N:")
+ *     ├─ span        (sr-only `spokenIndex(n)`, "Section N:" by default)
  *     └─ children    (the label — string or <DecodeText>)
  *
  * Fits SectionHeader's `eyebrow` slot directly.
@@ -50,12 +50,18 @@ export interface SectionIndexProps
   value: number;
   /** The eyebrow label — a string, or `<DecodeText>` for the gesture. */
   children: React.ReactNode;
+  /**
+   * What a screen reader says before the label, given the position.
+   * Translate it with the page. @default (n) => `Section ${n}:`
+   */
+  spokenIndex?: (n: number) => string;
 }
 
 export function SectionIndex({
   'data-testid': testId,
   value,
   children,
+  spokenIndex = (i) => `Section ${i}:`,
   className,
   ...rest
 }: SectionIndexProps) {
@@ -77,7 +83,7 @@ export function SectionIndex({
       >
         {String(n).padStart(2, '0')}
       </span>
-      <span className="sr-only">Section {n}:</span>
+      <span className="sr-only">{spokenIndex(n)}</span>
       {children}
     </p>
   );

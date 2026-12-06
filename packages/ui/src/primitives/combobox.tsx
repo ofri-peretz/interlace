@@ -253,8 +253,12 @@ function ComboboxIcon({
 function ComboboxClear({
   className,
   children,
+  label = 'Clear',
   ...props
-}: React.ComponentProps<typeof BaseCombobox.Clear>) {
+}: React.ComponentProps<typeof BaseCombobox.Clear> & {
+  /** What a screen reader says for the X. Translate it with the page. @default 'Clear' */
+  label?: string;
+}) {
   return (
     <BaseCombobox.Clear
       data-slot="combobox-clear"
@@ -278,7 +282,7 @@ function ComboboxClear({
       {children ?? (
         <>
           <XIcon />
-          <span className="sr-only">Clear</span>
+          <span className="sr-only">{label}</span>
         </>
       )}
     </BaseCombobox.Clear>
