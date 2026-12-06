@@ -65,10 +65,10 @@ it and nothing fails. **Gap** means neither exists yet.
 
 ### 4. Contracts others depend on
 
-| Practice                                                                | Source                           | Status in Interlace                                                           |
-| :---------------------------------------------------------------------- | :------------------------------- | :---------------------------------------------------------------------------- |
-| Every observable behaviour will be depended on by someone (Hyrum's Law) | Google (Hyrum Wright)            | Gap: no `publint`/`attw`/tarball install check (see [FAST-CI.md](FAST-CI.md)) |
-| A drop-in is graded by the incumbent's own tests                        | Interlace principle; Hyrum's Law | Enforced in burgee Compatibility                                              |
+| Practice                                                                | Source                           | Status in Interlace                                                                         |
+| :---------------------------------------------------------------------- | :------------------------------- | :------------------------------------------------------------------------------------------ |
+| Every observable behaviour will be depended on by someone (Hyrum's Law) | Google (Hyrum Wright)            | Enforced: `scripts/package-contract.mjs` (publint, attw, tarball import) at pre-push and CI |
+| A drop-in is graded by the incumbent's own tests                        | Interlace principle; Hyrum's Law | Enforced in burgee Compatibility                                                            |
 
 ### 5. Shared words and simple systems
 
