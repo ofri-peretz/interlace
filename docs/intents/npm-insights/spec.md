@@ -26,15 +26,22 @@ Intent: [`intent.md`](./intent.md). Terms: [`glossary.md`](./glossary.md). **Sta
 
 ### Pages
 
-- **R8** `/compare/<a>-vs-<b>[-vs-…]` compares 2 to 8 Packages. The URL is the whole state
-  (Window, scale, Normalized view), so a link reproduces the view.
-- **R9** `/package/<name>` shows the long Trend (npm-stat), metadata and Maintainers (npm.io),
-  Bundle size by dependency (Bundlephobia), AI-docs coverage (Context7), Adoption, Release
-  cadence and similar Packages (search by the Package's own keywords, top 5 by Downloads).
-- **R10** `/author/<npm-user>` shows the Portfolio Trend stacked by Package, each Package's
-  Share, total Adoption and a table of the Portfolio.
-- **R11** `/github/<login>` shows Contributions per day for the last year when a token is
-  present. Without one it shows Recent activity, and says what a token adds.
+- **R8** `/compare?p=<a>,<b>[,…]` compares 2 to 8 Packages (also `&w=1y|3y|all`). A static export
+  cannot take unknown path params, so the page lives at one path and the Packages in the query
+  string; the URL is still the whole state, so a link reproduces the view. v1 shows weekly
+  Downloads, a Normalized (% of peak) toggle, show/hide chips, auto log scale past a 100x spread,
+  a table and CSV of the same numbers, and a side-by-side facts table. Plain `scale="log"` was
+  added to `@interlace/ui` `time-series` for it.
+- **R9** `/package?name=<name>` shows header facts, the Downloads Trend, Release cadence, Bundle
+  size, Maintainers and links. Follow-ups, not v1: the daily snapshot Trend (npm-stat), Bundle
+  size by dependency, AI-docs coverage (Context7: the page says "coming with the daily
+  snapshot" and does not call it) and similar Packages.
+- **R10** `/author?name=<npm-user>` shows the Portfolio of current Maintainer Packages, the summed
+  Downloads Trend and a table of top Packages. Follow-up: the Trend stacked by Package, Share
+  and total Adoption.
+- **R11** `/github?user=<login>` shows the profile, own repositories by stars and recent public
+  activity by week (no token in v1; GitHub keeps about 90 days and 300 events). Follow-up:
+  Contributions per day for the last year, which needs a token.
 - **R12** Every chart has a table view and a CSV download (rule 6), through `chart-frame`.
 
 ### People

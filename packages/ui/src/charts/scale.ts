@@ -29,11 +29,11 @@ export interface Annotation {
   kind?: AnnotationKind;
 }
 
-export const ANNOTATION_KINDS = ['publish', 'release', 'action'] as const;
+export const ANNOTATION_KINDS = ["publish", "release", "action"] as const;
 export type AnnotationKind = (typeof ANNOTATION_KINDS)[number];
 
 /** Direction of travel. `flat` exists so callers never have to treat 0 as "up". */
-export type Direction = 'up' | 'down' | 'flat';
+export type Direction = "up" | "down" | "flat";
 
 /** A point that survived `numeric()` — `v` is narrowed to a number. */
 export type NumericPoint = { t: string; v: number };
@@ -46,7 +46,9 @@ export type NumericPoint = { t: string; v: number };
  * data. Callers that want interpolation must ask for it explicitly.
  */
 export const numeric = (points: readonly Point[]): NumericPoint[] =>
-  points.filter((p): p is NumericPoint => typeof p.v === 'number' && Number.isFinite(p.v));
+  points.filter(
+    (p): p is NumericPoint => typeof p.v === "number" && Number.isFinite(p.v),
+  );
 
 /** The x/y projectors plus the observed domain, for one series in one box. */
 export interface Scales {
@@ -81,10 +83,13 @@ export function seriesScales(
   const span = max - min;
   const last = pts.length - 1;
 
-  const x = (index: number): number => (last > 0 ? (index / last) * width : width / 2);
+  const x = (index: number): number =>
+    last > 0 ? (index / last) * width : width / 2;
 
   const y = (value: number): number =>
-    span === 0 ? height / 2 : height - pad - ((value - min) / span) * (height - pad * 2);
+    span === 0
+      ? height / 2
+      : height - pad - ((value - min) / span) * (height - pad * 2);
 
   return { points: pts, x, y, min, max };
 }
@@ -137,20 +142,36 @@ export function plotScales(
   width: number,
   height: number,
   pad = 4,
+  scale: "linear" | "log" = "linear",
 ): PlotScales {
-  const byKey = series.map((points) => new Map(numeric(points).map((p) => [day(p.t), p.v])));
+  const byKey = series.map(
+    (points) => new Map(numeric(points).map((p) => [day(p.t), p.v])),
+  );
   const keys = [...new Set(byKey.flatMap((m) => [...m.keys()]))].sort();
   const slotOf = new Map(keys.map((key, slot) => [key, slot]));
 
-  const values = byKey.flatMap((m) => [...m.values()]);
+  // A log axis cannot place zero or below: the domain starts at the smallest
+  // positive value and anything lower is drawn on that floor.
+  const isLog = scale === "log";
+  const values = byKey
+    .flatMap((m) => [...m.values()])
+    .filter((v) => !isLog || v > 0);
   const min = values.length ? Math.min(...values) : 0;
   const max = values.length ? Math.max(...values) : 0;
-  const span = max - min;
+  const project = isLog
+    ? (v: number) => Math.log(Math.max(v, min))
+    : (v: number) => v;
+  const span = project(max) - project(min);
   const lastSlot = keys.length - 1;
 
-  const x = (slot: number): number => (lastSlot > 0 ? (slot / lastSlot) * width : width / 2);
+  const x = (slot: number): number =>
+    lastSlot > 0 ? (slot / lastSlot) * width : width / 2;
   const y = (value: number): number =>
-    span === 0 ? height / 2 : height - pad - ((value - min) / span) * (height - pad * 2);
+    span === 0
+      ? height / 2
+      : height -
+        pad -
+        ((project(value) - project(min)) / span) * (height - pad * 2);
 
   return {
     keys,
@@ -165,7 +186,13 @@ export function plotScales(
       const points: NumericPoint[] = keys
         .filter((key) => m.has(key))
         .map((key) => ({ t: key, v: m.get(key)! }));
-      return { points, x: (index) => x(slotOf.get(points[index].t)!), y, min, max };
+      return {
+        points,
+        x: (index) => x(slotOf.get(points[index].t)!),
+        y,
+        min,
+        max,
+      };
     }),
     at: (seriesIndex, slot) => byKey[seriesIndex].get(keys[slot]) ?? null,
   };
@@ -185,7 +212,11 @@ export function axisSlots(count: number, max = 5): number[] {
   if (max < 2 || count === 1) return [0];
   if (count <= max) return Array.from({ length: count }, (_, i) => i);
   const last = count - 1;
-  return [...new Set(Array.from({ length: max }, (_, i) => Math.round((i / (max - 1)) * last)))];
+  return [
+    ...new Set(
+      Array.from({ length: max }, (_, i) => Math.round((i / (max - 1)) * last)),
+    ),
+  ];
 }
 
 /**
@@ -207,13 +238,15 @@ export const keepAtNarrow = (index: number, count: number): boolean =>
 /** An SVG path `d` for the series polyline. Empty string for <2 points. */
 export const linePath = (scales: Scales): string =>
   scales.points.length < 2
-    ? ''
-    : scales.points.map((p, i) => `${i ? 'L' : 'M'}${scales.x(i)},${scales.y(p.v)}`).join('');
+    ? ""
+    : scales.points
+        .map((p, i) => `${i ? "L" : "M"}${scales.x(i)},${scales.y(p.v)}`)
+        .join("");
 
 /** The polyline closed down to the baseline, for an area fill. */
 export const areaPath = (scales: Scales, height: number): string => {
   const line = linePath(scales);
-  if (!line) return '';
+  if (!line) return "";
   return `${line}L${scales.x(scales.points.length - 1)},${height}L${scales.x(0)},${height}Z`;
 };
 
@@ -287,7 +320,7 @@ export function bandScales(
 ): BandScales {
   const measured = series
     .flat()
-    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
   const min = Math.min(0, ...measured);
   const max = Math.max(0, ...measured);
   const span = max - min;
@@ -328,7 +361,7 @@ export function peakBin(values: readonly (number | null)[]): number | null {
   let best = -1;
   for (let index = 0; index < values.length; index += 1) {
     const value = values[index];
-    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+    if (typeof value !== "number" || !Number.isFinite(value)) continue;
     if (best === -1 || value > (values[best] as number)) best = index;
   }
   return best === -1 ? null : best;
@@ -350,17 +383,17 @@ export function stepPath(
   values: readonly (number | null)[],
   scales: BandScales,
 ): string {
-  let d = '';
+  let d = "";
   let open = false;
   for (let index = 0; index < values.length; index += 1) {
     const value = values[index];
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
       open = false;
       continue;
     }
     const y = scales.y(value);
     const left = scales.x(index);
-    d += `${open ? 'L' : 'M'}${left},${y}L${left + scales.band},${y}`;
+    d += `${open ? "L" : "M"}${left},${y}L${left + scales.band},${y}`;
     open = true;
   }
   return d;
@@ -387,17 +420,21 @@ export function describeDistribution(
 ): string {
   const measured = bins.filter(
     (bin): bin is Bin & { v: number } =>
-      typeof bin.v === 'number' && Number.isFinite(bin.v),
+      typeof bin.v === "number" && Number.isFinite(bin.v),
   );
   const format = new Intl.NumberFormat(locale);
-  const peak = measured.length === 0 ? null : peakBin(bins.map((bin) => bin.v))!;
+  const peak =
+    measured.length === 0 ? null : peakBin(bins.map((bin) => bin.v))!;
   return summary({
     name: label,
     unit,
     bins: bins.length,
     measured: measured.length,
     total: measured.reduce((sum, bin) => sum + bin.v, 0),
-    peak: peak === null ? null : { label: bins[peak].label, value: bins[peak].v as number },
+    peak:
+      peak === null
+        ? null
+        : { label: bins[peak].label, value: bins[peak].v as number },
     number: (n) => format.format(n),
   });
 }
@@ -420,14 +457,14 @@ export interface DistributionSummary {
 
 /** The English sentence for a distribution. Pass your own to `describeDistribution` for another language. */
 export function distributionSentence(s: DistributionSummary): string {
-  const name = s.name ?? 'Distribution';
+  const name = s.name ?? "Distribution";
   if (!s.peak) return `${name}: no data`;
-  const noun = s.unit ? ` ${s.unit}` : '';
+  const noun = s.unit ? ` ${s.unit}` : "";
   const gaps = s.bins - s.measured;
   return (
     `${name}: ${s.bins} bins, ${s.number(s.total)}${noun} in total, ` +
     `highest in ${s.peak.label} at ${s.number(s.peak.value)}${noun}` +
-    `${gaps === 0 ? '' : `, ${gaps} bin${gaps === 1 ? '' : 's'} not measured`}.`
+    `${gaps === 0 ? "" : `, ${gaps} bin${gaps === 1 ? "" : "s"} not measured`}.`
   );
 }
 
@@ -452,7 +489,7 @@ export function delta(points: readonly Point[]): DeltaResult | null {
     to,
     abs,
     pct: from === 0 ? null : (abs / Math.abs(from)) * 100,
-    direction: abs > 0 ? 'up' : abs < 0 ? 'down' : 'flat',
+    direction: abs > 0 ? "up" : abs < 0 ? "down" : "flat",
   };
 }
 
@@ -469,7 +506,10 @@ export const day = (t: string): string => t.slice(0, 10);
 export function describeSeries(
   points: readonly Point[],
   label?: string,
-  { summary = seriesSentence, locale }: { summary?: (s: SeriesSummary) => string; locale?: string } = {},
+  {
+    summary = seriesSentence,
+    locale,
+  }: { summary?: (s: SeriesSummary) => string; locale?: string } = {},
 ): string {
   const pts = numeric(points);
   const format = new Intl.NumberFormat(locale);
@@ -511,13 +551,16 @@ export interface SeriesSummary {
 
 /** The English sentence for a series. Pass your own to `describeSeries` for another language. */
 export function seriesSentence(s: SeriesSummary): string {
-  const name = s.name ?? 'Series';
+  const name = s.name ?? "Series";
   const n = s.number;
   if (s.first === undefined || s.last === undefined) return `${name}: no data`;
   if (!s.change) return `${name}: a single value, ${n(s.last)}, on ${s.end}`;
   const d = s.change;
-  const pct = d.pct === null ? '' : ` (${Math.abs(d.pct).toFixed(1)}%)`;
-  const move = d.direction === 'flat' ? 'unchanged' : `${d.direction} ${n(Math.abs(d.abs))}${pct}`;
+  const pct = d.pct === null ? "" : ` (${Math.abs(d.pct).toFixed(1)}%)`;
+  const move =
+    d.direction === "flat"
+      ? "unchanged"
+      : `${d.direction} ${n(Math.abs(d.abs))}${pct}`;
   return (
     `${name}: ${s.count} points from ${s.start} to ${s.end}, ` +
     `${n(d.from)} to ${n(d.to)}, ${move}. ` +
@@ -545,9 +588,21 @@ export interface TickSource {
  * ticks inside that band; rounding out to 0–4,000 would flatten the only thing
  * the reader came for. The axis labels the data, not a textbook scale.
  */
-export function ticks(scales: TickSource, count = 3): number[] {
+export function ticks(
+  scales: TickSource,
+  count = 3,
+  scale: "linear" | "log" = "linear",
+): number[] {
   if (count < 2 || scales.points.length === 0) return [];
   if (scales.min === scales.max) return [scales.min];
+  if (scale === "log" && scales.min > 0) {
+    // Evenly spaced on the drawn axis, so the gridlines are as far apart as they look.
+    const ratio = Math.pow(scales.max / scales.min, 1 / (count - 1));
+    return Array.from(
+      { length: count },
+      (_, i) => scales.min * Math.pow(ratio, i),
+    );
+  }
   const step = (scales.max - scales.min) / (count - 1);
   return Array.from({ length: count }, (_, i) => scales.min + step * i);
 }
@@ -561,7 +616,11 @@ export function ticks(scales: TickSource, count = 3): number[] {
  * pointer path and the arrow-key path both land here, which is the property
  * that stops a mouse user and a keyboard user being told different things.
  */
-export function nearestSlot(count: number, xPosition: number, width: number): number {
+export function nearestSlot(
+  count: number,
+  xPosition: number,
+  width: number,
+): number {
   const last = count - 1;
   if (last <= 0) return 0;
   const ratio = width === 0 ? 0 : xPosition / width;
@@ -578,7 +637,11 @@ export function nearestSlot(count: number, xPosition: number, width: number): nu
  * every bar to its neighbour, and the reader would watch the highlight jump to
  * a bin their pointer is visibly not over.
  */
-export function slotAt(count: number, xPosition: number, width: number): number {
+export function slotAt(
+  count: number,
+  xPosition: number,
+  width: number,
+): number {
   const last = count - 1;
   if (last <= 0) return 0;
   const ratio = width === 0 ? 0 : xPosition / width;
@@ -592,7 +655,11 @@ export function slotAt(count: number, xPosition: number, width: number): number 
  * shape of this module and delegating is what guarantees the two cannot drift
  * into rounding a boundary differently.
  */
-export function nearestIndex(scales: Scales, xPosition: number, width: number): number {
+export function nearestIndex(
+  scales: Scales,
+  xPosition: number,
+  width: number,
+): number {
   return nearestSlot(scales.points.length, xPosition, width);
 }
 
@@ -620,7 +687,11 @@ export interface DialGeometry {
 }
 
 /** Slot → degrees. A single-slot axis sits mid-sweep, not at the start. */
-export function dialAngle(slot: number, count: number, geometry: DialGeometry): number {
+export function dialAngle(
+  slot: number,
+  count: number,
+  geometry: DialGeometry,
+): number {
   return (
     geometry.startAngle +
     (count > 1 ? (slot / (count - 1)) * geometry.sweep : geometry.sweep / 2)
@@ -637,7 +708,8 @@ export function dialRadius(
   const span = max - min;
   return span === 0
     ? (geometry.inner + geometry.outer) / 2
-    : geometry.inner + ((value - min) / span) * (geometry.outer - geometry.inner);
+    : geometry.inner +
+        ((value - min) / span) * (geometry.outer - geometry.inner);
 }
 
 /** Degrees + radius → cartesian, around the dial's centre. */
@@ -647,7 +719,10 @@ export function dialPoint(
   geometry: DialGeometry,
 ): { x: number; y: number } {
   const rad = (angleDeg * Math.PI) / 180;
-  return { x: geometry.cx + radius * Math.cos(rad), y: geometry.cy + radius * Math.sin(rad) };
+  return {
+    x: geometry.cx + radius * Math.cos(rad),
+    y: geometry.cy + radius * Math.sin(rad),
+  };
 }
 
 /**
@@ -662,11 +737,11 @@ export function dialPath(
   max: number,
   geometry: DialGeometry,
 ): string {
-  let d = '';
+  let d = "";
   let open = false;
   for (let slot = 0; slot < values.length; slot += 1) {
     const value = values[slot];
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
       open = false;
       continue;
     }
@@ -675,7 +750,7 @@ export function dialPath(
       dialRadius(value, min, max, geometry),
       geometry,
     );
-    d += `${open ? 'L' : 'M'}${point.x.toFixed(2)},${point.y.toFixed(2)}`;
+    d += `${open ? "L" : "M"}${point.x.toFixed(2)},${point.y.toFixed(2)}`;
     open = true;
   }
   return d;
@@ -690,7 +765,11 @@ export function dialPath(
  */
 export function dialRing(radius: number, geometry: DialGeometry): string {
   const start = dialPoint(geometry.startAngle, radius, geometry);
-  const mid = dialPoint(geometry.startAngle + geometry.sweep / 2, radius, geometry);
+  const mid = dialPoint(
+    geometry.startAngle + geometry.sweep / 2,
+    radius,
+    geometry,
+  );
   const end = dialPoint(geometry.startAngle + geometry.sweep, radius, geometry);
   const arc = (to: { x: number; y: number }): string =>
     `A${radius},${radius} 0 0 1 ${to.x.toFixed(2)},${to.y.toFixed(2)}`;
@@ -705,7 +784,10 @@ export function dialRing(radius: number, geometry: DialGeometry): string {
 export function compact(value: number, locale?: string): string {
   const abs = Math.abs(value);
   const one = (n: number) =>
-    new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+    new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(n);
   if (abs >= 1e9) return `${one(value / 1e9)}B`;
   if (abs >= 1e6) return `${one(value / 1e6)}M`;
   if (abs >= 1e3) return `${one(value / 1e3)}k`;

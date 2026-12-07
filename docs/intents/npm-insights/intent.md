@@ -74,8 +74,8 @@ The reason to switch (rule 13), checked 2026-12-06: none of the five shows **aut
 - `node packages/npm-insights/scripts/parity.mjs` exits 0: for 5 named packages, every number
   the core returns equals the raw npm API response for the same window.
 - `npm run build -w apps/npm` writes `apps/npm/out/` with no server output, and the Playwright
-  smoke test opens `/compare/react-vs-vue`, `/package/oxmutate`, `/author/ofri-peretz` and
-  `/github/ofri-peretz` with no console error.
+  smoke test opens `/compare?p=react,vue`, `/package?name=oxmutate`, `/author?name=ofriperetz` and
+  `/github?user=ofri-peretz` with no console error.
 - `npx npm-insights compare react vue --json | jq -e '.packages | length == 2'` exits 0.
 - `npm test -w @interlace/ui` exits 0 with 100% coverage on `src/charts`, including the new
   components.
@@ -84,5 +84,5 @@ The reason to switch (rule 13), checked 2026-12-06: none of the five shows **aut
 
 ## Open questions
 
-- Whether Ofri owns `interlace.tools`. Until confirmed, the site deploys to its Vercel URL and
-  the domain step waits at the Deploy gate.
+- Resolved 2026-12-06: Ofri owns `interlace.tools`, so `npm.interlace.tools` can be attached at the
+  Deploy gate. Note the npm username is `ofriperetz`; the GitHub login is `ofri-peretz`.

@@ -33,62 +33,63 @@
  * rules: `{ ...reactFeatures.configs.componentApi, files: ['packages/ui/**\/*.tsx'] }`.
  */
 
-import tsParser from '@typescript-eslint/parser';
-import tsPlugin from '@typescript-eslint/eslint-plugin';
+import tsParser from "@typescript-eslint/parser";
+import tsPlugin from "@typescript-eslint/eslint-plugin";
 
-import reactA11y from 'eslint-plugin-react-a11y';
-import reactFeatures from 'eslint-plugin-react-features';
-import reactHooks from 'eslint-plugin-react-hooks';
+import reactA11y from "eslint-plugin-react-a11y";
+import reactFeatures from "eslint-plugin-react-features";
+import reactHooks from "eslint-plugin-react-hooks";
 
 // À-la-carte clean presets — spread each plugin's OWN flat recommended.
-import { configs as browserSecurityCfg } from 'eslint-plugin-browser-security';
-import { configs as secureCodingCfg } from 'eslint-plugin-secure-coding';
-import { configs as nodeSecurityCfg } from 'eslint-plugin-node-security';
-import { configs as conventionsCfg } from 'eslint-plugin-conventions';
-import { configs as importNextCfg } from 'eslint-plugin-import-next';
-import { configs as modernizationCfg } from 'eslint-plugin-modernization';
-import { configs as modularityCfg } from 'eslint-plugin-modularity';
-import { configs as reliabilityCfg } from 'eslint-plugin-reliability';
+import { configs as browserSecurityCfg } from "eslint-plugin-browser-security";
+import { configs as secureCodingCfg } from "eslint-plugin-secure-coding";
+import { configs as nodeSecurityCfg } from "eslint-plugin-node-security";
+import { configs as conventionsCfg } from "eslint-plugin-conventions";
+import { configs as importNextCfg } from "eslint-plugin-import-next";
+import { configs as modernizationCfg } from "eslint-plugin-modernization";
+import { configs as modularityCfg } from "eslint-plugin-modularity";
+import { configs as reliabilityCfg } from "eslint-plugin-reliability";
 
 // Default imports — hand-wired below (broken published `recommended`).
-import maintainability from 'eslint-plugin-maintainability';
-import operability from 'eslint-plugin-operability';
+import maintainability from "eslint-plugin-maintainability";
+import operability from "eslint-plugin-operability";
 
 // truepass (test integrity) — its own flat preset, scoped to test files below.
-import { configs as truepass } from 'truepass/eslint';
+import { configs as truepass } from "truepass/eslint";
 
 /** All TSX files across apps and packages (excluding build artefacts). */
-const TSX_FILES = ['apps/**/*.tsx', 'packages/**/*.tsx'];
+const TSX_FILES = ["apps/**/*.tsx", "packages/**/*.tsx"];
 
 /** Every test file truepass reads: `*.test.*`, `*.spec.*` and anything under `__tests__`. */
 const TEST_FILES = [
-  '**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
-  '**/__tests__/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}',
+  "**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+  "**/__tests__/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
 ];
 
 export default [
   // ── 1. Global ignores ──────────────────────────────────────────────────────
   {
     ignores: [
-      '**/dist/**',
-      '**/.next/**',
-      '**/.turbo/**',
-      '**/node_modules/**',
-      '**/storybook-static/**',
-      '**/coverage/**',
-      '**/test-results/**',
-      '**/playwright-report/**',
+      "**/dist/**",
+      "**/.next/**",
+      "**/out/**",
+      "**/.turbo/**",
+      "**/node_modules/**",
+      "**/storybook-static/**",
+      "**/coverage/**",
+      "**/test-results/**",
+      "**/playwright-report/**",
       // Synced from interlace/docs-baseline (agents repo) — auto-generated,
       // fix upstream, not here. Mirrors the blog's `.interlace/**` carve-out.
-      '**/.interlace/**',
+      "**/.interlace/**",
       // oxlint JS-plugin shims — CJS tooling, not app source (legit `require`).
-      '**/tools/oxlint-plugins/**',
+      "**/tools/oxlint-plugins/**",
       // Agent scratch space, including nested git worktrees. Linting a worktree
       // means linting a SECOND COPY of this repo from inside itself: it
       // produced 9,100 warnings and 13 errors that were duplicates of the
       // findings in the real tree, which is how a genuine error hides — the
       // signal was there, buried in a report nobody could read to the end.
-      '**/.claude/**',
+      "**/.claude/**",
     ],
   },
 
@@ -98,11 +99,11 @@ export default [
   // `as`, generics, type-only syntax. We use the non-type-checked parser (no
   // `project` service) — fast, and sufficient for every rule we wire here.
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
+    files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
     // Register the @typescript-eslint plugin (parser + rule namespace) without
     // turning any of its rules on — this keeps pre-existing inline
     // `eslint-disable @typescript-eslint/*` directives in real source valid.
-    plugins: { '@typescript-eslint': tsPlugin },
+    plugins: { "@typescript-eslint": tsPlugin },
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -139,9 +140,9 @@ export default [
   // bury the one rule that has a known violation behind hundreds of new ones.
   {
     files: TSX_FILES,
-    plugins: { 'react-hooks': reactHooks },
+    plugins: { "react-hooks": reactHooks },
     rules: {
-      'react-hooks/rules-of-hooks': 'error',
+      "react-hooks/rules-of-hooks": "error",
     },
   },
 
@@ -155,21 +156,21 @@ export default [
   // etc. on custom components). Re-enable once type-aware linting is wired.
   {
     files: TSX_FILES,
-    plugins: { 'react-features': reactFeatures },
+    plugins: { "react-features": reactFeatures },
     rules: {
-      'react-features/jsx-key': 'error',
-      'react-features/no-children-prop': 'warn',
-      'react-features/no-danger': 'warn',
-      'react-features/no-string-refs': 'error',
-      'react-features/no-unknown-property': 'off',
-      'react-features/hooks-exhaustive-deps': 'warn',
-      'react-features/jsx-no-target-blank': 'error',
-      'react-features/jsx-no-script-url': 'error',
-      'react-features/jsx-no-duplicate-props': 'error',
-      'react-features/no-danger-with-children': 'error',
-      'react-features/no-deprecated': 'warn',
-      'react-features/no-unnecessary-rerenders': 'warn',
-      'react-features/react-render-optimization': 'warn',
+      "react-features/jsx-key": "error",
+      "react-features/no-children-prop": "warn",
+      "react-features/no-danger": "warn",
+      "react-features/no-string-refs": "error",
+      "react-features/no-unknown-property": "off",
+      "react-features/hooks-exhaustive-deps": "warn",
+      "react-features/jsx-no-target-blank": "error",
+      "react-features/jsx-no-script-url": "error",
+      "react-features/jsx-no-duplicate-props": "error",
+      "react-features/no-danger-with-children": "error",
+      "react-features/no-deprecated": "warn",
+      "react-features/no-unnecessary-rerenders": "warn",
+      "react-features/react-render-optimization": "warn",
     },
   },
 
@@ -187,12 +188,12 @@ export default [
   {
     plugins: { maintainability, operability },
     rules: {
-      'maintainability/cognitive-complexity': 'warn',
-      'maintainability/identical-functions': 'warn',
-      'maintainability/max-parameters': 'warn',
-      'operability/no-console-log': 'warn',
-      'operability/no-debug-code-in-production': 'warn',
-      'operability/no-verbose-error-messages': 'warn',
+      "maintainability/cognitive-complexity": "warn",
+      "maintainability/identical-functions": "warn",
+      "maintainability/max-parameters": "warn",
+      "operability/no-console-log": "warn",
+      "operability/no-debug-code-in-production": "warn",
+      "operability/no-verbose-error-messages": "warn",
     },
   },
 
@@ -211,32 +212,32 @@ export default [
   // resolver is wired; not a real backlog.
   {
     rules: {
-      'import-next/no-unresolved': 'warn',
-      'import-next/no-duplicates': 'error',
-      'import-next/no-self-import': 'error',
-      'modularity/no-external-api-calls-in-utils': 'warn',
-      'browser-security/detect-mixed-content': 'error',
-      'browser-security/no-http-urls': 'error',
-      'browser-security/no-clickjacking': 'warn',
-      'secure-coding/no-hardcoded-credentials': 'error',
-      'secure-coding/no-improper-sanitization': 'error',
-      'secure-coding/no-xpath-injection': 'error',
-      'node-security/no-math-random-crypto': 'error',
-      'node-security/no-ssrf': 'error',
-      'reliability/require-network-timeout': 'warn',
+      "import-next/no-unresolved": "warn",
+      "import-next/no-duplicates": "error",
+      "import-next/no-self-import": "error",
+      "modularity/no-external-api-calls-in-utils": "warn",
+      "browser-security/detect-mixed-content": "error",
+      "browser-security/no-http-urls": "error",
+      "browser-security/no-clickjacking": "warn",
+      "secure-coding/no-hardcoded-credentials": "error",
+      "secure-coding/no-improper-sanitization": "error",
+      "secure-coding/no-xpath-injection": "error",
+      "node-security/no-math-random-crypto": "error",
+      "node-security/no-ssrf": "error",
+      "reliability/require-network-timeout": "warn",
       // Raised to error by the 2026-11-17 majors' presets; pre-existing, so baselined here.
       // Polynomial (not exponential) backtracking in build scripts and metadata parsers
       // that read repo-owned Markdown — true positives on trusted input. 18 sites.
-      'secure-coding/no-redos-vulnerable-regex': 'warn',
+      "secure-coding/no-redos-vulnerable-regex": "warn",
       // New conventions rules, true positives: 6 raw cross-property hrefs that should go
       // through buildUtmHref, and 2 `utm_medium=about` outside the taxonomy.
-      'conventions/no-raw-cross-property-href': 'warn',
-      'conventions/utm-taxonomy': 'warn',
+      "conventions/no-raw-cross-property-href": "warn",
+      "conventions/utm-taxonomy": "warn",
       // Every one of the 21 empty catches carries a comment saying why it is safe to
       // swallow (storage blocked, clipboard rejected, analytics pre-init), but
       // allowWithComment only accepts 15 magic words, so 18 still report
       // (FP ofri-peretz/eslint#1554). Back to error once that ships.
-      'reliability/no-silent-errors': ['warn', { allowWithComment: true }],
+      "reliability/no-silent-errors": ["warn", { allowWithComment: true }],
     },
   },
   // Lock tests read repo-relative paths built from `__dirname` plus a listing
@@ -247,24 +248,24 @@ export default [
   // Scoped OFF for `__tests__` only — both rules stay at ERROR everywhere else,
   // including every file that actually runs in an app.
   {
-    files: ['**/__tests__/**/*.{ts,tsx,mts}'],
+    files: ["**/__tests__/**/*.{ts,tsx,mts}"],
     rules: {
-      'node-security/detect-non-literal-fs-filename': 'off',
-      'node-security/no-arbitrary-file-access': 'off',
+      "node-security/detect-non-literal-fs-filename": "off",
+      "node-security/no-arbitrary-file-access": "off",
     },
   },
   // TSX-scoped baseline (react-a11y + react-features ERRORs → warn).
   {
     files: TSX_FILES,
     rules: {
-      'react-features/jsx-key': 'warn',
-      'react-features/jsx-no-target-blank': 'warn',
-      'react-a11y/role-supports-aria-props': 'error',
-      'react-a11y/click-events-have-key-events': 'warn',
-      'react-a11y/interactive-supports-focus': 'error',
-      'react-a11y/alt-text': 'error',
-      'react-a11y/anchor-has-content': 'warn',
-      'react-a11y/heading-has-content': 'warn',
+      "react-features/jsx-key": "warn",
+      "react-features/jsx-no-target-blank": "warn",
+      "react-a11y/role-supports-aria-props": "error",
+      "react-a11y/click-events-have-key-events": "warn",
+      "react-a11y/interactive-supports-focus": "error",
+      "react-a11y/alt-text": "error",
+      "react-a11y/anchor-has-content": "warn",
+      "react-a11y/heading-has-content": "warn",
     },
   },
 
