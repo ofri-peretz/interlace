@@ -167,7 +167,7 @@ export function plotScales(
   const x = (slot: number): number =>
     lastSlot > 0 ? (slot / lastSlot) * width : width / 2;
   const y = (value: number): number =>
-    span === 0
+    !(span > 0) // 0, or NaN when nothing is positive on a log scale
       ? height / 2
       : height -
         pad -

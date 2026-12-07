@@ -808,6 +808,11 @@ describe("log scale — a series two orders of magnitude smaller stays readable"
     expect(Number.isFinite(plot.y(0))).toBe(true);
   });
 
+  it("centres an all-zero series instead of returning NaN", () => {
+    const zeros: Point[] = [{ t: "2026-08-01T00:00:00Z", v: 0 }];
+    expect(plotScales([zeros], 100, 54, 2, "log").y(0)).toBe(27);
+  });
+
   it("stays linear by default", () => {
     expect(plotScales([big, small], 100, 54, 2).min).toBe(0);
   });
