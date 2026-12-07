@@ -12,6 +12,7 @@ import {
   ComboboxList,
   ComboboxStatus,
 } from "@interlace/ui/combobox";
+import { Button } from "@interlace/ui/button";
 import { Label } from "@interlace/ui/label";
 import { Stack } from "@interlace/ui/stack";
 import { Typography } from "@interlace/ui/typography";
@@ -54,7 +55,7 @@ function useSuggestions(query: string) {
 /**
  * The package picker: chips for the packages in play, plus an input that suggests npm packages as
  * you type. Enter on typed text adds it as-is; a pasted comma list adds every name in it.
- * `onChange` defaults to opening the package page (one name) or a comparison (several).
+ * Without `onChange` the picks stay here until the button opens the package (one) or a comparison.
  */
 export function SearchForm({
   initial = [],
@@ -65,44 +66,53 @@ export function SearchForm({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [local, setLocal] = useState<string[]>([...initial]);
+  const picked = onChange ? initial : local;
   const { list, loading } = useSuggestions(query);
-  const full = initial.length >= MAX_COMPARE;
+  const full = picked.length >= MAX_COMPARE;
 
   const typed = query.trim().toLowerCase();
   const byName = new Map(list.map((s) => [s.name, s]));
   const items = [
     ...(isPackageName(typed) && !byName.has(typed) ? [typed] : []),
     ...byName.keys(),
-  ].filter((n) => !initial.includes(n));
+  ].filter((n) => !picked.includes(n));
 
   function commit(next: readonly string[]) {
     const names = parseNames(next.join(","));
     setQuery("");
-    if (onChange) return onChange(names);
-    const target = searchTarget(names.join(","));
-    if (target) router.push(target);
+    if (onChange) onChange(names);
+    else setLocal(names);
   }
+  const open = () => {
+    const target = searchTarget(local.join(","));
+    if (target) router.push(target);
+  };
 
   return (
     <Stack gap="xs">
       <Label htmlFor="search">
-        {initial.length ? "Add another package" : "Package name"} (up to{" "}
-        {MAX_COMPARE})
+        {picked.length === 0
+          ? "Package name"
+          : onChange && picked.length === 1
+            ? `Compare ${picked[0]} with another package`
+            : "Add another package"}{" "}
+        (up to {MAX_COMPARE})
       </Label>
       <Combobox
         multiple
         items={items}
         filter={null}
         autoHighlight
-        value={[...initial]}
+        value={[...picked]}
         onValueChange={(next: string[]) => commit(next)}
         inputValue={query}
         onInputValueChange={(v: string) =>
-          v.includes(",") ? commit([...initial, ...v.split(",")]) : setQuery(v)
+          v.includes(",") ? commit([...picked, ...v.split(",")]) : setQuery(v)
         }
       >
         <ComboboxChips>
-          {initial.map((name) => (
+          {picked.map((name) => (
             <ComboboxChip key={name}>
               {name}
               <ComboboxChipRemove aria-label={`Remove ${name}`} />
@@ -114,9 +124,9 @@ export function SearchForm({
             placeholder={
               full
                 ? `${MAX_COMPARE} packages max`
-                : initial.length
+                : picked.length
                   ? "Add another package…"
-                  : "react, vue, zod…"
+                  : "Search npm packages…"
             }
             className="h-7 min-w-24 flex-1 border-0 shadow-none focus-visible:ring-0"
           />
@@ -165,6 +175,20 @@ export function SearchForm({
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
+      {!onChange && local.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={open}>
+            {local.length === 1
+              ? `Open ${local[0]}`
+              : `Compare ${local.length} packages`}
+          </Button>
+          {local.length === 1 && (
+            <Typography as="span" variant="ui-sm" tone="muted">
+              Pick another to compare them.
+            </Typography>
+          )}
+        </div>
+      )}
     </Stack>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Badge } from "@interlace/ui/badge";
 import { ChartFrame } from "@interlace/ui/charts/chart-frame";
 import { SeriesTable } from "@interlace/ui/charts/series-table";
@@ -13,6 +13,7 @@ import { useAsync } from "@/components/use-async";
 import {
   rangeOfKey,
   TimeframeControl,
+  GRAIN_LABEL,
   trendCaption,
   useTimeframe,
 } from "@/components/window-toggle";
@@ -81,6 +82,7 @@ export function PackageView() {
   const params = useSearchParams();
   const name = (params.get("name") ?? "").trim().toLowerCase();
   const tf = useTimeframe(packageHref(name));
+  const router = useRouter();
   const valid = isPackageName(name);
   const { data, loading } = useAsync(valid ? `${name}|${tf.key}` : "", load);
 
@@ -105,7 +107,7 @@ export function PackageView() {
   const trend = f?.trend.ok ? f.trend.value : [];
   const growth = f ? growthOf(f.weekly) : null;
   const mom = f?.weekly.ok ? momentum(f.weekly.value) : null;
-  const unit = tf.span.daily ? "day" : "week";
+  const unit = tf.by;
   const bundle = f?.bundle.ok ? f.bundle.value : null;
   const history = data?.history.ok ? data.history.value : [];
   // The chart sorts slots as strings, so a zero-padded rank keeps version order.
@@ -129,6 +131,14 @@ export function PackageView() {
           <Typography tone="muted">{latest.description}</Typography>
         )}
       </Stack>
+      <div className="max-w-xl">
+        <SearchForm
+          initial={[name]}
+          onChange={(names) =>
+            names.length > 1 && router.push(tf.keep(compareHref(names)))
+          }
+        />
+      </div>
 
       <StatGroup
         aria-label="Facts"
@@ -176,7 +186,7 @@ export function PackageView() {
       <TimeframeControl tf={tf} />
       <ChartFrame
         title="Downloads"
-        subtitle={trendCaption(tf.span)}
+        subtitle={trendCaption(tf.span, tf.by)}
         sources={[{ label: SRC.downloads.label, href: SRC.downloads.href }]}
         note="Downloads count package fetches, including CI runs and mirrors. They are not users."
         updated={new Date().toISOString().slice(0, 10)}
@@ -188,7 +198,7 @@ export function PackageView() {
           <SeriesTable
             series={[{ label: name, points: trend }]}
             caption={`Downloads of ${name}`}
-            keyLabel={tf.span.daily ? "Day" : "Week starting"}
+            keyLabel={GRAIN_LABEL[tf.by]}
           />
         }
       >

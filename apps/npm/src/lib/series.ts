@@ -43,6 +43,28 @@ export function weeklySums(points: readonly Point[]): Point[] {
     }));
 }
 
+export type Grain = "day" | "week" | "month" | "year";
+
+/**
+ * Days summed into calendar months (`2026-01`) or years (`2026`). Edge periods stay even when
+ * partial; a period with a missing day is `null`.
+ */
+export function periodSums(
+  points: readonly Point[],
+  grain: "month" | "year",
+): Point[] {
+  const len = grain === "month" ? 7 : 4;
+  const out = new Map<string, number | null>();
+  for (const { t, v } of points) {
+    const key = t.slice(0, len);
+    const cur = out.has(key) ? out.get(key)! : 0;
+    out.set(key, cur === null || v === null ? null : cur + v);
+  }
+  return [...out.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([t, v]) => ({ t, v }));
+}
+
 /** Add series day by day. A day is `null` only when no series has a number for it. */
 export function sumSeries(list: readonly (readonly Point[])[]): Point[] {
   const totals = new Map<string, number | null>();
@@ -106,14 +128,15 @@ export const needsLog = (list: readonly (readonly Point[])[]): boolean =>
 /** Rows for the CSV download and the table: one row per week, one column per package. */
 export function weeklyRows(
   series: readonly { label: string; points: readonly Point[] }[],
+  key = "week",
 ): Record<string, string | number | null>[] {
-  const weeks = [
+  const slots = [
     ...new Set(series.flatMap((s) => s.points.map((p) => p.t))),
   ].sort();
-  return weeks.map((week) => {
-    const row: Record<string, string | number | null> = { week };
+  return slots.map((t) => {
+    const row: Record<string, string | number | null> = { [key]: t };
     for (const s of series)
-      row[s.label] = s.points.find((p) => p.t === week)?.v ?? null;
+      row[s.label] = s.points.find((p) => p.t === t)?.v ?? null;
     return row;
   });
 }

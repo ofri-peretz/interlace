@@ -4,8 +4,10 @@ import { Button } from "@interlace/ui/button";
 import { Input } from "@interlace/ui/input";
 import { Label } from "@interlace/ui/label";
 import { Toggle, ToggleGroup } from "@interlace/ui/toggle";
+import type { Grain } from "@/lib/series";
 import {
   addDays,
+  addMonths,
   NPM_EPOCH,
   spanOf,
   WINDOWS,
@@ -25,11 +27,39 @@ export const WINDOW_LABEL: Record<WindowKey, [string, string]> = {
   all: ["All", "all time"],
 };
 
-/** "Daily downloads, last month" / "Weekly downloads (complete Monday to Sunday weeks), 2025-01-01 to 2025-06-30". */
-export const trendCaption = (span: Span): string =>
-  span.daily
-    ? `Daily downloads, ${span.label}`
-    : `Weekly downloads (complete Monday to Sunday weeks), ${span.label}`;
+export const GRAINS: Grain[] = ["day", "week", "month", "year"];
+const isGrain = (v: string | null): v is Grain => GRAINS.includes(v as Grain);
+
+/** Column header for a slot of each grain. */
+export const GRAIN_LABEL: Record<Grain, string> = {
+  day: "Day",
+  week: "Week starting",
+  month: "Month",
+  year: "Year",
+};
+
+const GRAIN_CAPTION: Record<Grain, string> = {
+  day: "Daily downloads",
+  week: "Weekly downloads (complete Monday to Sunday weeks)",
+  month: "Monthly downloads (the first and last month may be partial)",
+  year: "Yearly downloads (the first and last year may be partial)",
+};
+
+/** "Daily downloads, last month" / "Monthly downloads (…), 2025-01-01 to 2025-06-30". */
+export const trendCaption = (span: Span, by: Grain): string =>
+  `${GRAIN_CAPTION[by]}, ${span.label}`;
+
+/** A slot's `t` (`2026`, `2026-03`, a day) as its first and last day. */
+const slotStart = (t: string) =>
+  t.length === 4 ? `${t}-01-01` : t.length === 7 ? `${t}-01` : t;
+const slotEnd = (t: string, by: Grain) =>
+  by === "week"
+    ? addDays(t, 6)
+    : by === "month"
+      ? addDays(addMonths(slotStart(t), 1), -1)
+      : by === "year"
+        ? `${t}-12-31`
+        : t;
 
 export type Timeframe = ReturnType<typeof useTimeframe>;
 
@@ -47,27 +77,37 @@ export function useTimeframe(base: string) {
     new Date(),
     (w) => WINDOW_LABEL[w][1],
   );
+  const raw = params.get("by");
+  // An explicit `?by=` sticks across timeframe changes; without one the span picks day or week.
+  const pinned = isGrain(raw) ? raw : null;
+  const by: Grain = pinned ?? (span.daily ? "day" : "week");
+  const withBy = (q: string) => (pinned ? `${q}&by=${pinned}` : q);
   const go = (q: string) =>
     router.replace(`${base}${base.includes("?") ? "&" : "?"}${q}`);
+  const when = span.window
+    ? `w=${span.window}`
+    : `from=${span.start}&to=${span.end}`;
   return {
     span,
-    key: `${span.start}|${span.end}|${span.daily ? 1 : 0}`,
+    by,
+    key: `${span.start}|${span.end}|${by}`,
     /** Adds the timeframe to another href on this page, so it survives the change. */
     keep: (href: string) =>
-      `${href}${href.includes("?") ? "&" : "?"}${span.window ? `w=${span.window}` : `from=${span.start}&to=${span.end}`}`,
-    setWindow: (w: WindowKey) => go(`w=${w}`),
-    setRange: (from: string, to: string) => go(`from=${from}&to=${to}`),
-    /** Chart drag: a weekly slot's `t` is its Monday, so the range runs to that Sunday. */
+      `${href}${href.includes("?") ? "&" : "?"}${withBy(when)}`,
+    setWindow: (w: WindowKey) => go(withBy(`w=${w}`)),
+    setRange: (from: string, to: string) => go(withBy(`from=${from}&to=${to}`)),
+    setBy: (next: Grain) => go(`${when}&by=${next}`),
+    /** Chart drag: a slot's `t` is its first day, so the range runs to the slot's last day. */
     zoom: (from: string, to: string) =>
-      go(`from=${from}&to=${span.daily ? to : addDays(to, 6)}`),
+      go(withBy(`from=${slotStart(from)}&to=${slotEnd(to, by)}`)),
   };
 }
 
 /** Rebuilds the range a `key` names. */
-export const rangeOfKey = (start: string, end: string, daily: string) => ({
+export const rangeOfKey = (start: string, end: string, by: string) => ({
   start,
   end,
-  daily: daily === "1",
+  by: (isGrain(by) ? by : "week") as Grain,
 });
 
 /** Presets, a custom from/to, and a reset. Dragging across a chart sets from/to too. */
@@ -77,6 +117,17 @@ export function TimeframeControl({ tf }: { tf: Timeframe }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
       <WindowToggle value={span.window} onChange={tf.setWindow} />
+      <ToggleGroup
+        aria-label="Group downloads by"
+        value={[tf.by]}
+        onValueChange={(v) => v[0] && tf.setBy(v[0] as Grain)}
+      >
+        {GRAINS.map((g) => (
+          <Toggle key={g} value={g} variant="outline" size="sm">
+            {g === "day" ? "Daily" : `${g[0].toUpperCase()}${g.slice(1)}ly`}
+          </Toggle>
+        ))}
+      </ToggleGroup>
       <div className="flex flex-wrap items-end gap-2">
         <div className="grid gap-1">
           <Label htmlFor="tf-from" className="text-xs">
