@@ -97,3 +97,21 @@ describe("a pull request runs the visual checks in delta mode", () => {
     expect(job("storybook-a11y")).toContain("needs.storybook-build.outputs.axe");
   });
 });
+
+// Wall time on a pull request is mostly waiting for a runner from the shared pool, not job time.
+describe("no run waits in the runner queue for nothing", () => {
+  const ci = readFileSync(join(workflows, "ci.yml"), "utf8");
+
+  it("no job waits for a separate install job (setup-node's npm cache already warms each one)", () => {
+    expect(ci).not.toMatch(/^ {2}install:\s*$/m);
+    expect(ci).not.toMatch(/needs: \[?install/);
+  });
+
+  it("a newer push to main cancels the older run in ci, lint and codeql", () => {
+    for (const file of ["ci.yml", "lint.yml", "codeql.yml"]) {
+      const text = readFileSync(join(workflows, file), "utf8");
+      expect(text, file).toMatch(/group: .*github\.head_ref \|\| github\.ref \}\}/);
+      expect(text, file).not.toMatch(/group: .*github\.run_id/);
+    }
+  });
+});

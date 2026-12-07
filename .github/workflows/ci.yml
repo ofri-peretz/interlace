@@ -10,38 +10,17 @@ on:
     types: [checks_requested]
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  # A pull request by its branch; main by ref, so a newer merge cancels the older run (the
+  # newest commit covers it) instead of queueing beside it for the shared runner pool.
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
-  install:
-    name: install
-    runs-on: ubuntu-latest
-    outputs:
-      cache-hit: ${{ steps.cache.outputs.cache-hit }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
   typecheck:
     name: typecheck
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -62,7 +41,6 @@ jobs:
 
   test:
     name: test (lock + unit)
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -97,7 +75,6 @@ jobs:
 
   build:
     name: build (turbo)
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -125,7 +102,6 @@ jobs:
   registry-no-generated:
     name: registry (no generated output in PRs)
     if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -150,7 +126,6 @@ jobs:
   # registry generator before pushing.
   registry-drift:
     name: registry (drift)
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -205,7 +180,6 @@ jobs:
   # requirement to write one is a build gate, not a review convention.
   changeset:
     name: changeset (required for packages/ui)
-    needs: install
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -243,7 +217,6 @@ jobs:
   # single install died. Nothing else in the pipeline could have seen that.
   registry-e2e-install:
     name: registry (e2e install)
-    needs: install
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -290,7 +263,6 @@ jobs:
   # prevents the same surprise next time.
   storybook-build:
     name: storybook (build)
-    needs: install
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.scope.outputs.matrix }}

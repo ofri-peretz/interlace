@@ -21,7 +21,7 @@ on:
     - cron: '0 4 * * 0'
 
 concurrency:
-  group: codeql-${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: codeql-${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
