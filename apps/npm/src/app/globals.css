@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "@interlace/ui/styles/index.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Scan @interlace/ui for class usage in the primitives imported here */
+@source "../../../../packages/ui/src";
