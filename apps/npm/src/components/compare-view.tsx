@@ -11,15 +11,23 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@interlace/ui/patterns/data-table";
+import {
+  sortRows,
+  type DataTableSort,
+  type SortValue,
+} from "@interlace/ui/patterns/data-table-model";
 import { Cluster, Stack } from "@interlace/ui/stack";
-import { TagList } from "@interlace/ui/tag";
 import { Toggle } from "@interlace/ui/toggle";
 import { Typography } from "@interlace/ui/typography";
 import { WithSource } from "@/components/head";
 import { SearchForm } from "@/components/search-form";
 import { useAsync } from "@/components/use-async";
-import { trendCaption, WindowToggle } from "@/components/window-toggle";
-import { isDaily, isWindow, type WindowKey } from "@/lib/dates";
+import {
+  rangeOfKey,
+  TimeframeControl,
+  trendCaption,
+  useTimeframe,
+} from "@/components/window-toggle";
 import {
   fmtBytes,
   fmtCompact,
@@ -32,6 +40,7 @@ import {
 import {
   growthOf,
   loadPackage,
+  momentumOf,
   weeklyValue,
   type PackageFacts,
 } from "@/lib/load";
@@ -42,88 +51,151 @@ import {
   packageHref,
   parseNames,
 } from "@/lib/params";
-import { needsLog, normalizePeak, weeklyRows, type Point } from "@/lib/series";
+import {
+  MOMENTUM_RANK,
+  needsLog,
+  normalizePeak,
+  weeklyRows,
+  type MomentumLabel,
+  type Point,
+} from "@/lib/series";
 
 async function load(key: string): Promise<PackageFacts[]> {
-  const [names, window] = key.split("|");
+  const [names, start, end, daily] = key.split("|");
   const now = new Date();
+  const range = rangeOfKey(start, end, daily);
   return Promise.all(
-    names
-      .split(",")
-      .map((name) => loadPackage(fetch, name, window as WindowKey, now)),
+    names.split(",").map((name) => loadPackage(fetch, name, range, now)),
   );
 }
 
-const COLUMNS: DataTableColumn<PackageFacts>[] = [
-  {
-    id: "name",
-    header: "Package",
-    rowHeader: true,
-    cell: (r) => (
-      <Link className="underline underline-offset-2" href={packageHref(r.name)}>
-        {r.name}
-      </Link>
-    ),
-  },
-  {
-    id: "version",
-    header: <WithSource source={SRC.registry}>Latest version</WithSource>,
-    cell: (r) => (r.latest.ok ? r.latest.value.version : UNAVAILABLE),
-  },
-  {
-    id: "published",
-    header: <WithSource source={SRC.registry}>Last publish</WithSource>,
-    cell: (r) => fmtDate(r.published.ok ? r.published.value : null),
-  },
-  {
-    id: "weekly",
-    header: <WithSource source={SRC.downloads}>Weekly downloads</WithSource>,
-    align: "end",
-    cell: (r) => fmtCount(weeklyValue(r.weekly)),
-  },
-  {
-    id: "growth",
-    header: <WithSource source={SRC.downloads}>4-week growth</WithSource>,
-    align: "end",
-    cell: (r) => fmtPct(growthOf(r.weekly)),
-  },
-  {
-    id: "min",
-    header: <WithSource source={SRC.bundle}>Bundle min</WithSource>,
-    align: "end",
-    cell: (r) => fmtBytes(r.bundle.ok ? r.bundle.value.size : null),
-  },
-  {
-    id: "gzip",
-    header: <WithSource source={SRC.bundle}>Bundle gzip</WithSource>,
-    align: "end",
-    cell: (r) => fmtBytes(r.bundle.ok ? r.bundle.value.gzip : null),
-  },
-  {
-    id: "deps",
-    header: <WithSource source={SRC.registry}>Dependencies</WithSource>,
-    align: "end",
-    cell: (r) =>
-      fmtCount(
-        r.latest.ok
-          ? Object.keys(r.latest.value.dependencies ?? {}).length
-          : null,
+const momentumTone = (label: MomentumLabel | null | undefined) =>
+  label == null
+    ? ("default" as const)
+    : MOMENTUM_RANK[label] >= 3
+      ? ("success" as const)
+      : MOMENTUM_RANK[label] <= 1
+        ? ("danger" as const)
+        : ("default" as const);
+
+const bundleOf = (r: PackageFacts) => (r.bundle.ok ? r.bundle.value : null);
+
+/** Every column sorts; `value` is what it sorts by, `cell` what it prints. */
+type Column = DataTableColumn<PackageFacts> & {
+  value: (r: PackageFacts) => SortValue;
+};
+const COLUMNS: Column[] = (
+  [
+    {
+      id: "name",
+      header: "Package",
+      rowHeader: true,
+      value: (r) => r.name,
+      cell: (r) => (
+        <Link
+          className="underline underline-offset-2"
+          href={packageHref(r.name)}
+        >
+          {r.name}
+        </Link>
       ),
-  },
-  {
-    id: "dependents",
-    header: <WithSource source={SRC.dependents}>Dependents</WithSource>,
-    align: "end",
-    cell: (r) =>
-      fmtCompact(r.dependents.ok ? r.dependents.value.packages : null),
-  },
-  {
-    id: "license",
-    header: <WithSource source={SRC.registry}>License</WithSource>,
-    cell: (r) =>
-      r.latest.ok ? (licenseOf(r.latest.value) ?? UNAVAILABLE) : UNAVAILABLE,
-  },
-];
+    },
+    {
+      id: "version",
+      name: "latest version",
+      header: <WithSource source={SRC.registry}>Latest version</WithSource>,
+      value: (r) => (r.latest.ok ? r.latest.value.version : null),
+      cell: (r) => (r.latest.ok ? r.latest.value.version : UNAVAILABLE),
+    },
+    {
+      id: "published",
+      name: "last publish",
+      header: <WithSource source={SRC.registry}>Last publish</WithSource>,
+      value: (r) => (r.published.ok ? r.published.value : null),
+      cell: (r) => fmtDate(r.published.ok ? r.published.value : null),
+    },
+    {
+      id: "weekly",
+      name: "weekly downloads",
+      header: <WithSource source={SRC.downloads}>Weekly downloads</WithSource>,
+      align: "end",
+      value: (r) => weeklyValue(r.weekly),
+      cell: (r) => fmtCount(weeklyValue(r.weekly)),
+    },
+    ...(
+      [
+        ["g4", "4 weeks"],
+        ["g13", "3 months"],
+        ["g52", "1 year"],
+      ] as const
+    ).map(
+      ([k, label]): Column => ({
+        id: k,
+        name: `growth, ${label}`,
+        header: (
+          <WithSource source={SRC.downloads}>{`Growth, ${label}`}</WithSource>
+        ),
+        align: "end" as const,
+        value: (r: PackageFacts) => momentumOf(r.weekly)?.[k] ?? null,
+        cell: (r: PackageFacts) => fmtPct(momentumOf(r.weekly)?.[k]),
+      }),
+    ),
+    {
+      id: "trend",
+      name: "trend",
+      header: <WithSource source={SRC.downloads}>Trend</WithSource>,
+      value: (r) => {
+        const l = momentumOf(r.weekly)?.label;
+        return l ? MOMENTUM_RANK[l] : null;
+      },
+      cell: (r) => momentumOf(r.weekly)?.label ?? UNAVAILABLE,
+    },
+    {
+      id: "min",
+      name: "bundle min",
+      header: <WithSource source={SRC.bundle}>Bundle min</WithSource>,
+      align: "end",
+      value: (r) => bundleOf(r)?.size,
+      cell: (r) => fmtBytes(bundleOf(r)?.size),
+    },
+    {
+      id: "gzip",
+      name: "bundle gzip",
+      header: <WithSource source={SRC.bundle}>Bundle gzip</WithSource>,
+      align: "end",
+      value: (r) => bundleOf(r)?.gzip,
+      cell: (r) => fmtBytes(bundleOf(r)?.gzip),
+    },
+    {
+      id: "deps",
+      name: "dependencies",
+      header: <WithSource source={SRC.registry}>Dependencies</WithSource>,
+      align: "end",
+      value: (r) => depsOf(r),
+      cell: (r) => fmtCount(depsOf(r)),
+    },
+    {
+      id: "dependents",
+      name: "dependents",
+      header: <WithSource source={SRC.dependents}>Dependents</WithSource>,
+      align: "end",
+      value: (r) => (r.dependents.ok ? r.dependents.value.packages : null),
+      cell: (r) =>
+        fmtCompact(r.dependents.ok ? r.dependents.value.packages : null),
+    },
+    {
+      id: "license",
+      name: "license",
+      header: <WithSource source={SRC.registry}>License</WithSource>,
+      value: (r) => (r.latest.ok ? licenseOf(r.latest.value) : null),
+      cell: (r) =>
+        r.latest.ok ? (licenseOf(r.latest.value) ?? UNAVAILABLE) : UNAVAILABLE,
+    },
+  ] satisfies Column[]
+).map((c) => ({ ...c, sortable: true }));
+
+const valueOf = (r: PackageFacts, id: string): SortValue =>
+  COLUMNS.find((c) => c.id === id)?.value(r);
 
 const depsOf = (p: PackageFacts): number | null =>
   p.latest.ok ? Object.keys(p.latest.value.dependencies ?? {}).length : null;
@@ -144,6 +216,12 @@ const METRICS: {
     label: "Fastest growing",
     of: (p) => growthOf(p.weekly),
     fmt: (v) => `${fmtPct(v)} over 4 weeks`,
+  },
+  {
+    label: "Most momentum",
+    of: (p) => momentumOf(p.weekly)?.accel ?? null,
+    fmt: (v) =>
+      `${v > 0 ? "+" : ""}${v.toFixed(1)} pts against its 3-month pace`,
   },
   {
     label: "Smallest bundle",
@@ -172,16 +250,16 @@ export function CompareView() {
   const params = useSearchParams();
   const router = useRouter();
   const names = parseNames(params.get("p"));
-  const w = params.get("w");
-  const window: WindowKey = isWindow(w) ? w : "1y";
-  const { data, loading } = useAsync(`${names.join(",")}|${window}`, load);
+  const tf = useTimeframe(compareHref(names));
+  const { data, loading } = useAsync(`${names.join(",")}|${tf.key}`, load);
   const [normalized, setNormalized] = useState(false);
+  const [sort, setSort] = useState<DataTableSort | null>(null);
 
   if (names.length === 0) {
     return (
       <Stack gap="md">
         <Typography variant="h1">Compare packages</Typography>
-        <SearchForm />
+        <SearchForm onChange={(next) => router.replace(compareHref(next))} />
       </Stack>
     );
   }
@@ -196,32 +274,25 @@ export function CompareView() {
     };
   });
   const log = needsLog(series.map((s) => s.points));
-  const slot = isDaily(window) ? "day" : "week";
+  const slot = tf.span.daily ? "day" : "week";
 
   return (
     <Stack gap="lg">
       <Stack gap="xs">
         <Typography variant="h1">{names.join(" vs ")}</Typography>
         <Typography tone="muted">
-          Up to {MAX_COMPARE} packages. Edit the list to change the comparison.
+          Add up to {MAX_COMPARE} packages; type to search npm.
         </Typography>
       </Stack>
-      <SearchForm initial={names.join(", ")} />
-      {names.length > 1 && (
-        <TagList
-          aria-label="Remove a package"
-          items={names.map((n) => ({
-            label: `✕ ${n}`,
-            href: compareHref(names.filter((x) => x !== n)),
-          }))}
-        />
-      )}
+      <SearchForm
+        initial={names}
+        onChange={(next) =>
+          router.replace(next.length ? tf.keep(compareHref(next)) : "/compare")
+        }
+      />
 
+      <TimeframeControl tf={tf} />
       <Cluster>
-        <WindowToggle
-          value={window}
-          onChange={(next) => router.replace(`${compareHref(names)}&w=${next}`)}
-        />
         <Toggle
           variant="outline"
           size="sm"
@@ -238,17 +309,16 @@ export function CompareView() {
         layout="value-first"
         loading={loading}
         stats={(data ?? []).map((p) => {
-          const growth = growthOf(p.weekly);
+          const m = momentumOf(p.weekly);
+          const b = bundleOf(p);
           return {
             label: `${p.name} a week`,
             value: fmtCompact(weeklyValue(p.weekly)),
-            delta:
-              growth == null ? undefined : `${fmtPct(growth)} over 4 weeks`,
-            tone:
-              growth == null ? "default" : growth >= 0 ? "success" : "danger",
-            footnote: p.bundle.ok
-              ? `${fmtBytes(p.bundle.value.gzip)} gzip`
+            delta: m?.label
+              ? `${m.label}: ${fmtPct(m.g4)} 4w, ${fmtPct(m.g13)} 3m, ${fmtPct(m.g52)} 1y`
               : undefined,
+            tone: momentumTone(m?.label),
+            footnote: `${b ? `${fmtBytes(b.size)} min, ${fmtBytes(b.gzip)} gzip` : "bundle unavailable"}, ${fmtCount(depsOf(p))} deps`,
           };
         })}
       />
@@ -286,7 +356,7 @@ export function CompareView() {
 
       <ChartFrame
         title="Downloads"
-        subtitle={`${trendCaption(window)}${normalized ? ", as % of each package's peak" : ""}${log ? ", log scale (spread over 100x)" : ""}`}
+        subtitle={`${trendCaption(tf.span)}${normalized ? ", as % of each package's peak" : ""}${log ? ", log scale (spread over 100x)" : ""}`}
         sources={[{ label: SRC.downloads.label, href: SRC.downloads.href }]}
         note="Downloads count package fetches, including CI runs and mirrors. They are not users."
         updated={new Date().toISOString().slice(0, 10)}
@@ -309,6 +379,7 @@ export function CompareView() {
           scale={log ? "log" : "linear"}
           format={normalized ? (v) => `${Math.round(v)}%` : undefined}
           formatTime={fmtSlot}
+          onZoom={tf.zoom}
           loading={loading}
           empty="No downloads in this range"
           height={320}
@@ -319,7 +390,9 @@ export function CompareView() {
         <DataTable
           caption="Side by side"
           columns={COLUMNS}
-          rows={data ?? []}
+          rows={sortRows(data ?? [], sort, valueOf)}
+          sort={sort}
+          onSortChange={setSort}
           rowKey={(r) => r.name}
           loading={loading}
           empty="Nothing to compare."

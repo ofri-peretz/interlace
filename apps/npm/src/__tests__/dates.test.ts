@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  spanOf,
   addDays,
   addMonths,
   splitRange,
@@ -49,5 +50,39 @@ describe("dates", () => {
     expect(["6m", "1y", "3y", "all"].some((w) => isDaily(w as "6m"))).toBe(
       false,
     );
+  });
+});
+
+describe("spanOf", () => {
+  const now = new Date("2026-12-07T12:00:00Z");
+  const label = (w: string) => `preset ${w}`;
+  it("a preset ends yesterday; an unknown one falls back to a year", () => {
+    expect(spanOf("1m", null, null, now, label)).toMatchObject({
+      end: "2026-12-06",
+      daily: true,
+      window: "1m",
+      label: "preset 1m",
+    });
+    expect(spanOf("nope", null, null, now, label)).toMatchObject({
+      window: "1y",
+      daily: false,
+    });
+  });
+  it("custom days win, sort, clamp, and turn weekly past 100 days", () => {
+    expect(spanOf("1m", "2026-12-31", "2026-11-01", now, label)).toEqual({
+      start: "2026-11-01",
+      end: "2026-12-06",
+      daily: true,
+      label: "2026-11-01 to 2026-12-06",
+      window: null,
+    });
+    expect(spanOf(null, "2001-01-01", "2026-01-01", now, label)).toMatchObject({
+      start: "2015-01-10",
+      daily: false,
+    });
+  });
+  it("ignores malformed days", () => {
+    expect(spanOf("3m", "2026-13-45", "x", now, label).window).toBe("3m");
+    expect(spanOf("3m", "2026-02-01", null, now, label).window).toBe("3m");
   });
 });

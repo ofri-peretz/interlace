@@ -1,11 +1,5 @@
 /** Page loaders: everything one page needs for one subject, with `fetch` injected. */
-import {
-  addDays,
-  isDaily,
-  windowStart,
-  yesterday,
-  type WindowKey,
-} from "./dates";
+import { addDays, yesterday, type DayRange } from "./dates";
 import {
   fetchBundle,
   fetchDependents,
@@ -20,6 +14,7 @@ import { ok, type Fetch, type Result } from "./result";
 import {
   growthPct,
   latestValue,
+  momentum,
   sumSeries,
   weeklySums,
   type Point,
@@ -41,25 +36,28 @@ export const weeklyValue = (r: Result<Point[]> | null): number | null =>
   r?.ok ? latestValue(r.value) : null;
 export const growthOf = (r: Result<Point[]> | null): number | null =>
   r?.ok ? growthPct(r.value) : null;
+export const momentumOf = (r: Result<Point[]> | null) =>
+  r?.ok ? momentum(r.value) : null;
 
-/** The stats need ten complete weeks, so a short window still fetches that far back. */
-function fetchFrom(end: string, window: WindowKey): string {
-  const start = windowStart(end, window);
-  const floor = addDays(end, -76);
-  return start < floor ? start : floor;
+/** What a chart shows: a day range, drawn by day or by complete week. */
+export type TrendRange = DayRange & { daily: boolean };
+
+/**
+ * The growth stats compare the last year with the year before, so every load
+ * fetches at least 105 weeks back, whatever the chart shows.
+ */
+function fetchFrom(end: string, range: TrendRange): string {
+  const floor = addDays(end, -735);
+  return range.start < floor ? range.start : floor;
 }
 
 /**
  * Cut a fetched daily series down to the window, as days or complete weeks.
  * npm reports yesterday as 0 until it has counted it, so a daily trend drops a trailing 0.
  */
-export function trendOf(
-  daily: Point[],
-  start: string,
-  window: WindowKey,
-): Point[] {
-  const inWindow = daily.filter((p) => p.t >= start);
-  if (!isDaily(window)) return weeklySums(inWindow);
+export function trendOf(daily: Point[], range: TrendRange): Point[] {
+  const inWindow = daily.filter((p) => p.t >= range.start && p.t <= range.end);
+  if (!range.daily) return weeklySums(inWindow);
   return inWindow.at(-1)?.v === 0 ? inWindow.slice(0, -1) : inWindow;
 }
 
@@ -67,30 +65,27 @@ export function trendOf(
 export async function loadWeekly(
   f: Fetch,
   name: string,
-  window: WindowKey,
+  range: TrendRange,
   now: Date,
 ): Promise<{ weekly: Result<Point[]>; trend: Result<Point[]> }> {
   const end = yesterday(now);
-  const daily = await fetchDownloads(f, name, fetchFrom(end, window), end);
+  const daily = await fetchDownloads(f, name, fetchFrom(end, range), end);
   if (!daily.ok) return { weekly: daily, trend: daily };
   return {
     weekly: ok(weeklySums(daily.value), daily.source),
-    trend: ok(
-      trendOf(daily.value, windowStart(end, window), window),
-      daily.source,
-    ),
+    trend: ok(trendOf(daily.value, range), daily.source),
   };
 }
 
 export async function loadPackage(
   f: Fetch,
   name: string,
-  window: WindowKey,
+  range: TrendRange,
   now: Date,
 ): Promise<PackageFacts> {
   const [{ weekly, trend }, latest, published, bundle, dependents] =
     await Promise.all([
-      loadWeekly(f, name, window, now),
+      loadWeekly(f, name, range, now),
       fetchLatest(f, name),
       fetchPublished(f, name),
       fetchBundle(f, name),
@@ -102,7 +97,7 @@ export async function loadPackage(
 export interface AuthorTrend {
   weekly: Point[];
   trend: Point[];
-  perPackage: { name: string; weekly: Result<Point[]> }[];
+  perPackage: { name: string; weekly: Result<Point[]>; trend: Point[] }[];
   failed: number;
 }
 
@@ -110,22 +105,23 @@ export interface AuthorTrend {
 export async function loadAuthorTrend(
   f: Fetch,
   names: readonly string[],
-  window: WindowKey,
+  range: TrendRange,
   now: Date,
 ): Promise<AuthorTrend> {
   const end = yesterday(now);
-  const many = await fetchManyDownloads(f, names, fetchFrom(end, window), end);
+  const many = await fetchManyDownloads(f, names, fetchFrom(end, range), end);
   const daily = names.map((name) => ({ name, daily: many[name] }));
   const okDaily = daily.flatMap((d) => (d.daily.ok ? [d.daily.value] : []));
   const total = sumSeries(okDaily);
   return {
     weekly: weeklySums(total),
-    trend: trendOf(total, windowStart(end, window), window),
+    trend: trendOf(total, range),
     perPackage: daily.map((d) => ({
       name: d.name,
       weekly: d.daily.ok
         ? ok(weeklySums(d.daily.value), d.daily.source)
         : d.daily,
+      trend: d.daily.ok ? trendOf(d.daily.value, range) : [],
     })),
     failed: daily.length - okDaily.length,
   };

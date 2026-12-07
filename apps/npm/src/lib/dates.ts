@@ -86,3 +86,51 @@ export function weekStart(day: string): string {
   const weekday = parseDay(day).getUTCDay(); // 0 = Sunday
   return addDays(day, -((weekday + 6) % 7));
 }
+
+/** What a chart shows: a preset window or a custom range, and whether it is drawn by day. */
+export interface Span extends DayRange {
+  daily: boolean;
+  /** "last year" / "2026-01-05 to 2026-03-01", for captions. */
+  label: string;
+}
+
+const isDay = (v: string | null | undefined): v is string =>
+  !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(parseDay(v).getTime());
+
+/** Up to ~3 months charts by day, the same rule the presets follow. */
+export const DAILY_MAX_DAYS = 100;
+
+/**
+ * `?from=&to=` win over `?w=` when both are valid days; they are clamped to npm's
+ * range and swapped if reversed. Otherwise the preset window (default 1y).
+ */
+export function spanOf(
+  w: string | null | undefined,
+  from: string | null | undefined,
+  to: string | null | undefined,
+  now: Date,
+  presetLabel: (w: WindowKey) => string,
+): Span & { window: WindowKey | null } {
+  const end = yesterday(now);
+  if (isDay(from) && isDay(to)) {
+    const clamp = (d: string) =>
+      d < NPM_EPOCH ? NPM_EPOCH : d > end ? end : d;
+    const [a, b] = [clamp(from), clamp(to)].sort();
+    const days = eachDay(a, b).length;
+    return {
+      start: a,
+      end: b,
+      daily: days <= DAILY_MAX_DAYS,
+      label: `${a} to ${b}`,
+      window: null,
+    };
+  }
+  const window = isWindow(w) ? w : "1y";
+  return {
+    start: windowStart(end, window),
+    end,
+    daily: isDaily(window),
+    label: presetLabel(window),
+    window,
+  };
+}
