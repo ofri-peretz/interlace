@@ -32,6 +32,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       # Node 24 runs plan.ts directly (type stripping), so there is nothing to install.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

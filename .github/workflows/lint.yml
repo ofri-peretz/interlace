@@ -21,7 +21,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: lint-${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: lint-${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -41,6 +41,13 @@ jobs:
         with:
           # turbo --affected diffs against the base ref → need full history.
           fetch-depth: 0
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -57,6 +64,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc

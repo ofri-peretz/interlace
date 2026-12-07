@@ -1,9 +1,11 @@
 # Motion & Animation Philosophy
 
+> Sibling: [ENGAGEMENT_PHILOSOPHY.md](./ENGAGEMENT_PHILOSOPHY.md) adds the funnel, delight and dark-pattern rules (ENG-1..95) on top of these.
+
 A focused sub-philosophy of [UX_PHILOSOPHY.md](./UX_PHILOSOPHY.md), expanding
 Principle #6 ("Ease of use is performance") and Principle #1 ("Adoption is
 friction subtraction"). Motion is the part of the UI that, when wrong, hurts
-both at once: it harms perceived performance (CLS, INP) *and* increases the
+both at once: it harms perceived performance (CLS, INP) _and_ increases the
 friction between a reader
 and what they came for.
 
@@ -21,7 +23,7 @@ Once is data; twice is policy failure.
 > zero. `prefers-reduced-motion` is a hard contract.**
 
 Motion is earned when it serves comprehension — telling the reader
-*what just changed* and *where it went*. Motion is not earned when
+_what just changed_ and _where it went_. Motion is not earned when
 it serves decoration, signals effort, or asks the reader to wait for
 an animation to complete before they can act.
 
@@ -34,7 +36,7 @@ Three tests, in order:
    understand, the motion was decoration even if it looked like it
    wasn't.
 3. **Does it preserve the layout?** If the motion changes the
-   position of anything *other than the element being animated*, the
+   position of anything _other than the element being animated_, the
    CLS budget is already blown. Redesign.
 
 ---
@@ -53,7 +55,7 @@ The short list of cases where motion is doing real work.
   signals "this is intentionally placeholder, content is coming."
   See Loading & Skeleton Philosophy.
 - **Drag, dismiss, swipe gestures.** Direct manipulation needs
-  motion because the reader's gesture *is* the animation.
+  motion because the reader's gesture _is_ the animation.
 - **Page-transition continuity** (view-transitions). When two routes
   share an element (a thumbnail that becomes a hero), continuity
   motion explains the relationship.
@@ -74,11 +76,11 @@ The hard bans. Not "discouraged" — forbidden, enforced in review.
   `<details>` instead.
 - **Per-item stagger on list mount.** N items × stagger delay =
   N separate layout commits, each counted toward CLS. Animate the
-  *container* once, not each child. If a stagger is genuinely needed
+  _container_ once, not each child. If a stagger is genuinely needed
   for hierarchy, the stagger total budget is ≤ 150ms across all
   items, never per-item-delay × N.
 - **`AnimatePresence mode="popLayout"` on paginated content.**
-  popLayout is for *reordering*. Paginating *replaces*. Key the grid
+  popLayout is for _reordering_. Paginating _replaces_. Key the grid
   by page and crossfade instead.
 - **Parallax tied to body scroll.** Causes scroll jank, breaks on
   reduced-motion, and the effect is invisible on touch devices that
@@ -109,7 +111,7 @@ The hard bans. Not "discouraged" — forbidden, enforced in review.
     drawn end state) rather than vanishing — removing the motion must
     never remove the ink.
 - **JS-driven scroll-position animations.** `scrollTo({ behavior:
-  'smooth' })` is fine for anchor jumps; per-frame scroll-position
+'smooth' })` is fine for anchor jumps; per-frame scroll-position
   manipulation is not.
 - **Motion that responds to mouse position globally.** "Glow follows
   cursor" is a CPU/GPU drain, breaks on touch, and is decoration.
@@ -143,8 +145,12 @@ How to make zero achievable:
     grid-template-rows: 0fr;
     transition: grid-template-rows 200ms ease;
   }
-  .collapsible[data-open] { grid-template-rows: 1fr; }
-  .collapsible > * { overflow: hidden; }
+  .collapsible[data-open] {
+    grid-template-rows: 1fr;
+  }
+  .collapsible > * {
+    overflow: hidden;
+  }
   ```
 
   No measured `auto`, no reflow, no CLS.
@@ -196,7 +202,7 @@ an install.
   enforce token consistency. Always paired with `motion-safe:`.
 - **View Transitions API.** For cross-route continuity. Native,
   declarative, GPU-composited.
-- **`motion/react` (Framer Motion).** Escape hatch for *interactive*
+- **`motion/react` (Framer Motion).** Escape hatch for _interactive_
   motion — drag, gesture, layout, springs that respond to user
   input. Not for entry animations.
 
@@ -211,38 +217,38 @@ GIF/video for genuinely hand-authored animation), per-frame
 **The durations below are budget bands, and four of them ship as tokens.**
 `packages/ui/styles/structure/motion.css` declares:
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--duration-fast` | 100ms | Hover, focus and press feedback |
-| `--duration-base` | 150ms | Small state changes; overlay enter |
-| `--duration-medium` | 250ms | Sheets, larger surfaces |
-| `--duration-slow` | 400ms | Continuity between views |
-| `--ease-enter` | `cubic-bezier(0.16, 1, 0.3, 1)` | Anything appearing (utility `ease-enter`) |
-| `--ease-exit` | `cubic-bezier(0.5, 0, 0.75, 0)` | Anything leaving (utility `ease-exit`) |
-| `--ease-move` | `cubic-bezier(0.65, 0, 0.35, 1)` | Moving between two resting places (utility `ease-move`) |
+| Token               | Value                            | Use                                                     |
+| ------------------- | -------------------------------- | ------------------------------------------------------- |
+| `--duration-fast`   | 100ms                            | Hover, focus and press feedback                         |
+| `--duration-base`   | 150ms                            | Small state changes; overlay enter                      |
+| `--duration-medium` | 250ms                            | Sheets, larger surfaces                                 |
+| `--duration-slow`   | 400ms                            | Continuity between views                                |
+| `--ease-enter`      | `cubic-bezier(0.16, 1, 0.3, 1)`  | Anything appearing (utility `ease-enter`)               |
+| `--ease-exit`       | `cubic-bezier(0.5, 0, 0.75, 0)`  | Anything leaving (utility `ease-exit`)                  |
+| `--ease-move`       | `cubic-bezier(0.65, 0, 0.35, 1)` | Moving between two resting places (utility `ease-move`) |
 
 Write a duration as `duration-(--duration-fast)` and an easing as `ease-enter`, so a brand can retune
 the whole system on `:root`. Keyframe animations in `structure/motion.css` still carry a literal in
 their `--animate-*` shorthand, checked against the bands below. Other durations are
 budget bands, not CSS custom properties: write them as a Tailwind `duration-*` literal that lands in a band.
 
-| Band | Duration | Use for |
-| --- | --- | --- |
-| instant | 0ms | Reduced-motion fallback |
-| fast | 100ms | Hover/focus feedback, small state |
-| base | 150-200ms | Default for visible UI state transitions (`--animate-accordion-*` is 0.2s) |
-| medium | 250-300ms | Sheets, modals, accordions |
-| slow | 400-500ms | Hero / continuity / cross-route transitions |
-| forbidden | > 600ms | Almost never. Requires justification in code comment. Ambient decorative loops (GradientMesh's 20-30s drift, SheenText's 6s pass) are the carve-out: they are infinite background motion, never entry. |
+| Band      | Duration  | Use for                                                                                                                                                                                                |
+| --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| instant   | 0ms       | Reduced-motion fallback                                                                                                                                                                                |
+| fast      | 100ms     | Hover/focus feedback, small state                                                                                                                                                                      |
+| base      | 150-200ms | Default for visible UI state transitions (`--animate-accordion-*` is 0.2s)                                                                                                                             |
+| medium    | 250-300ms | Sheets, modals, accordions                                                                                                                                                                             |
+| slow      | 400-500ms | Hero / continuity / cross-route transitions                                                                                                                                                            |
+| forbidden | > 600ms   | Almost never. Requires justification in code comment. Ambient decorative loops (GradientMesh's 20-30s drift, SheenText's 6s pass) are the carve-out: they are infinite background motion, never entry. |
 
-| Easing | What ships | Use for |
-| --- | --- | --- |
-| `linear` | `linear` | Loading shimmer, the Scroller loop |
-| `ease-enter` | `--ease-enter` | Entry / appear, press release, overlay open |
-| `ease-exit` | `--ease-exit` | Exit / dismiss, overlay close |
-| `ease-move` | `--ease-move` | Movement that returns |
-| `ease-out` | the CSS keyword | What the `--animate-*` keyframes in `structure/motion.css` use |
-| spring | `motion/react` springs | Direct-manipulation only |
+| Easing       | What ships             | Use for                                                        |
+| ------------ | ---------------------- | -------------------------------------------------------------- |
+| `linear`     | `linear`               | Loading shimmer, the Scroller loop                             |
+| `ease-enter` | `--ease-enter`         | Entry / appear, press release, overlay open                    |
+| `ease-exit`  | `--ease-exit`          | Exit / dismiss, overlay close                                  |
+| `ease-move`  | `--ease-move`          | Movement that returns                                          |
+| `ease-out`   | the CSS keyword        | What the `--animate-*` keyframes in `structure/motion.css` use |
+| spring       | `motion/react` springs | Direct-manipulation only                                       |
 
 A new token is a `structure/motion.css` change plus a row in the table above:
 `motion-contract-lock` fails when the styles declare a token this document does not name.
@@ -264,7 +270,7 @@ what the lock exists to stop recurring. Do not cite them as precedent.
 
 ## Stagger rules
 
-When motion *must* be staggered (hierarchical reveal, e.g. a tag
+When motion _must_ be staggered (hierarchical reveal, e.g. a tag
 panel opening), the budget is tight.
 
 - **Total stagger window ≤ 150ms across all items.** Not per-item.
@@ -287,9 +293,14 @@ panel opening), the budget is tight.
 **Wrong** (current `/articles` regression):
 
 ```tsx
-{items.map((item, i) => (
-  <Card style={{ animationDelay: `${i * 50}ms` }} className="animate-fade-in-up" />
-))}
+{
+  items.map((item, i) => (
+    <Card
+      style={{ animationDelay: `${i * 50}ms` }}
+      className="animate-fade-in-up"
+    />
+  ));
+}
 ```
 
 Causes N layout commits, fails CLS budget.
@@ -298,7 +309,9 @@ Causes N layout commits, fails CLS budget.
 
 ```tsx
 <div className="motion-safe:animate-fade-in-up">
-  {items.map((item) => <Card key={item.id} />)}
+  {items.map((item) => (
+    <Card key={item.id} />
+  ))}
 </div>
 ```
 
@@ -310,7 +323,7 @@ first paint.
 **Wrong:**
 
 ```tsx
-<motion.div animate={{ height: open ? 'auto' : 0 }} />
+<motion.div animate={{ height: open ? "auto" : 0 }} />
 ```
 
 Measured layout, CLS regression.
@@ -318,7 +331,10 @@ Measured layout, CLS regression.
 **Right:**
 
 ```tsx
-<div data-open={open || undefined} className="grid grid-rows-[0fr] data-[open]:grid-rows-[1fr] motion-safe:transition-[grid-template-rows] duration-200">
+<div
+  data-open={open || undefined}
+  className="grid grid-rows-[0fr] data-[open]:grid-rows-[1fr] motion-safe:transition-[grid-template-rows] duration-200"
+>
   <div className="overflow-hidden">{children}</div>
 </div>
 ```
