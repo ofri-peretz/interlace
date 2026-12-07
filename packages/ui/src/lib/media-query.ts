@@ -37,8 +37,8 @@ export function onMediaChange(query: string, fn: (matches: boolean) => void): ()
   if (!hasMatchMedia()) return () => {};
   const mql = window.matchMedia(query);
   const handler = (e: MediaQueryListEvent) => fn(e.matches);
-  mql.addEventListener('change', handler);
-  return () => mql.removeEventListener('change', handler);
+  mql.addEventListener?.('change', handler);
+  return () => mql.removeEventListener?.('change', handler);
 }
 
 /**
