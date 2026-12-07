@@ -51,7 +51,9 @@ import {
   packageHref,
 } from "@/lib/params";
 import type { Result } from "@/lib/result";
-import { medianGapDays, releasesPerMonth } from "@/lib/series";
+import { medianGapDays, momentum, releasesPerMonth } from "@/lib/series";
+import { BadgesPanel } from "@/components/badges-panel";
+import { readmeBadges } from "@/lib/badges";
 
 interface Data {
   facts: PackageFacts;
@@ -102,6 +104,7 @@ export function PackageView() {
     : null;
   const trend = f?.trend.ok ? f.trend.value : [];
   const growth = f ? growthOf(f.weekly) : null;
+  const mom = f?.weekly.ok ? momentum(f.weekly.value) : null;
   const unit = tf.span.daily ? "day" : "week";
   const bundle = f?.bundle.ok ? f.bundle.value : null;
   const history = data?.history.ok ? data.history.value : [];
@@ -408,6 +411,13 @@ export function PackageView() {
           </li>
         </ul>
       </Stack>
+      <BadgesPanel
+        badges={readmeBadges(
+          name,
+          mom?.label ? { label: mom.label, g4: mom.g4 } : null,
+          new Date(),
+        )}
+      />
     </Stack>
   );
 }

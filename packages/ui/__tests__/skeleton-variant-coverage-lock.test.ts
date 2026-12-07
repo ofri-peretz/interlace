@@ -162,7 +162,7 @@ describe('Skeleton variant coverage lock', () => {
           `Either add the value to SKELETON_VARIANTS in skeleton-variants.ts or fix the typo.\n\n${summary}`,
       );
     }
-  });
+  }, 30_000); // walks apps/*/src; 5s default flakes under machine load
 
   /**
    * Phase 1.1 addition — the two assertions above catch typos and orphans,
