@@ -255,6 +255,12 @@
       "updated": "2026-11-26"
     },
     {
+      "name": "clipboard",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
+    },
+    {
       "name": "closer-game",
       "version": "1.1.1",
       "since": "2.0.0",
@@ -501,6 +507,12 @@
       "updated": "2026-11-22"
     },
     {
+      "name": "events",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
+    },
+    {
       "name": "exit-ticket",
       "version": "1.6.0",
       "since": "2.2.0",
@@ -577,6 +589,12 @@
       "version": "1.1.0",
       "since": "1.0.0",
       "updated": "2026-08-02"
+    },
+    {
+      "name": "frame",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
     },
     {
       "name": "goal-ring",
@@ -765,6 +783,12 @@
       "updated": "2026-11-26"
     },
     {
+      "name": "media-query",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
+    },
+    {
       "name": "meter",
       "version": "1.0.0",
       "since": "1.1.0",
@@ -825,6 +849,12 @@
       "updated": "2026-11-25"
     },
     {
+      "name": "observe",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
+    },
+    {
       "name": "order-game",
       "version": "1.2.0",
       "since": "2.0.0",
@@ -835,6 +865,12 @@
       "version": "1.1.2",
       "since": "2.0.0",
       "updated": "2026-11-26"
+    },
+    {
+      "name": "page",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
     },
     {
       "name": "page-header",
@@ -1113,6 +1149,12 @@
       "updated": "2026-11-22"
     },
     {
+      "name": "scroll",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
+    },
+    {
       "name": "scroll-area",
       "version": "1.4.1",
       "since": "1.0.0",
@@ -1389,6 +1431,12 @@
       "updated": "2026-11-23"
     },
     {
+      "name": "storage",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
+    },
+    {
       "name": "streak",
       "version": "1.2.0",
       "since": "2.0.0",
@@ -1531,6 +1579,12 @@
       "version": "1.1.0",
       "since": "2.0.0",
       "updated": "2026-11-26"
+    },
+    {
+      "name": "timers",
+      "version": "1.0.0",
+      "since": null,
+      "updated": null
     },
     {
       "name": "toast",

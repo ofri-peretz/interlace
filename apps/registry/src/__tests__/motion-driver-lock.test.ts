@@ -71,6 +71,13 @@ describe('motion driver', () => {
 
   it('marks JS motion as out of reach of the stylesheet reset', () => {
     expect(motionFrom('requestAnimationFrame(tick)').stylesheetCannotReach).toBe(true);
+    // The lib wrappers drive the same loops; a component that moved onto them
+    // must not drop out of this lock.
+    expect(motionFrom("import { frameLoop } from '../lib/frame.js';").stylesheetCannotReach).toBe(true);
+    expect(motionFrom("import { nextFrame } from '@/lib/frame';").stylesheetCannotReach).toBe(true);
+    expect(motionFrom('every(STEP_MS, step)').stylesheetCannotReach).toBe(true);
+    expect(motionFrom('items.every(Boolean)').stylesheetCannotReach).toBe(false);
+    expect(motionFrom('const next = nextFrame(index, count);').stylesheetCannotReach).toBe(false);
     expect(motionFrom('<div className="animate-pulse" />').stylesheetCannotReach).toBe(false);
   });
 });
