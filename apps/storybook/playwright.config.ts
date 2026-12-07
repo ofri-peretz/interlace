@@ -16,6 +16,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // The default is half the cores: 2 of the CI runner's 4. Pages here wait
+  // on the browser, not the CPU, so every core gets a worker.
+  workers: process.env.CI ? '100%' : undefined,
   // `dot` in CI: a thousand-line `list` buries the one failure.
   reporter: process.env.CI ? [['dot'], ['github']] : 'list',
   use: {

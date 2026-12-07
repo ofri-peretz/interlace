@@ -76,8 +76,23 @@ export function storiesFor(mode: Mode): Story[] {
   return primaryStories().filter((s) => mode.reference || !s.reference);
 }
 
+/**
+ * On a pull request CI writes `visual-scope.json` (see `scope.mjs`): the
+ * stories files the diff can reach. Only those are shot and axed; main runs
+ * everything.
+ */
+function inScope(): ((importPath: string) => boolean) | null {
+  const file = process.env.INTERLACE_VISUAL_SCOPE;
+  if (!file) return null;
+  const s = JSON.parse(readFileSync(file, 'utf8')) as { scope: string; stories?: string[] };
+  if (s.scope !== 'delta') return null;
+  const keep = new Set(s.stories);
+  return (p) => keep.has(p);
+}
+
 /** The first story of every stories file, in index order. */
 export function primaryStories(): Story[] {
+  const keep = inScope();
   let raw: string;
   try {
     raw = readFileSync(INDEX, 'utf8');
@@ -93,7 +108,7 @@ export function primaryStories(): Story[] {
   for (const e of entries) {
     if (e.type !== 'story' || seen.has(e.importPath)) continue;
     seen.add(e.importPath);
-    if (e.tags?.includes('no-visual')) continue;
+    if (e.tags?.includes('no-visual') || (keep && !keep(e.importPath))) continue;
     out.push({
       id: e.id,
       title: e.title,
