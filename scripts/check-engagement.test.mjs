@@ -116,6 +116,27 @@ test("D: an infinite CSS animation fails; a finite one passes", () => {
   );
 });
 
+test("E: a layout transition fails; a transform transition passes", () => {
+  const bad = run({
+    "packages/ui/src/bar.tsx":
+      "const c = 'transition-[height] duration-(--duration-fast)';\n",
+  });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /packages\/ui\/src\/bar\.tsx \[E\]: line 1/);
+  assert.equal(
+    run({ "apps/demo/src/a.tsx": "const s = { transition: 'width 200ms' };\n" })
+      .ok,
+    false,
+  );
+  assert.equal(
+    run({
+      "packages/ui/src/bar.tsx":
+        "const c = 'transition-transform transition-[translate,opacity]';\n",
+    }).ok,
+    true,
+  );
+});
+
 test("allowlist: a listed gap passes; a stale entry fails", () => {
   const allow = (o) => ({
     "scripts/check-engagement.allow.json": JSON.stringify(o),

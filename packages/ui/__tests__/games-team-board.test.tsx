@@ -233,8 +233,8 @@ describe('TeamScoreboard', () => {
     expect(rows[0]!.textContent).toContain('+70');
     expect(rows[0]!.textContent).toContain('2 players');
     expect(within(rows[0] as HTMLElement).getByText('350 per player')).toBeTruthy();
-    const bars = [...document.querySelectorAll<HTMLElement>('[data-slot="team-scoreboard-bar"]')].map((b) => b.style.width);
-    expect(bars).toEqual(['100%', '29%', '14%']);
+    const bars = [...document.querySelectorAll<HTMLElement>('[data-slot="team-scoreboard-bar"]')].map((b) => b.style.transform);
+    expect(bars).toEqual(['scaleX(1)', 'scaleX(0.29)', 'scaleX(0.14)']);
   });
 
   it('ranks by total when asked, and says tied teams are tied', () => {
@@ -259,7 +259,7 @@ describe('TeamScoreboard', () => {
   it('draws empty bars while no one has scored', () => {
     const room = { ...scored(), scores: {}, lastPoints: {} };
     render(<TeamScoreboard room={room} />);
-    expect([...document.querySelectorAll<HTMLElement>('[data-slot="team-scoreboard-bar"]')].map((b) => b.style.width)).toEqual(['0%', '0%', '0%']);
+    expect([...document.querySelectorAll<HTMLElement>('[data-slot="team-scoreboard-bar"]')].map((b) => b.style.transform)).toEqual(['scaleX(0)', 'scaleX(0)', 'scaleX(0)']);
   });
 
   describe('spoken signals', () => {
@@ -290,7 +290,7 @@ describe('TeamScoreboard', () => {
   describe('prefers-reduced-motion', () => {
     it('grows the bars with a transition by default, and not under reduced motion', () => {
       render(<TeamScoreboard room={scored()} />);
-      expect(document.querySelector('[data-slot="team-scoreboard-bar"]')!.className).toContain('transition-[width]');
+      expect(document.querySelector('[data-slot="team-scoreboard-bar"]')!.className).toContain('transition-transform');
       cleanup();
       vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), addEventListener: () => {}, removeEventListener: () => {} }));
       render(<TeamScoreboard room={scored()} />);
