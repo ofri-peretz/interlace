@@ -230,7 +230,7 @@ export default async function ComponentPage({ params }: PageProps) {
             <code className="text-foreground font-mono">@interlace</code> in
             your <code className="text-foreground font-mono">components.json</code>.
           </p>
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-3" data-cta="primary">
             <CodeBlock
               label="Via shadcn URL"
               code={`npx shadcn@latest add https://ds.interlace.tools/r/${item.name}.json`}

@@ -2,5 +2,6 @@
   "apps/npm/ENGAGEMENT.md": "gaps.md G1: apps/npm is owned by the feat/npm-ux-redesign session until it merges",
   "packages/ui/src/primitives/collapsible.tsx [E]": "gaps.md G2: Base UI measures the panel height into --collapsible-panel-height; grid-rows needs an intent",
   "packages/ui/src/primitives/progress.tsx [E]": "gaps.md G3: Base UI Progress.Indicator writes width inline; scaleX needs a wrapper",
-  "packages/ui/src/patterns/topbar-nav.tsx [E]": "gaps.md G3: the hover pill animates width; scaleX would stretch its rounded ends"
+  "packages/ui/src/patterns/topbar-nav.tsx [E]": "gaps.md G3: the hover pill animates width; scaleX would stretch its rounded ends",
+  "apps/storybook [G]": "gaps.md G6: the primary CTA is Storybook's own Docs tab, which this app does not render; mark it once a docs page links the install command"
 }
