@@ -4,6 +4,7 @@ import {
   fetchBundle,
   fetchDependents,
   fetchDownloads,
+  fetchManyDownloads,
   fetchPortfolio,
   licenseOf,
 } from "../lib/npm";
@@ -165,5 +166,41 @@ describe("mapLimit", () => {
     });
     expect(out).toEqual([2, 4, 6, 8, 10]);
     expect(peak).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("fetchManyDownloads", () => {
+  it("batches unscoped names into one bulk call and fetches scoped ones alone", async () => {
+    const calls: string[] = [];
+    const f = fakeFetch((url) => {
+      const [, s, names] = url.match(
+        /range\/(\d{4}-\d{2}-\d{2}):[^/]+\/(.+)$/,
+      )!;
+      if (names.includes(","))
+        return {
+          body: Object.fromEntries(
+            names
+              .split(",")
+              .map((n) => [
+                n,
+                n === "gone" ? null : { downloads: [{ day: s, downloads: 7 }] },
+              ]),
+          ),
+        };
+      return { body: { downloads: [{ day: s, downloads: 3 }] } };
+    }, calls);
+    const plain = Array.from({ length: 90 }, (_, i) => `p${i}`);
+    const res = await fetchManyDownloads(
+      f,
+      [...plain, "gone", "@s/a", "@s/b"],
+      "2026-01-01",
+      "2026-01-07",
+    );
+    expect(calls.length).toBe(3);
+    const p0 = res.p0;
+    expect(p0.ok && p0.value[0].v).toBe(7);
+    expect(res.gone.ok).toBe(false);
+    const scoped = res["@s/a"];
+    expect(scoped.ok && scoped.value[0].v).toBe(3);
   });
 });

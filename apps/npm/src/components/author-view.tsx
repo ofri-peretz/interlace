@@ -29,8 +29,8 @@ import { authorHref, packageHref } from "@/lib/params";
 import type { Result } from "@/lib/result";
 import { SearchForm } from "@/components/search-form";
 
-/** Each package costs one or more download calls; past this the page says it stopped. */
-const MAX_PACKAGES = 60;
+/** Unscoped packages share bulk calls (128 each), scoped ones cost a call each; past this the page says it stopped. */
+const MAX_PACKAGES = 256;
 
 interface Data {
   portfolio: Result<PortfolioPackage[]>;

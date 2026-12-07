@@ -4,12 +4,13 @@ import {
   fetchBundle,
   fetchDependents,
   fetchDownloads,
+  fetchManyDownloads,
   fetchLatest,
   fetchPublished,
   type Bundle,
   type Latest,
 } from "./npm";
-import { mapLimit, ok, type Fetch, type Result } from "./result";
+import { ok, type Fetch, type Result } from "./result";
 import {
   growthPct,
   latestValue,
@@ -75,10 +76,8 @@ export async function loadAuthorTrend(
 ): Promise<AuthorTrend> {
   const end = yesterday(now);
   const start = windowStart(end, window);
-  const daily = await mapLimit(names, 4, async (name) => ({
-    name,
-    daily: await fetchDownloads(f, name, start, end),
-  }));
+  const many = await fetchManyDownloads(f, names, start, end);
+  const daily = names.map((name) => ({ name, daily: many[name] }));
   const okDaily = daily.flatMap((d) => (d.daily.ok ? [d.daily.value] : []));
   return {
     weekly: weeklySums(sumSeries(okDaily)),

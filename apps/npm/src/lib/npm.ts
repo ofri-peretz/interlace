@@ -161,7 +161,11 @@ export async function fetchPortfolio(
   return ok(packages, SRC.registry);
 }
 
-/** Bulk endpoint takes comma-separated unscoped names (128 at most); scoped names go one by one. */
+/**
+ * Bulk endpoint: up to 128 unscoped names per call, ranges of 365 days at most.
+ * Scoped names are not allowed in bulk and go one by one. 94 packages over a
+ * year is 1 bulk call plus the scoped ones, instead of 94 calls that trip npm's 429.
+ */
 export async function fetchManyDownloads(
   f: Fetch,
   names: readonly string[],
@@ -169,12 +173,49 @@ export async function fetchManyDownloads(
   end: string,
 ): Promise<Record<string, Result<Point[]>>> {
   const out: Record<string, Result<Point[]>> = {};
-  const results = await mapLimit(
-    names,
-    4,
-    async (name) => [name, await fetchDownloads(f, name, start, end)] as const,
+  const scoped = names.filter((n) => n.startsWith("@"));
+  const plain = names.filter((n) => !n.startsWith("@"));
+  const groups: string[][] = [];
+  for (let i = 0; i < plain.length; i += 128)
+    groups.push(plain.slice(i, i + 128));
+  const ranges = splitRange(start, end, 11); // ponytail: 11 months keeps a leap-year chunk under the 365-day cap
+  const rows = new Map<string, DayRow[]>(plain.map((n) => [n, []]));
+  const failed = new Map<string, string>();
+  const jobs = groups.flatMap((g) => ranges.map((r) => ({ g, r })));
+  await mapLimit(jobs, 3, async ({ g, r }) => {
+    // A single name hits the single-package shape, so a group of one uses fetchDownloads below.
+    if (g.length === 1) {
+      const one = await fetchDownloads(f, g[0], r.start, r.end);
+      if (!one.ok) failed.set(g[0], one.reason);
+      else
+        rows
+          .get(g[0])!
+          .push(
+            ...one.value.flatMap((p) =>
+              p.v === null ? [] : [{ day: p.t, downloads: p.v }],
+            ),
+          );
+      return;
+    }
+    const res = await getJson<Record<string, RangeBody | null>>(
+      f,
+      `https://api.npmjs.org/downloads/range/${r.start}:${r.end}/${g.join(",")}`,
+      SRC.downloads,
+    );
+    for (const name of g) {
+      if (!res.ok) failed.set(name, res.reason);
+      else if (res.value[name] === null) failed.set(name, "package not found");
+      else rows.get(name)!.push(...(res.value[name]?.downloads ?? []));
+    }
+  });
+  for (const name of plain)
+    out[name] = failed.has(name)
+      ? fail(failed.get(name)!, SRC.downloads)
+      : ok(fillGaps(rows.get(name)!, start, end), SRC.downloads);
+  const single = await mapLimit(scoped, 3, (name) =>
+    fetchDownloads(f, name, start, end),
   );
-  for (const [name, result] of results) out[name] = result;
+  scoped.forEach((name, i) => (out[name] = single[i]));
   return out;
 }
 
