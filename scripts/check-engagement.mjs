@@ -139,9 +139,7 @@ if (existsSync(path.join(ROOT, doctrine))) {
         `${doctrine}#ENG-${id}`,
         `expected ENG-${i + 1} here: IDs must run 1..N`,
       );
-    else if (
-      !/\b(19|20)\d{2}\b|\|\s*inference\s*\|\s*hypothesis\s*\|/.test(row)
-    )
+    else if (!/\b(19|20)\d{2}\b|\|\s*inference\s*\|\s*hypothesis\s*\|/.test(row))
       failures.set(
         `${doctrine}#ENG-${id}`,
         "names no source year and is not marked inference/hypothesis",

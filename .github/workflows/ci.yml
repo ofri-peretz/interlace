@@ -10,33 +10,28 @@ on:
     types: [checks_requested]
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  # A pull request by its branch; main by ref, so a newer merge cancels the older run (the
+  # newest commit covers it) instead of queueing beside it for the shared runner pool.
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
-  install:
-    name: install
-    runs-on: ubuntu-latest
-    outputs:
-      cache-hit: ${{ steps.cache.outputs.cache-hit }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
   typecheck:
     name: typecheck
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -46,10 +41,17 @@ jobs:
 
   test:
     name: test (lock + unit)
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -78,10 +80,17 @@ jobs:
 
   build:
     name: build (turbo)
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -94,12 +103,18 @@ jobs:
   # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
   package-contract:
     name: package contract (publint, attw, tarball)
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -125,12 +140,18 @@ jobs:
   registry-no-generated:
     name: registry (no generated output in PRs)
     if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - name: Fetch the base branch
         run: git fetch --no-tags origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
       - name: The diff against the merge base holds no generated file
@@ -143,10 +164,17 @@ jobs:
   # registry generator before pushing.
   registry-drift:
     name: registry (drift)
-    needs: install
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -190,7 +218,6 @@ jobs:
   # requirement to write one is a build gate, not a review convention.
   changeset:
     name: changeset (required for packages/ui)
-    needs: install
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -198,6 +225,13 @@ jobs:
         with:
           # Needs the merge base with main to diff the PR.
           fetch-depth: 0
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -221,11 +255,18 @@ jobs:
   # single install died. Nothing else in the pipeline could have seen that.
   registry-e2e-install:
     name: registry (e2e install)
-    needs: install
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -260,10 +301,22 @@ jobs:
   # prevents the same surprise next time.
   storybook-build:
     name: storybook (build)
-    needs: install
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.scope.outputs.matrix }}
+      axe: ${{ steps.scope.outputs.axe }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The merge commit and its base: the diff the visual scope reads.
+          fetch-depth: 2
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -273,7 +326,21 @@ jobs:
       # storybook stories import from compiled dist (per packages/ui
       # `exports` map pointing at ./dist), so the package must be built
       # before storybook resolves any `@interlace/ui/<x>` import.
-      - run: npx turbo run build-storybook --filter=@interlace/storybook
+      # --stats-json writes the module graph visual/scope.mjs walks.
+      - run: npx turbo run build-storybook --filter=@interlace/storybook -- --stats-json
+      # A pull request shoots and axes only the stories its diff can reach; main and the merge
+      # queue run them all. Unsure (a config, a lockfile, preview.ts) means all.
+      - name: Which stories this change can reach
+        id: scope
+        working-directory: apps/storybook
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            git diff --no-renames --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+            node visual/scope.mjs storybook-static "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
+          else
+            node visual/scope.mjs storybook-static >> "$GITHUB_OUTPUT"
+          fi
+          rm storybook-static/preview-stats.json
       - name: Upload static build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -310,6 +377,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -323,7 +398,18 @@ jobs:
           name: storybook-static
           path: apps/storybook/storybook-static
       - name: Run axe against every story
+        if: needs.storybook-build.outputs.axe == 'all'
         run: npm run test-storybook:ci --workspace=@interlace/storybook
+      # A pull request: only the stories files its diff reaches (storybook (build) chose them).
+      - name: Run axe against the stories this change reaches
+        if: needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe != 'none'
+        working-directory: apps/storybook
+        env:
+          STORIES: ${{ needs.storybook-build.outputs.axe }}
+        run: |
+          npx http-server storybook-static -p 6006 -s &
+          npx wait-on tcp:6006
+          npx test-storybook --config-dir .storybook --url http://localhost:6006 $STORIES
 
   # ─── Guard rails: pixels and accessibility in every reading condition ──
   # Every component's default story, in light, dark, phone, right-to-left,
@@ -348,13 +434,10 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      # From storybook (build): every shard on main, a share of them on a pull request
+      # (visual/scope.mjs), in the same check names.
       matrix:
-        include:
-          - { check: visual, project: '--project=matrix --project=chromium', shard: 1/3 }
-          - { check: visual, project: '--project=matrix --project=chromium', shard: 2/3 }
-          - { check: visual, project: '--project=matrix --project=chromium', shard: 3/3 }
-          - { check: a11y matrix, project: '--project=a11y', shard: 1/2 }
-          - { check: a11y matrix, project: '--project=a11y', shard: 2/2 }
+        include: ${{ fromJSON(needs.storybook-build.outputs.matrix) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -369,7 +452,9 @@ jobs:
           path: apps/storybook/storybook-static
       - name: Run in the pinned Playwright image
         working-directory: apps/storybook
-        run: bash scripts/visual-docker.sh ${{ matrix.project }} --shard=${{ matrix.shard }}
+        env:
+          INTERLACE_VISUAL_SCOPE: storybook-static/visual-scope.json
+        run: bash scripts/visual-docker.sh ${{ matrix.project }} --shard=${{ matrix.shard }} --pass-with-no-tests
       - name: Name the diff artifact
         if: failure()
         id: artifact
@@ -390,6 +475,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -445,6 +538,13 @@ jobs:
         with:
           # Chromatic reads git history to associate builds with commits.
           fetch-depth: 0
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc

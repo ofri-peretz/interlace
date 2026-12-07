@@ -233,7 +233,7 @@ const A11Y_ARIA_RE = /\b(aria-[a-z]+)\s*[=:]/g;
  * that is a fact, not an inference. `motion-driver-lock` fails the build on it.
  */
 const JS_MOTION_RE =
-  /from\s+['"](?:motion|framer-motion)|requestAnimationFrame|setInterval\(|animate\(/;
+  /from\s+['"](?:motion|framer-motion)|requestAnimationFrame|setInterval\(|animate\(|lib\/frame(?:\.js)?['"]|(?<![.\w])every\(\s*[\w.]+\s*,/;
 const CSS_MOTION_RE = /animate-[a-z]|@keyframes|transition-(?:all|colors|transform|opacity)|duration-\d/;
 const PREFERENCE_RE = /useReducedMotion|prefers-reduced-motion|motion-reduce:|motion-safe:/;
 

@@ -21,6 +21,17 @@ npm run dev          # every workspace in parallel
 
 Node 24 is required (see `.nvmrc`).
 
+Not working on the visual baselines? Leave their 54 MB of PNGs out, as every CI job but
+`storybook (visual)` does:
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/ofri-peretz/interlace.git
+cd interlace
+git sparse-checkout set --no-cone '/*' '!/apps/storybook/visual/baselines/' '!/apps/storybook/visual/*-snapshots/'
+```
+
+`git sparse-checkout disable` brings them back when you need to run `npm run visual:docker`.
+
 ## Adding a component
 
 A new primitive lands as one PR with:
