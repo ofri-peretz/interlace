@@ -13,7 +13,7 @@ const SCRIPT = path.join(
   "check-engagement.mjs",
 );
 const DOCTRINE =
-  "| ENG-1 | rule | Nielsen 1994 | verified | auto |\n| ENG-2 | rule | inference | hypothesis | auto |\n";
+  "| ENG-1 | rule | Nielsen 1994 | verified | review |\n| ENG-2 | rule | inference | hypothesis | review |\n";
 const APP = "Activation event: x\n\nPrimary CTA: y\n";
 
 function fixture(files) {
@@ -109,6 +109,37 @@ test("C: an unsourced rule or a gap in IDs fails", () => {
     }).out,
     /expected ENG-1/,
   );
+});
+
+test("H: an auto rule no check names fails; a named one or a planned one with an intent passes", () => {
+  const doc = (check) => ({
+    "docs/philosophies/ENGAGEMENT_PHILOSOPHY.md": `| ENG-1 | rule | Nielsen 1994 | verified | ${check} |\n`,
+  });
+  assert.match(run(doc("auto")).out, /says auto but no check names ENG-1/);
+  assert.equal(
+    run({ ...doc("auto + review"), "packages/ui/src/x.test.ts": "// ENG-1\n" })
+      .ok,
+    true,
+  );
+  // ENG-10 is not ENG-1.
+  assert.match(
+    run({ ...doc("auto"), "packages/ui/src/x.test.ts": "// ENG-10\n" }).out,
+    /no check names ENG-1/,
+  );
+  // Prose (an .mdx page) that embeds the catalogue is not a check.
+  assert.equal(
+    run({ ...doc("auto"), "apps/demo/src/rules.mdx": "ENG-1\n" }).ok,
+    false,
+  );
+  assert.match(
+    run(doc("planned (nope)")).out,
+    /no docs\/intents\/nope\/intent.md/,
+  );
+  assert.equal(
+    run({ ...doc("planned (x)"), "docs/intents/x/intent.md": "# x\n" }).ok,
+    true,
+  );
+  assert.match(run(doc("soon")).out, /not auto, review or planned/);
 });
 
 test("D: an infinite CSS animation fails; a finite one passes", () => {

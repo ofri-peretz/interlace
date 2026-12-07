@@ -1,0 +1,54 @@
+name: visual-evidence
+
+# A PR that changes what a reader sees links a 390 px and a desktop screenshot in its body
+# (scripts/check-visual-evidence.mjs). Presubmit, no install, under a minute (FAST-CI).
+# The judge runs from the base branch, so a PR cannot loosen the check that judges it.
+
+on:
+  pull_request:
+    types:
+      [
+        opened,
+        edited,
+        synchronize,
+        reopened,
+        ready_for_review,
+        converted_to_draft,
+        labeled,
+        unlabeled,
+      ]
+
+concurrency:
+  group: visual-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  judge:
+    name: Visual evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          # Only scripts/ is needed; the baseline PNGs (54 MB) stay out like every checkout.
+          filter: blob:none
+          sparse-checkout: |
+            /scripts/
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      # The base branch predates the gate on the PR that adds it: pass that one run.
+      - run: |
+          if [ -f scripts/check-visual-evidence.mjs ]; then
+            node scripts/check-visual-evidence.mjs
+          else
+            echo "check-visual-evidence.mjs is not on the base branch yet; skipping."
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
