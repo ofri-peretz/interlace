@@ -1,15 +1,11 @@
 name: lint
 
-# Dual-linter dogfood gate for the Interlace ecosystem.
+# Lint gate. Code is linted by oxlint only: `npx turbo run lint:oxlint --affected` runs
+# .oxlintrc.json, oxc's native rules plus the interlace plugins as jsPlugins. Our published
+# plugins support ESLint and oxlint; our own repos lint with oxlint.
 #
-# Two INDEPENDENT jobs run in PARALLEL (no `needs` between them) — one drives
-# oxlint, the other ESLint — each scoped to the turbo-affected packages so a PR
-# that only touches `apps/landing` doesn't re-lint storybook/ui/registry.
-#
-#   • `npx turbo run lint:oxlint --affected`  → fast Rust pass (oxc + interlace
-#     JS-plugin shims in tools/oxlint-plugins/, config in .oxlintrc.json)
-#   • `npx turbo run lint:eslint --affected`  → full ESLint pass (root
-#     eslint.config.mjs à-la-carte interlace plugins; baseline non-blocking)
+# The second job keeps its required-check name `eslint (affected)` (main ruleset). It lints
+# Markdown agent guidance, which oxlint cannot parse, and checks intents.
 #
 # `--affected` needs git history, so checkout uses fetch-depth: 0 and we pin the
 # diff range to the PR's base..head via TURBO_SCM_BASE/HEAD.
@@ -56,7 +52,7 @@ jobs:
       - name: oxlint (turbo --affected)
         run: npx --no turbo run lint:oxlint --affected --output-logs=new-only
 
-  # ── eslint (parallel job #2 — NO `needs`, runs alongside oxlint) ────────────
+  # ── guidance + intents (parallel job #2). Name kept: required check in the main ruleset. ──
   eslint:
     name: eslint (affected)
     runs-on: ubuntu-latest
@@ -76,8 +72,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: eslint (turbo --affected)
-        run: npx --no turbo run lint:eslint --affected --output-logs=new-only
       - name: eslint (agent guidance)
         run: npm run lint:guidance
       # Stage 1's shape check from burgee's provedone, the one burgee and eslint run on their

@@ -31,10 +31,7 @@
       "outputs": []
     },
     "lint": {
-      "dependsOn": ["lint:eslint", "lint:oxlint"],
-      "outputs": []
-    },
-    "lint:eslint": {
+      "dependsOn": ["lint:oxlint"],
       "outputs": []
     },
     "lint:oxlint": {

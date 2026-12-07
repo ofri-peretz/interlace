@@ -78,6 +78,7 @@ async function axeFindings(page: Page, mode: Mode): Promise<Finding[]> {
           r = await axe.run(root, opts);
         } catch (e) {
           if (!String(e).includes('already running')) throw e;
+          // oxlint-disable-next-line truepass/no-fixed-sleep -- predates the rule (was in eslint-suppressions.json)
           await new Promise((res) => setTimeout(res, 100));
         }
       }
