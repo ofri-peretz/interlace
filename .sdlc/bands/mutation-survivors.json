@@ -135,6 +135,15 @@
       "class": "equivalent",
       "reason": "The `?? []` fallback only feeds the filter beside it: a stand-in element is not a number, so `at - t` is NaN, `NaN < windowMs` is false and the filter drops it again; the result is the same empty list.",
       "since": "2026-11-30"
+    },
+    {
+      "id": "c357255c4a363c8e",
+      "file": "src/lib/timers.ts",
+      "line": 75,
+      "mutator": "ArrayDeclaration",
+      "class": "equivalent",
+      "reason": "timeout comes from a lazy useState initialiser, so it never changes and the effect runs once whether its deps are [timeout] or [].",
+      "since": "2026-12-07"
     }
   ]
 }
