@@ -25,6 +25,9 @@ export default defineConfig({
     passWithNoTests: false,
     globals: true,
     reporters: ['default'],
+    // 32 locks walk the source tree; on a loaded machine with endpoint scanning a walk
+    // passes 5 s and the pre-push suite fails on time, not on a finding.
+    testTimeout: 20_000,
 
     /**
      * Coverage ratchet — the `include` glob IS the ratchet.
