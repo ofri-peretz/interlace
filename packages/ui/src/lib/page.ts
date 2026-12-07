@@ -1,9 +1,13 @@
+'use client';
+
 /**
  * @interlace/ui — page
  *
  * The page and the device it runs on: visibility, connectivity, input and
  * platform hints, haptics. Each reads safely on the server.
  */
+
+import { useSyncExternalStore } from 'react';
 
 /**
  * Whether the page is hidden (another tab, minimised, screen off).
@@ -42,6 +46,30 @@ export function onPageVisibility(fn: (hidden: boolean) => void): () => void {
  */
 export function isOnline(): boolean {
   return typeof navigator === 'undefined' || navigator.onLine !== false;
+}
+
+// Module-level, so React keeps one subscription instead of resubscribing each render.
+function subscribeOnline(fn: () => void): () => void {
+  window.addEventListener('online', fn);
+  window.addEventListener('offline', fn);
+  return () => {
+    window.removeEventListener('online', fn);
+    window.removeEventListener('offline', fn);
+  };
+}
+
+/**
+ * Whether the browser reports a network connection, re-rendering when it drops or
+ * returns. `true` on the server and during hydration.
+ *
+ * @example
+ * ```tsx
+ * const online = useOnline();
+ * return online ? null : <Banner>Offline. Uploads resume when you reconnect.</Banner>;
+ * ```
+ */
+export function useOnline(): boolean {
+  return useSyncExternalStore(subscribeOnline, isOnline, () => true);
 }
 
 /**
@@ -91,7 +119,7 @@ export function isApplePlatform(): boolean {
  * ```
  */
 export function vibrate(pattern: number | number[]): boolean {
-  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
+  // No navigator or no vibrate throws, and both mean "did not vibrate".
   try {
     return navigator.vibrate(pattern);
   } catch {
