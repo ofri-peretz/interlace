@@ -153,18 +153,24 @@ const progressIndicatorVariants = cva(
   },
 );
 
-/** Turns Base UI's inline `width: <pct>%` into a full-width fill slid by the remainder. */
+/**
+ * Turns Base UI's inline `width: <pct>%` into a full-width fill slid by the remainder. The offset
+ * is a variable the `translate-x` classes read, so `rtl:` can flip it: Base UI anchors the fill at
+ * inline-start, and a physical translateX would slide a right-anchored fill the wrong way.
+ */
 function slideFill(props: React.ComponentProps<"div">) {
   const pct = Number.parseFloat(String(props.style?.width));
   if (!Number.isFinite(pct)) return <div {...props} />; // indeterminate: no width yet
   return (
     <div
       {...props}
-      style={{
-        ...props.style,
-        width: "100%",
-        transform: `translateX(${pct - 100}%)`,
-      }}
+      style={
+        {
+          ...props.style,
+          width: "100%",
+          "--fill-offset": `${pct - 100}%`,
+        } as React.CSSProperties
+      }
     />
   );
 }
@@ -187,6 +193,7 @@ const ProgressIndicator = React.forwardRef<
       render={slideFill}
       className={cn(
         progressIndicatorVariants({ tone }),
+        "translate-x-(--fill-offset) rtl:-translate-x-(--fill-offset)",
         // Omitted entirely under prefers-reduced-motion: reduce.
         reduceMotion
           ? undefined
