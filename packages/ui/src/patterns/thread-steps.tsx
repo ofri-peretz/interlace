@@ -68,6 +68,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { canObserveIntersection, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -124,7 +125,7 @@ function ThreadStep({ title, state, className, children, ...props }: ThreadStepP
   React.useLayoutEffect(() => {
     const step = ref.current;
     if (!step || !woven || reduced) return;
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (!canObserveIntersection()) return;
     // The last step has no strand on screen (`group-last/step:hidden`). Leave
     // it alone, so a step appended later shows its strand drawn, not clipped.
     if (step.matches(':last-child')) return;
@@ -132,10 +133,9 @@ function ThreadStep({ title, state, className, children, ...props }: ThreadStepP
     if (typeof strand.animate !== 'function') return;
     strand.style.clipPath = HIDDEN;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      step,
+      () => {
         strand.style.clipPath = '';
         strand.animate([{ clipPath: HIDDEN }, { clipPath: SHOWN }], {
           duration: 600,
@@ -145,9 +145,8 @@ function ThreadStep({ title, state, className, children, ...props }: ThreadStepP
       },
       { threshold: 0.4 },
     );
-    io.observe(step);
     return () => {
-      io.disconnect();
+      stop();
       strand.style.clipPath = '';
       for (const a of strand.getAnimations?.() ?? []) a.cancel();
     };

@@ -18,6 +18,8 @@
 
 import * as React from 'react';
 
+import { listen } from '../lib/events.js';
+
 export interface AppHeaderEdgeProps {
   /** Pixels of scroll before the header counts as scrolled. @default 4 */
   threshold?: number;
@@ -40,11 +42,11 @@ export function AppHeaderEdge({ threshold = 4 }: AppHeaderEdgeProps) {
       }
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    const offScroll = listen(window, 'scroll', update, { passive: true });
+    const offResize = listen(window, 'resize', update, { passive: true });
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      offScroll();
+      offResize();
       header.removeAttribute('data-scrolled');
       header.removeAttribute('data-collapsed');
     };

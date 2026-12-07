@@ -47,6 +47,8 @@ import * as React from 'react';
 import { Copy, Share2 } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { canShare as canShareNow, copyText, share as shareData } from '../lib/clipboard.js';
+import { useTimeout } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import { DEFAULT_SYMBOLS, shareMarks, shareText, type ShareTextInput } from './share-model.js';
 
@@ -113,7 +115,7 @@ function ShareCard({
   const nf = new Intl.NumberFormat(locale);
 
   React.useEffect(() => {
-    setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
+    setCanShare(canShareNow());
   }, []);
   React.useEffect(() => {
     if (manual) fieldRef.current?.select();
@@ -121,21 +123,18 @@ function ShareCard({
 
   // A live region speaks only when its text changes, so clear it first and
   // set the message a moment later: a second copy is announced again.
-  const announceTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => () => clearTimeout(announceTimer.current), []);
+  const announceTimer = useTimeout();
   const announce = (message: string) => {
     setStatus('');
-    clearTimeout(announceTimer.current);
-    announceTimer.current = setTimeout(() => setStatus(message), 50);
+    announceTimer.set(() => setStatus(message), 50);
   };
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await copyText(text)) {
       setManual(false);
       announce(labels?.copied ?? 'Copied.');
       onShare?.('copy');
-    } catch {
+    } else {
       setManual(true);
       announce(labels?.copyFallback ?? 'Select the text and copy it.');
       onShare?.('manual');
@@ -143,13 +142,10 @@ function ShareCard({
   };
 
   const share = async () => {
-    try {
-      await navigator.share({ text });
-      onShare?.('share');
-    } catch (error) {
-      // The player closed the sheet: nothing to say. Anything else: copy instead.
-      if ((error as Error)?.name !== 'AbortError') await copy();
-    }
+    const result = await shareData({ text });
+    if (result === 'shared') onShare?.('share');
+    // The player closed the sheet: nothing to say. Anything else: copy instead.
+    else if (result !== 'cancelled') await copy();
   };
 
   const words = { ...BAND_LABELS, ...bandLabels };

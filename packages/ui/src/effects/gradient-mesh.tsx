@@ -37,6 +37,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 const DEFAULT_COLORS = [
@@ -100,19 +101,18 @@ export function GradientMesh({
       );
     });
 
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            for (const a of animations) {
-              if (entry?.isIntersecting) a.play();
-              else a.pause();
-            }
-          });
-    io?.observe(root);
+    const stopIo = observeIntersection(
+      root,
+      (entry) => {
+        for (const a of animations) {
+          if (entry.isIntersecting) a.play();
+          else a.pause();
+        }
+      },
+    );
 
     return () => {
-      io?.disconnect();
+      stopIo();
       for (const a of animations) a.cancel();
     };
   }, [moving, palette.length]);

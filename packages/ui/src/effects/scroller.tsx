@@ -49,6 +49,7 @@ import { PauseIcon, PlayIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection, observeResize } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 const GAP = { sm: 'gap-4', md: 'gap-8', lg: 'gap-16' } as const;
@@ -141,20 +142,15 @@ export function Scroller({
     };
     start();
 
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(start);
-    ro?.observe(first);
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            track.dataset.offscreen = entry?.isIntersecting ? 'false' : 'true';
-            sync();
-          });
-    io?.observe(track);
+    const stopResize = observeResize(first, () => start());
+    const stopIo = observeIntersection(track, (entry) => {
+      track.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
+      sync();
+    });
 
     return () => {
-      ro?.disconnect();
-      io?.disconnect();
+      stopResize();
+      stopIo();
       animation?.cancel();
       animationRef.current = null;
     };

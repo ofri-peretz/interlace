@@ -112,6 +112,9 @@ import { Lock, LockOpen, X } from 'lucide-react';
 import { cn } from '../lib/cn.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionDuration, motionEase } from '../lib/motion-token.js';
+import { listen } from '../lib/events.js';
+import { onPageVisibility } from '../lib/page.js';
+import { after, every } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import {
   answerProgress,
@@ -310,14 +313,13 @@ export function useRoom({
       if (roomRef.current?.players.some((p) => p.id === selfId && p.connected))
         transport.send({ kind: 'intent', from: selfId, event: { type: 'leave', playerId: selfId } });
     };
-    const seen = () => {
-      if (document.visibilityState === 'visible') transport.send({ kind: 'hello', from: selfId });
-    };
-    window.addEventListener('pagehide', hide);
-    document.addEventListener('visibilitychange', seen);
+    const offHide = listen(window, 'pagehide', hide);
+    const offSeen = onPageVisibility((hidden) => {
+      if (!hidden) transport.send({ kind: 'hello', from: selfId });
+    });
     return () => {
-      window.removeEventListener('pagehide', hide);
-      document.removeEventListener('visibilitychange', seen);
+      offHide();
+      offSeen();
     };
   }, [isHost, presence, transport, selfId]);
 
@@ -343,16 +345,16 @@ export function useRoom({
   // Send the moves still waiting again until the host's state shows them, a few times at most.
   React.useEffect(() => {
     if (isHost || !transport) return;
-    const timer = setInterval(() => {
+    const stop = every(RESEND_EVERY_MS, () => {
       const current = roomRef.current;
       pending.current = pending.current.filter((w) => !(current && settled(current, w.event, w.round)) && w.tries < RESEND_TRIES);
-      if (!pending.current.length) return clearInterval(timer);
+      if (!pending.current.length) return stop();
       for (const wait of pending.current) {
         wait.tries++;
         transport.send({ kind: 'intent', from: selfId, event: wait.event });
       }
-    }, RESEND_EVERY_MS);
-    return () => clearInterval(timer);
+    });
+    return stop;
   }, [isHost, transport, selfId, pendingTick]);
 
   const corrected = React.useCallback(() => (isHost ? latest.current.now() : Date.now() + offset.current), [isHost]);
@@ -371,8 +373,7 @@ export function useSecondsLeft(target: number | null, now: () => number = Date.n
     if (target === null) return;
     const ms = target - now();
     if (ms <= 0) return;
-    const t = setTimeout(tick, ms % 1000 || 1000);
-    return () => clearTimeout(t);
+    return after(ms % 1000 || 1000, tick);
   });
   return left;
 }
@@ -734,17 +735,14 @@ function LiveRoomHostControls({
     if (!autoAdvance) return;
     const n = latest.current.now;
     if (room.phase === 'countdown' && room.startsAt !== null) {
-      const t = setTimeout(openRound, Math.max(0, room.startsAt - n()));
-      return () => clearTimeout(t);
+      return after(Math.max(0, room.startsAt - n()), openRound);
     }
     if (room.phase === 'question') {
       if (total > 0 && answered >= total) {
-        const t = setTimeout(reveal, 600);
-        return () => clearTimeout(t);
+        return after(600, reveal);
       }
       if (room.endsAt !== null) {
-        const t = setTimeout(reveal, Math.max(0, room.endsAt - n()));
-        return () => clearTimeout(t);
+        return after(Math.max(0, room.endsAt - n()), reveal);
       }
     }
     return undefined;

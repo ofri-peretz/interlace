@@ -60,6 +60,7 @@ import * as React from 'react';
 import { Check } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 import { Button } from '../primitives/button.js';
@@ -317,7 +318,7 @@ CommitmentPicker.displayName = 'CommitmentPicker';
 
 /** Focus the first button in a group once it is back in the document. */
 function requestFocus(ref: React.RefObject<HTMLElement | null>) {
-  setTimeout(() => ref.current?.querySelector<HTMLElement>('button')?.focus(), 0);
+  after(0, () => ref.current?.querySelector<HTMLElement>('button')?.focus());
 }
 
 interface CommitmentCheckInLabels {

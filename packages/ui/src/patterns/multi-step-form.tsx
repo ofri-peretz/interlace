@@ -88,6 +88,8 @@ import * as React from 'react';
 import { CheckIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { listen } from '../lib/events.js';
+import { scrollIntoView } from '../lib/scroll.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 import { Button } from '../primitives/button.js';
@@ -335,7 +337,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
     direction.current = 0;
     const heading = headings.current.get(current);
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView?.({ block: 'nearest' });
+    scrollIntoView(heading, { block: 'nearest' });
     const section = heading?.closest('section');
     if (reduced || !section || typeof section.animate !== 'function') return;
     const rtl = section.closest('[dir]')?.getAttribute('dir') === 'rtl';
@@ -364,7 +366,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
         for (const c of invalid) {
           if (c.type === 'hidden') continue;
           c.setAttribute('aria-invalid', 'true');
-          c.addEventListener('input', () => c.removeAttribute('aria-invalid'), { once: true });
+          listen(c, 'input', () => c.removeAttribute('aria-invalid'), { once: true });
         }
         // A hidden input (a radio group's value) cannot take focus or carry a name: its group can.
         const hidden = first.type === 'hidden' || first.getAttribute('aria-hidden') === 'true';

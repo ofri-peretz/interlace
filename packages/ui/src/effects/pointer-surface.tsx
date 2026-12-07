@@ -52,6 +52,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { matchesMedia, onMediaChange } from '../lib/media-query.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export type PointerSurfaceEffect = 'light' | 'tilt' | 'both';
@@ -83,12 +84,8 @@ export function PointerSurface({
   const ref = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia(FINE_POINTER);
-    const update = () => setFine(query.matches);
-    update();
-    query.addEventListener?.('change', update);
-    return () => query.removeEventListener?.('change', update);
+    setFine(matchesMedia(FINE_POINTER));
+    return onMediaChange(FINE_POINTER, setFine);
   }, []);
 
   const live = fine && !reduced;

@@ -50,6 +50,8 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { canObserveIntersection, onceInView } from '../lib/observe.js';
+import { frameLoop } from '../lib/frame.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export interface CountUpProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'> {
@@ -124,37 +126,29 @@ export function CountUp({
       return;
     }
 
-    let frame = 0;
+    let stopFrames = () => {};
     let started = 0;
     const tick = (now: number) => {
       if (!started) started = now;
       const t = Math.min((now - started) / duration, 1);
       digits.textContent = frameText(from + (value - from) * easeOutCubic(t));
-      if (t < 1) frame = requestAnimationFrame(tick);
-      else digits.textContent = finalText;
+      if (t < 1) return true;
+      digits.textContent = finalText;
+      return false;
     };
     const run = () => {
-      frame = requestAnimationFrame(tick);
+      stopFrames = frameLoop(tick);
     };
 
-    if (start === 'mount' || typeof IntersectionObserver === 'undefined') {
+    if (start === 'mount' || !canObserveIntersection()) {
       run();
-      return () => cancelAnimationFrame(frame);
+      return () => stopFrames();
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          run();
-        }
-      },
-      { threshold: 0.5 },
-    );
-    io.observe(root);
+    const stop = onceInView(root, run, { threshold: 0.5 });
     return () => {
-      io.disconnect();
-      cancelAnimationFrame(frame);
+      stop();
+      stopFrames();
     };
   }, [frameText, finalText, from, value, duration, start, reduced]);
 

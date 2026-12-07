@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 import { cn } from '../lib/cn.js';
+import { onceInView } from '../lib/observe.js';
+import { nextFrame } from '../lib/frame.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 /**
@@ -85,28 +87,18 @@ export function DecodeText({
       }
       el.textContent = out;
       if (t < 1) {
-        requestAnimationFrame(step);
+        nextFrame(step);
       } else {
         el.textContent = children;
         if (trigger === 'hover') playing.current = false;
       }
     };
-    requestAnimationFrame(step);
+    nextFrame(step);
   }, [children, trigger, reduceMotion]);
 
   React.useEffect(() => {
     if (trigger !== 'visible' || !ref.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          play();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.5 },
-    );
-    observer.observe(ref.current);
-    return () => observer.disconnect();
+    return onceInView(ref.current, play, { threshold: 0.5 });
   }, [trigger, play]);
 
   return (
