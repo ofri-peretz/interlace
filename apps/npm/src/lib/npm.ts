@@ -236,3 +236,58 @@ export async function fetchPublished(
     ? ok(date, SRC.registry)
     : fail("not in search results", SRC.registry);
 }
+
+export interface Suggestion {
+  name: string;
+  description?: string;
+  weekly?: number;
+}
+
+interface RegistrySearch {
+  objects?: {
+    package: { name: string; description?: string };
+    downloads?: { weekly?: number };
+  }[];
+}
+interface NpmsSuggestion {
+  package: { name: string; description?: string };
+}
+
+/**
+ * Typeahead for the package picker. The registry search ranks by text match, so "reac" never
+ * returns react; npms.io's suggestions are prefix- and popularity-aware but carry no download
+ * counts. Ask both, list npms.io's order first, and take weekly downloads from the registry.
+ */
+export async function searchPackages(
+  f: Fetch,
+  query: string,
+  size = 8,
+): Promise<Suggestion[]> {
+  const q = encodeURIComponent(query.trim());
+  if (!q) return [];
+  const [reg, npms] = await Promise.all([
+    getJson<RegistrySearch>(
+      f,
+      `https://registry.npmjs.org/-/v1/search?text=${q}&size=${size}`,
+      SRC.registry,
+    ),
+    getJson<NpmsSuggestion[]>(
+      f,
+      `https://api.npms.io/v2/search/suggestions?q=${q}&size=${size}`,
+      SRC.registry,
+    ),
+  ]);
+  const weekly = new Map<string, number | undefined>();
+  const out = new Map<string, Suggestion>();
+  for (const o of reg.ok ? (reg.value.objects ?? []) : [])
+    weekly.set(o.package.name, o.downloads?.weekly);
+  const add = (name: string, description?: string) => {
+    if (!out.has(name))
+      out.set(name, { name, description, weekly: weekly.get(name) });
+  };
+  for (const s of npms.ok && Array.isArray(npms.value) ? npms.value : [])
+    add(s.package.name, s.package.description);
+  for (const o of reg.ok ? (reg.value.objects ?? []) : [])
+    add(o.package.name, o.package.description);
+  return [...out.values()].slice(0, size);
+}
