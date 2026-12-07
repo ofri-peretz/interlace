@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@interlace/ui/alert";
 import { ChartFrame } from "@interlace/ui/charts/chart-frame";
 import { SeriesTable } from "@interlace/ui/charts/series-table";
-import { TimeSeries } from "@interlace/ui/charts/time-series";
+import { AreaChart } from "@interlace/ui/charts/xy-chart";
+import { StatGroup } from "@interlace/ui/patterns/stat-group";
 import {
   DataTable,
   type DataTableColumn,
@@ -16,14 +17,15 @@ import { Typography } from "@interlace/ui/typography";
 import { WithSource } from "@/components/head";
 import { SearchForm } from "@/components/search-form";
 import { useAsync } from "@/components/use-async";
-import { WindowToggle } from "@/components/window-toggle";
-import { isWindow, type WindowKey } from "@/lib/dates";
+import { trendCaption, WindowToggle } from "@/components/window-toggle";
+import { isDaily, isWindow, type WindowKey } from "@/lib/dates";
 import {
   fmtBytes,
   fmtCompact,
   fmtCount,
   fmtDate,
   fmtPct,
+  fmtSlot,
   UNAVAILABLE,
 } from "@/lib/format";
 import {
@@ -129,7 +131,6 @@ export function CompareView() {
   const w = params.get("w");
   const window: WindowKey = isWindow(w) ? w : "1y";
   const { data, loading } = useAsync(`${names.join(",")}|${window}`, load);
-  const [hidden, setHidden] = useState<string[]>([]);
   const [normalized, setNormalized] = useState(false);
 
   if (names.length === 0) {
@@ -141,19 +142,17 @@ export function CompareView() {
     );
   }
 
-  const shown = (data ?? []).filter(
-    (p) => p.weekly.ok && !hidden.includes(p.name),
-  );
-  const failed = (data ?? []).filter((p) => !p.weekly.ok);
+  const shown = (data ?? []).filter((p) => p.trend.ok);
+  const failed = (data ?? []).filter((p) => !p.trend.ok);
   const series = shown.map((p) => {
-    const points: Point[] = p.weekly.ok ? p.weekly.value : [];
+    const points: Point[] = p.trend.ok ? p.trend.value : [];
     return {
       label: p.name,
       points: normalized ? normalizePeak(points) : points,
     };
   });
-  const unit = normalized ? "% of peak" : "downloads";
   const log = needsLog(series.map((s) => s.points));
+  const slot = isDaily(window) ? "day" : "week";
 
   return (
     <Stack gap="lg">
@@ -180,23 +179,26 @@ export function CompareView() {
         </Toggle>
       </Cluster>
 
-      <Cluster aria-label="Show or hide a series">
-        {names.map((name) => (
-          <Toggle
-            key={name}
-            variant="pill"
-            size="xs"
-            pressed={!hidden.includes(name)}
-            onPressedChange={(on) =>
-              setHidden((h) =>
-                on ? h.filter((n) => n !== name) : [...h, name],
-              )
-            }
-          >
-            {name}
-          </Toggle>
-        ))}
-      </Cluster>
+      <StatGroup
+        aria-label="Weekly downloads per package"
+        cols={names.length >= 4 ? 4 : names.length === 3 ? 3 : 2}
+        layout="value-first"
+        loading={loading}
+        stats={(data ?? []).map((p) => {
+          const growth = growthOf(p.weekly);
+          return {
+            label: `${p.name} a week`,
+            value: fmtCompact(weeklyValue(p.weekly)),
+            delta:
+              growth == null ? undefined : `${fmtPct(growth)} over 4 weeks`,
+            tone:
+              growth == null ? "default" : growth >= 0 ? "success" : "danger",
+            footnote: p.bundle.ok
+              ? `${fmtBytes(p.bundle.value.gzip)} gzip`
+              : undefined,
+          };
+        })}
+      />
 
       {failed.length > 0 && (
         <Alert variant="destructive">
@@ -205,7 +207,7 @@ export function CompareView() {
           </AlertTitle>
           <AlertDescription>
             {failed
-              .map((p) => `${p.name}: ${p.weekly.ok ? "" : p.weekly.reason}`)
+              .map((p) => `${p.name}: ${p.trend.ok ? "" : p.trend.reason}`)
               .join("; ")}
             . Missing is not zero.
           </AlertDescription>
@@ -213,45 +215,46 @@ export function CompareView() {
       )}
 
       <ChartFrame
-        title="Weekly downloads"
-        subtitle={`Complete Monday to Sunday weeks, ${window === "all" ? "all time" : `last ${window === "1y" ? "year" : "3 years"}`}${log ? ", log scale (spread over 100x)" : ""}`}
+        title="Downloads"
+        subtitle={`${trendCaption(window)}${normalized ? ", as % of each package's peak" : ""}${log ? ", log scale (spread over 100x)" : ""}`}
         sources={[{ label: SRC.downloads.label, href: SRC.downloads.href }]}
         note="Downloads count package fetches, including CI runs and mirrors. They are not users."
         updated={new Date().toISOString().slice(0, 10)}
         download={{
-          filename: "npm-weekly-downloads",
+          filename: "npm-downloads",
           rows: weeklyRows(series),
           columns: ["week", ...series.map((s) => s.label)],
         }}
         table={
           <SeriesTable
             series={series}
-            caption="Weekly downloads by package"
-            keyLabel="Week starting"
+            caption="Downloads by package"
+            keyLabel={slot === "day" ? "Day" : "Week starting"}
           />
         }
       >
-        <TimeSeries
-          points={series[0]?.points ?? []}
-          compare={series
-            .slice(1)
-            .map((s) => ({ points: s.points, label: s.label, unit }))}
-          label={series[0]?.label ?? "No series shown"}
-          unit={unit}
+        <AreaChart
+          series={series.map((x) => ({ name: x.label, points: x.points }))}
+          label={`Downloads of ${names.join(", ")}`}
           scale={log ? "log" : "linear"}
+          format={normalized ? (v) => `${Math.round(v)}%` : undefined}
+          formatTime={fmtSlot}
           loading={loading}
-          height={280}
+          empty="No downloads in this range"
+          height={320}
         />
       </ChartFrame>
 
-      <DataTable
-        caption="Side by side"
-        columns={COLUMNS}
-        rows={data ?? []}
-        rowKey={(r) => r.name}
-        loading={loading}
-        empty="Nothing to compare."
-      />
+      <div className="overflow-x-auto">
+        <DataTable
+          caption="Side by side"
+          columns={COLUMNS}
+          rows={data ?? []}
+          rowKey={(r) => r.name}
+          loading={loading}
+          empty="Nothing to compare."
+        />
+      </div>
     </Stack>
   );
 }
