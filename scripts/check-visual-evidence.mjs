@@ -146,8 +146,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (problems.length) {
     console.error(
       `visual-evidence: this PR changes what a reader sees. Add a "## Visual evidence" table to the\n` +
-        `PR body with a 390 px row and a desktop row, each linking a screenshot (AGENTS.md, "Visual\n` +
-        `evidence"). Editing the body re-runs this check.\n` +
+        `PR body with a 390 px row and a desktop row, each linking a screenshot (template:\n` +
+        `.github/PULL_REQUEST_TEMPLATE.md; capture: npx playwright screenshot --viewport-size=390,844\n` +
+        `<url> 390.png). Editing the body re-runs this check.\n` +
         problems.map((p) => `  - ${p}`).join("\n"),
     );
     process.exit(1);
