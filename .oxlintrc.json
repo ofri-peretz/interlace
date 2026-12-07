@@ -1,50 +1,174 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "plugins": [],
   "jsPlugins": [
-    {
-      "name": "interlace-secure-coding",
-      "specifier": "./tools/oxlint-plugins/interlace-secure-coding.cjs"
-    },
-    {
-      "name": "interlace-node-security",
-      "specifier": "./tools/oxlint-plugins/interlace-node-security.cjs"
-    },
-    {
-      "name": "interlace-import-next",
-      "specifier": "./tools/oxlint-plugins/interlace-import-next.cjs"
-    },
-    {
-      "name": "interlace-reliability",
-      "specifier": "./tools/oxlint-plugins/interlace-reliability.cjs"
-    },
-    {
-      "name": "interlace-operability",
-      "specifier": "./tools/oxlint-plugins/interlace-operability.cjs"
-    },
-    {
-      "name": "interlace-react-features",
-      "specifier": "./tools/oxlint-plugins/interlace-react-features.cjs"
-    }
+    "eslint-plugin-browser-security",
+    "eslint-plugin-secure-coding",
+    "eslint-plugin-node-security",
+    "eslint-plugin-conventions",
+    "eslint-plugin-import-next",
+    "eslint-plugin-modernization",
+    "eslint-plugin-modularity",
+    "eslint-plugin-reliability",
+    "eslint-plugin-maintainability",
+    "eslint-plugin-operability"
+  ],
+  "env": {
+    "builtin": true
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "**/dist/**",
+    "**/.next/**",
+    "**/.turbo/**",
+    "**/storybook-static/**",
+    "**/coverage/**",
+    "**/.interlace/**",
+    "tools/oxlint-plugins",
+    "**/out/**",
+    "**/node_modules/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "**/tools/oxlint-plugins/**",
+    "**/.claude/**"
   ],
   "rules": {
-    "interlace-secure-coding/no-hardcoded-credentials": "warn",
-    "interlace-secure-coding/no-redos-vulnerable-regex": "warn",
-    "interlace-secure-coding/no-xpath-injection": "warn",
-    "interlace-node-security/detect-child-process": "warn",
-    "interlace-node-security/no-unsafe-dynamic-require": "warn",
-    "interlace-node-security/no-math-random-crypto": "warn",
-    "interlace-import-next/no-duplicates": "warn",
-    "interlace-import-next/no-self-import": "warn",
-    "interlace-reliability/no-silent-errors": "warn",
-    "interlace-operability/no-console-log": "warn",
-    "interlace-operability/no-debug-code-in-production": "warn",
-    "interlace-react-features/jsx-key": "warn",
-    "interlace-react-features/no-danger-with-children": "warn"
+    "browser-security/no-innerhtml": "error",
+    "browser-security/no-eval": "error",
+    "browser-security/require-postmessage-origin-check": "error",
+    "browser-security/no-postmessage-wildcard-origin": "error",
+    "browser-security/no-postmessage-innerhtml": "error",
+    "browser-security/no-sensitive-localstorage": "error",
+    "browser-security/no-jwt-in-storage": "error",
+    "browser-security/no-sensitive-sessionstorage": "error",
+    "browser-security/no-sensitive-indexeddb": "error",
+    "browser-security/no-sensitive-cookie-js": "error",
+    "browser-security/no-cookie-auth-tokens": "error",
+    "browser-security/require-cookie-secure-attrs": "error",
+    "browser-security/require-websocket-wss": "error",
+    "browser-security/no-websocket-innerhtml": "error",
+    "browser-security/no-websocket-eval": "error",
+    "browser-security/no-filereader-innerhtml": "error",
+    "browser-security/require-blob-url-revocation": "warn",
+    "browser-security/no-dynamic-service-worker-url": "error",
+    "browser-security/no-worker-message-innerhtml": "error",
+    "browser-security/no-unsafe-inline-csp": "error",
+    "browser-security/no-unsafe-eval-csp": "error",
+    "browser-security/detect-mixed-content": "error",
+    "browser-security/no-unencrypted-transmission": "error",
+    "browser-security/no-allow-arbitrary-loads": "error",
+    "browser-security/no-credentials-in-query-params": "error",
+    "browser-security/no-http-urls": "error",
+    "browser-security/no-incomplete-url-sanitization": "error",
+    "browser-security/no-insecure-redirects": "error",
+    "browser-security/no-disabled-certificate-validation": "error",
+    "browser-security/require-https-only": "error",
+    "browser-security/no-insecure-websocket": "error",
+    "browser-security/no-unvalidated-deeplinks": "error",
+    "browser-security/no-client-side-auth-logic": "error",
+    "secure-coding/no-graphql-injection": "warn",
+    "secure-coding/no-xxe-injection": "error",
+    "secure-coding/no-xpath-injection": "error",
+    "secure-coding/no-ldap-injection": "error",
+    "secure-coding/no-sql-injection": "error",
+    "secure-coding/no-log-injection": "error",
+    "secure-coding/no-fail-open-auth": "error",
+    "secure-coding/no-homoglyph-identifiers": "error",
+    "secure-coding/no-unsafe-deserialization": "warn",
+    "secure-coding/no-redos-vulnerable-regex": "warn",
+    "secure-coding/no-unsafe-regex-construction": "error",
+    "secure-coding/no-hardcoded-credentials": "error",
+    "secure-coding/no-template-injection": "error",
+    "secure-coding/no-improper-sanitization": "error",
+    "secure-coding/no-privilege-escalation": "warn",
+    "secure-coding/no-weak-password-recovery": "warn",
+    "secure-coding/no-sensitive-data-exposure": "warn",
+    "secure-coding/no-unlimited-resource-allocation": "warn",
+    "node-security/detect-child-process": "error",
+    "node-security/detect-eval-with-expression": "error",
+    "node-security/detect-non-literal-fs-filename": "warn",
+    "node-security/no-unsafe-dynamic-require": "error",
+    "node-security/no-buffer-overread": "warn",
+    "node-security/no-deprecated-buffer": "error",
+    "node-security/no-unsafe-buffer-alloc": "warn",
+    "node-security/no-toctou-vulnerability": "error",
+    "node-security/no-zip-slip": "error",
+    "node-security/no-arbitrary-file-access": "error",
+    "node-security/no-data-in-temp-storage": "error",
+    "node-security/no-ssrf": "error",
+    "node-security/no-shell-injection": "error",
+    "node-security/no-dynamic-command-string": "error",
+    "node-security/no-env-injection": "error",
+    "node-security/no-dynamic-algorithm-selection": "error",
+    "node-security/no-timing-unsafe-compare": "warn",
+    "node-security/detect-suspicious-dependencies": "warn",
+    "node-security/require-dependency-integrity": "error",
+    "node-security/no-weak-hash-algorithm": "error",
+    "node-security/no-weak-cipher-algorithm": "error",
+    "node-security/no-weak-dh-parameters": "error",
+    "node-security/no-static-iv": "error",
+    "node-security/no-ecb-mode": "error",
+    "node-security/no-math-random-crypto": "error",
+    "node-security/no-cryptojs": "error",
+    "node-security/no-self-signed-certs": "error",
+    "node-security/require-aead-tag-verification": "error",
+    "node-security/no-unbounded-decompression": "error",
+    "node-security/no-insecure-http-parser": "error",
+    "node-security/require-stream-error-handler": "error",
+    "conventions/no-commented-code": "warn",
+    "conventions/expiring-todo-comments": "warn",
+    "conventions/no-deprecated-api": "warn",
+    "conventions/utm-taxonomy": "warn",
+    "conventions/no-raw-cross-property-href": "warn",
+    "conventions/analytics-event-naming": "error",
+    "import-next/no-unresolved": "warn",
+    "import-next/named": "error",
+    "import-next/default": "error",
+    "import-next/namespace": "warn",
+    "import-next/no-duplicates": "error",
+    "import-next/export": "error",
+    "import-next/no-cycle": "error",
+    "import-next/no-self-import": "error",
+    "import-next/no-named-as-default": "warn",
+    "import-next/no-named-as-default-member": "warn",
+    "import-next/no-amd": "warn",
+    "import-next/no-empty-named-blocks": "warn",
+    "import-next/no-extraneous-dependencies": "warn",
+    "modernization/no-instanceof-array": "error",
+    "modernization/prefer-at": "warn",
+    "modernization/prefer-event-target": "warn",
+    "modernization/prefer-template-literal": "warn",
+    "modularity/ddd-anemic-domain-model": "warn",
+    "modularity/ddd-value-object-immutability": "error",
+    "modularity/enforce-naming": "warn",
+    "modularity/enforce-rest-conventions": "error",
+    "modularity/no-external-api-calls-in-utils": "warn",
+    "modularity/no-mutable-exports": "warn",
+    "reliability/no-silent-errors": [
+      "warn",
+      {
+        "allowWithComment": true
+      }
+    ],
+    "reliability/no-missing-null-checks": "warn",
+    "reliability/require-network-timeout": "warn",
+    "maintainability/cognitive-complexity": "warn",
+    "maintainability/identical-functions": "warn",
+    "maintainability/max-parameters": "warn",
+    "operability/no-console-log": "warn",
+    "operability/no-debug-code-in-production": "warn",
+    "operability/no-verbose-error-messages": "warn",
+    "browser-security/no-clickjacking": "warn"
   },
   "overrides": [
     {
-      "files": ["**/*.test.*", "**/*.spec.*"],
-      "plugins": ["vitest"],
+      "files": [
+        "**/*.test.*",
+        "**/*.spec.*"
+      ],
+      "plugins": [
+        "vitest"
+      ],
       "rules": {
         "vitest/no-focused-tests": "error",
         "vitest/no-disabled-tests": "error",
@@ -55,16 +179,84 @@
         "vitest/valid-expect": "off",
         "vitest/valid-title": "off"
       }
+    },
+    {
+      "files": [
+        "apps/**/*.tsx",
+        "packages/**/*.tsx"
+      ],
+      "rules": {
+        "react-a11y/alt-text": "error",
+        "react-a11y/anchor-has-content": "warn",
+        "react-a11y/aria-props": "error",
+        "react-a11y/aria-role": "error",
+        "react-a11y/aria-unsupported-elements": "error",
+        "react-a11y/role-has-required-aria-props": "error",
+        "react-a11y/role-supports-aria-props": "error",
+        "react-a11y/html-has-lang": "error",
+        "react-a11y/lang": "error",
+        "react-a11y/heading-has-content": "warn",
+        "react-a11y/iframe-has-title": "error",
+        "react-a11y/no-distracting-elements": "error",
+        "react-a11y/scope": "error",
+        "react-a11y/no-aria-hidden-on-focusable": "error",
+        "react-a11y/click-events-have-key-events": "warn",
+        "react-a11y/no-keyboard-inaccessible-elements": "error",
+        "react-a11y/interactive-supports-focus": "error",
+        "react-a11y/no-noninteractive-element-interactions": "warn",
+        "react-a11y/no-static-element-interactions": "warn",
+        "react-a11y/anchor-is-valid": "warn",
+        "react-a11y/anchor-ambiguous-text": "warn",
+        "react-a11y/autocomplete-valid": "warn",
+        "react-a11y/control-has-associated-label": "warn",
+        "react-a11y/label-has-associated-control": "warn",
+        "react-a11y/media-has-caption": "warn",
+        "react-a11y/mouse-events-have-key-events": "warn",
+        "react-a11y/no-access-key": "warn",
+        "react-a11y/no-autofocus": "warn",
+        "react-a11y/no-redundant-roles": "warn",
+        "react-a11y/tabindex-no-positive": "warn",
+        "react-a11y/aria-activedescendant-has-tabindex": "warn",
+        "react-a11y/img-redundant-alt": "warn",
+        "react-a11y/no-missing-aria-labels": "warn",
+        "react-a11y/prefer-tag-over-role": "warn",
+        "react-a11y/no-interactive-element-to-noninteractive-role": "warn",
+        "react-a11y/no-noninteractive-element-to-interactive-role": "warn",
+        "react-a11y/no-noninteractive-tabindex": "warn"
+      },
+      "jsPlugins": [
+        "eslint-plugin-react-a11y"
+      ]
+    },
+    {
+      "files": [
+        "**/__tests__/**/*.{ts,tsx,mts}"
+      ],
+      "rules": {
+        "node-security/detect-non-literal-fs-filename": "off",
+        "node-security/no-arbitrary-file-access": "off"
+      },
+      "jsPlugins": [
+        "eslint-plugin-node-security"
+      ]
+    },
+    {
+      "files": [
+        "**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "**/__tests__/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+      ],
+      "rules": {
+        "truepass/no-fixed-sleep": "error",
+        "truepass/no-focused-test": "error",
+        "truepass/no-test-retry": "error",
+        "truepass/no-unexplained-skip": "error"
+      },
+      "jsPlugins": [
+        {
+          "name": "truepass",
+          "specifier": "./tools/oxlint-plugins/truepass.mjs"
+        }
+      ]
     }
-  ],
-  "ignorePatterns": [
-    "node_modules",
-    "**/dist/**",
-    "**/.next/**",
-    "**/.turbo/**",
-    "**/storybook-static/**",
-    "**/coverage/**",
-    "**/.interlace/**",
-    "tools/oxlint-plugins"
   ]
 }

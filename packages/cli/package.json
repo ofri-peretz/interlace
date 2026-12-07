@@ -38,8 +38,7 @@
     "build": "tsc -b tsconfig.lib.json && node scripts/chmod-bin.mjs",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
-    "lint": "npm run lint:eslint && npm run lint:oxlint",
-    "lint:eslint": "eslint .",
+    "lint": "npm run lint:oxlint",
     "lint:oxlint": "oxlint -c ../../.oxlintrc.json .",
     "test": "npm run build && vitest run",
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('tsconfig.lib.tsbuildinfo',{force:true})\""
