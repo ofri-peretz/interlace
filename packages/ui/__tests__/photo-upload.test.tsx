@@ -9,6 +9,9 @@ import * as React from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Loaded up front so the lazy cropper opens from the module cache; under load its first
+// dynamic import alone outran findByRole's one-second wait.
+import '../src/patterns/photo-upload-crop.js';
 import { PhotoUpload, PhotoUploadError, type PhotoItem, type PhotoUploadProps } from '../src/patterns/photo-upload.js';
 import type { ImageRuntime } from '../src/patterns/photo-upload-runtime.js';
 import { fileOf, jpeg, leftovers, png, webp } from './fixtures/photo-fixtures.js';
