@@ -3,18 +3,18 @@ import { useSearchParams } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@interlace/ui/alert";
 import { ChartFrame } from "@interlace/ui/charts/chart-frame";
 import { SeriesTable } from "@interlace/ui/charts/series-table";
-import { TimeSeries } from "@interlace/ui/charts/time-series";
+import { BarChart } from "@interlace/ui/charts/xy-chart";
+import { StatGroup } from "@interlace/ui/patterns/stat-group";
 import {
   DataTable,
   type DataTableColumn,
 } from "@interlace/ui/patterns/data-table";
 import { Stack } from "@interlace/ui/stack";
-import { StatStrip } from "@interlace/ui/stat-strip";
 import { Typography } from "@interlace/ui/typography";
 import { WithSource } from "@/components/head";
 import { SearchForm } from "@/components/search-form";
 import { useAsync } from "@/components/use-async";
-import { fmtCount, fmtDate, UNAVAILABLE } from "@/lib/format";
+import { fmtCount, fmtDate, fmtSlot, UNAVAILABLE } from "@/lib/format";
 import {
   eventsByWeek,
   fetchEvents,
@@ -113,33 +113,32 @@ export function GithubView() {
         </Alert>
       )}
 
-      <StatStrip
-        caption="Profile"
+      <StatGroup
+        aria-label="Profile"
+        cols={4}
+        layout="value-first"
         loading={loading}
-        items={[
+        stats={[
           {
-            key: "followers",
             label: "Followers",
             value: profile ? fmtCount(profile.followers) : UNAVAILABLE,
-            note: GH_SRC.label,
+            footnote: GH_SRC.label,
           },
           {
-            key: "repos",
             label: "Public repositories",
             value: profile ? fmtCount(profile.public_repos) : UNAVAILABLE,
-            note: GH_SRC.label,
+            footnote: GH_SRC.label,
           },
           {
-            key: "stars",
-            label: "Stars on own repos (first 100)",
+            label: "Stars on own repos",
             value: fmtCount(stars),
-            note: GH_SRC.label,
+            footnote: "first 100 repositories",
           },
           {
-            key: "since",
             label: "Member since",
-            value: fmtDate(profile?.created_at),
-            note: GH_SRC.label,
+            value: profile?.created_at?.slice(0, 4) ?? UNAVAILABLE,
+            delta: fmtDate(profile?.created_at),
+            footnote: GH_SRC.label,
           },
         ]}
       />
@@ -162,11 +161,13 @@ export function GithubView() {
           />
         }
       >
-        <TimeSeries
+        <BarChart
           points={weekly}
-          label={user}
-          unit="events"
+          label={`Weekly public events of ${user}`}
+          name="Events"
+          formatTime={fmtSlot}
           loading={loading}
+          empty="No public events in the last 90 days"
           height={220}
         />
       </ChartFrame>

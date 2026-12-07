@@ -4,26 +4,33 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@interlace/ui/alert";
 import { ChartFrame } from "@interlace/ui/charts/chart-frame";
 import { SeriesTable } from "@interlace/ui/charts/series-table";
-import { TimeSeries } from "@interlace/ui/charts/time-series";
+import { AreaChart } from "@interlace/ui/charts/xy-chart";
+import { StatGroup } from "@interlace/ui/patterns/stat-group";
 import {
   DataTable,
   type DataTableColumn,
 } from "@interlace/ui/patterns/data-table";
 import { Stack } from "@interlace/ui/stack";
-import { StatStrip } from "@interlace/ui/stat-strip";
 import { Typography } from "@interlace/ui/typography";
 import { WithSource } from "@/components/head";
 import { useAsync } from "@/components/use-async";
-import { WindowToggle } from "@/components/window-toggle";
-import { isWindow, type WindowKey } from "@/lib/dates";
-import { fmtCount, fmtDate, fmtPct, UNAVAILABLE } from "@/lib/format";
+import { trendCaption, WindowToggle } from "@/components/window-toggle";
+import { isDaily, isWindow, type WindowKey } from "@/lib/dates";
+import {
+  fmtCompact,
+  fmtCount,
+  fmtDate,
+  fmtPct,
+  fmtSlot,
+  UNAVAILABLE,
+} from "@/lib/format";
 import {
   growthOf,
   loadAuthorTrend,
   weeklyValue,
   type AuthorTrend,
 } from "@/lib/load";
-import type { Point } from "@/lib/series";
+import { growthPct, type Point } from "@/lib/series";
 import { fetchPortfolio, SRC, type PortfolioPackage } from "@/lib/npm";
 import { authorHref, packageHref } from "@/lib/params";
 import type { Result } from "@/lib/result";
@@ -118,7 +125,10 @@ export function AuthorView() {
       (a, b) => (weeklyValue(b.weekly) ?? -1) - (weeklyValue(a.weekly) ?? -1),
     );
   const weekly = trend?.weekly ?? [];
+  const points = trend?.trend ?? [];
   const total = weekly.length ? (weekly.at(-1)?.v ?? null) : null;
+  const growth = trend ? growthPct(weekly) : null;
+  const top = rows[0];
 
   return (
     <Stack gap="lg">
@@ -172,21 +182,33 @@ export function AuthorView() {
         </Alert>
       )}
 
-      <StatStrip
-        caption="Portfolio"
+      <StatGroup
+        aria-label="Portfolio"
+        cols={3}
+        layout="value-first"
         loading={loading}
-        items={[
+        stats={[
           {
-            key: "packages",
-            label: "Packages",
-            value: data?.portfolio.ok ? packages.length : UNAVAILABLE,
-            note: SRC.registry.label,
-          },
-          {
-            key: "weekly",
             label: "Weekly downloads, summed",
             value: fmtCount(total),
-            note: SRC.downloads.label,
+            delta:
+              growth == null ? undefined : `${fmtPct(growth)} over 4 weeks`,
+            tone:
+              growth == null ? "default" : growth >= 0 ? "success" : "danger",
+            footnote: SRC.downloads.label,
+          },
+          {
+            label: "Packages maintained",
+            value: data?.portfolio.ok ? fmtCount(packages.length) : UNAVAILABLE,
+            footnote: SRC.registry.label,
+          },
+          {
+            label: "Most downloaded",
+            value: top?.name ?? UNAVAILABLE,
+            delta: top
+              ? `${fmtCompact(weeklyValue(top.weekly))} a week`
+              : undefined,
+            footnote: SRC.downloads.label,
           },
         ]}
       />
@@ -196,8 +218,8 @@ export function AuthorView() {
         onChange={(next) => router.replace(`${authorHref(name)}&w=${next}`)}
       />
       <ChartFrame
-        title="Weekly downloads across the portfolio"
-        subtitle="Daily counts of every package added, then cut into complete Monday to Sunday weeks"
+        title="Downloads across the portfolio"
+        subtitle={`${trendCaption(window)}. Every package's daily counts added together.`}
         sources={[
           { label: SRC.downloads.label, href: SRC.downloads.href },
           { label: SRC.registry.label, href: SRC.registry.href },
@@ -205,21 +227,24 @@ export function AuthorView() {
         note="Downloads count package fetches, not users. A fetch of a package that depends on another counts for both."
         updated={new Date().toISOString().slice(0, 10)}
         download={{
-          filename: `${name}-weekly-downloads`,
-          rows: weekly.map((p) => ({ week: p.t, downloads: p.v })),
+          filename: `${name}-downloads`,
+          rows: points.map((p) => ({
+            [isDaily(window) ? "day" : "week"]: p.t,
+            downloads: p.v,
+          })),
         }}
         table={
           <SeriesTable
-            series={[{ label: name, points: weekly }]}
-            caption={`Summed weekly downloads of ${name}`}
-            keyLabel="Week starting"
+            series={[{ label: name, points }]}
+            caption={`Summed downloads of ${name}`}
+            keyLabel={isDaily(window) ? "Day" : "Week starting"}
           />
         }
       >
-        <TimeSeries
-          points={weekly}
-          label={name}
-          unit="downloads"
+        <AreaChart
+          series={[{ name, points }]}
+          label={`Summed downloads of ${name}`}
+          formatTime={fmtSlot}
           loading={loading}
           height={260}
         />

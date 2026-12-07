@@ -32,6 +32,14 @@ Intent: [`intent.md`](./intent.md). Terms: [`glossary.md`](./glossary.md). **Sta
   Downloads, a Normalized (% of peak) toggle, show/hide chips, auto log scale past a 100x spread,
   a table and CSV of the same numbers, and a side-by-side facts table. Plain `scale="log"` was
   added to `@interlace/ui` `time-series` for it.
+- **R8a (UX redesign, 2026-12-06)** Windows are `1w|1m|3m|6m|1y|3y|all` on every page. 1w, 1m
+  and 3m draw daily points; longer windows draw complete weeks. Headline stats always come from
+  at least ten complete weeks, so a short window fetches 76 days. Charts are `@interlace/ui`
+  `charts/xy-chart` (`AreaChart`, `BarChart`): crosshair and tooltip on hover, arrow-key readout,
+  legend buttons that hide a series, tweened transitions that stop under
+  `prefers-reduced-motion`. Headline numbers are `StatGroup` cards. The home page shows a live
+  react vs vue vs svelte chart, count-up totals and example cards with sparklines, and forwards
+  `/?q=<names>` to the page `searchTarget` names.
 - **R9** `/package?name=<name>` shows header facts, the Downloads Trend, Release cadence, Bundle
   size, Maintainers and links. Follow-ups, not v1: the daily snapshot Trend (npm-stat), Bundle
   size by dependency, AI-docs coverage (Context7: the page says "coming with the daily

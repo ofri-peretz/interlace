@@ -59,16 +59,25 @@ export function splitRange(
   return ranges;
 }
 
-export const WINDOWS = ["1y", "3y", "all"] as const;
+export const WINDOWS = ["1w", "1m", "3m", "6m", "1y", "3y", "all"] as const;
 export type WindowKey = (typeof WINDOWS)[number];
 
 export const isWindow = (
   value: string | null | undefined,
 ): value is WindowKey => WINDOWS.includes(value as WindowKey);
 
+const MONTHS = { "1m": 1, "3m": 3, "6m": 6, "1y": 12, "3y": 36 } as const;
+
+/** Short windows chart day by day; longer ones by complete weeks. */
+export const isDaily = (window: WindowKey): boolean =>
+  window === "1w" || window === "1m" || window === "3m";
+
 export function windowStart(end: string, window: WindowKey): string {
   if (window === "all") return NPM_EPOCH;
-  const start = addDays(addMonths(end, window === "1y" ? -12 : -36), 1);
+  const start =
+    window === "1w"
+      ? addDays(end, -6)
+      : addDays(addMonths(end, -MONTHS[window]), 1);
   return start < NPM_EPOCH ? NPM_EPOCH : start;
 }
 
