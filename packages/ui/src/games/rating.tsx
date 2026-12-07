@@ -50,7 +50,7 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
 import { ratingSteps, summarizeRatings } from './rating-model.js';
@@ -163,7 +163,7 @@ function Rating({
     chartRef.current?.querySelectorAll<HTMLElement>('[data-slot="rating-bar"]').forEach((bar) => {
       if (typeof bar.animate !== 'function') return;
       bar.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], {
-        duration: 250,
+        duration: motionDuration(bar, 'medium'),
         easing: motionEase(bar, 'enter'),
       });
     });

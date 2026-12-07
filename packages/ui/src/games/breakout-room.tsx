@@ -57,7 +57,7 @@
 
 import * as React from 'react';
 
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { cn } from '../lib/cn.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
@@ -468,7 +468,7 @@ function BreakoutCard({ room, selfId, now = Date.now, labels, className, ...prop
     seen.current = n;
     if (before === null || n <= before || reduced) return;
     const el = boxRef.current;
-    if (el && typeof el.animate === 'function') el.animate([{ transform: 'scale(0.96)' }, { transform: 'scale(1)' }], { duration: 240, easing: motionEase(el, 'enter') });
+    if (el && typeof el.animate === 'function') el.animate([{ transform: 'scale(0.96)' }, { transform: 'scale(1)' }], { duration: motionDuration(el, 'medium'), easing: motionEase(el, 'enter') });
   }, [n, reduced]);
 
   if (!state) return null;

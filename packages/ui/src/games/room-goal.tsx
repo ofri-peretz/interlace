@@ -39,7 +39,7 @@ import * as React from 'react';
 import { Check } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import type { RoomMilestone } from './room-goal-model.js';
 
@@ -116,14 +116,14 @@ function RoomGoal({
       const el = root?.querySelector<HTMLElement>(`[data-milestone="${m.at}"]`);
       if (el && typeof el.animate === 'function') {
         el.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.04)' }, { transform: 'none' }], {
-          duration: 250,
+          duration: motionDuration(el, 'medium'),
           easing: motionEase(el, 'move'),
         });
       }
     }
     const end = root?.querySelector<HTMLElement>('[data-slot="room-goal-fill"]');
     if (finished && end && typeof end.animate === 'function') {
-      end.animate([{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: 400, easing: 'ease-in-out' });
+      end.animate([{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: motionDuration(end, 'slow'), easing: 'ease-in-out' });
     }
     // Runs on each new total.
     // eslint-disable-next-line react-hooks/exhaustive-deps

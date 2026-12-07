@@ -92,7 +92,7 @@ export function InterlaceWeave({
     // at rest — a modular 100-period pattern, then two sign-flipped
     // parks. Every one read plausibly and failed only in rendering.)
     'fill-none stroke-2 [stroke-dasharray:55_155] [stroke-dashoffset:55]',
-    'transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none',
+    'transition-[stroke-dashoffset] duration-(--duration-slow) ease-out motion-reduce:transition-none',
     DRAWN,
   );
   return (

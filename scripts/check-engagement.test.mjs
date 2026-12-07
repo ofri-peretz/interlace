@@ -137,6 +137,32 @@ test("E: a layout transition fails; a transform transition passes", () => {
   );
 });
 
+test("F: a raw duration fails; a token duration passes", () => {
+  const waapi = run({
+    "packages/ui/src/pop.tsx":
+      "const t = { duration: 200, easing: 'ease-out' };\n",
+  });
+  assert.equal(waapi.ok, false);
+  assert.match(waapi.out, /packages\/ui\/src\/pop\.tsx \[F\]: line 1/);
+  for (const cls of ["duration-150", "duration-[200ms]"])
+    assert.equal(
+      run({
+        "packages/ui/src/pop.tsx": `const c = 'transition-opacity ${cls}';\n`,
+      }).ok,
+      false,
+      cls,
+    );
+  assert.equal(
+    run({
+      "packages/ui/src/pop.tsx":
+        "const t = { duration: motionDuration(el, 'medium') };\n" +
+        "const c = 'duration-(--duration-fast) data-[swiping]:duration-0';\n" +
+        "const css = 'animation-duration: 0.001ms';\n",
+    }).ok,
+    true,
+  );
+});
+
 test("allowlist: a listed gap passes; a stale entry fails", () => {
   const allow = (o) => ({
     "scripts/check-engagement.allow.json": JSON.stringify(o),

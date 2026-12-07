@@ -53,7 +53,7 @@ import { Celebrate } from '../effects/celebrate.js';
 import { cn } from '../lib/cn.js';
 import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { rankEntries, type LeaderboardEntry, type RankedEntry } from './leaderboard-model.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -149,7 +149,7 @@ function Podium({
       if (step && typeof step.animate === 'function') {
         running.push(
           step.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], {
-            duration: 500,
+            duration: motionDuration(step, 'slow'),
             delay: Math.max(0, delay),
             easing: motionEase(step, 'enter'),
             fill: 'backwards',
@@ -162,7 +162,7 @@ function Podium({
             // Movement only: a fading name or score would dip below text contrast.
             [{ transform: 'translateY(0.5rem)' }, { transform: 'translateY(0)' }],
             {
-              duration: 300,
+              duration: motionDuration(label, 'medium'),
               delay: Math.max(0, delay) + 350,
               easing: motionEase(label, 'enter'),
               fill: 'backwards',

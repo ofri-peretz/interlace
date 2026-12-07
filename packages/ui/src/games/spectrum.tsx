@@ -49,7 +49,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '../primitives/slider.js';
@@ -151,7 +151,7 @@ function Spectrum({
     chart?.querySelectorAll<HTMLElement>('[data-slot="spectrum-bar"]').forEach((bar) => {
       if (typeof bar.animate !== 'function') return;
       bar.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], {
-        duration: 400,
+        duration: motionDuration(bar, 'slow'),
         easing: motionEase(bar, 'enter'),
       });
     });
@@ -160,7 +160,7 @@ function Spectrum({
       const width = chart?.getBoundingClientRect().width ?? 0;
       const from = ((placed - room.median) / 100) * width;
       marker.animate([{ transform: `translateX(${from}px)` }, { transform: 'translateX(0)' }], {
-        duration: 400,
+        duration: motionDuration(marker, 'slow'),
         easing: motionEase(marker, 'move'),
       });
     }

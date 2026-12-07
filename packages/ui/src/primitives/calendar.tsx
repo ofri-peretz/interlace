@@ -91,7 +91,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { Button } from './button.js';
 import {
   addMonths,
@@ -298,7 +298,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
         { transform: `translateX(${from})`, opacity: 0 },
         { transform: 'translateX(0)', opacity: 1 },
       ],
-      { duration: 200, easing: motionEase(body, 'enter') },
+      { duration: motionDuration(body, 'medium'), easing: motionEase(body, 'enter') },
     );
   }, [month, reduced]);
 

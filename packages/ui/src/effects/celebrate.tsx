@@ -54,7 +54,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { vibrate as pageVibrate } from '../lib/page.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 
 export type CelebrateTone = 'primary' | 'success' | 'highlight';
 
@@ -114,7 +114,7 @@ function Celebrate({ play, tone = 'primary', rays = 12, haptic = false, classNam
           { transform: 'scale(0.85)', opacity: 0.6 },
           { transform: 'scale(1.35)', opacity: 0 },
         ],
-        { duration: 500, easing },
+        { duration: motionDuration(ring, 'slow'), easing },
       );
     }
     root.querySelectorAll<HTMLElement>('[data-slot="celebrate-ray"]').forEach((ray, i) => {
@@ -127,7 +127,7 @@ function Celebrate({ play, tone = 'primary', rays = 12, haptic = false, classNam
           { transform: `rotate(${a}deg) translateY(-${r0 + 6}px) scaleY(1)`, opacity: 1, offset: 0.3 },
           { transform: `rotate(${a}deg) translateY(-${far}px) scaleY(0.4)`, opacity: 0 },
         ],
-        { duration: 600, easing },
+        { duration: motionDuration(ray, 'slow') * 1.5, easing },
       );
     });
   }, [play, reduced, haptic, count]);
@@ -190,11 +190,11 @@ function CelebrateCheck({ label, animate = true, tone = 'success', size = 'defau
     if (!svg) return;
     const easing = motionEase(svg, 'enter');
     if (circle && typeof circle.animate === 'function') {
-      circle.animate([{ strokeDashoffset: `${CIRCLE}` }, { strokeDashoffset: '0' }], { duration: 300, easing });
+      circle.animate([{ strokeDashoffset: `${CIRCLE}` }, { strokeDashoffset: '0' }], { duration: motionDuration(circle, 'medium'), easing });
     }
     if (tick && typeof tick.animate === 'function') {
       tick.animate([{ strokeDashoffset: `${TICK}` }, { strokeDashoffset: `${TICK}`, offset: 0.4 }, { strokeDashoffset: '0' }], {
-        duration: 300,
+        duration: motionDuration(tick, 'medium'),
         easing,
       });
     }

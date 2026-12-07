@@ -67,7 +67,7 @@ import { Check, X } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -195,7 +195,7 @@ function AnswerPad({
     const hit = correct ? tiles.current.get(correct) : undefined;
     if (hit && typeof hit.animate === 'function')
       hit.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)', offset: 0.45 }, { transform: 'scale(1)' }], {
-        duration: 420,
+        duration: motionDuration(hit, 'slow'),
         easing: motionEase(hit, 'enter'),
       });
     const chip = hit?.querySelector<HTMLElement>('[data-slot="answer-pad-points"]');
@@ -206,7 +206,7 @@ function AnswerPad({
           { transform: 'translateY(-4px) scale(1.08)', offset: 0.6 },
           { transform: 'translateY(0) scale(1)' },
         ],
-        { duration: 560, delay: 160, easing: motionEase(chip, 'enter'), fill: 'backwards' },
+        { duration: motionDuration(chip, 'slow') * 1.5, delay: 160, easing: motionEase(chip, 'enter'), fill: 'backwards' },
       );
     const miss = value !== null && value !== correct ? tiles.current.get(value) : undefined;
     if (miss && typeof miss.animate === 'function')
@@ -217,7 +217,7 @@ function AnswerPad({
           { transform: 'translateX(3px)', offset: 0.65 },
           { transform: 'translateX(0)' },
         ],
-        { duration: 320, easing: 'ease-out' },
+        { duration: motionDuration(miss, 'medium'), easing: 'ease-out' },
       );
   }, [revealed, correct, value, reduced]);
 
