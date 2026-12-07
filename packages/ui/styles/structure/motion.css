@@ -25,6 +25,8 @@
   --duration-base: 150ms;
   --duration-medium: 250ms;
   --duration-slow: 400ms;
+  /* Ambient drift (GridField, ThreadLines): one loop of a background effect, never UI feedback. */
+  --duration-ambient: 6000ms;
 }
 
 @theme inline {

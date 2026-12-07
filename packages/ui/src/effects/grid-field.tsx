@@ -58,6 +58,7 @@ import { cn } from '../lib/cn.js';
 import { observeIntersection } from '../lib/observe.js';
 import { listen } from '../lib/events.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionDuration } from '../lib/motion-token.js';
 
 const FADE = {
   none: '',
@@ -157,10 +158,11 @@ export function GridField({
     const rects = Array.from(svg.querySelectorAll<SVGRectElement>('[data-slot=grid-field-cell]'));
     if (!rects.length || typeof rects[0]!.animate !== 'function') return;
     const next = seeded(seed + 1);
+    const ambient = motionDuration(svg, 'ambient');
     const animations = rects.map((rect) =>
       rect.animate([{ opacity: 0 }, { opacity: peak }, { opacity: 0 }], {
-        duration: 4000 + next() * 4000,
-        delay: -next() * 8000,
+        duration: (ambient * (2 + 2 * next())) / 3,
+        delay: (-ambient * 4 * next()) / 3,
         iterations: Infinity,
         easing: 'ease-in-out',
       }),
@@ -243,7 +245,7 @@ export function GridField({
             height={cell - 1}
             fill={litColor}
             style={{ opacity: 0 }}
-            className={reduced ? undefined : 'transition-opacity duration-300 ease-out'}
+            className={reduced ? undefined : 'transition-opacity duration-(--duration-medium) ease-out'}
           />
         ) : null}
       </svg>
