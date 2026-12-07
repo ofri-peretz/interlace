@@ -7,6 +7,7 @@ import {
   fetchManyDownloads,
   fetchPortfolio,
   licenseOf,
+  searchPackages,
 } from "../lib/npm";
 import { mapLimit } from "../lib/result";
 
@@ -202,5 +203,35 @@ describe("fetchManyDownloads", () => {
     expect(res.gone.ok).toBe(false);
     const scoped = res["@s/a"];
     expect(scoped.ok && scoped.value[0].v).toBe(3);
+  });
+});
+
+describe("searchPackages", () => {
+  const reg = {
+    objects: [
+      { package: { name: "reac", description: "r" }, downloads: { weekly: 76 } },
+      { package: { name: "react", description: "R" }, downloads: { weekly: 9 } },
+    ],
+  };
+  const npms = [{ package: { name: "react", description: "R" } }, { package: { name: "react-dom" } }];
+
+  it("puts the prefix-aware order first and fills downloads from the registry", async () => {
+    const f = fakeFetch((url) => ({ body: new URL(url).hostname === "api.npms.io" ? npms : reg }));
+    expect(await searchPackages(f, "reac")).toEqual([
+      { name: "react", description: "R", weekly: 9 },
+      { name: "react-dom", description: undefined, weekly: undefined },
+      { name: "reac", description: "r", weekly: 76 },
+    ]);
+  });
+
+  it("falls back to the registry alone when npms.io fails", async () => {
+    const f = fakeFetch((url) => (new URL(url).hostname === "api.npms.io" ? new Error("down") : { body: reg }));
+    expect((await searchPackages(f, "reac")).map((s) => s.name)).toEqual(["reac", "react"]);
+  });
+
+  it("asks nothing for a blank query", async () => {
+    const calls: string[] = [];
+    expect(await searchPackages(fakeFetch(() => ({ body: {} }), calls), "  ")).toEqual([]);
+    expect(calls).toEqual([]);
   });
 });

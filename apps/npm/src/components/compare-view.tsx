@@ -12,7 +12,6 @@ import {
   type DataTableColumn,
 } from "@interlace/ui/patterns/data-table";
 import { Cluster, Stack } from "@interlace/ui/stack";
-import { TagList } from "@interlace/ui/tag";
 import { Toggle } from "@interlace/ui/toggle";
 import { Typography } from "@interlace/ui/typography";
 import { WithSource } from "@/components/head";
@@ -181,7 +180,7 @@ export function CompareView() {
     return (
       <Stack gap="md">
         <Typography variant="h1">Compare packages</Typography>
-        <SearchForm />
+        <SearchForm onChange={(next) => router.replace(compareHref(next))} />
       </Stack>
     );
   }
@@ -203,19 +202,15 @@ export function CompareView() {
       <Stack gap="xs">
         <Typography variant="h1">{names.join(" vs ")}</Typography>
         <Typography tone="muted">
-          Up to {MAX_COMPARE} packages. Edit the list to change the comparison.
+          Add up to {MAX_COMPARE} packages; type to search npm.
         </Typography>
       </Stack>
-      <SearchForm initial={names.join(", ")} />
-      {names.length > 1 && (
-        <TagList
-          aria-label="Remove a package"
-          items={names.map((n) => ({
-            label: `✕ ${n}`,
-            href: compareHref(names.filter((x) => x !== n)),
-          }))}
-        />
-      )}
+      <SearchForm
+        initial={names}
+        onChange={(next) =>
+          router.replace(next.length ? `${compareHref(next)}&w=${window}` : "/compare")
+        }
+      />
 
       <Cluster>
         <WindowToggle
