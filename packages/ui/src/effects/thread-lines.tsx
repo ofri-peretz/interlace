@@ -38,6 +38,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 const W = 1000;
@@ -126,18 +127,17 @@ export function ThreadLines({
         easing: 'linear',
       }),
     );
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            for (const a of animations) {
-              if (entry?.isIntersecting) a.play();
-              else a.pause();
-            }
-          });
-    io?.observe(svg);
+    const stopIo = observeIntersection(
+      svg,
+      (entry) => {
+        for (const a of animations) {
+          if (entry.isIntersecting) a.play();
+          else a.pause();
+        }
+      },
+    );
     return () => {
-      io?.disconnect();
+      stopIo();
       for (const a of animations) a.cancel();
     };
   }, [moving, paths]);

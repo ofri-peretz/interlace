@@ -36,6 +36,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { every } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 
@@ -82,11 +83,10 @@ export function RotatingText({
 
   React.useEffect(() => {
     if (!rotating) return;
-    const id = window.setInterval(() => {
+    return every(Math.max(1000, interval), () => {
       if (document.hidden) return;
       setIndex((i) => (i + 1) % words.length);
-    }, Math.max(1000, interval));
-    return () => window.clearInterval(id);
+    });
   }, [rotating, interval, words.length]);
 
   // Entrance for the word that just became current. Skipped on mount, so

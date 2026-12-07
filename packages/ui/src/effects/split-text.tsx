@@ -47,6 +47,7 @@
 import * as React from "react";
 
 import { cn } from "../lib/cn.js";
+import { canObserveIntersection, onceInView } from "../lib/observe.js";
 import { useReducedMotion } from "../lib/use-reduced-motion.js";
 import { motionEase } from "../lib/motion-token.js";
 
@@ -120,7 +121,7 @@ export function SplitText({
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el || reduced || typeof el.animate !== "function") return;
-    if (typeof IntersectionObserver === "undefined") return;
+    if (!canObserveIntersection()) return;
     // Once played, a prop change (or a Fast Refresh) never plays it again.
     if (el.dataset.revealed) return;
     const pieces = Array.from(
@@ -128,10 +129,9 @@ export function SplitText({
     );
     for (const piece of pieces) piece.style.opacity = "0";
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      el,
+      () => {
         el.dataset.revealed = "true";
         pieces.forEach((piece, i) => {
           piece.style.opacity = "";
@@ -145,10 +145,9 @@ export function SplitText({
       },
       { threshold: 0.5 },
     );
-    io.observe(el);
 
     return () => {
-      io.disconnect();
+      stop();
       for (const piece of pieces) {
         piece.style.opacity = "";
         for (const a of piece.getAnimations?.() ?? []) a.cancel();

@@ -60,6 +60,8 @@ import { cn } from '../lib/cn.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { Button } from '../primitives/button.js';
+import { canShare as canShareNow, copyText, share as shareData } from '../lib/clipboard.js';
+import { after, useTimeout } from '../lib/timers.js';
 import { compareDuel, type DuelPlayer, type DuelSide } from './duel-model.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -96,39 +98,33 @@ function DuelInvite({ href, message, onShare, labels, className, ...props }: Due
   const [canShare, setCanShare] = React.useState(false);
   const [status, setStatus] = React.useState('');
   const [failed, setFailed] = React.useState(false);
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const timer = useTimeout();
   React.useEffect(() => {
-    setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
-    return () => clearTimeout(timer.current);
+    setCanShare(canShareNow());
   }, []);
 
   // Clear, then set a moment later, so a second copy is announced again.
   const announce = (text: string) => {
     setStatus('');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus(text), 50);
+    timer.set(() => setStatus(text), 50);
   };
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(message ? `${message} ${href}` : href);
+    if (await copyText(message ? `${message} ${href}` : href)) {
       setFailed(false);
       announce(labels?.copied ?? 'Link copied.');
       onShare?.('copy');
-    } catch {
+    } else {
       setFailed(true);
       announce(labels?.copyFailed ?? 'Copy failed. Select the link and copy it.');
     }
   };
 
   const share = async () => {
-    try {
-      await navigator.share(message ? { text: message, url: href } : { url: href });
-      onShare?.('share');
-    } catch (error) {
-      // Closed the sheet: nothing to say. Anything else: copy instead.
-      if ((error as Error)?.name !== 'AbortError') await copy();
-    }
+    const result = await shareData(message ? { text: message, url: href } : { url: href });
+    if (result === 'shared') onShare?.('share');
+    // Closed the sheet: nothing to say. Anything else: copy instead.
+    else if (result !== 'cancelled') await copy();
   };
 
   return (
@@ -334,11 +330,11 @@ function DuelCompare({
     });
     // Cheer only when someone celebrates: a late state update with nothing to
     // show re-renders the result for no reason, mid-way through an a11y scan.
-    const t = youWon
-      ? setTimeout(() => setCheer((c) => c + 1), Math.floor(bars.length / 2) * 40 + 400)
+    const cancelCheer = youWon
+      ? after(Math.floor(bars.length / 2) * 40 + 400, () => setCheer((c) => c + 1))
       : undefined;
     return () => {
-      clearTimeout(t);
+      cancelCheer?.();
       running.forEach((r) => r.cancel());
     };
     // Once on mount: new a/b values update the bars in place and don't re-animate.

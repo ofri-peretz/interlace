@@ -63,6 +63,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../lib/cn.js';
+import { observeResize } from '../lib/observe.js';
 
 /**
  * Minimum viable viewport (CSS px) for this primitive. Below it, the
@@ -377,10 +378,7 @@ const Prose = React.forwardRef<HTMLElement, ProseProps>(
         }
       };
       sync();
-      if (typeof ResizeObserver === 'undefined') return;
-      const ro = new ResizeObserver(sync);
-      ro.observe(root);
-      return () => ro.disconnect();
+      return observeResize(root, sync);
     }, [children, tableLabel, codeLabel]);
 
     const setRef = React.useCallback(

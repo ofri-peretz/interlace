@@ -94,7 +94,11 @@ import * as React from 'react';
 import { ChevronDownIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
-import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { listen } from '../lib/events.js';
+import { nextFrame } from '../lib/frame.js';
+import { observeResize } from '../lib/observe.js';
+import { scrollIntoView } from '../lib/scroll.js';
+import { useTimeout } from '../lib/timers.js';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from './drawer.js';
 import { Popover, PopoverContent, PopoverTrigger } from './popover.js';
 
@@ -145,15 +149,15 @@ function useTocSpy(items: TocItem[]): Spy {
     sectionProgress: 0,
   });
   const held = React.useRef<string | null>(null);
-  const settle = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const settle = useTimeout();
   const measure = React.useRef<() => void>(() => {});
 
   React.useEffect(() => {
     if (items.length === 0) return;
-    let frame = 0;
+    let cancelFrame: (() => void) | null = null;
 
     const read = () => {
-      frame = 0;
+      cancelFrame = null;
       const headings = items
         .map((item) => document.getElementById(item.id))
         .filter((node): node is HTMLElement => node !== null);
@@ -194,26 +198,25 @@ function useTocSpy(items: TocItem[]): Spy {
       // While a picked jump is still scrolling, keep holding its target and
       // let go once the scroll has been quiet for a moment.
       if (held.current) {
-        clearTimeout(settle.current);
-        settle.current = setTimeout(() => {
+        settle.set(() => {
           held.current = null;
           schedule();
         }, 120);
       }
-      if (!frame) frame = requestAnimationFrame(read);
+      if (!cancelFrame) cancelFrame = nextFrame(read);
     };
 
     measure.current = schedule;
     schedule();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
+    const offScroll = listen(window, 'scroll', schedule, { passive: true });
+    const offResize = listen(window, 'resize', schedule, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(settle.current);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      cancelFrame?.();
+      settle.clear();
+      offScroll();
+      offResize();
     };
-  }, [items]);
+  }, [items, settle]);
 
   const hold = React.useCallback((id: string) => {
     held.current = id;
@@ -225,10 +228,10 @@ function useTocSpy(items: TocItem[]): Spy {
 }
 
 /** Scroll to a heading, put it in the URL, and move focus to it. */
-function jumpTo(id: string, reduceMotion: boolean): boolean {
+function jumpTo(id: string): boolean {
   const target = document.getElementById(id);
   if (!target) return false;
-  target.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+  scrollIntoView(target, { behavior: 'smooth', block: 'start' });
   // Update the URL hash without a second scroll jump.
   history.pushState(null, '', `#${id}`);
   // A heading is not focusable on its own, so it takes tabindex=-1:
@@ -306,7 +309,6 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
     },
     ref,
   ) => {
-    const reduceMotion = useReducedMotion();
     const ownSpy = useTocSpy(hostSpy ? [] : items);
     const spy = hostSpy ?? ownSpy;
     const { activeId, sectionProgress } = spy;
@@ -353,9 +355,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
       };
       place();
       // Folds open and close over --duration-medium; follow them.
-      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-      observer?.observe(list);
-      return () => observer?.disconnect();
+      return observeResize(list, place);
     }, [activeId, sectionProgress, openSection]);
 
     const handleClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -366,7 +366,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
         onPick(id);
         return;
       }
-      jumpTo(id, reduceMotion);
+      jumpTo(id);
       onNavigate?.(id);
     };
 
@@ -492,7 +492,6 @@ export function TocBar({
   className,
   ...rest
 }: TocBarProps) {
-  const reduceMotion = useReducedMotion();
   const spy = useTocSpy(items);
   const [open, setOpen] = React.useState(false);
   const pending = React.useRef<string | null>(null);
@@ -513,7 +512,7 @@ export function TocBar({
     const id = pending.current;
     if (isOpen || !id) return;
     pending.current = null;
-    if (jumpTo(id, reduceMotion)) onNavigate?.(id);
+    if (jumpTo(id)) onNavigate?.(id);
   };
 
   return (

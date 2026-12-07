@@ -9,6 +9,9 @@ import * as React from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Loaded up front so the lazy cropper opens from the module cache; under load its first
+// dynamic import alone outran findByRole's one-second wait.
+import '../src/patterns/photo-upload-crop.js';
 import { PhotoUpload, PhotoUploadError, type PhotoItem, type PhotoUploadProps } from '../src/patterns/photo-upload.js';
 import type { ImageRuntime } from '../src/patterns/photo-upload-runtime.js';
 import { fileOf, jpeg, leftovers, png, webp } from './fixtures/photo-fixtures.js';
@@ -300,14 +303,18 @@ describe('uploading', () => {
 
   it('starts no upload while offline and resumes when the connection returns', async () => {
     const { input, onUpload } = setup();
+    // A browser flips navigator.onLine before it fires the event; mirror that.
+    const line = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
     await userEvent.upload(input(), fileOf(jpeg(), 'a.jpg'));
     await screen.findByText('Ready to upload');
     expect(onUpload).not.toHaveBeenCalled();
     expect(screen.getByText('Waiting for a connection')).toBeTruthy();
+    line.mockReturnValue(true);
     act(() => void window.dispatchEvent(new Event('online')));
     await done();
     expect(onUpload).toHaveBeenCalledTimes(1);
+    line.mockRestore();
   });
 
   it('runs at most `concurrency` uploads at once', async () => {

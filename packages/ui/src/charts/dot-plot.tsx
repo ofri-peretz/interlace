@@ -67,6 +67,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { canObserveIntersection, observeResize, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Skeleton } from '../primitives/skeleton.js';
 
@@ -332,23 +333,19 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
       });
     };
     fit();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(axis);
-    return () => observer.disconnect();
+    return observeResize(axis, fit);
   }, [ticks, number]);
 
   // The first view draws each row's line from its first dot, then the later dots arrive.
   React.useLayoutEffect(() => {
     const list = listRef.current;
-    if (!list || reduced || typeof IntersectionObserver === 'undefined') return;
+    if (!list || reduced || !canObserveIntersection()) return;
     const parts = Array.from(list.querySelectorAll<SVGElement>('[data-slot="dot-plot-link"],[data-later]'));
     if (parts.length === 0 || typeof parts[0]!.animate !== 'function') return;
     for (const part of parts) part.style.opacity = '0';
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      list,
+      () => {
         const rowsOut = Array.from(list.querySelectorAll('[data-slot="dot-plot-row"]'));
         const lastRow = Math.max(1, rowsOut.length - 1);
         for (const part of parts) {
@@ -375,9 +372,8 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
       },
       { threshold: 0.25 },
     );
-    io.observe(list);
     return () => {
-      io.disconnect();
+      stop();
       for (const part of parts) {
         part.style.opacity = '';
         for (const animation of part.getAnimations()) animation.cancel();

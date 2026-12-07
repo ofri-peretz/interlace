@@ -46,6 +46,8 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { canObserveIntersection, observeIntersection } from '../lib/observe.js';
+import { listen } from '../lib/events.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 
@@ -120,7 +122,7 @@ export function DrawOn({
   React.useLayoutEffect(() => {
     const root = ref.current;
     if (!root || reduced || typeof root.animate !== 'function') return;
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (!canObserveIntersection()) return;
     // Once drawn, a prop change (or a Fast Refresh) never draws it again.
     if (root.dataset.drawn) return;
 
@@ -136,11 +138,11 @@ export function DrawOn({
       for (const el of fills) el.style.opacity = '';
     };
 
-    let io: IntersectionObserver | undefined;
+    let stopIo = () => {};
     const draw = (wait: number) => {
       if (root.dataset.drawn) return;
       root.dataset.drawn = 'true';
-      io?.disconnect();
+      stopIo();
       const step = order === 'sequence' ? stagger : 0;
       const end = wait + (strokes.length > 0 ? (strokes.length - 1) * step + duration : 0);
 
@@ -182,22 +184,22 @@ export function DrawOn({
     const onFocus = () => {
       if (root.dataset.drawn) return;
       root.dataset.drawn = 'true';
-      io?.disconnect();
+      stopIo();
       clear();
     };
-    root.addEventListener('focusin', onFocus);
+    const offFocus = listen(root, 'focusin', onFocus);
 
-    io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) draw(delay);
+    stopIo = observeIntersection(
+      root,
+      (entry) => {
+        if (entry.isIntersecting) draw(delay);
       },
       { threshold: Math.min(1, Math.max(0, amount)) },
     );
-    io.observe(root);
 
     return () => {
-      io?.disconnect();
-      root.removeEventListener('focusin', onFocus);
+      stopIo();
+      offFocus();
       for (const { el } of strokes) for (const a of el.getAnimations?.() ?? []) a.cancel();
       for (const el of fills) for (const a of el.getAnimations?.() ?? []) a.cancel();
       clear();

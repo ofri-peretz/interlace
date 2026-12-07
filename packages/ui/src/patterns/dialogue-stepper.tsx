@@ -91,6 +91,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { scrollIntoView } from '../lib/scroll.js';
 import { Dialogue, DialogueSuggestions } from './dialogue.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -204,7 +205,7 @@ function DialogueStepper({
   // Showing every step pushes the controls down; keep the one the reader is on in view.
   React.useEffect(() => {
     const active = document.activeElement;
-    if (active && rootRef.current?.contains(active)) active.scrollIntoView?.({ block: 'nearest' });
+    if (active && rootRef.current?.contains(active)) scrollIntoView(active, { block: 'nearest' });
   }, [mode]);
 
   React.useEffect(() => {

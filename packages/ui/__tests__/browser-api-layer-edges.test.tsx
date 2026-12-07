@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 
 import { canShare, copyText, share } from "../src/lib/clipboard.js";
@@ -18,6 +18,7 @@ import {
   isOnline,
   isPageHidden,
   onPageVisibility,
+  useOnline,
   userAgent,
   vibrate,
 } from "../src/lib/page.js";
@@ -64,8 +65,8 @@ describe("browser api layer: every branch", () => {
       constructor(public cb: (entries: unknown[]) => void) {
         made.push(this);
       }
-      observe(el: unknown) {
-        this.observed.push(el);
+      observe(el: unknown, options?: unknown) {
+        this.observed.push(options ? [el, options] : el);
       }
     };
     vi.stubGlobal("IntersectionObserver", Fake);
@@ -78,23 +79,34 @@ describe("browser api layer: every branch", () => {
     observeIntersection(a, seen)();
     made[0]!.cb([{ id: 1 }, { id: 2 }]);
     expect(seen).toHaveBeenCalledTimes(2);
+    expect(made[0]!.observed).toEqual([a]);
     expect(made[0]!.disconnect).toHaveBeenCalled();
 
     const sized = vi.fn();
     observeResize(a, sized, { box: "border-box" })();
     made[1]!.cb([{ id: 3 }]);
     expect(sized).toHaveBeenCalledTimes(1);
+    expect(made[1]!.observed).toEqual([[a, { box: "border-box" }]]);
     expect(made[1]!.disconnect).toHaveBeenCalled();
 
     onceInView([a, b], noop)();
     expect(made[2]!.observed).toEqual([a, b]);
     expect(made[2]!.disconnect).toHaveBeenCalled();
 
+    // One of several targets in view is enough.
+    const shown = vi.fn();
+    onceInView([a, b], shown);
+    made[3]!.cb([{ isIntersecting: false }]);
+    expect(shown).not.toHaveBeenCalled();
+    made[3]!.cb([{ isIntersecting: false }, { isIntersecting: true }]);
+    expect(shown).toHaveBeenCalledOnce();
+    expect(made[3]!.disconnect).toHaveBeenCalledOnce();
+
     expect(observeIntersection(null, noop)()).toBeUndefined();
     expect(observeResize(undefined, noop)()).toBeUndefined();
     expect(onceInView(null, noop)()).toBeUndefined();
     expect(onceInView([], noop)()).toBeUndefined();
-    expect(made).toHaveLength(3);
+    expect(made).toHaveLength(4);
 
     vi.stubGlobal("IntersectionObserver", undefined);
     vi.stubGlobal("ResizeObserver", undefined);
@@ -115,6 +127,9 @@ describe("browser api layer: every branch", () => {
     off();
     document.dispatchEvent(new Event("visibilitychange"));
     expect(vis).toHaveBeenCalledExactlyOnceWith(false);
+    const state = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    expect(isPageHidden()).toBe(true);
+    state.mockRestore();
 
     vi.stubGlobal("navigator", {
       onLine: false,
@@ -128,6 +143,11 @@ describe("browser api layer: every branch", () => {
     expect(userAgent()).toBe("UA");
     expect(isApplePlatform()).toBe(true);
     expect(vibrate(10)).toBe(true);
+
+    vi.stubGlobal("navigator", { maxTouchPoints: undefined });
+    expect(hasTouch()).toBe(false);
+    vi.stubGlobal("navigator", { maxTouchPoints: 1 });
+    expect(hasTouch()).toBe(true);
 
     vi.stubGlobal("navigator", {
       vibrate: () => {
@@ -177,6 +197,14 @@ describe("browser api layer: every branch", () => {
     expect(writeStorage("s", "1", "session")).toBe(true);
     expect(readStorage("s", "session")).toBe("1");
     expect(readStorage("missing")).toBeNull();
+    // The two areas stay apart, and the default is local.
+    expect(readStorage("s")).toBeNull();
+    expect(writeStorage("l", "2")).toBe(true);
+    expect(localStorage.getItem("l")).toBe("2");
+    expect(readStorage("l", "session")).toBeNull();
+    expect(writeStorage("l", null)).toBe(true);
+    expect(localStorage.getItem("l")).toBeNull();
+    sessionStorage.clear();
 
     vi.stubGlobal("window", {
       get localStorage(): Storage {
@@ -207,6 +235,19 @@ describe("browser api layer: every branch", () => {
     expect(el.scrollIntoView).toHaveBeenNthCalledWith(1, { behavior: "smooth" });
     expect(el.scrollIntoView).toHaveBeenNthCalledWith(2, undefined);
     expect(() => scrollIntoView({} as Element)).not.toThrow();
+
+    // Reduced motion turns only smooth into instant.
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const moved = vi.fn();
+    el.scrollIntoView = moved;
+    scrollIntoView(el, { behavior: "smooth", block: "center" });
+    scrollIntoView(el, { behavior: "auto" });
+    scrollIntoView(el);
+    expect(moved.mock.calls).toEqual([
+      [{ behavior: "instant", block: "center" }],
+      [{ behavior: "auto" }],
+      [undefined],
+    ]);
   });
 
   it("timers run and cancel, and useTimeout.clear drops the pending call", () => {
@@ -232,30 +273,51 @@ describe("browser api layer: every branch", () => {
     t.clear();
     vi.advanceTimersByTime(10);
     expect(late).not.toHaveBeenCalled();
+
+    // Unmount drops a pending call.
+    const { unmount } = render(<Probe />);
+    t.set(late, 10);
+    unmount();
+    vi.advanceTimersByTime(10);
+    expect(late).not.toHaveBeenCalled();
   });
 
   it("media queries subscribe, tolerate old lists, and fall back without matchMedia", () => {
     const listeners: ((e: { matches: boolean }) => void)[] = [];
     const removeEventListener = vi.fn();
-    vi.stubGlobal("matchMedia", () => ({
-      matches: true,
-      addEventListener: (_: string, h: (e: { matches: boolean }) => void) => listeners.push(h),
-      removeEventListener,
-    }));
+    const asked: string[] = [];
+    vi.stubGlobal("matchMedia", (q: string) => {
+      asked.push(q);
+      return {
+        matches: q === "(x)",
+        addEventListener: (type: string, h: (e: { matches: boolean }) => void) => {
+          if (type === "change") listeners.push(h);
+        },
+        removeEventListener,
+      };
+    });
     const fn = vi.fn();
     const off = onMediaChange("(x)", fn);
     listeners[0]!({ matches: false });
     off();
     expect(fn).toHaveBeenCalledExactlyOnceWith(false);
-    expect(removeEventListener).toHaveBeenCalled();
+    expect(removeEventListener).toHaveBeenCalledWith("change", expect.any(Function));
 
     let value: boolean | undefined;
-    const Probe = () => {
-      value = useMediaQuery("(x)");
+    const Probe = ({ q }: { q: string }) => {
+      value = useMediaQuery(q);
       return null;
     };
-    render(<Probe />).unmount();
+    const view = render(<Probe q="(x)" />);
     expect(value).toBe(true);
+    // A new query re-reads and re-subscribes.
+    asked.length = 0;
+    const subscribed = listeners.length;
+    view.rerender(<Probe q="(y)" />);
+    expect(listeners.length).toBeGreaterThan(subscribed);
+    expect(value).toBe(false);
+    expect(asked.filter((q) => q === "(y)").length).toBeGreaterThan(1);
+    view.unmount();
     const Server = () => String(useMediaQuery("(x)", true));
     expect(renderToString(<Server />)).toBe("true");
 
@@ -267,5 +329,32 @@ describe("browser api layer: every branch", () => {
     expect(onMediaChange("(x)", fn)()).toBeUndefined();
     vi.stubGlobal("window", undefined);
     expect(matchesMedia("(x)")).toBe(false);
+  });
+});
+
+describe("useOnline", () => {
+  const Probe = () => <i>{String(useOnline())}</i>;
+
+  it("is true on the server", () => {
+    expect(renderToString(<Probe />)).toContain("true");
+  });
+
+  it("follows offline and online, and unsubscribes on unmount", () => {
+    const line = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const removed = vi.spyOn(window, "removeEventListener");
+    const view = render(<Probe />);
+    expect(view.container.textContent).toBe("false");
+    line.mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event("online")));
+    expect(view.container.textContent).toBe("true");
+    line.mockReturnValue(false);
+    act(() => void window.dispatchEvent(new Event("offline")));
+    expect(view.container.textContent).toBe("false");
+    view.unmount();
+    const types = removed.mock.calls.map(([type]) => type);
+    expect(types).toContain("online");
+    expect(types).toContain("offline");
+    line.mockRestore();
+    removed.mockRestore();
   });
 });

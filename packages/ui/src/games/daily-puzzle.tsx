@@ -52,6 +52,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { dayKey, dayKeyToDate, msUntilNextDay, type DayKey } from './daily.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -253,7 +254,7 @@ function DailyPuzzleCountdown({ timeZone, onNextDay, locale, labels, className, 
   onNextDayRef.current = onNextDay;
 
   React.useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    let cancel = () => {};
     const startDay = dayKey(Date.now(), timeZone);
     const tick = () => {
       const now = Date.now();
@@ -265,10 +266,10 @@ function DailyPuzzleCountdown({ timeZone, onNextDay, locale, labels, className, 
       const ms = msUntilNextDay(now, timeZone);
       setLeft(ms);
       // Tick as each minute turns; every second in the last minute.
-      timer = setTimeout(tick, (ms <= 60_000 ? ms % 1000 : ms % 60_000) + 20);
+      cancel = after((ms <= 60_000 ? ms % 1000 : ms % 60_000) + 20, tick);
     };
     tick();
-    return () => clearTimeout(timer);
+    return () => cancel();
   }, [timeZone]);
 
   const text =
