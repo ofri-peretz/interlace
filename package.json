@@ -46,6 +46,8 @@
     "mutate:ratchet:test": "node --test scripts/mutation-ratchet.test.mjs",
     "protect:test": "node --test scripts/triggerlist-protect.test.mjs",
     "scorecard:test": "node --test scripts/verification-scorecard-ci.test.mjs",
+    "contract": "node scripts/package-contract.mjs --all",
+    "contract:test": "node --test scripts/package-contract.test.mjs",
     "mutate:scope-lock": "node scripts/mutation-ratchet.mjs --scope-lock",
     "mutate:canaries": "node scripts/mutation-canaries.mjs",
     "mutate:canaries:check": "node scripts/mutation-canaries.mjs --check",
@@ -61,6 +63,7 @@
     "sync:philosophies:check": "tsx scripts/sync-philosophies.ts --check"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/cli": "^2.31.1",
     "@commitlint/cli": "^19.0.0",
     "@commitlint/config-conventional": "^19.0.0",
@@ -86,6 +89,7 @@
     "oxmutate": "2.19.0",
     "prettier": "^3.4.0",
     "provedone": "^1.1.0",
+    "publint": "^0.3.25",
     "triggerlist": "^1.0.0",
     "truepass": "^1.0.0",
     "tsx": "^4.19.0",
