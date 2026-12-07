@@ -13,6 +13,28 @@ of its 14 rules makes one of those three clauses true and provable. What we buil
 **packages that run inside someone else's process, cost nothing per user, and are installed
 by the ecosystem rather than operated by us.** How we work is [AI-SDLC](docs/ai-sdlc/AI-SDLC.md).
 
+## The strategy
+
+Two stages, run by agents, so the calendar is not the constraint.
+
+1. **Open source earns credibility.** Every package stays fully free. It is proven by the
+   incumbent's own tests, adopted by outside projects, and used by companies.
+2. **Commercial products earn money.** Products like lanai are built on the open-source
+   packages and dogfood them. Their revenue numbers stay private and are not in this file.
+
+## The products, in order
+
+| Order | Repo       | Goal                                                                                                                                                           | Headline number                                                          |
+| ----- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1     | eslint     | The #1 place people look for lint rules in the npm ecosystem. Security and mistakes in AI-written code first, by 2027-03-31; all quality rules after           | Discovery rank in search. Under it: rule coverage, then use              |
+| 2     | burgee     | End-to-end, dependency-free tools for anyone building a CLI or using tools like oxmutate ([VISION](https://github.com/ofri-peretz/burgee/blob/main/VISION.md)) | burgee's pass rate on commander's own suite. Then outside CLIs on burgee |
+| 3     | interlace  | The design system and AI-SDLC tooling every repo here builds on                                                                                                | Not set yet                                                              |
+| 4     | serverless | Not set yet                                                                                                                                                    | Not set yet                                                              |
+
+For eslint, the rule catalog page is the product: searchers land on it, and it sends them to
+the package. It lists each incumbent's rule in one line, linked to ours. The tools behind the
+work (agents, subagent-gateway, impact-ingest) get no key results of their own.
+
 ## Key results
 
 Each key result has a baseline, a target, and one command or table that measures it. A key
@@ -39,6 +61,16 @@ Target date for all: **2027-03-31**.
 | ----------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------- |
 | Presubmit p90 of 5 minutes or less ([FAST-CI](docs/ai-sdlc/FAST-CI.md)) | 3 of 10 repos (eslint 25m, burgee 29m over the 10-min ceiling) | 10 of 10, none over 10 min | `npm run ai-sdlc:ci-duration` → `.sdlc/bands/ci-duration.json` |
 
+### 4. Outside projects and companies use it
+
+Our own products count apart from outside use, as dogfooding.
+
+| Key result                                                                                             | Baseline                   | Target                      | Measured by                                                                         |
+| ------------------------------------------------------------------------------------------------------ | -------------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| Outside dependents: public repos not ours and not forks, per package                                   | Not measured               | Rising every quarter        | No instrument yet: our packages in public lockfiles or `package.json`               |
+| Companies using our packages: the count and the names                                                  | Not measured               | Rising every quarter        | No instrument yet: a company-org public lockfile, or the company saying so publicly |
+| Credibility signals: upstream merges, mentions, downloads, stars, followers (GitHub, LinkedIn, dev.to) | Not collected in one place | Tracked, never the headline | `agents` impact ingest                                                              |
+
 ### Reciprocity (the impact ledger)
 
 The impact stack in `agents` is a public ledger of what we put into open source and what comes
@@ -51,8 +83,8 @@ back. Both sides must grow together.
 ## What we are not doing
 
 - **No telemetry** in published packages. Adoption is read from public data or not at all.
-- **No downloads or follower counts** as a goal. They are easy to game and say nothing about use.
-- **No leaderboard.** The question is whether we are growing, not whether we are winning.
+- **Downloads, stars and followers are signals, never the headline.** They are easy to game and
+  say little about use, so no key result is set on them alone.
 - **No hosted service.** The first one brings a monthly bill and ends the "costs nothing" promise.
 - **No metric that is only a number.** A new metric must strengthen proof of work, reciprocity,
   discipline or the security story. If it does not, don't ship it.
