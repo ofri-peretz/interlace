@@ -173,10 +173,26 @@ interface Animation {
   readonly name: string;
   readonly where: string;
   readonly value: string;
-  /** Ambient loops are exempt from the entry budget — they are never entry. */
-  readonly infinite: boolean;
+  /**
+   * Ambient loops are exempt from the entry budget — they are never entry. A
+   * loop is `infinite` or repeats (iteration count above 1).
+   */
+  readonly loops: boolean;
+  /** The iteration count: `Infinity` for `infinite`, 1 when unset. */
+  readonly iterations: number;
   /** Literal `<time>` values in the shorthand: [duration, delay]. */
   readonly times: readonly number[];
+}
+
+/**
+ * `strand-loop 1.6s ease-in-out 2.5 forwards` → 2.5. The count is the one bare
+ * number in the shorthand once easing functions such as `cubic-bezier(…)` are
+ * dropped; `infinite` is `Infinity`; none is 1.
+ */
+function iterationsOf(value: string): number {
+  if (/\binfinite\b/.test(value)) return Infinity;
+  const bare = value.replace(/\([^)]*\)/g, '').match(/(?:^|\s)(\d*\.?\d+)(?=\s|$)/);
+  return bare ? Number(bare[1]) : 1;
 }
 
 /** `1.5s` / `200ms` → milliseconds. */
@@ -206,7 +222,8 @@ function readAnimations(): Animation[] {
         name,
         where,
         value,
-        infinite: /\binfinite\b/.test(value),
+        loops: iterationsOf(value) > 1,
+        iterations: iterationsOf(value),
         times: [...value.matchAll(/(?<![\w.])(\d*\.?\d+)(ms|s)\b/g)].map((m) =>
           toMs(m[1], m[2]),
         ),
@@ -339,6 +356,13 @@ describe('motion contract lock', () => {
     expect(parse('slide-in-left 0.5s ease-out 0.3s both')).toEqual([500, 300]);
     expect(parse('accordion-down 0.2s ease-out')).toEqual([200]);
     expect(parse('marquee var(--duration) infinite linear')).toEqual([]);
+  });
+
+  it('reads the iteration count out of an animation shorthand', () => {
+    expect(iterationsOf('strand-loop 1.6s ease-in-out 2.5 forwards')).toBe(2.5);
+    expect(iterationsOf('strand-loop 1.6s ease-in-out infinite')).toBe(Infinity);
+    expect(iterationsOf('fade-in-up 0.2s cubic-bezier(0.2, 0, 0, 1) both')).toBe(1);
+    expect(iterationsOf('slide-in-left 0.5s ease-out 0.3s both')).toBe(1);
   });
 
   it('would flag the durations that actually shipped (negative control)', () => {
@@ -513,7 +537,7 @@ describe('motion contract lock', () => {
      * legible until they finish. Ambient loops (`infinite`) are the carve-out
      * the doc names — they are background motion, never entry.
      */
-    const finite = ANIMATIONS.filter((animation) => !animation.infinite);
+    const finite = ANIMATIONS.filter((animation) => !animation.loops);
 
     it('has entry animations to measure', () => {
       // Ambient loops are no longer CSS: every one lives in an effect that
@@ -566,16 +590,32 @@ describe('motion contract lock', () => {
     it('keeps every ambient loop killable under reduced motion', () => {
       // An `infinite` animation is exempt from the ceiling only because it is
       // never entry. That exemption is conditional on it stopping when asked.
-      const unkillable = ANIMATIONS.filter((animation) => animation.infinite)
+      const unkillable = ANIMATIONS.filter((animation) => animation.loops)
         .map((animation) => animation.name.replace(/^(--|\.)/, ''))
         .filter((utility) => !ALLOWLIST.has(utility));
       expect(
         unkillable,
-        `${unkillable.length} infinite animation(s) are not in the ` +
+        `${unkillable.length} looping animation(s) are not in the ` +
           `reduced-motion allowlist. An ambient loop is the one kind of motion ` +
           `that never stops on its own.\n\n  .${unkillable.join('\n  .')}`,
       ).toEqual([]);
     });
+  });
+
+  // ── 3b. loops end (ENGAGEMENT_PHILOSOPHY ENG-78, ENG-89) ─────────────
+
+  it('ends every loop within 5 s', () => {
+    // WCAG 2.2.2: motion that runs past 5 s needs a pause control. A loop
+    // here has none, so it stops at a still end state before then.
+    const long = ANIMATIONS.filter((a) => a.loops)
+      .filter((a) => (a.times[0] ?? 0) * a.iterations > 5000)
+      .map((a) => `  ${a.name} (${a.where}) — ${a.value}`);
+    expect(
+      long,
+      `${long.length} loop(s) run past 5 s with no pause control (ENG-89). ` +
+        `Give them an iteration count that ends on a still keyframe.\n\n` +
+        `${long.join('\n')}`,
+    ).toEqual([]);
   });
 
   // ── 4. the token tables MOTION_PHILOSOPHY.md documents ───────────────

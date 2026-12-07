@@ -55,6 +55,8 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection } from '../lib/observe.js';
+import { listen } from '../lib/events.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 const FADE = {
@@ -163,18 +165,17 @@ export function GridField({
         easing: 'ease-in-out',
       }),
     );
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            for (const a of animations) {
-              if (entry?.isIntersecting) a.play();
-              else a.pause();
-            }
-          });
-    io?.observe(svg);
+    const stopIo = observeIntersection(
+      svg,
+      (entry) => {
+        for (const a of animations) {
+          if (entry.isIntersecting) a.play();
+          else a.pause();
+        }
+      },
+    );
     return () => {
-      io?.disconnect();
+      stopIo();
       for (const a of animations) a.cancel();
     };
   }, [moving, cellsKey, seed, peak]);
@@ -195,11 +196,11 @@ export function GridField({
     const onLeave = () => {
       hover.style.opacity = '0';
     };
-    surface.addEventListener('pointermove', onMove, { passive: true });
-    surface.addEventListener('pointerleave', onLeave);
+    const offMove = listen(surface, 'pointermove', onMove, { passive: true });
+    const offLeave = listen(surface, 'pointerleave', onLeave);
     return () => {
-      surface.removeEventListener('pointermove', onMove);
-      surface.removeEventListener('pointerleave', onLeave);
+      offMove();
+      offLeave();
     };
   }, [interactive, cell, peak]);
 

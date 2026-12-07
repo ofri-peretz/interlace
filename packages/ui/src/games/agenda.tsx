@@ -69,6 +69,8 @@ import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
 import { motionEase } from '../lib/motion-token.js';
+import { listen } from '../lib/events.js';
+import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
 import {
@@ -150,15 +152,15 @@ function useAgendaClock(
     setNow(read.current());
     if (!ticking || state.startedAt === null) return;
     const startedAt = state.startedAt;
-    let timer: ReturnType<typeof setTimeout>;
+    let cancel = () => {};
     const tick = () => {
       const t = read.current();
       setNow(t);
       const into = (t - startedAt) % 1000;
-      timer = setTimeout(tick, 1000 - into + 5);
+      cancel = after(1000 - into + 5, tick);
     };
-    timer = setTimeout(tick, 1000 - ((read.current() - startedAt) % 1000) + 5);
-    return () => clearTimeout(timer);
+    cancel = after(1000 - ((read.current() - startedAt) % 1000) + 5, tick);
+    return () => cancel();
   }, [ticking, state.startedAt]);
   return agendaStatus(items, state, frozen ?? (ticking ? now : (state.pausedAt ?? now)));
 }
@@ -319,8 +321,7 @@ function Agenda({
         send.current({ type: p === 'paused' ? 'resume' : 'pause', at });
       }
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return listen(document, 'keydown', onKey);
   }, [shortcuts]);
 
   const drift = Math.round(status.driftMs / 60_000);

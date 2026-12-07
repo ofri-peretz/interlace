@@ -5,9 +5,22 @@
     "src/games/daily.ts",
     "src/patterns/*-model.ts",
     "src/lib/*-model.ts",
-    "src/primitives/file-model.ts"
+    "src/primitives/file-model.ts",
+    "src/lib/clipboard.ts",
+    "src/lib/events.ts",
+    "src/lib/frame.ts",
+    "src/lib/media-query.ts",
+    "src/lib/observe.ts",
+    "src/lib/page.ts",
+    "src/lib/scroll.ts",
+    "src/lib/storage.ts",
+    "src/lib/timers.ts"
   ],
-  "thresholds": { "high": 90, "low": 70, "break": 0 },
+  "thresholds": {
+    "high": 90,
+    "low": 70,
+    "break": 0
+  },
   "reporters": ["clear-text", "json", "html", "sarif"],
   "coverageAnalysis": "perTest"
 }

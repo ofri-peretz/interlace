@@ -44,6 +44,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export interface SheenProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'aria-hidden' | 'children'> {
@@ -82,17 +83,16 @@ export function Sheen({
       ],
       { duration: total, iterations: Infinity, easing: 'ease-in-out' },
     );
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            if (entry?.isIntersecting) animation.play();
-            else animation.pause();
-          });
     // The band moves past the edges; the layer it sits in never does.
-    io?.observe(band.parentElement ?? band);
+    const stopIo = observeIntersection(
+      band.parentElement ?? band,
+      (entry) => {
+        if (entry.isIntersecting) animation.play();
+        else animation.pause();
+      },
+    );
     return () => {
-      io?.disconnect();
+      stopIo();
       animation.cancel();
     };
   }, [reduced, duration, rest]);

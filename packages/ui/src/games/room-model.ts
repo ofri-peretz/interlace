@@ -18,6 +18,7 @@
  * `endsAt`), so a phone that joins late counts down to the same moment.
  */
 
+import { listen } from '../lib/events.js';
 import { rankEntries, type RankedEntry } from './leaderboard-model.js';
 
 // --- Join codes -----------------------------------------------------------------
@@ -936,9 +937,7 @@ export function createBroadcastRoomTransport<M = RoomMessage>(name: string): Roo
   return {
     send: (message) => channel.postMessage(message),
     subscribe(listener) {
-      const handle = (e: MessageEvent<M>) => listener(e.data);
-      channel.addEventListener('message', handle);
-      return () => channel.removeEventListener('message', handle);
+      return listen(channel, 'message', (e) => listener((e as MessageEvent<M>).data));
     },
     close: () => channel.close(),
   };

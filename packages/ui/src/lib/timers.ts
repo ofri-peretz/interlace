@@ -11,7 +11,7 @@
  * (prefers-reduced-motion) itself; no stylesheet reset reaches it.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Runs `fn` once after `ms`. Returns a cancel.
@@ -59,22 +59,19 @@ export interface Timeout {
  */
 export function useTimeout(): Timeout {
   const cancel = useRef<(() => void) | null>(null);
-  const timeout = useMemo<Timeout>(
-    () => ({
-      set(fn, ms) {
-        cancel.current?.();
-        cancel.current = after(ms, () => {
-          cancel.current = null;
-          fn();
-        });
-      },
-      clear() {
-        cancel.current?.();
+  const [timeout] = useState<Timeout>(() => ({
+    set(fn, ms) {
+      cancel.current?.();
+      cancel.current = after(ms, () => {
         cancel.current = null;
-      },
-    }),
-    [],
-  );
+        fn();
+      });
+    },
+    clear() {
+      cancel.current?.();
+      cancel.current = null;
+    },
+  }));
   useEffect(() => () => timeout.clear(), [timeout]);
   return timeout;
 }

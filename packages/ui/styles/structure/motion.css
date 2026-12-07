@@ -56,11 +56,15 @@
   --animate-weave-reveal: weave-reveal 600ms ease-out;
 
   /* The draw verb as a loading state (ThreadMark `drawing`): the woven
-   * pair draws in, then draws out ahead of itself, and starts again. An
-   * ambient loop, so it is exempt from the draw ceiling and named in the
-   * reduced-motion list below, where `animation: none` rests it at the
-   * element's own dashoffset (0): fully woven and still. */
-  --animate-strand-loop: strand-loop 1.6s ease-in-out infinite;
+   * pair draws in, then draws out ahead of itself, and starts again.
+   * 2.5 passes, 4 s, then it stops: motion that loops past 5 s needs a
+   * pause control (WCAG 2.2.2, ENG-78, ENG-89), and the text beside the
+   * mark already says "Loading". The half pass lands on the keyframe's
+   * 50% stop, dashoffset 0, and `forwards` holds it there: the pair rests
+   * fully woven, the same still state the reduced-motion list below
+   * gives it with `animation: none`. check-engagement rule D fails on
+   * any `infinite` here. */
+  --animate-strand-loop: strand-loop 1.6s ease-in-out 2.5 forwards;
 
   @keyframes strand-draw {
     from {

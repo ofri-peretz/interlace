@@ -46,6 +46,7 @@
 import * as React from 'react';
 import { flushSync } from 'react-dom';
 
+import { matchesMedia } from '../lib/media-query.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export interface ViewTransitionOptions {
@@ -69,9 +70,7 @@ export function supportsViewTransitions(): boolean {
 }
 
 function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false;
+  return matchesMedia('(prefers-reduced-motion: reduce)');
 }
 
 /**

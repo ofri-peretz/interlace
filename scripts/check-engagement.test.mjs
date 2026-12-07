@@ -97,6 +97,25 @@ test("C: an unsourced rule or a gap in IDs fails", () => {
   );
 });
 
+test("D: an infinite CSS animation fails; a finite one passes", () => {
+  const bad = run({
+    "packages/ui/styles/m.css": "  --animate-x: x 1.6s ease-in-out infinite;\n",
+  });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /packages\/ui\/styles\/m\.css:1/);
+  assert.equal(
+    run({ "apps/demo/app/g.css": ".a { animation: x 1s infinite; }\n" }).ok,
+    false,
+  );
+  assert.equal(
+    run({
+      "packages/ui/styles/m.css":
+        "  --animate-x: x 1.6s ease-in-out 2.5 forwards;\n",
+    }).ok,
+    true,
+  );
+});
+
 test("allowlist: a listed gap passes; a stale entry fails", () => {
   const allow = (o) => ({
     "scripts/check-engagement.allow.json": JSON.stringify(o),

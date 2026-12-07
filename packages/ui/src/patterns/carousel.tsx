@@ -74,6 +74,7 @@ import * as React from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { observeResize } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
 
@@ -165,10 +166,7 @@ export function CarouselContent({ className, children, onScroll, ...props }: Car
     // Effects run after the ref is attached, so the row is there.
     const el = content.current!;
     measure(el);
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => measure(el));
-    observer.observe(el);
-    return () => observer.disconnect();
+    return observeResize(el, () => measure(el));
   }, [content, measure]);
 
   const count = React.Children.toArray(children).filter(React.isValidElement).length;

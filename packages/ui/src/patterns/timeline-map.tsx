@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeResize } from '../lib/observe.js';
 import { Toggle } from '../primitives/toggle.js';
 
 /**
@@ -700,9 +701,7 @@ function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
     const measure = () =>
       setStripWidth(Math.max(STRIP_W, Math.floor(el.clientWidth) - LABEL_W));
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+    return observeResize(el, measure);
   }, [setStripWidth]);
 
   // Rest at the recent end when the strip does overflow: the left edge

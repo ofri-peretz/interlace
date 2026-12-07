@@ -50,6 +50,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export interface EdgeGlowProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'aria-hidden' | 'children'> {
@@ -93,16 +94,15 @@ export function EdgeGlow({
       ],
       { duration: duration * 1000, iterations: Infinity },
     );
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            if (entry?.isIntersecting) animation.play();
-            else animation.pause();
-          });
-    io?.observe(el.parentElement ?? el);
+    const stopIo = observeIntersection(
+      el.parentElement ?? el,
+      (entry) => {
+        if (entry.isIntersecting) animation.play();
+        else animation.pause();
+      },
+    );
     return () => {
-      io?.disconnect();
+      stopIo();
       animation.cancel();
     };
   }, [reduced, duration, direction]);

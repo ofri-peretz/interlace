@@ -46,6 +46,10 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { listen } from '../lib/events.js';
+import { matchesMedia } from '../lib/media-query.js';
+import { readStorage, writeStorage } from '../lib/storage.js';
+import { userAgent } from '../lib/page.js';
 import { Button } from '../primitives/button.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -80,25 +84,9 @@ export interface InstallPromptState {
 
 const DAY = 86_400_000;
 
-function readStorage(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeStorage(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Private mode or storage off: the offer just comes back next visit.
-  }
-}
-
 function isStandalone(): boolean {
   const nav = navigator as Navigator & { standalone?: boolean };
-  return nav.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches === true;
+  return nav.standalone === true || matchesMedia('(display-mode: standalone)');
 }
 
 /** Safari on iOS and iPadOS, which installs from the Share sheet only. */
@@ -119,7 +107,7 @@ export function useInstallPrompt({
 
   React.useEffect(() => {
     setInstalled(isStandalone());
-    setIos(isIosSafari(navigator.userAgent, navigator.maxTouchPoints ?? 0));
+    setIos(isIosSafari(userAgent(), navigator.maxTouchPoints ?? 0));
     const at = Number(readStorage(storageKey));
     setDismissed(Number.isFinite(at) && at > 0 && Date.now() - at < dismissDays * DAY);
     const onPrompt = (event: Event) => {
@@ -131,11 +119,11 @@ export function useInstallPrompt({
       setInstalled(true);
       setDeferred(null);
     };
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
+    const offPrompt = listen(window, 'beforeinstallprompt', onPrompt);
+    const offInstalled = listen(window, 'appinstalled', onInstalled);
     return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
+      offPrompt();
+      offInstalled();
     };
   }, [storageKey, dismissDays]);
 
@@ -151,6 +139,7 @@ export function useInstallPrompt({
   }, [deferred]);
 
   const dismiss = React.useCallback(() => {
+    // Private mode or storage off: the offer just comes back next visit.
     writeStorage(storageKey, String(Date.now()));
     setDismissed(true);
   }, [storageKey]);

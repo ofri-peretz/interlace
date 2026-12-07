@@ -18,6 +18,8 @@
 
 import * as React from "react";
 
+import { listen } from "../lib/events.js";
+
 export interface TopbarScrollEdgeProps {
   /** Pixels of scroll before the header counts as scrolled. @default 4 */
   threshold?: number;
@@ -55,9 +57,9 @@ export function TopbarScrollEdge({
       last = y;
     };
     update();
-    window.addEventListener("scroll", update, { passive: true });
+    const offScroll = listen(window, "scroll", update, { passive: true });
     return () => {
-      window.removeEventListener("scroll", update);
+      offScroll();
       header.removeAttribute("data-scrolled");
       header.removeAttribute("data-hidden");
     };

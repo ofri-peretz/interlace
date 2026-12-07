@@ -9,13 +9,10 @@
 /** Which Web Storage area to use. */
 export type StorageArea = 'local' | 'session';
 
-const area = (which: StorageArea): Storage | null => {
-  try {
-    return which === 'session' ? window.sessionStorage : window.localStorage;
-  } catch {
-    return null;
-  }
-};
+// Reaching either area can throw (no window, storage blocked); the callers' try reads that as
+// "unavailable".
+const area = (which: StorageArea): Storage =>
+  which === 'local' ? window.localStorage : window.sessionStorage;
 
 /**
  * The stored string for `key`, or `null` when missing or unreadable.
@@ -27,7 +24,7 @@ const area = (which: StorageArea): Storage | null => {
  */
 export function readStorage(key: string, which: StorageArea = 'local'): string | null {
   try {
-    return area(which)?.getItem(key) ?? null;
+    return area(which).getItem(key);
   } catch {
     return null;
   }
@@ -49,7 +46,6 @@ export function writeStorage(
 ): boolean {
   try {
     const s = area(which);
-    if (!s) return false;
     if (value === null) s.removeItem(key);
     else s.setItem(key, value);
     return true;

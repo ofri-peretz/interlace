@@ -51,6 +51,7 @@ import * as React from 'react';
 
 import { Celebrate } from '../effects/celebrate.js';
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 import { rankEntries, type LeaderboardEntry, type RankedEntry } from './leaderboard-model.js';
@@ -170,9 +171,9 @@ function Podium({
         );
       }
     });
-    const t = setTimeout(() => setCheer((c) => c + 1), (items.length - 1) * GAP + 650);
+    const cancelCheer = after((items.length - 1) * GAP + 650, () => setCheer((c) => c + 1));
     return () => {
-      clearTimeout(t);
+      cancelCheer();
       running.forEach((a) => a.cancel());
     };
   }, [animate, reduced, play]);
