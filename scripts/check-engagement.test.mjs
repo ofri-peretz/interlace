@@ -22,7 +22,7 @@ function fixture(files) {
     "docs/philosophies/ENGAGEMENT_PHILOSOPHY.md": DOCTRINE,
     "apps/demo/ENGAGEMENT.md": APP,
     "packages/ui/src/ok.tsx": "export const x = 1;\n",
-    "apps/demo/src/page.tsx": "export const y = 1;\n",
+    "apps/demo/src/page.tsx": 'export const y = <a data-cta="primary" />;\n',
     ...files,
   };
   for (const [rel, body] of Object.entries(all)) {
@@ -77,6 +77,20 @@ test("B: an app without ENGAGEMENT.md, or missing a line, fails", () => {
   assert.match(
     run({ "apps/demo/ENGAGEMENT.md": "Activation event: x\n" }).out,
     /Primary CTA/,
+  );
+});
+
+test("G: an app that marks no primary CTA, or a file that marks two, fails", () => {
+  assert.match(
+    run({ "apps/demo/src/page.tsx": "export const y = 1;\n" }).out,
+    /apps\/demo \[G\]/,
+  );
+  assert.match(
+    run({
+      "apps/demo/src/page.tsx":
+        'export const y = [<a data-cta="primary" />, <b data-cta="primary" />];\n',
+    }).out,
+    /page\.tsx \[G\].*2 primary/,
   );
 });
 
