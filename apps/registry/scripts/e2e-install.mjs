@@ -425,7 +425,8 @@ const main = async () => {
     const item = JSON.parse(
       await readFile(path.join(PUBLIC_DIR, 'r', `${name}.json`), 'utf8'),
     );
-    const targets = item.files.map((f) => f.target);
+    // shadcn reads a leading `~/` as the project root (a root config file such as .browserslistrc).
+    const targets = item.files.map((f) => f.target.replace(/^~\//, ''));
     const absent = targets.filter(
       (t) => !existsSync(path.join(app, t)) && !existsSync(path.join(app, 'src', t)),
     );

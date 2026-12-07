@@ -55,13 +55,15 @@ body {
 /* Headings get text-wrap: balance for two-line + better visual rhythm.
  * Browsers without support (older Safari/Firefox) gracefully fall back to
  * normal wrapping. */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  text-wrap: balance;
+@supports (text-wrap: balance) {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
 }
 
 /* Prose paragraphs get text-wrap: pretty (avoids orphan-word last lines).
