@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  authorParam,
   compareHref,
   isGithubUser,
   parseNames,
@@ -7,6 +8,12 @@ import {
 } from "../lib/params";
 
 describe("params", () => {
+  it("reads the author from name, or u as its alias", () => {
+    const q = (s: string) => authorParam(new URLSearchParams(s));
+    expect(q("u=SindreSorhus")).toBe("sindresorhus");
+    expect(q("name=a&u=b")).toBe("a");
+    expect(q("")).toBe("");
+  });
   it("parses, lowercases, dedupes, drops invalid names and caps at 8", () => {
     expect(parseNames(" React, vue ,react,Bad Name,@types/node")).toEqual([
       "react",
