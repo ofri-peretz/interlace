@@ -30,7 +30,10 @@ export const isVisual = (file) => VISUAL.test(file) && !NOT_VISUAL.test(file);
 
 /** Rows of the `## Visual evidence` section, as arrays of cells. */
 export function evidenceRows(body) {
-  const text = (body || "").replace(/<!--[\s\S]*?-->/g, "");
+  // Strip comments until stable: one pass can leave a new `<!--` behind.
+  let text = body || "";
+  for (let prev; prev !== text; )
+    ((prev = text), (text = text.replace(/<!--[\s\S]*?(?:-->|$)/g, "")));
   const m = text.match(
     /^##\s+Visual evidence\s*$([\s\S]*?)(?=^#{1,2}\s|(?![\s\S]))/im,
   );
@@ -104,10 +107,13 @@ export async function judge({ body, files, draft, labels }, fetchImpl = fetch) {
 async function fromGitHub() {
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
   const pr = event.pull_request;
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (!Number.isInteger(pr?.number) || !/^[\w.-]+\/[\w.-]+$/.test(repo || ""))
+    throw new Error("not a pull_request event in a GitHub repository");
   const files = [];
   for (let page = 1; ; page++) {
     const res = await fetch(
-      `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/pulls/${pr.number}/files?per_page=100&page=${page}`,
+      `https://api.github.com/repos/${repo}/pulls/${pr.number}/files?per_page=100&page=${page}`,
       { headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } },
     );
     if (!res.ok) throw new Error(`GitHub files API answered ${res.status}`);

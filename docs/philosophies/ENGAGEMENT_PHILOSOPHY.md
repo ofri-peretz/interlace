@@ -62,7 +62,7 @@ the credibility that sells the work is the credibility an honest page builds.
 - **Evidence tags.** _verified_: read from a primary page; _secondary_: rests on a summary or an
   unretrieved primary; _hypothesis_: a derived rule or a design-choice threshold, to be measured
   before it is defended. Check types: _auto_ (a check names the rule:
-  lint, test, story, Playwright, axe, Lighthouse), _planned (<intent>)_ (the check is designed in
+  lint, test, story, Playwright, axe, Lighthouse), `planned (<intent>)` (the check is designed in
   `docs/intents/<intent>/`, not built yet) or _review_ (a human signs it off); rule H fails an
   _auto_ that no check names. Read dates are 2026-12 unless a year is given.
 
