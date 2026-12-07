@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { GradientMesh } from "@interlace/ui/effects/gradient-mesh";
 import { Stack } from "@interlace/ui/stack";
 import { Typography } from "@interlace/ui/typography";
+import { AuthorSearch } from "@/components/author-view";
 import { SearchForm } from "@/components/search-form";
 import { QueryRedirect, Showcase } from "@/components/showcase";
 import { authorHref, githubHref, packageHref } from "@/lib/params";
@@ -22,6 +23,10 @@ export default function Home() {
             public APIs; nothing is stored.
           </Typography>
           <SearchForm />
+          <Typography variant="ui-sm" tone="muted">
+            Or see everything one npm author maintains:
+          </Typography>
+          <AuthorSearch />
         </Stack>
       </GradientMesh>
       <Showcase />

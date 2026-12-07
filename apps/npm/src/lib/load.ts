@@ -16,7 +16,9 @@ import {
   latestValue,
   momentum,
   sumSeries,
+  periodSums,
   weeklySums,
+  type Grain,
   type Point,
 } from "./series";
 
@@ -39,8 +41,8 @@ export const growthOf = (r: Result<Point[]> | null): number | null =>
 export const momentumOf = (r: Result<Point[]> | null) =>
   r?.ok ? momentum(r.value) : null;
 
-/** What a chart shows: a day range, drawn by day or by complete week. */
-export type TrendRange = DayRange & { daily: boolean };
+/** What a chart shows: a day range, drawn by day, complete week, month or year. */
+export type TrendRange = DayRange & { by: Grain };
 
 /**
  * The growth stats compare the last year with the year before, so every load
@@ -52,13 +54,15 @@ function fetchFrom(end: string, range: TrendRange): string {
 }
 
 /**
- * Cut a fetched daily series down to the window, as days or complete weeks.
- * npm reports yesterday as 0 until it has counted it, so a daily trend drops a trailing 0.
+ * Cut a fetched daily series down to the window, then group it by the range's grain.
+ * npm reports yesterday as 0 until it has counted it, so a trailing 0 is dropped first.
  */
 export function trendOf(daily: Point[], range: TrendRange): Point[] {
-  const inWindow = daily.filter((p) => p.t >= range.start && p.t <= range.end);
-  if (!range.daily) return weeklySums(inWindow);
-  return inWindow.at(-1)?.v === 0 ? inWindow.slice(0, -1) : inWindow;
+  const all = daily.filter((p) => p.t >= range.start && p.t <= range.end);
+  const inWindow = all.at(-1)?.v === 0 ? all.slice(0, -1) : all;
+  if (range.by === "day") return inWindow;
+  if (range.by === "week") return weeklySums(inWindow);
+  return periodSums(inWindow, range.by);
 }
 
 /** Downloads for one package: complete weeks for the stats, and the window's trend. */

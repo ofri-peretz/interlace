@@ -22,6 +22,7 @@ import { useAsync } from "@/components/use-async";
 import {
   rangeOfKey,
   TimeframeControl,
+  GRAIN_LABEL,
   trendCaption,
   useTimeframe,
 } from "@/components/window-toggle";
@@ -124,13 +125,13 @@ const COLUMNS: DataTableColumn<Row>[] = [
 ];
 
 /** npm usernames as you type, through the browser's own datalist. */
-function AuthorSearch({ initial = "" }: { initial?: string }) {
+export function AuthorSearch({ initial = "" }: { initial?: string }) {
   const router = useRouter();
   const [text, setText] = useState(initial);
   const [list, setList] = useState<string[]>([]);
   const q = text.trim().toLowerCase();
   useEffect(() => {
-    if (q.length < 3) return;
+    if (q.length < 2) return;
     const ctl = new AbortController();
     const timer = setTimeout(() => {
       void searchAuthors(
@@ -163,7 +164,7 @@ function AuthorSearch({ initial = "" }: { initial?: string }) {
           onChange={(e) => setText(e.target.value)}
         />
         <datalist id="author-suggestions">
-          {(q.length < 3 ? [] : list).map((n) => (
+          {(q.length < 2 ? [] : list).map((n) => (
             <option key={n} value={n} />
           ))}
         </datalist>
@@ -212,7 +213,7 @@ export function AuthorView() {
     points: trend?.perPackage.find((t) => t.name === r.name)?.trend ?? [],
   }));
   const rest = 1 - leaders.reduce((n, r) => n + (r.share ?? 0), 0);
-  const unit = tf.span.daily ? "Day" : "Week starting";
+  const unit = GRAIN_LABEL[tf.by];
   const growth = trend ? growthPct(weekly) : null;
   const top = rows[0];
 
@@ -302,7 +303,7 @@ export function AuthorView() {
       <TimeframeControl tf={tf} />
       <ChartFrame
         title="Downloads across the portfolio"
-        subtitle={`${trendCaption(tf.span)}. Every package's daily counts added together.`}
+        subtitle={`${trendCaption(tf.span, tf.by)}. Every package's daily counts added together.`}
         sources={[
           { label: SRC.downloads.label, href: SRC.downloads.href },
           { label: SRC.registry.label, href: SRC.registry.href },
@@ -312,7 +313,7 @@ export function AuthorView() {
         download={{
           filename: `${name}-downloads`,
           rows: points.map((p) => ({
-            [tf.span.daily ? "day" : "week"]: p.t,
+            [tf.by]: p.t,
             downloads: p.v,
           })),
         }}
@@ -336,7 +337,7 @@ export function AuthorView() {
 
       <ChartFrame
         title={`Top ${TOP} packages`}
-        subtitle={`${trendCaption(tf.span)}. Each package on its own line; the legend hides one.`}
+        subtitle={`${trendCaption(tf.span, tf.by)}. Each package on its own line; the legend hides one.`}
         sources={[{ label: SRC.downloads.label, href: SRC.downloads.href }]}
         updated={new Date().toISOString().slice(0, 10)}
         table={

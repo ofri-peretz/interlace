@@ -9,6 +9,7 @@ import {
   needsLog,
   normalizePeak,
   releasesPerMonth,
+  periodSums,
   sumSeries,
   weeklyRows,
   weeklySums,
@@ -134,7 +135,7 @@ describe("trendOf", () => {
   ];
   it("drops a trailing 0 day npm has not counted yet", () => {
     expect(
-      trendOf(days, { start: "2026-12-05", end: "2026-12-06", daily: true }),
+      trendOf(days, { start: "2026-12-05", end: "2026-12-06", by: "day" }),
     ).toEqual([{ t: "2026-12-05", v: 7 }]);
   });
   it("keeps a 0 day that is not the last", () => {
@@ -142,7 +143,7 @@ describe("trendOf", () => {
       trendOf([...days, { t: "2026-12-07", v: 1 }], {
         start: "2026-12-06",
         end: "2026-12-07",
-        daily: true,
+        by: "day",
       }),
     ).toHaveLength(2);
   });
@@ -180,5 +181,43 @@ describe("momentum", () => {
     expect(m).toMatchObject({ g13: null, g52: null, accel: null });
     expect(m.label).toBe("Steady");
     expect(momentum(weeks([1, 2])).label).toBeNull();
+  });
+});
+
+describe("periodSums", () => {
+  const days = [
+    { t: "2026-01-30", v: 1 },
+    { t: "2026-01-31", v: 2 },
+    { t: "2026-02-01", v: 3 },
+    { t: "2027-01-01", v: 4 },
+  ];
+  it("sums by month, keeping partial months", () => {
+    expect(periodSums(days, "month")).toEqual([
+      { t: "2026-01", v: 3 },
+      { t: "2026-02", v: 3 },
+      { t: "2027-01", v: 4 },
+    ]);
+  });
+  it("sums by year", () => {
+    expect(periodSums(days, "year")).toEqual([
+      { t: "2026", v: 6 },
+      { t: "2027", v: 4 },
+    ]);
+  });
+  it("leaves a period with a missing day unknown, not smaller", () => {
+    expect(periodSums([...days, { t: "2027-01-02", v: null }], "year")).toEqual(
+      [
+        { t: "2026", v: 6 },
+        { t: "2027", v: null },
+      ],
+    );
+  });
+  it("trendOf groups by the range's grain", () => {
+    expect(
+      trendOf(days, { start: "2026-01-01", end: "2027-12-31", by: "year" }),
+    ).toEqual([
+      { t: "2026", v: 6 },
+      { t: "2027", v: 4 },
+    ]);
   });
 });

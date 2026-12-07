@@ -25,6 +25,7 @@ import { useAsync } from "@/components/use-async";
 import {
   rangeOfKey,
   TimeframeControl,
+  GRAIN_LABEL,
   trendCaption,
   useTimeframe,
 } from "@/components/window-toggle";
@@ -274,7 +275,7 @@ export function CompareView() {
     };
   });
   const log = needsLog(series.map((s) => s.points));
-  const slot = tf.span.daily ? "day" : "week";
+  const slot = tf.by;
 
   return (
     <Stack gap="lg">
@@ -356,20 +357,20 @@ export function CompareView() {
 
       <ChartFrame
         title="Downloads"
-        subtitle={`${trendCaption(tf.span)}${normalized ? ", as % of each package's peak" : ""}${log ? ", log scale (spread over 100x)" : ""}`}
+        subtitle={`${trendCaption(tf.span, tf.by)}${normalized ? ", as % of each package's peak" : ""}${log ? ", log scale (spread over 100x)" : ""}`}
         sources={[{ label: SRC.downloads.label, href: SRC.downloads.href }]}
         note="Downloads count package fetches, including CI runs and mirrors. They are not users."
         updated={new Date().toISOString().slice(0, 10)}
         download={{
           filename: "npm-downloads",
-          rows: weeklyRows(series),
-          columns: ["week", ...series.map((s) => s.label)],
+          rows: weeklyRows(series, slot),
+          columns: [slot, ...series.map((s) => s.label)],
         }}
         table={
           <SeriesTable
             series={series}
             caption="Downloads by package"
-            keyLabel={slot === "day" ? "Day" : "Week starting"}
+            keyLabel={GRAIN_LABEL[slot]}
           />
         }
       >

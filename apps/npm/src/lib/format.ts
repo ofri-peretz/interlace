@@ -31,8 +31,10 @@ const monthFmt = new Intl.DateTimeFormat("en", {
   year: "numeric",
   timeZone: "UTC",
 });
-/** Chart slots: `2026-12-05` -> `Dec 5, 2026`, `2026-12` -> `Dec 2026`. */
+/** Chart slots: `2026-12-05` -> `Dec 5, 2026`, `2026-12` -> `Dec 2026`, `2026` as is. */
 export const fmtSlot = (t: string): string =>
-  t.length === 7
-    ? monthFmt.format(new Date(`${t}-01T00:00:00Z`))
-    : dayFmt.format(new Date(`${t}T00:00:00Z`));
+  t.length === 4
+    ? t
+    : t.length === 7
+      ? monthFmt.format(new Date(`${t}-01T00:00:00Z`))
+      : dayFmt.format(new Date(`${t}T00:00:00Z`));
