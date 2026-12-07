@@ -70,6 +70,8 @@ jobs:
       # Engagement doctrine gate and its own tests (each rule fails on a fixture that breaks it).
       - run: npm run check:engagement:test
       - run: npm run check:engagement
+      # The visual-evidence judge's own tests (visual-evidence.yml runs it per PR).
+      - run: npm run check:visual-evidence:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
       # test first, as registry (drift) does. The release branch keeps its own.

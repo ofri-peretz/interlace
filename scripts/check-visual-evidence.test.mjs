@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { isVisual, evidenceLinks, judge } from "./check-visual-evidence.mjs";
+
+const IMG = "https://example.test/shot.png";
+const body = (rows) =>
+  `## Why\n\nx\n\n## Visual evidence\n\n| Viewport | Shot |\n| --- | --- |\n${rows}\n\n## Checklist\n`;
+const BOTH = `| 390 | ![m](${IMG}) |\n| 1280 | ![d](${IMG}) |`;
+const media =
+  (type, status = 200) =>
+  async () => ({
+    status,
+    ok: status === 200,
+    headers: { get: () => type },
+  });
+const UI = ["packages/ui/src/primitives/button.tsx"];
+
+test("which files are visual", () => {
+  assert.equal(isVisual("packages/ui/src/primitives/button.tsx"), true);
+  assert.equal(isVisual("packages/ui/styles/page/preflight.css"), true);
+  assert.equal(isVisual("apps/landing/src/app/page.tsx"), true);
+  assert.equal(isVisual("packages/ui/src/primitives/button.test.tsx"), false);
+  assert.equal(
+    isVisual("apps/storybook/src/stories/button.stories.tsx"),
+    false,
+  );
+  assert.equal(isVisual("packages/ui/src/lib/use-reduced-motion.ts"), false);
+  assert.equal(isVisual("docs/philosophies/ENGAGEMENT_PHILOSOPHY.md"), false);
+});
+
+test("a PR with no visual change passes without a table", async () => {
+  const r = await judge({
+    body: "",
+    files: ["scripts/x.mjs"],
+    draft: false,
+    labels: [],
+  });
+  assert.deepEqual(r.problems, []);
+});
+
+test("a visual change without the table fails, naming both viewports", async () => {
+  const r = await judge(
+    { body: "## Why\n", files: UI, draft: false, labels: [] },
+    media("image/png"),
+  );
+  assert.equal(r.problems.length, 2);
+  assert.match(r.problems.join(), /390 px/);
+  assert.match(r.problems.join(), /desktop/);
+});
+
+test("both rows with live images pass; a missing desktop row fails", async () => {
+  assert.deepEqual(
+    (
+      await judge(
+        { body: body(BOTH), files: UI, draft: false, labels: [] },
+        media("image/png"),
+      )
+    ).problems,
+    [],
+  );
+  const r = await judge(
+    {
+      body: body(`| 390 | ![m](${IMG}) |`),
+      files: UI,
+      draft: false,
+      labels: [],
+    },
+    media("image/png"),
+  );
+  assert.deepEqual(r.problems, [
+    "no desktop row with an https image or video link",
+  ]);
+});
+
+test("a dead or non-image link fails", async () => {
+  const dead = await judge(
+    { body: body(BOTH), files: UI, draft: false, labels: [] },
+    media("text/html", 404),
+  );
+  assert.equal(dead.problems.length, 2);
+  assert.match(dead.problems[0], /answers 404/);
+  const html = await judge(
+    { body: body(BOTH), files: UI, draft: false, labels: [] },
+    media("text/html"),
+  );
+  assert.match(html.problems[0], /text\/html/);
+});
+
+test("a commented-out table, a local path or a link outside the section does not count", () => {
+  assert.equal(evidenceLinks(`<!--\n${body(BOTH)}\n-->`)[0].url, null);
+  assert.equal(evidenceLinks(body("| 390 | ./shot.png |"))[0].url, null);
+  assert.equal(
+    evidenceLinks(`## Why\n\n| 390 | ![m](${IMG}) |\n`)[0].url,
+    null,
+  );
+});
+
+test("user-attachments links and <img> tags count", () => {
+  const ua = "https://github.com/user-attachments/assets/0a1b-2c3d";
+  const [m, d] = evidenceLinks(
+    body(`| 390 | ${ua} |\n| Desktop | <img src="${IMG}"> |`),
+  );
+  assert.equal(m.url, ua);
+  assert.equal(d.url, IMG);
+});
+
+test("drafts and the no-visual-evidence label pass", async () => {
+  assert.deepEqual(
+    (
+      await judge(
+        { body: "", files: UI, draft: true, labels: [] },
+        media("image/png"),
+      )
+    ).problems,
+    [],
+  );
+  assert.deepEqual(
+    (
+      await judge({
+        body: "",
+        files: UI,
+        draft: false,
+        labels: ["no-visual-evidence"],
+      })
+    ).problems,
+    [],
+  );
+});

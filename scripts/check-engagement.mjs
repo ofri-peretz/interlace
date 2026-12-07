@@ -2,7 +2,7 @@
 /**
  * Engagement doctrine gate (docs/philosophies/ENGAGEMENT_PHILOSOPHY.md).
  *
- *   A. Reduced motion (ENG-75). A source file that animates from JavaScript (requestAnimationFrame,
+ *   A. Reduced motion (ENG-75, ENG-87). A source file that animates from JavaScript (requestAnimationFrame,
  *      the motion library, element.animate) must read the reader's setting: `useReducedMotion`,
  *      `prefers-reduced-motion` or `reducedMotion`. CSS and Tailwind `animate-*` classes are not
  *      checked per file: the preflight wildcard in packages/ui/styles/page/preflight.css clamps
@@ -27,6 +27,12 @@
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
  *      an unsourced inference (`| inference | hypothesis |`), and
  *      the IDs run 1..N with no gap or repeat.
+ *
+ *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
+ *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
+ *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
+ *      docs/intents/<slug>/intent.md exists; otherwise `review`. Prose that embeds the catalogue
+ *      (the Storybook philosophy .mdx pages) does not count as a check.
  *
  * Known gaps are listed in scripts/check-engagement.allow.json, each pointing at its line in
  * docs/intents/engagement-doctrine/gaps.md. An entry that no longer fails is stale and fails the
@@ -68,6 +74,18 @@ function walk(dir, out = []) {
       !/\.(test|spec|stories)\.[jt]sx?$/.test(name)
     )
       out.push(p);
+  }
+  return out;
+}
+
+// Every file under dir, skipping build output; walk() above keeps only non-test sources.
+function walkAll(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name) || name.startsWith(".")) continue;
+    const p = path.join(dir, name);
+    if (statSync(p).isDirectory()) walkAll(p, out);
+    else out.push(p);
   }
   return out;
 }
@@ -208,6 +226,55 @@ if (existsSync(path.join(ROOT, doctrine))) {
   });
 } else {
   failures.set(doctrine, "is missing");
+}
+
+// H. An `auto` rule is named in a check; a `planned (<slug>)` rule points at an intent.
+if (existsSync(path.join(ROOT, doctrine))) {
+  const CHECK_FILE = /\.(test|spec|stories)\.[jt]sx?$/;
+  const checks = [
+    ...walkAll(path.join(ROOT, "scripts")).filter(
+      (f) =>
+        // The gate's own test names rules in fixtures; it tests the gate, not the rules.
+        /check-[^/]*\.mjs$/.test(f) && !f.endsWith("check-engagement.test.mjs"),
+    ),
+    ...walkAll(path.join(ROOT, "packages")).filter((f) => CHECK_FILE.test(f)),
+    ...walkAll(path.join(ROOT, "apps")).filter((f) => CHECK_FILE.test(f)),
+  ];
+  const named = new Set();
+  for (const f of checks)
+    for (const m of readFileSync(f, "utf8").matchAll(/ENG-(\d+)(?!\d)/g))
+      named.add(Number(m[1]));
+  for (const row of readFileSync(path.join(ROOT, doctrine), "utf8").split(
+    "\n",
+  )) {
+    const m = row.match(/^\|\s*ENG-(\d+)\s*\|/);
+    if (!m) continue;
+    const id = Number(m[1]);
+    const cells = row
+      .split("|")
+      .map((c) => c.trim())
+      .filter(Boolean);
+    const check = cells[cells.length - 1];
+    const key = `${doctrine}#ENG-${id} [H]`;
+    const planned = check.match(/^planned \(([a-z0-9-]+)\)( \+ review)?$/);
+    if (/^auto( \+ review)?$/.test(check)) {
+      if (!named.has(id))
+        failures.set(
+          key,
+          `says auto but no check names ENG-${id}; write the check or mark it planned (<intent>)`,
+        );
+    } else if (planned) {
+      if (!existsSync(path.join(ROOT, "docs/intents", planned[1], "intent.md")))
+        failures.set(
+          key,
+          `planned (${planned[1]}) has no docs/intents/${planned[1]}/intent.md`,
+        );
+    } else if (check !== "review")
+      failures.set(
+        key,
+        `Check column "${check}" is not auto, review or planned (<intent>)`,
+      );
+  }
 }
 
 // Known gaps: listed ones are expected to fail; a listed one that passes is stale.

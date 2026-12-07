@@ -50,6 +50,7 @@
     "contract:test": "node --test scripts/package-contract.test.mjs",
     "check:engagement": "node scripts/check-engagement.mjs",
     "check:engagement:test": "node --test scripts/check-engagement.test.mjs",
+    "check:visual-evidence:test": "node --test scripts/check-visual-evidence.test.mjs",
     "mutate:scope-lock": "node scripts/mutation-ratchet.mjs --scope-lock",
     "mutate:canaries": "node scripts/mutation-canaries.mjs",
     "mutate:canaries:check": "node scripts/mutation-canaries.mjs --check",

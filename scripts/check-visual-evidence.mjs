@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/**
+ * Visual-evidence gate (docs/ai-sdlc/FAST-CI.md, "it looks right"; ENGAGEMENT_PHILOSOPHY.md).
+ *
+ * A pull request that changes what a reader sees — a .tsx, .jsx or .css file under
+ * apps/<app>/src, packages/ui/src or packages/ui/styles, not a test, spec or story — carries a
+ * `## Visual evidence` table in its body with one row at 390 px and one at desktop width
+ * (1280, 1440 or "desktop"). Each row links an image or video over https, and the link must
+ * answer 200 with an image or video content type: a placeholder or a dead link fails.
+ *
+ * Drafts pass with a reminder. The `no-visual-evidence` label skips the check; only the owner
+ * adds it. No install: Node 22 and the GitHub API, so it fits the presubmit budget.
+ *
+ * In CI it reads the pull request from GITHUB_EVENT_PATH and the changed files from the API.
+ * Locally: node scripts/check-visual-evidence.mjs --body <file> --files <file-with-paths>
+ */
+import { readFileSync } from "node:fs";
+
+export const VISUAL =
+  /^(?:apps\/[^/]+\/src|packages\/ui\/(?:src|styles))\/.*\.(?:tsx|jsx|css)$/;
+const NOT_VISUAL = /(?:\.(?:test|spec|stories)\.[jt]sx?$|\/__tests__\/)/;
+export const VIEWPORTS = [
+  { name: "390 px", cell: /\b390\b/ },
+  { name: "desktop", cell: /\b(?:1280|1440)\b|desktop/i },
+];
+const MEDIA_LINK =
+  /(?:src=["']|\]\(|<)(https:\/\/[^\s"')>]+)|(https:\/\/\S+?\.(?:png|jpe?g|gif|webp|mp4|mov|webm))\b|(https:\/\/github\.com\/user-attachments\/assets\/[\w-]+)/i;
+
+export const isVisual = (file) => VISUAL.test(file) && !NOT_VISUAL.test(file);
+
+/** Rows of the `## Visual evidence` section, as arrays of cells. */
+export function evidenceRows(body) {
+  const text = (body || "").replace(/<!--[\s\S]*?-->/g, "");
+  const m = text.match(
+    /^##\s+Visual evidence\s*$([\s\S]*?)(?=^#{1,2}\s|(?![\s\S]))/im,
+  );
+  if (!m) return [];
+  return m[1]
+    .split("\n")
+    .filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l))
+    .map((l) =>
+      l
+        .split("|")
+        .slice(1, -1)
+        .map((c) => c.trim()),
+    );
+}
+
+/** For each viewport: the first media URL in a row that names it, or null. */
+export function evidenceLinks(body) {
+  const rows = evidenceRows(body);
+  return VIEWPORTS.map(({ name, cell }) => {
+    for (const cells of rows) {
+      if (!cells.some((c) => cell.test(c) && !MEDIA_LINK.test(c))) continue;
+      for (const c of cells) {
+        const m = c.match(MEDIA_LINK);
+        if (m) return { name, url: m[1] || m[2] || m[3] };
+      }
+    }
+    return { name, url: null };
+  });
+}
+
+/** Does the URL answer 200 with an image or video? Redirects are followed. */
+export async function isMedia(url, fetchImpl = fetch) {
+  try {
+    let res = await fetchImpl(url, { method: "HEAD", redirect: "follow" });
+    if (res.status === 405 || res.status === 403)
+      res = await fetchImpl(url, { method: "GET", redirect: "follow" });
+    const type = res.headers.get("content-type") || "";
+    return res.ok && /^(image|video)\//.test(type)
+      ? null
+      : `answers ${res.status} ${type || "(no content type)"}`;
+  } catch (e) {
+    return `could not be fetched (${e.message})`;
+  }
+}
+
+/** The verdict: a list of problems (empty passes) and notes. */
+export async function judge({ body, files, draft, labels }, fetchImpl = fetch) {
+  const visual = files.filter(isVisual);
+  if (!visual.length) return { problems: [], notes: ["no visual change"] };
+  if (labels.includes("no-visual-evidence"))
+    return { problems: [], notes: ["skipped by the no-visual-evidence label"] };
+  const problems = [];
+  for (const { name, url } of evidenceLinks(body)) {
+    if (!url) problems.push(`no ${name} row with an https image or video link`);
+    else {
+      const bad = await isMedia(url, fetchImpl);
+      if (bad) problems.push(`the ${name} link ${url} ${bad}`);
+    }
+  }
+  const notes = [
+    `visual change in ${visual.length} file(s), e.g. ${visual[0]}`,
+  ];
+  if (draft && problems.length)
+    return {
+      problems: [],
+      notes: [...notes, "draft: add the evidence before ready", ...problems],
+    };
+  return { problems, notes };
+}
+
+async function fromGitHub() {
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+  const pr = event.pull_request;
+  const files = [];
+  for (let page = 1; ; page++) {
+    const res = await fetch(
+      `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/pulls/${pr.number}/files?per_page=100&page=${page}`,
+      { headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } },
+    );
+    if (!res.ok) throw new Error(`GitHub files API answered ${res.status}`);
+    const batch = await res.json();
+    for (const f of batch)
+      files.push(
+        f.filename,
+        ...(f.previous_filename ? [f.previous_filename] : []),
+      );
+    if (batch.length < 100) break;
+  }
+  return {
+    body: pr.body,
+    files,
+    draft: pr.draft,
+    labels: pr.labels.map((l) => l.name),
+  };
+}
+
+function fromArgs() {
+  const arg = (k) => process.argv[process.argv.indexOf(k) + 1];
+  return {
+    body: readFileSync(arg("--body"), "utf8"),
+    files: readFileSync(arg("--files"), "utf8").split("\n").filter(Boolean),
+    draft: process.argv.includes("--draft"),
+    labels: [],
+  };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const input = process.argv.includes("--body")
+    ? fromArgs()
+    : await fromGitHub();
+  const { problems, notes } = await judge(input);
+  for (const n of notes) console.log(`visual-evidence: ${n}`);
+  if (problems.length) {
+    console.error(
+      `visual-evidence: this PR changes what a reader sees. Add a "## Visual evidence" table to the\n` +
+        `PR body with a 390 px row and a desktop row, each linking a screenshot (AGENTS.md, "Visual\n` +
+        `evidence"). Editing the body re-runs this check.\n` +
+        problems.map((p) => `  - ${p}`).join("\n"),
+    );
+    process.exit(1);
+  }
+  console.log("visual-evidence: ok");
+}

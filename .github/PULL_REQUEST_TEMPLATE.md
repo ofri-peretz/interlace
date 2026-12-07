@@ -45,4 +45,14 @@ Tick each box, or strike it through (`~~item~~`) and give the reason it doesn't 
 - [ ] Category added in `apps/registry/registry-categories.json` for a new component
 - [ ] Changeset added (`npm run changeset`) if `packages/ui` changed
 - [ ] Stories cover every new state
-- [ ] Screenshots attached for visual changes
+
+## Visual evidence
+
+<!-- Required when the PR changes a .tsx, .jsx or .css file under apps/*/src or packages/ui
+(scripts/check-visual-evidence.mjs). Link a PNG, GIF or video per row; the check fetches each
+link. No visual change? Delete this section. -->
+
+| Viewport | Route | Screenshot |
+| -------- | ----- | ---------- |
+| 390      |       |            |
+| 1280     |       |            |
