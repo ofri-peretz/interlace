@@ -1,0 +1,17 @@
+{
+  "name": "package-contract-good",
+  "version": "1.0.0",
+  "description": "Fixture: a package whose exports resolve (scripts/package-contract.test.mjs).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ]
+}

@@ -12,6 +12,8 @@
 #                                                       assertions, unexplained snapshots
 #               npm run intent:check                    provedone intent shape (local step below)
 #               require-changeset                       the `changeset` CI job (local step below)
+#               package-contract                        publint, attw, tarball import for each
+#                                                       changed published package (local step below)
 #
 # `npm run ci:local` runs the pre-push battery over every file, as CI does.
 remotes:
@@ -41,6 +43,13 @@ pre-push:
     # job is not a required check, and #325 and #447 merged with it red (docs/lessons.md).
     changeset:
       run: node scripts/require-changeset.mjs
+    # Same script as the `package contract` CI job: only published packages whose files changed.
+    package-contract:
+      run: node scripts/package-contract.mjs --base origin/main
+    # Engagement doctrine: JS motion reads reduced motion, every app declares its funnel, every
+    # ENG rule is sourced (docs/philosophies/ENGAGEMENT_PHILOSOPHY.md). Same as the CI step.
+    engagement:
+      run: npm run check:engagement
 
 # Rebuild the registry output from the merged sources, so the local site, e2e and tests see them.
 # A feature branch does not commit that output (the `registry (no generated output in PRs)` gate

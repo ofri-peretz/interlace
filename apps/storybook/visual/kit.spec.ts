@@ -40,7 +40,9 @@ for (const theme of THEMES) {
     test(`${id} @ ${theme}`, async ({ page }) => {
       await page.goto(
         `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`,
-        { waitUntil: 'networkidle' },
+        // `load`, not `networkidle`: the root-visible and fonts waits below are
+        // the ready signal; networkidle added a fixed 500 ms per test.
+        { waitUntil: 'load' },
       );
       // Story mounted: the root has rendered children (play functions,
       // if any, run after mount; the settle wait below covers them).
