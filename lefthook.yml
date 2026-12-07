@@ -46,6 +46,10 @@ pre-push:
     # Same script as the `package contract` CI job: only published packages whose files changed.
     package-contract:
       run: node scripts/package-contract.mjs --base origin/main
+    # Engagement doctrine: JS motion reads reduced motion, every app declares its funnel, every
+    # ENG rule is sourced (docs/philosophies/ENGAGEMENT_PHILOSOPHY.md). Same as the CI step.
+    engagement:
+      run: npm run check:engagement
 
 # Rebuild the registry output from the merged sources, so the local site, e2e and tests see them.
 # A feature branch does not commit that output (the `registry (no generated output in PRs)` gate

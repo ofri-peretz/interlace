@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+/**
+ * Engagement doctrine gate (docs/philosophies/ENGAGEMENT_PHILOSOPHY.md).
+ *
+ *   A. Reduced motion (ENG-75). A source file that animates from JavaScript (requestAnimationFrame,
+ *      the motion library, element.animate) must read the reader's setting: `useReducedMotion`,
+ *      `prefers-reduced-motion` or `reducedMotion`. CSS and Tailwind `animate-*` classes are not
+ *      checked per file: the preflight wildcard in packages/ui/styles/page/preflight.css clamps
+ *      them all, and motion-contract-lock guards that wildcard.
+ *   B. Every app declares its funnel. Each apps/<app>/ has an ENGAGEMENT.md with an
+ *      `Activation event:` line and a `Primary CTA:` line (ENG-2, ENG-8). This is what makes a
+ *      new app follow the doctrine from its first commit.
+ *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
+ *      an unsourced inference (`| inference | hypothesis |`), and
+ *      the IDs run 1..N with no gap or repeat.
+ *
+ * Known gaps are listed in scripts/check-engagement.allow.json, each pointing at its line in
+ * docs/intents/engagement-doctrine/gaps.md. An entry that no longer fails is stale and fails the
+ * check, so the list only shrinks.
+ *
+ *   node scripts/check-engagement.mjs [--root <dir>]
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const argRoot = process.argv.indexOf("--root");
+const ROOT =
+  argRoot > -1
+    ? path.resolve(process.argv[argRoot + 1])
+    : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const SKIP_DIRS = new Set([
+  "node_modules",
+  "dist",
+  ".next",
+  "out",
+  ".turbo",
+  "coverage",
+  "storybook-static",
+]);
+const JS_MOTION =
+  /requestAnimationFrame\(|from ['"](?:motion|motion\/react|framer-motion)['"]|\.animate\(\s*[[{]/;
+const READS_SETTING = /useReducedMotion|prefers-reduced-motion|reducedMotion/;
+
+function walk(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name) || name.startsWith(".")) continue;
+    const p = path.join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (
+      /\.(tsx?|jsx?|mjs)$/.test(name) &&
+      !/\.(test|spec|stories)\.[jt]sx?$/.test(name)
+    )
+      out.push(p);
+  }
+  return out;
+}
+
+const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
+const apps = existsSync(path.join(ROOT, "apps"))
+  ? readdirSync(path.join(ROOT, "apps")).filter((a) =>
+      statSync(path.join(ROOT, "apps", a)).isDirectory(),
+    )
+  : [];
+
+const failures = new Map(); // key -> message
+
+// A. JS-driven motion must read the reduced-motion setting.
+for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
+  for (const file of walk(path.join(ROOT, base))) {
+    const src = readFileSync(file, "utf8");
+    if (JS_MOTION.test(src) && !READS_SETTING.test(src)) {
+      failures.set(
+        rel(file),
+        "animates from JavaScript but never reads prefers-reduced-motion (ENG-75)",
+      );
+    }
+  }
+}
+
+// B. Every app declares its activation event and primary CTA.
+for (const app of apps) {
+  const doc = `apps/${app}/ENGAGEMENT.md`;
+  const abs = path.join(ROOT, doc);
+  const text = existsSync(abs) ? readFileSync(abs, "utf8") : "";
+  const missing = ["Activation event:", "Primary CTA:"].filter(
+    (k) => !text.includes(k),
+  );
+  if (missing.length)
+    failures.set(doc, `missing ${missing.join(" and ")} (ENG-2, ENG-8)`);
+}
+
+// C. Every ENG rule names a year, and the IDs are 1..N.
+const doctrine = "docs/philosophies/ENGAGEMENT_PHILOSOPHY.md";
+if (existsSync(path.join(ROOT, doctrine))) {
+  const rows = readFileSync(path.join(ROOT, doctrine), "utf8")
+    .split("\n")
+    .filter((l) => /^\|\s*ENG-\d+\s*\|/.test(l));
+  if (!rows.length) failures.set(doctrine, "has no `| ENG-n |` rule rows");
+  rows.forEach((row, i) => {
+    const id = Number(row.match(/ENG-(\d+)/)[1]);
+    if (id !== i + 1)
+      failures.set(
+        `${doctrine}#ENG-${id}`,
+        `expected ENG-${i + 1} here: IDs must run 1..N`,
+      );
+    else if (!/\b(19|20)\d{2}\b|\|\s*inference\s*\|\s*hypothesis\s*\|/.test(row))
+      failures.set(
+        `${doctrine}#ENG-${id}`,
+        "names no source year and is not marked inference/hypothesis",
+      );
+  });
+} else {
+  failures.set(doctrine, "is missing");
+}
+
+// Known gaps: listed ones are expected to fail; a listed one that passes is stale.
+const allowPath = path.join(ROOT, "scripts/check-engagement.allow.json");
+const allow = existsSync(allowPath)
+  ? JSON.parse(readFileSync(allowPath, "utf8"))
+  : {};
+const errors = [];
+for (const [key, msg] of failures)
+  if (!(key in allow)) errors.push(`${key}: ${msg}`);
+for (const key of Object.keys(allow)) {
+  if (!failures.has(key))
+    errors.push(
+      `${key}: listed in check-engagement.allow.json but passes now; remove the entry`,
+    );
+}
+
+if (errors.length) {
+  console.error(
+    `check-engagement: ${errors.length} problem(s)\n  ${errors.join("\n  ")}`,
+  );
+  process.exit(1);
+}
+console.log(
+  `check-engagement: ok (${failures.size} known gap(s) in check-engagement.allow.json)`,
+);

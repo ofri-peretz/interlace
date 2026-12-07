@@ -1,0 +1,115 @@
+// node --test scripts/check-engagement.test.mjs
+// Each rule of check-engagement.mjs fails on a fixture that breaks it, and passes once fixed.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "check-engagement.mjs",
+);
+const DOCTRINE =
+  "| ENG-1 | rule | Nielsen 1994 | verified | auto |\n| ENG-2 | rule | inference | hypothesis | auto |\n";
+const APP = "Activation event: x\n\nPrimary CTA: y\n";
+
+function fixture(files) {
+  const root = mkdtempSync(path.join(tmpdir(), "check-engagement-"));
+  const all = {
+    "docs/philosophies/ENGAGEMENT_PHILOSOPHY.md": DOCTRINE,
+    "apps/demo/ENGAGEMENT.md": APP,
+    "packages/ui/src/ok.tsx": "export const x = 1;\n",
+    "apps/demo/src/page.tsx": "export const y = 1;\n",
+    ...files,
+  };
+  for (const [rel, body] of Object.entries(all)) {
+    if (body === null) continue;
+    mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    writeFileSync(path.join(root, rel), body);
+  }
+  return root;
+}
+
+function run(files) {
+  const root = fixture(files);
+  try {
+    execFileSync("node", [SCRIPT, "--root", root], {
+      encoding: "utf8",
+      stdio: "pipe",
+    });
+    return { ok: true, out: "" };
+  } catch (e) {
+    return { ok: false, out: e.stderr };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("a sound tree passes", () => assert.equal(run({}).ok, true));
+
+test("A: JS motion without the reduced-motion setting fails, with it passes", () => {
+  const bad = run({
+    "packages/ui/src/spin.tsx": "requestAnimationFrame(tick);\n",
+  });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /packages\/ui\/src\/spin\.tsx/);
+  assert.equal(
+    run({ "apps/demo/src/fx.tsx": "import { animate } from 'motion';\n" }).ok,
+    false,
+  );
+  assert.equal(
+    run({
+      "packages/ui/src/spin.tsx":
+        "useReducedMotion(); requestAnimationFrame(tick);\n",
+    }).ok,
+    true,
+  );
+});
+
+test("B: an app without ENGAGEMENT.md, or missing a line, fails", () => {
+  assert.match(
+    run({ "apps/demo/ENGAGEMENT.md": null }).out,
+    /apps\/demo\/ENGAGEMENT\.md/,
+  );
+  assert.match(
+    run({ "apps/demo/ENGAGEMENT.md": "Activation event: x\n" }).out,
+    /Primary CTA/,
+  );
+});
+
+test("C: an unsourced rule or a gap in IDs fails", () => {
+  assert.match(
+    run({
+      "docs/philosophies/ENGAGEMENT_PHILOSOPHY.md":
+        "| ENG-1 | rule | Someone | verified | auto |\n",
+    }).out,
+    /no source year/,
+  );
+  assert.match(
+    run({
+      "docs/philosophies/ENGAGEMENT_PHILOSOPHY.md":
+        "| ENG-2 | rule | Nielsen 1994 | verified | auto |\n",
+    }).out,
+    /expected ENG-1/,
+  );
+});
+
+test("allowlist: a listed gap passes; a stale entry fails", () => {
+  const allow = (o) => ({
+    "scripts/check-engagement.allow.json": JSON.stringify(o),
+  });
+  assert.equal(
+    run({
+      "apps/demo/ENGAGEMENT.md": null,
+      ...allow({ "apps/demo/ENGAGEMENT.md": "G1" }),
+    }).ok,
+    true,
+  );
+  assert.match(
+    run(allow({ "apps/demo/ENGAGEMENT.md": "G1" })).out,
+    /passes now; remove the entry/,
+  );
+});
