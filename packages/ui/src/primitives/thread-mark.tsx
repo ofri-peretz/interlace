@@ -8,7 +8,7 @@
  * | `state`   | What the thread does                            | Use it for                   |
  * | --------- | ----------------------------------------------- | ---------------------------- |
  * | `woven`   | Two strands cross twice, knotted at each end    | Done, connected, verified    |
- * | `drawing` | The woven pair draws in, over and over          | Loading, working             |
+ * | `drawing` | The woven pair draws in for 4 s, then rests     | Loading, working             |
  * | `loose`   | One strand leaves a knot and trails off, untied | Empty: nothing woven yet     |
  * | `cut`     | One strand, snapped: two halves that never meet | Error: the thread was broken |
  *
@@ -26,7 +26,8 @@
  * ## Motion
  *
  * `drawing` loops the draw verb's dash (pathLength 100, one keyframe for
- * every geometry). Under `prefers-reduced-motion: reduce` the loop is
+ * every geometry) for 4 s, then rests fully woven: motion past 5 s would
+ * need a pause control (WCAG 2.2.2), and the text says it is still loading. Under `prefers-reduced-motion: reduce` the loop is
  * removed outright and the pair rests fully woven, so a reduced-motion
  * reader sees a still thread and reads "Loading" from the text beside it.
  * Every other state is still.

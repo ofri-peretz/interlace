@@ -10,6 +10,10 @@
  *   B. Every app declares its funnel. Each apps/<app>/ has an ENGAGEMENT.md with an
  *      `Activation event:` line and a `Primary CTA:` line (ENG-2, ENG-8). This is what makes a
  *      new app follow the doctrine from its first commit.
+ *   D. Motion ends (ENG-78, ENG-89). No CSS `animation` or `--animate-*` declaration in
+ *      packages/ui/styles or apps/<app>/ runs `infinite`: a loop stops within 5 s at a still end
+ *      state. Tailwind's own spin and pulse are not declared here; they mark pending work, which
+ *      WCAG 2.2.2 treats as essential, and only while it is pending.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
  *      an unsourced inference (`| inference | hypothesis |`), and
  *      the IDs run 1..N with no gap or repeat.
@@ -80,6 +84,35 @@ for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
   }
 }
 
+// D. No infinite CSS animation.
+const INFINITE =
+  /(?:^|[\s;{])(?:animation|--animate-[\w-]+)\s*:[^;]*\binfinite\b/;
+function walkCss(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    // public/ holds the registry's generated copy of packages/ui/styles, checked at its source.
+    if (SKIP_DIRS.has(name) || name === "public" || name.startsWith("."))
+      continue;
+    const p = path.join(dir, name);
+    if (statSync(p).isDirectory()) walkCss(p, out);
+    else if (name.endsWith(".css")) out.push(p);
+  }
+  return out;
+}
+for (const base of ["packages/ui/styles", ...apps.map((a) => `apps/${a}`)]) {
+  for (const file of walkCss(path.join(ROOT, base))) {
+    readFileSync(file, "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        if (INFINITE.test(line))
+          failures.set(
+            `${rel(file)}:${i + 1}`,
+            "animation runs infinite; stop within 5 s at a still end state (ENG-78, ENG-89)",
+          );
+      });
+  }
+}
+
 // B. Every app declares its activation event and primary CTA.
 for (const app of apps) {
   const doc = `apps/${app}/ENGAGEMENT.md`;
@@ -106,7 +139,9 @@ if (existsSync(path.join(ROOT, doctrine))) {
         `${doctrine}#ENG-${id}`,
         `expected ENG-${i + 1} here: IDs must run 1..N`,
       );
-    else if (!/\b(19|20)\d{2}\b|\|\s*inference\s*\|\s*hypothesis\s*\|/.test(row))
+    else if (
+      !/\b(19|20)\d{2}\b|\|\s*inference\s*\|\s*hypothesis\s*\|/.test(row)
+    )
       failures.set(
         `${doctrine}#ENG-${id}`,
         "names no source year and is not marked inference/hypothesis",
