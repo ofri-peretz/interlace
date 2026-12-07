@@ -91,7 +91,7 @@ import { cn } from '../lib/cn.js';
 import { listen } from '../lib/events.js';
 import { scrollIntoView } from '../lib/scroll.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { Button } from '../primitives/button.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -346,7 +346,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
         { transform: `translateX(${(rtl ? -dir : dir) * 1}rem)`, opacity: 0 },
         { transform: 'translateX(0)', opacity: 1 },
       ],
-      { duration: 200, easing: motionEase(section, 'enter') },
+      { duration: motionDuration(section, 'medium'), easing: motionEase(section, 'enter') },
     );
   }, [current, reduced]);
 

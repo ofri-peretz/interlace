@@ -136,7 +136,7 @@ describe('GroupCard', () => {
     // The card, then three names spread over 150ms.
     expect(animate).toHaveBeenCalledTimes(4);
     expect(animate.mock.calls.map((c) => (c as unknown[])[1])).toEqual([
-      expect.objectContaining({ duration: 200 }),
+      expect.objectContaining({ duration: 250 }),
       expect.objectContaining({ delay: 0 }),
       expect.objectContaining({ delay: 75 }),
       expect.objectContaining({ delay: 150 }),

@@ -70,6 +70,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { canObserveIntersection, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionDuration } from '../lib/motion-token.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -138,7 +139,7 @@ function ThreadStep({ title, state, className, children, ...props }: ThreadStepP
       () => {
         strand.style.clipPath = '';
         strand.animate([{ clipPath: HIDDEN }, { clipPath: SHOWN }], {
-          duration: 600,
+          duration: motionDuration(strand, 'slow') * 1.5,
           easing: 'ease-out',
           fill: 'backwards',
         });

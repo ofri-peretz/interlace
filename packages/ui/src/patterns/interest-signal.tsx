@@ -122,7 +122,7 @@ function InterestSignal({
     pressedHere.current = false;
     const el = iconRef.current;
     if (reduced || !el || typeof el.animate !== 'function') return;
-    el.animate([{ transform: 'scale(0.5)' }, { transform: 'scale(1)' }], { duration: 200, easing: motionEase(el, 'enter') });
+    el.animate([{ transform: 'scale(0.5)' }, { transform: 'scale(1)' }], { duration: motionDuration(el, 'medium'), easing: motionEase(el, 'enter') });
   }, [pressed, reduced]);
 
   const toggle = () => {

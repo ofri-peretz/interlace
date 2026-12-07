@@ -52,7 +52,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
 import {
@@ -170,7 +170,7 @@ function QuadrantChart({ points, axes, mine, before, stage, arrive, locale, labe
     if (!arrive || !chart || typeof chart.animate !== 'function') return;
     chart
       .querySelector<HTMLElement>('[data-slot="quadrant-dots"]')
-      ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: motionEase(chart, 'enter') });
+      ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionDuration(chart, 'medium'), easing: motionEase(chart, 'enter') });
     const marker = chart.querySelector<HTMLElement>('[data-slot="quadrant-middle"]');
     if (!marker || !mine || !room.median) return;
     const box = chart.getBoundingClientRect();
@@ -178,7 +178,7 @@ function QuadrantChart({ points, axes, mine, before, stage, arrive, locale, labe
     const dx = ((mine.x - room.median.x) / 100) * box.width * flip;
     const dy = ((room.median.y - mine.y) / 100) * box.height;
     marker.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], {
-      duration: 400,
+      duration: motionDuration(marker, 'slow'),
       easing: motionEase(marker, 'move'),
     });
     // Once, when the picture arrives.

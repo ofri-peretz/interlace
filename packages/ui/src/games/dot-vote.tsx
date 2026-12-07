@@ -43,7 +43,7 @@ import { Minus, Plus } from 'lucide-react';
 
 import { FlipGroup } from '../effects/flip-group.js';
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
 import { cleanBallot, dotsLeft, tallyDots, type DotBallot } from './dot-vote-model.js';
@@ -137,7 +137,7 @@ function DotVote({
     listRef.current?.querySelectorAll<HTMLElement>('[data-slot="dot-vote-fill"]').forEach((bar) => {
       if (typeof bar.animate !== 'function') return;
       bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-        duration: 400,
+        duration: motionDuration(bar, 'slow'),
         easing: motionEase(bar, 'enter'),
       });
     });

@@ -145,7 +145,7 @@ export function StrandField({
     >
       <div
         data-slot="strand-field-stage"
-        className="absolute inset-0 transition-transform duration-300 ease-out [transform-style:preserve-3d] motion-reduce:transition-none"
+        className="absolute inset-0 transition-transform duration-(--duration-medium) ease-out [transform-style:preserve-3d] motion-reduce:transition-none"
         // Dynamic 3D pose — the R18 exception (genuinely dynamic values).
         style={{ transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}
       >
@@ -166,7 +166,7 @@ export function StrandField({
                 // overflow-hidden (found at 375/320). The band is sized
                 // against MAX_Z: the depth ENVELOPE caps the worst-case
                 // projection at sin(26°)·46 ≈ 20px at every strand count.
-                'absolute inset-x-0 top-6 bottom-6 transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none',
+                'absolute inset-x-0 top-6 bottom-6 transition-[transform,opacity] duration-(--duration-slow) ease-out motion-reduce:transition-none',
                 present ? 'opacity-100' : 'opacity-40',
               )}
               style={{ transform: `translateZ(${z}px)` }}

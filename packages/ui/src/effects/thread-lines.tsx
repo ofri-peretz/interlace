@@ -40,6 +40,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionDuration } from '../lib/motion-token.js';
 
 const W = 1000;
 const H = 400;
@@ -119,10 +120,11 @@ export function ThreadLines({
     if (!svg || !moving) return;
     const glints = Array.from(svg.querySelectorAll<SVGPathElement>('[data-slot="thread-lines-glint"]'));
     if (!glints.every((g) => typeof g.animate === 'function')) return;
+    const ambient = motionDuration(svg, 'ambient');
     const animations = glints.map((glint, i) =>
       glint.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: -12 }], {
-        duration: 6000 + ((i * 1700) % 5000),
-        delay: -((i * 2300) % 6000),
+        duration: ambient * (1 + ((i * 1700) % 5000) / 6000),
+        delay: -ambient * (((i * 2300) % 6000) / 6000),
         iterations: Infinity,
         easing: 'linear',
       }),

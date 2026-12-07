@@ -458,7 +458,7 @@ function LiveRoomLobby({
         el.animate(
           // Scale only: a fading name would dip below text contrast mid-entrance.
           [{ transform: 'scale(0.6)' }, { transform: 'scale(1)' }],
-          { duration: 240, easing: motionEase(el, 'enter') },
+          { duration: motionDuration(el, 'medium'), easing: motionEase(el, 'enter') },
         );
       }
     }

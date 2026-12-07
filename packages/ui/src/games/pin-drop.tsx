@@ -55,7 +55,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Button } from '../primitives/button.js';
 import {
@@ -138,7 +138,7 @@ function PinField({ src, aspect, pins, mine, answer, arrive, stage, answerLabel 
     const root = ref.current;
     if (!arrive || !hasPins || !root) return;
     root.querySelectorAll<HTMLElement>('[data-slot="pin-drop-room"]').forEach((el) => {
-      if (typeof el.animate === 'function') el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+      if (typeof el.animate === 'function') el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionDuration(el, 'medium') });
     });
     // When pins first appear.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -153,12 +153,12 @@ function PinField({ src, aspect, pins, mine, answer, arrive, stage, answerLabel 
     const line = root.querySelector<SVGElement>('[data-slot="pin-drop-gap"]');
     if (mark && typeof mark.animate === 'function') {
       mark.animate([{ transform: 'translate(-50%, -50%) scale(0)' }, { transform: 'translate(-50%, -50%) scale(1)' }], {
-        duration: 200,
+        duration: motionDuration(mark, 'medium'),
         easing: motionEase(mark, 'enter'),
       });
     }
     if (line && typeof line.animate === 'function') {
-      line.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+      line.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: motionDuration(line, 'slow'), easing: 'ease-out' });
     }
   }, [answer, arrive]);
 
@@ -320,7 +320,7 @@ function PinDrop({
           { transform: 'translate(-50%, calc(-50% - 12px))', opacity: 0 },
           { transform: 'translate(-50%, -50%)', opacity: 1 },
         ],
-        { duration: 200, easing: motionEase(mine, 'enter') },
+        { duration: motionDuration(mine, 'medium'), easing: motionEase(mine, 'enter') },
       );
     }
   }, [placedHere, reduced]);

@@ -44,7 +44,7 @@ import * as React from 'react';
 
 import { FlipGroup } from '../effects/flip-group.js';
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -88,7 +88,7 @@ function Post({ id, text, enter }: { id: string; text: string; enter: boolean })
         { transform: 'translateY(0)', opacity: 1 },
       ],
       {
-        duration: 200,
+        duration: motionDuration(el, 'medium'),
         easing: motionEase(el, 'enter'),
       },
     );
@@ -136,7 +136,7 @@ function TextWall({
         { transform: 'scale(1)', opacity: 1 },
       ],
       {
-        duration: 250,
+        duration: motionDuration(el, 'medium'),
         easing: motionEase(el, 'enter'),
       },
     );

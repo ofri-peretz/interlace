@@ -273,7 +273,7 @@ describe('Agenda', () => {
         { transform: 'translateY(0.5em)', opacity: 0 },
         { transform: 'translateY(0)', opacity: 1 },
       ],
-      expect.objectContaining({ duration: 200 }),
+      expect.objectContaining({ duration: 250 }),
     );
     delete (HTMLElement.prototype as { animate?: unknown }).animate;
   });

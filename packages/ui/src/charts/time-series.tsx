@@ -993,7 +993,7 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(
             <g
               aria-hidden
               transform={`translate(${px(cursor)} 0)`}
-              className="transition-transform duration-150 ease-out motion-reduce:transition-none"
+              className="transition-transform duration-(--duration-base) ease-out motion-reduce:transition-none"
             >
               <line
                 x1={0}
@@ -1015,7 +1015,7 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(
                     cy={plot.y(value)}
                     r={4}
                     className={cn(
-                      "stroke-background transition-[cy] duration-150 ease-out motion-reduce:transition-none",
+                      "stroke-background transition-[cy] duration-(--duration-base) ease-out motion-reduce:transition-none",
                       SERIES_STYLE[index].fill,
                     )}
                     strokeWidth={2}

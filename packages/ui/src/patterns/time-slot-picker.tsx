@@ -65,7 +65,7 @@ import { Radio } from '@base-ui/react/radio';
 
 import { cn } from '../lib/cn.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { RadioGroup } from '../primitives/radio-group.js';
 import { type DayPeriod, formatSlot, groupByPeriod } from './time-slot-model.js';
 
@@ -175,7 +175,7 @@ const TimeSlotPicker = React.forwardRef<HTMLDivElement, TimeSlotPickerProps>(
           { transform: 'translateY(0.25rem)', opacity: 0 },
           { transform: 'translateY(0)', opacity: 1 },
         ],
-        { duration: 200, easing: motionEase(group, 'enter') },
+        { duration: motionDuration(group, 'medium'), easing: motionEase(group, 'enter') },
       );
     }, [signature, reduced, loading]);
 

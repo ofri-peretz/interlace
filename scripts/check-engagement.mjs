@@ -18,6 +18,10 @@
  *      width, height, top, left, right or bottom (`transition-[height]`, `transition: width …`):
  *      that reflows every frame. Animate transform or opacity: scaleX/scaleY for a bar,
  *      grid-template-rows 0fr→1fr for a disclosure. Keyed by file, so one entry covers a file.
+ *   F. Durations come from the tokens (ENG-83). No component in packages/ui/src writes a raw
+ *      duration: not a Web Animations `duration: 200` (use `motionDuration(el, 'medium')`), not a
+ *      Tailwind `duration-150` or `duration-[200ms]` (use `duration-(--duration-base)`), so a brand
+ *      that retunes `--duration-*` retimes every component. Keyed by file, like E.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
  *      an unsourced inference (`| inference | hypothesis |`), and
  *      the IDs run 1..N with no gap or repeat.
@@ -101,6 +105,18 @@ for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
         `line ${i + 1} transitions a layout property; animate transform or opacity (ENG-86)`,
       );
   }
+}
+
+// F. Durations come from the motion tokens.
+const RAW_DURATION = /(?<![-\w])duration:\s*\d|\bduration-(?:\[\d|[1-9]\d*\b)/;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex((line) => RAW_DURATION.test(line));
+  if (i > -1)
+    failures.set(
+      `${rel(file)} [F]`,
+      `line ${i + 1} writes a raw duration; use motionDuration() or duration-(--duration-*) (ENG-83)`,
+    );
 }
 
 // D. No infinite CSS animation.

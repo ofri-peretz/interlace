@@ -47,7 +47,7 @@ import * as React from 'react';
 
 import { FlipGroup } from '../effects/flip-group.js';
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { TimerRing } from './timer-ring.js';
 
@@ -95,7 +95,7 @@ function useRiseIn(key: string, reduced: boolean) {
         { transform: 'translateY(0)', opacity: 1 },
       ],
       {
-        duration: 200,
+        duration: motionDuration(el, 'medium'),
         easing: motionEase(el, 'enter'),
       },
     );
@@ -110,7 +110,7 @@ function useRiseIn(key: string, reduced: boolean) {
           { transform: 'scale(1)', opacity: 1 },
         ],
         {
-          duration: 200,
+          duration: motionDuration(chip, 'medium'),
           delay: Math.round(i * step),
           easing: motionEase(chip, 'enter'),
           fill: 'backwards',

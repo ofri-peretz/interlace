@@ -68,7 +68,7 @@ import { Check, ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-reac
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { motionEase } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { listen } from '../lib/events.js';
 import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
@@ -244,7 +244,7 @@ function Rise({ id, reduced, children }: { id: string | undefined; reduced: bool
         { transform: 'translateY(0)', opacity: 1 },
       ],
       {
-        duration: 200,
+        duration: motionDuration(el, 'medium'),
         easing: motionEase(el, 'enter'),
       },
     );
