@@ -23,8 +23,7 @@
     "schema:refresh": "curl -sfL https://ui.shadcn.com/schema/registry-item.json -o schema/registry-item.json && curl -sfL https://ui.shadcn.com/schema/registry.json -o schema/registry.json",
     "dev": "next dev -p 4178",
     "start": "next start -p 4178",
-    "lint": "npm run lint:eslint && npm run lint:oxlint",
-    "lint:eslint": "eslint .",
+    "lint": "npm run lint:oxlint",
     "lint:oxlint": "oxlint -c ../../.oxlintrc.json .",
     "test": "npm run prebuild && vitest run",
     "consumer:check": "node scripts/check-consumer.mjs"

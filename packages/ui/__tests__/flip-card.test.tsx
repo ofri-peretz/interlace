@@ -90,6 +90,7 @@ describe("FlipCard", () => {
     reveal.focus();
     act(() => fireEvent.click(reveal));
     // The parent ignored the request; the press is over.
+    // oxlint-disable-next-line truepass/no-fixed-sleep -- predates the rule (was in eslint-suppressions.json)
     await act(() => new Promise((r) => setTimeout(r, 0)));
     const elsewhere = document.createElement("button");
     document.body.append(elsewhere);

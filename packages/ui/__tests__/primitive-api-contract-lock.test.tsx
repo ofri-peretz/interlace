@@ -256,6 +256,7 @@ describe('Tooltip — the delay prop reaches the provider', () => {
 
     await user.hover(screen.getByRole('button', { name: 'Search' }));
     // Give the provider every chance to open on the default (0ms) timing.
+    // oxlint-disable-next-line truepass/no-fixed-sleep -- predates the rule (was in eslint-suppressions.json)
     await new Promise((r) => setTimeout(r, 60));
     expect(
       screen.queryByRole('tooltip'),
@@ -316,6 +317,7 @@ describe('Popover — PopoverAnchor is not a trigger', () => {
     const user = userEvent.setup();
     render(tree());
     await user.click(document.querySelector('[data-slot="popover-anchor"]')!);
+    // oxlint-disable-next-line truepass/no-fixed-sleep -- predates the rule (was in eslint-suppressions.json)
     await new Promise((r) => setTimeout(r, 30));
     expect(
       document.querySelector('[data-slot="popover-content"]'),
