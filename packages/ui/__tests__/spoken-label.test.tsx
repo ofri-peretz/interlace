@@ -79,3 +79,34 @@ describe('breadcrumb ellipsis', () => {
     expect(screen.getByText('עוד').closest('[aria-hidden]')).toBeNull();
   });
 });
+
+describe('topbar', () => {
+  it('names its navigation and its new-tab hint from props, English by default', async () => {
+    const { Topbar } = await import('../src/patterns/topbar.js');
+    const links = [
+      { href: '/a', label: 'א' },
+      { href: 'https://example.com', label: 'ב', external: true },
+    ];
+    const { container } = render(
+      <Topbar
+        logo={<a href="/">Home</a>}
+        links={links}
+        mobileNav="wrap"
+        navLabel="ראשי"
+        newTabLabel="(נפתח בכרטיסייה חדשה)"
+      />,
+    );
+    expect(screen.getAllByRole('navigation', { name: 'ראשי' }).length).toBe(2);
+    const external = [...container.querySelectorAll('a[target="_blank"]')];
+    expect(external.length).toBeGreaterThan(0);
+    for (const a of external) {
+      expect(a.querySelector('.sr-only')!.textContent).toBe(' (נפתח בכרטיסייה חדשה)');
+    }
+    cleanup();
+    const english = render(<Topbar logo={<a href="/">Home</a>} links={links} mobileNav="wrap" />);
+    expect(screen.getAllByRole('navigation', { name: 'Primary' }).length).toBe(2);
+    expect(english.container.querySelector('a[target="_blank"] .sr-only')!.textContent).toBe(
+      ' (opens in a new tab)',
+    );
+  });
+});
