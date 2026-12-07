@@ -20,7 +20,7 @@ describe("params", () => {
     expect(parseNames(null)).toEqual([]);
   });
   it("routes the search box", () => {
-    expect(searchTarget("oxmutate")).toBe("/package?name=oxmutate");
+    expect(searchTarget("react")).toBe("/package?name=react");
     expect(searchTarget("react,vue")).toBe("/compare?p=react,vue");
     expect(searchTarget("!!")).toBeNull();
   });
@@ -30,7 +30,7 @@ describe("params", () => {
     );
   });
   it("validates GitHub logins", () => {
-    expect(isGithubUser("ofri-peretz")).toBe(true);
+    expect(isGithubUser("vercel")).toBe(true);
     expect(isGithubUser("-bad")).toBe(false);
   });
 });

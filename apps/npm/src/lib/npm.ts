@@ -77,6 +77,84 @@ export interface Bundle {
   size: number;
   gzip: number;
   dependencyCount: number;
+  hasJSModule?: unknown;
+  hasJSNext?: unknown;
+  isModuleType?: boolean;
+  hasSideEffects?: boolean | string[];
+}
+
+/** An ES module entry lets a bundler drop unused exports. */
+export const treeShakeable = (b: Bundle): boolean =>
+  Boolean(b.hasJSModule || b.hasJSNext || b.isModuleType);
+
+/** "Side-effect free", "Side effects in 3 files", "Has side effects", or null when bundlephobia does not say. */
+export function sideEffectsOf(b: Bundle): string | null {
+  const s = b.hasSideEffects;
+  if (s === undefined) return null;
+  if (Array.isArray(s))
+    return s.length ? `Side effects in ${s.length} files` : "Side-effect free";
+  return s ? "Has side effects" : "Side-effect free";
+}
+
+/**
+ * Seconds to download `gzip` bytes. Rates follow bundlephobia's: slow 3G 50 kB/s, 4G 875 kB/s.
+ * ponytail: bandwidth only, no latency; add round trips if anyone compares with real loads.
+ */
+export const NETWORKS = { "Slow 3G": 50_000, "4G": 875_000 } as const;
+export const downloadSeconds = (gzip: number, bytesPerSecond: number): number =>
+  gzip / bytesPerSecond;
+
+export interface BundleVersion {
+  version: string;
+  publishedAt: string;
+  size: number;
+  gzip: number;
+}
+
+interface HistoryBody {
+  versions?: {
+    version: string;
+    publishedAt?: string;
+    size: number | null;
+    gzip: number | null;
+    built?: boolean;
+  }[];
+}
+
+/** Release versions by their numbers; prereleases are filtered out before this. */
+const semverCompare = (a: string, b: string): number => {
+  const [x, y] = [a, b].map((v) => v.split(".").map(Number));
+  for (let i = 0; i < 3; i++)
+    if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
+  return 0;
+};
+
+/**
+ * The highest `limit` release versions bundlephobia has built, lowest first. Ordered by version, not
+ * date: a backport such as 18.3.2 published after 19.0.0 sits before it.
+ */
+export async function fetchBundleHistory(
+  f: Fetch,
+  name: string,
+  limit = 15,
+): Promise<Result<BundleVersion[]>> {
+  const res = await getJson<HistoryBody>(
+    f,
+    `https://bundlephobia.com/api/package-history?package=${encodeURIComponent(name)}`,
+    SRC.bundle,
+  );
+  if (!res.ok) return res;
+  const built = (res.value.versions ?? [])
+    .filter((v) => v.built !== false && v.size != null && v.gzip != null)
+    .map((v) => ({
+      version: v.version,
+      publishedAt: v.publishedAt ?? "",
+      size: v.size as number,
+      gzip: v.gzip as number,
+    }))
+    .filter((v) => !v.version.includes("-"))
+    .sort((a, b) => semverCompare(a.version, b.version));
+  return ok(built.slice(-limit), SRC.bundle);
 }
 
 export const fetchBundle = (f: Fetch, name: string) =>
@@ -290,4 +368,39 @@ export async function searchPackages(
   for (const o of reg.ok ? (reg.value.objects ?? []) : [])
     add(o.package.name, o.package.description);
   return [...out.values()].slice(0, size);
+}
+
+interface MaintainerSearch {
+  objects?: { package: { maintainers?: { username?: string }[] } }[];
+}
+
+/**
+ * Typeahead for npm usernames. npm has no user search, so this searches packages for the text and
+ * keeps the maintainers whose username contains it, prefix matches first.
+ */
+// ponytail: only finds users who maintain a package matching the text; 250 results (the API max) per lookup; a user index would need a server.
+export async function searchAuthors(
+  f: Fetch,
+  query: string,
+  size = 8,
+): Promise<string[]> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const res = await getJson<MaintainerSearch>(
+    f,
+    `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(q)}&size=250`,
+    SRC.registry,
+  );
+  const names = new Set<string>();
+  for (const o of res.ok ? (res.value.objects ?? []) : [])
+    for (const m of o.package.maintainers ?? [])
+      if (m.username?.toLowerCase().includes(q))
+        names.add(m.username.toLowerCase());
+  return [...names]
+    .sort(
+      (a, b) =>
+        Number(!a.startsWith(q)) - Number(!b.startsWith(q)) ||
+        a.localeCompare(b),
+    )
+    .slice(0, size);
 }

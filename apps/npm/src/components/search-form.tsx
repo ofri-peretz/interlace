@@ -17,7 +17,12 @@ import { Stack } from "@interlace/ui/stack";
 import { Typography } from "@interlace/ui/typography";
 import { fmtCompact } from "@/lib/format";
 import { searchPackages, type Suggestion } from "@/lib/npm";
-import { MAX_COMPARE, isPackageName, parseNames, searchTarget } from "@/lib/params";
+import {
+  MAX_COMPARE,
+  isPackageName,
+  parseNames,
+  searchTarget,
+} from "@/lib/params";
 
 const DEBOUNCE_MS = 200;
 
