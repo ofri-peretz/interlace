@@ -146,6 +146,8 @@ describe("browser api layer: every branch", () => {
 
     vi.stubGlobal("navigator", { maxTouchPoints: undefined });
     expect(hasTouch()).toBe(false);
+    vi.stubGlobal("navigator", { maxTouchPoints: 1 });
+    expect(hasTouch()).toBe(true);
 
     vi.stubGlobal("navigator", {
       vibrate: () => {
@@ -310,7 +312,9 @@ describe("browser api layer: every branch", () => {
     expect(value).toBe(true);
     // A new query re-reads and re-subscribes.
     asked.length = 0;
+    const subscribed = listeners.length;
     view.rerender(<Probe q="(y)" />);
+    expect(listeners.length).toBeGreaterThan(subscribed);
     expect(value).toBe(false);
     expect(asked.filter((q) => q === "(y)").length).toBeGreaterThan(1);
     view.unmount();

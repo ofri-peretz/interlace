@@ -360,6 +360,14 @@
       "timeouts": 0,
       "ignored": 0
     },
+    "src/lib/clipboard.ts": {
+      "floor": 100,
+      "mutants": 30,
+      "killed": 30,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
     "src/lib/error-report-log-model.ts": {
       "floor": 100,
       "mutants": 145,
@@ -373,6 +381,70 @@
       "mutants": 160,
       "killed": 160,
       "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/events.ts": {
+      "floor": 100,
+      "mutants": 6,
+      "killed": 6,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/frame.ts": {
+      "floor": 100,
+      "mutants": 20,
+      "killed": 20,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/media-query.ts": {
+      "floor": 100,
+      "mutants": 29,
+      "killed": 29,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/observe.ts": {
+      "floor": 100,
+      "mutants": 43,
+      "killed": 43,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/page.ts": {
+      "floor": 100,
+      "mutants": 69,
+      "killed": 69,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/scroll.ts": {
+      "floor": 100,
+      "mutants": 18,
+      "killed": 18,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/storage.ts": {
+      "floor": 100,
+      "mutants": 20,
+      "killed": 20,
+      "survived": 0,
+      "timeouts": 0,
+      "ignored": 0
+    },
+    "src/lib/timers.ts": {
+      "floor": 93,
+      "mutants": 16,
+      "killed": 15,
+      "survived": 1,
       "timeouts": 0,
       "ignored": 0
     },
