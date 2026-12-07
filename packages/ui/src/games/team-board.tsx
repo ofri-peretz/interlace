@@ -452,10 +452,10 @@ function TeamScoreboard({ room, by = 'average', selfId, locale, labels, classNam
                   <span
                     data-slot="team-scoreboard-bar"
                     className={cn(
-                      'block h-full origin-left rounded-full bg-(--team) rtl:origin-right',
-                      reduced ? '' : 'transition-[width] duration-(--duration-slow) ease-enter',
+                      'block h-full w-full origin-left rounded-full bg-(--team) rtl:origin-right',
+                      reduced ? '' : 'transition-transform duration-(--duration-slow) ease-enter',
                     )}
-                    style={{ width: `${top > 0 ? Math.max(2, Math.round((value / top) * 100)) : 0}%` }}
+                    style={{ transform: `scaleX(${top > 0 ? Math.max(2, Math.round((value / top) * 100)) / 100 : 0})` }}
                   />
                 </span>
               </li>

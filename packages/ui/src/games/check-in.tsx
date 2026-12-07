@@ -194,10 +194,10 @@ function CheckIn({
               data-slot="check-in-bar"
               data-mine={c.id === mine ? '' : undefined}
               className={cn(
-                'block flex-1 rounded-t-sm motion-safe:transition-[height] motion-safe:duration-(--duration-fast)',
+                'block h-full flex-1 origin-bottom rounded-t-sm motion-safe:transition-transform motion-safe:duration-(--duration-fast)',
                 c.id === mine ? 'bg-primary' : 'bg-foreground/25',
               )}
-              style={{ height: `${Math.max(room.count > 0 ? (c.count / Math.max(...room.counts.map((x) => x.count), 1)) * 100 : 0, c.count > 0 ? 6 : 0)}%` }}
+              style={{ transform: `scaleY(${(Math.max(room.count > 0 ? (c.count / Math.max(...room.counts.map((x) => x.count), 1)) * 100 : 0, c.count > 0 ? 6 : 0)) / 100})` }}
             />
           ))}
         </div>

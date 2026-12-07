@@ -14,6 +14,10 @@
  *      packages/ui/styles or apps/<app>/ runs `infinite`: a loop stops within 5 s at a still end
  *      state. Tailwind's own spin and pulse are not declared here; they mark pending work, which
  *      WCAG 2.2.2 treats as essential, and only while it is pending.
+ *   E. Motion skips layout (ENG-86). No transition in packages/ui/src or apps/<app>/src animates
+ *      width, height, top, left, right or bottom (`transition-[height]`, `transition: width …`):
+ *      that reflows every frame. Animate transform or opacity: scaleX/scaleY for a bar,
+ *      grid-template-rows 0fr→1fr for a disclosure. Keyed by file, so one entry covers a file.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
  *      an unsourced inference (`| inference | hypothesis |`), and
  *      the IDs run 1..N with no gap or repeat.
@@ -84,6 +88,21 @@ for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
   }
 }
 
+// E. No transition animates layout.
+const LAYOUT_TRANSITION =
+  /transition-\[[^\]]*\b(?:height|width|top|left|right|bottom)\b|transition(?:-property)?\s*:[^;]*\b(?:height|width|top|left|right|bottom)\b/;
+for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
+  for (const file of walk(path.join(ROOT, base))) {
+    const lines = readFileSync(file, "utf8").split("\n");
+    const i = lines.findIndex((line) => LAYOUT_TRANSITION.test(line));
+    if (i > -1)
+      failures.set(
+        `${rel(file)} [E]`,
+        `line ${i + 1} transitions a layout property; animate transform or opacity (ENG-86)`,
+      );
+  }
+}
+
 // D. No infinite CSS animation.
 const INFINITE =
   /(?:^|[\s;{])(?:animation|--animate-[\w-]+)\s*:[^;]*\binfinite\b/;
@@ -139,7 +158,9 @@ if (existsSync(path.join(ROOT, doctrine))) {
         `${doctrine}#ENG-${id}`,
         `expected ENG-${i + 1} here: IDs must run 1..N`,
       );
-    else if (!/\b(19|20)\d{2}\b|\|\s*inference\s*\|\s*hypothesis\s*\|/.test(row))
+    else if (
+      !/\b(19|20)\d{2}\b|\|\s*inference\s*\|\s*hypothesis\s*\|/.test(row)
+    )
       failures.set(
         `${doctrine}#ENG-${id}`,
         "names no source year and is not marked inference/hypothesis",

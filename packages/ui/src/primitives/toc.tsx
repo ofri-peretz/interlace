@@ -333,15 +333,18 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
           : undefined;
         const link = item?.querySelector<HTMLElement>('[data-slot="toc-link"]') ?? null;
         if (!link) {
-          track.style.setProperty('--toc-read', '0px');
+          track.style.setProperty('--toc-read', '0');
           track.removeAttribute('data-placed');
           return;
         }
         const top = link.getBoundingClientRect().top - track.getBoundingClientRect().top;
         const height = link.offsetHeight;
+        // Ratios of the rail, so the fill and marker scale (ENG-86) instead of animating height.
+        const rail = track.offsetHeight;
         track.style.setProperty('--toc-y', `${top}px`);
         track.style.setProperty('--toc-h', `${height}px`);
-        track.style.setProperty('--toc-read', `${top + height * sectionProgress}px`);
+        track.style.setProperty('--toc-hr', `${rail > 0 ? height / rail : 0}`);
+        track.style.setProperty('--toc-read', `${rail > 0 ? (top + height * sectionProgress) / rail : 0}`);
         track.setAttribute('data-placed', '');
         // Keep the current entry in view when the rail scrolls on its own.
         const scroller = track.closest<HTMLElement>('[data-toc-scroller]');
@@ -397,7 +400,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
             data-slot="toc-progress"
             className={cn(
               'bg-foreground/25 pointer-events-none absolute -start-px top-0 w-px',
-              'h-(--toc-read,0px) motion-safe:transition-[height] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
+              'h-full origin-top scale-y-(--toc-read,0) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-move',
             )}
           />
           <span
@@ -405,8 +408,8 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
             data-slot="toc-indicator"
             className={cn(
               'bg-primary pointer-events-none absolute -start-px top-0 w-0.5 rounded-full opacity-0',
-              'h-(--toc-h,0px) translate-y-(--toc-y,0px) group-data-[placed]/toc:opacity-100',
-              'motion-safe:transition-[translate,height,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
+              'h-full origin-top scale-y-(--toc-hr,0) translate-y-(--toc-y,0px) group-data-[placed]/toc:opacity-100',
+              'motion-safe:transition-[translate,scale,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
             )}
           />
           <ol ref={listRef} data-slot="toc-list" className="flex flex-col">
