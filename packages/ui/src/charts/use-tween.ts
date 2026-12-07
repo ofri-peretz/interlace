@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { frameLoop } from "../lib/frame.js";
 import { motionDuration } from "../lib/motion-token.js";
 import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
@@ -44,7 +45,7 @@ export function useTween(
     const start = last.current;
     const ms = motionDuration(ref?.current ?? document.documentElement, "slow");
     const t0 = performance.now();
-    let id = requestAnimationFrame(function step(now) {
+    return frameLoop((now) => {
       const e = settle(Math.min(1, (now - t0) / ms));
       const next = end.map((v, i) => {
         const a = start[i] ?? from;
@@ -52,9 +53,8 @@ export function useTween(
       });
       last.current = next;
       setShown(next);
-      if (e < 1) id = requestAnimationFrame(step);
+      return e < 1;
     });
-    return () => cancelAnimationFrame(id);
   }, [key, reduced, from, ref]);
 
   return reduced ? target : shown;
