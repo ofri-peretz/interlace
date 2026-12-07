@@ -36,8 +36,8 @@ export function workflowChecks(text) {
   for (const line of jobs.split('\n')) {
     let m;
     if ((m = line.match(/^ {2}([\w-]+):\s*$/))) out.push({ name: m[1], reusable: false });
-    else if (out.length && (m = line.match(/^ {4}name:\s*(.+?)\s*$/)))
-      out.at(-1).name = m[1].replace(/^(['"])(.*)\1$/, '$2');
+    else if (out.length && (m = line.match(/^ {4}name:(.*)$/)))
+      out.at(-1).name = m[1].trim().replace(/^(['"])(.*)\1$/, '$2');
     else if (out.length && /^ {4}uses:\s/.test(line)) out.at(-1).reusable = true;
   }
   return { pr, checks: out.map((c) => ({ ...c, matches: matcher(c) })) };
