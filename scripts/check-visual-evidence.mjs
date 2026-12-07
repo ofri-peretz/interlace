@@ -30,10 +30,12 @@ export const isVisual = (file) => VISUAL.test(file) && !NOT_VISUAL.test(file);
 
 /** Rows of the `## Visual evidence` section, as arrays of cells. */
 export function evidenceRows(body) {
-  // Strip comments until stable: one pass can leave a new `<!--` behind.
+  // Strip comments until none is left; an unclosed one hides the rest, as in HTML.
   let text = body || "";
-  for (let prev; prev !== text; )
-    ((prev = text), (text = text.replace(/<!--[\s\S]*?(?:-->|$)/g, "")));
+  for (let i; (i = text.indexOf("<!--")) !== -1; ) {
+    const end = text.indexOf("-->", i + 4);
+    text = text.slice(0, i) + (end === -1 ? "" : text.slice(end + 3));
+  }
   const m = text.match(
     /^##\s+Visual evidence\s*$([\s\S]*?)(?=^#{1,2}\s|(?![\s\S]))/im,
   );

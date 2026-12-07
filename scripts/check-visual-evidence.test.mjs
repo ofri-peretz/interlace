@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isVisual, evidenceLinks, judge } from "./check-visual-evidence.mjs";
+import { isVisual, evidenceRows, evidenceLinks, judge } from "./check-visual-evidence.mjs";
 
 const IMG = "https://example.test/shot.png";
 const body = (rows) =>
@@ -125,4 +125,11 @@ test("drafts and the no-visual-evidence label pass", async () => {
     ).problems,
     [],
   );
+});
+
+test("a nested or unclosed comment hides what follows it", () => {
+  const table = "## Visual evidence\n| 390 | / | https://x/a.png |";
+  assert.equal(evidenceRows(`<!<!---->--\n${table}`).length, 0);
+  assert.equal(evidenceRows(`<!-- open\n${table}`).length, 0);
+  assert.equal(evidenceRows(`<!-- ok -->\n${table}`).length, 1);
 });
