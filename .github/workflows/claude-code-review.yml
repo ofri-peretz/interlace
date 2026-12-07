@@ -52,6 +52,13 @@ jobs:
         with:
           # triggerlist diffs base...HEAD, so the merge base has to be here.
           fetch-depth: 0
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
 
       # `triggerlist brief` reads the rules from the base branch and fails when it has none, as on
       # the pull request that adds them: that one run skips the review instead of going red.
@@ -119,6 +126,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - name: No Claude-token workflow runs on an outsider's event
         shell: ruby {0}
         run: |

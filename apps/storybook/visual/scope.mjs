@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+/**
+ * Which stories a pull request can have changed, so its visual and a11y checks shoot only those.
+ *
+ * Reads the module graph Storybook writes with `--stats-json` (`preview-stats.json`) and walks
+ * each changed file up through its importers to the stories files that render it. Stories import
+ * `@interlace/ui` from `dist/`, so `packages/<pkg>/src/a/b.tsx` is looked up as
+ * `packages/<pkg>/dist/a/b.js` (tsc writes dist one file per source file).
+ *
+ * Unsure means everything: a file the graph cannot place, or one that reaches something other
+ * than a stories file (preview.ts, its CSS, decorators), runs the whole matrix. Only files that
+ * cannot change a pixel are skipped (IGNORED below). main and the merge queue always run it all.
+ *
+ *   node visual/scope.mjs <storybook-static> <changed-files.txt>
+ * writes <storybook-static>/visual-scope.json and prints the GitHub matrix and axe patterns for ci.yml.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+/** Shards a full run uses, per check. A delta run gets its share of these, at least one. */
+export const FULL_SHARDS = { visual: 3, a11y: 3 };
+
+/** Changed paths that cannot move a pixel or an axe result. */
+const IGNORED = [
+  /\.md$/,
+  /^docs\//,
+  /^\.changeset\//,
+  /(^|\/)__tests__\//,
+  /\.test\.[cm]?[jt]sx?$/,
+  /^apps\/(?!storybook\/)/,
+  /^scripts\//,
+  /^\.github\/(?!workflows\/(ci|visual-baselines)\.yml$)/,
+  /^\.claude\//,
+  /^apps\/storybook\/visual\/a11y-known\.json$/,
+];
+
+const STORY = /^\.\/src\/stories\/.*\.stories\.[jt]sx?$/;
+const DOCS = /^\.\/src\/stories\/.*\.mdx$/;
+const BASELINE = /^apps\/storybook\/visual\/baselines\/[^/]+\/(.+)\.png$/;
+
+/** A repo path as the graph names it, or null when it lives outside the graph's two trees. */
+function graphName(file) {
+  if (file.startsWith('apps/storybook/src/')) return `./${file.slice('apps/storybook/'.length)}`;
+  const m = /^packages\/([^/]+)\/src\/(.+)\.[cm]?[jt]sx?$/.exec(file);
+  return m ? `./../../packages/${m[1]}/dist/${m[2]}.js` : null;
+}
+
+/**
+ * @param {{ changed: string[], modules: {name: string, reasons?: {moduleName: string}[]}[],
+ *   entries: {id: string, importPath: string}[] }} input
+ * @returns {{ scope: 'all', reason: string } | { scope: 'delta', stories: string[] }}
+ */
+export function scope({ changed, modules, entries }) {
+  const byName = new Map(modules.map((m) => [m.name, m]));
+  const importPathOf = new Map(entries.map((e) => [e.id, e.importPath]));
+  const stories = new Set();
+  for (const file of changed) {
+    if (IGNORED.some((re) => re.test(file))) continue;
+    const shot = BASELINE.exec(file);
+    if (shot) {
+      const path = importPathOf.get(shot[1]);
+      if (path) stories.add(path);
+      continue; // a baseline whose story is gone is a deletion: nothing to shoot
+    }
+    const name = graphName(file);
+    if (!name) return { scope: 'all', reason: `${file} is outside the story graph` };
+    if (!byName.has(name)) {
+      // A script or type file no story imports cannot change a story; anything else might.
+      if (/\.[cm]?[jt]sx?$/.test(file)) continue;
+      return { scope: 'all', reason: `${file} is not in the story graph` };
+    }
+    const seen = new Set([name]);
+    const queue = [name];
+    while (queue.length) {
+      const node = queue.shift();
+      if (STORY.test(node)) {
+        stories.add(node);
+        continue;
+      }
+      if (DOCS.test(node)) continue; // a docs page is neither shot nor axed here
+      for (const { moduleName } of byName.get(node)?.reasons ?? []) {
+        if (seen.has(moduleName)) continue;
+        seen.add(moduleName);
+        if (!byName.has(moduleName)) {
+          return { scope: 'all', reason: `${file} reaches ${moduleName}, which every story loads` };
+        }
+        queue.push(moduleName);
+      }
+    }
+  }
+  return { scope: 'delta', stories: [...stories].sort() };
+}
+
+/** The GitHub matrices for one scope: a delta run gets its share of the full shards. */
+export function shards(result, total) {
+  const share = (full) =>
+    result.scope === 'all' ? full : Math.min(full, Math.max(1, Math.ceil((full * result.stories.length) / total)));
+  const list = (n) => Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
+  return [
+    ...list(share(FULL_SHARDS.visual)).map((shard) => ({
+      check: 'visual',
+      project: '--project=matrix --project=chromium',
+      shard,
+    })),
+    ...list(share(FULL_SHARDS.a11y)).map((shard) => ({ check: 'a11y matrix', project: '--project=a11y', shard })),
+  ];
+}
+
+/**
+ * test-storybook's path patterns for the story-by-story axe gate: `all`, `none`, or one pattern
+ * per stories file. ponytail: unescaped, a `.` that matches any character only widens the run.
+ */
+export function axeArgs(result) {
+  if (result.scope === 'all') return 'all';
+  return result.stories.length ? result.stories.map((p) => p.replace(/^\.\//, '')).join(' ') : 'none';
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const [dir, changedFile] = process.argv.slice(2);
+  const entries = Object.values(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).entries);
+  const primary = new Set(entries.filter((e) => e.type === 'story').map((e) => e.importPath));
+  const result = changedFile
+    ? scope({
+        changed: readFileSync(changedFile, 'utf8').split('\n').filter(Boolean),
+        modules: JSON.parse(readFileSync(join(dir, 'preview-stats.json'), 'utf8')).modules,
+        entries,
+      })
+    : { scope: 'all', reason: 'no diff given (main, merge queue)' };
+  writeFileSync(join(dir, 'visual-scope.json'), `${JSON.stringify(result, null, 2)}\n`);
+  console.error(
+    result.scope === 'all' ? `full run: ${result.reason}` : `delta run: ${result.stories.length} stories files`,
+  );
+  console.log(`matrix=${JSON.stringify(shards(result, primary.size))}`);
+  console.log(`axe=${axeArgs(result)}`);
+}
