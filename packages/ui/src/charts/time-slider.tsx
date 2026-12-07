@@ -84,6 +84,7 @@ import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { Pause, Play } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '../primitives/slider.js';
 import { clampFrame, formatFrame, nextFrame, playStart, type TimeFrame } from './time-slider-model.js';
@@ -189,12 +190,11 @@ export const TimeSlider = React.forwardRef<HTMLDivElement, TimeSliderProps>(func
   const duration = Math.max(MIN_FRAME_MS, Number.isFinite(frameDuration) ? frameDuration : 1200);
   React.useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(() => {
+    return after(duration, () => {
       const next = nextFrame(index, count, loop);
       if (next === null) setPlaying(false);
       else go(next);
-    }, duration);
-    return () => window.clearTimeout(id);
+    });
   }, [playing, index, count, loop, duration, go]);
 
   // Stop when the frames run out under a playing slider.

@@ -42,6 +42,8 @@
 import * as React from "react";
 
 import { cn } from "../lib/cn.js";
+import { canObserveIntersection, observeIntersection } from "../lib/observe.js";
+import { listen } from "../lib/events.js";
 import { useReducedMotion } from "../lib/use-reduced-motion.js";
 import { motionEase } from "../lib/motion-token.js";
 
@@ -89,16 +91,16 @@ export function Reveal({
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el || reduced || typeof el.animate !== "function") return;
-    if (typeof IntersectionObserver === "undefined") return;
+    if (!canObserveIntersection()) return;
     // Once played, a prop change (or a Fast Refresh) never plays it again.
     if (el.dataset.revealed) return;
     el.style.opacity = "0";
 
-    let io: IntersectionObserver | undefined;
+    let stopIo = () => {};
     const reveal = (wait: number) => {
       if (el.dataset.revealed) return;
       el.dataset.revealed = "true";
-      io?.disconnect();
+      stopIo();
       el.style.opacity = "";
       el.animate([FROM[effect], TO[effect]], {
         duration,
@@ -108,19 +110,19 @@ export function Reveal({
       });
     };
     const onFocus = () => reveal(0);
-    el.addEventListener("focusin", onFocus);
+    const offFocus = listen(el, "focusin", onFocus);
 
-    io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) reveal(delay);
+    stopIo = observeIntersection(
+      el,
+      (entry) => {
+        if (entry.isIntersecting) reveal(delay);
       },
       { threshold: Math.min(1, Math.max(0, amount)) },
     );
-    io.observe(el);
 
     return () => {
-      io?.disconnect();
-      el.removeEventListener("focusin", onFocus);
+      stopIo();
+      offFocus();
       el.style.opacity = "";
       for (const a of el.getAnimations?.() ?? []) a.cancel();
     };

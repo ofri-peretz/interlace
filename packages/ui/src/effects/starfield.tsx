@@ -42,6 +42,9 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { frameLoop } from '../lib/frame.js';
+import { observeIntersection, observeResize } from '../lib/observe.js';
+import { onPageVisibility } from '../lib/page.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export interface StarfieldProps
@@ -145,7 +148,7 @@ export function Starfield({
     let streaks: Streak[] = [];
     let star = '';
     let head = '';
-    let frame = 0;
+    let stopLoop: (() => void) | null = null;
     let visible = true;
     let nextShot = 0;
 
@@ -250,12 +253,14 @@ export function Starfield({
 
     const loop = (t: number) => {
       paint(t);
-      frame = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
+      if (visible && !document.hidden) return true;
+      stopLoop = null;
+      return false;
     };
 
     const start = () => {
-      if (reduced || frame) return;
-      frame = requestAnimationFrame(loop);
+      if (reduced || stopLoop) return;
+      stopLoop = frameLoop(loop);
     };
 
     layout();
@@ -263,32 +268,26 @@ export function Starfield({
     paint(performance.now());
     start();
 
-    const resize = new ResizeObserver(() => {
+    const stopResize = observeResize(canvas, () => {
       layout();
       paint(performance.now());
     });
-    resize.observe(canvas);
 
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            visible = entry?.isIntersecting ?? true;
-            if (visible) start();
-          });
-    io?.observe(canvas);
+    const stopIo = observeIntersection(canvas, (entry) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+    });
 
-    const onVisibility = () => {
+    const stopVisibility = onPageVisibility(() => {
       if (!document.hidden) start();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
+    });
 
     return () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      resize.disconnect();
-      io?.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
+      stopLoop?.();
+      stopLoop = null;
+      stopResize();
+      stopIo();
+      stopVisibility();
     };
   }, [
     density,

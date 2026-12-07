@@ -98,6 +98,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { canObserveIntersection, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Skeleton } from '../primitives/skeleton.js';
 
@@ -443,14 +444,13 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
   // The first view grows each bar out of its zero line, once.
   React.useLayoutEffect(() => {
     const list = listRef.current;
-    if (!list || reduced || typeof IntersectionObserver === 'undefined') return;
+    if (!list || reduced || !canObserveIntersection()) return;
     const bars = Array.from(list.querySelectorAll<SVGGElement>('[data-slot="share-chart-grow"]'));
     if (typeof bars[0]!.animate !== 'function') return;
     for (const bar of bars) bar.style.opacity = '0';
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      list,
+      () => {
         const last = Math.max(1, bars.length - 1);
         bars.forEach((bar, i) => {
           bar.style.opacity = '';
@@ -466,9 +466,8 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
       },
       { threshold: 0.25 },
     );
-    io.observe(list);
     return () => {
-      io.disconnect();
+      stop();
       for (const bar of bars) {
         bar.style.opacity = '';
         for (const animation of bar.getAnimations()) animation.cancel();

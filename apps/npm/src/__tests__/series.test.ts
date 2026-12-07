@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { trendOf } from "@/lib/load";
 import {
   fillGaps,
   growthPct,
@@ -121,5 +122,23 @@ describe("series", () => {
     expect(
       medianGapDays({ created: "x", "1.0.0": "2026-11-01T00:00:00Z" }),
     ).toBeNull();
+  });
+});
+
+describe("trendOf", () => {
+  const days = [
+    { t: "2026-12-04", v: 5 },
+    { t: "2026-12-05", v: 7 },
+    { t: "2026-12-06", v: 0 },
+  ];
+  it("drops a trailing 0 day npm has not counted yet", () => {
+    expect(trendOf(days, "2026-12-05", "1w")).toEqual([
+      { t: "2026-12-05", v: 7 },
+    ]);
+  });
+  it("keeps a 0 day that is not the last", () => {
+    expect(
+      trendOf([...days, { t: "2026-12-07", v: 1 }], "2026-12-06", "1w"),
+    ).toHaveLength(2);
   });
 });

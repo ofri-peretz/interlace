@@ -141,6 +141,7 @@ import {
 import { SearchIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { listen } from '../lib/events.js';
 import {
   Dialog,
   DialogClose,
@@ -462,8 +463,7 @@ function useCommandPaletteHotkey(
       event.preventDefault();
       handlerRef.current();
     }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return listen(document, 'keydown', onKeyDown);
   }, [key, enabled]);
 }
 

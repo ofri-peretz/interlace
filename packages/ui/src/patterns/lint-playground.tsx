@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { CodeEditor, type CodeEditorDiagnostic } from '../primitives/code-editor.js';
 
 /**
@@ -113,7 +114,7 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
     React.useEffect(() => {
       const mine = ++seq.current;
       setStatus('linting');
-      const timer = window.setTimeout(() => {
+      const cancel = after(debounceMs, () => {
         lintRef.current(code).then(
           (result) => {
             if (seq.current !== mine) return; // stale — newer code exists
@@ -126,8 +127,8 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
             setStatus('failed');
           },
         );
-      }, debounceMs);
-      return () => window.clearTimeout(timer);
+      });
+      return cancel;
     }, [code, debounceMs]);
 
     const bars: CodeEditorDiagnostic[] = findings.map((f) => ({

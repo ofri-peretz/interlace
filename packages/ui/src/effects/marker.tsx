@@ -49,6 +49,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { canObserveIntersection, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 
@@ -104,7 +105,7 @@ export function Marker({
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el || reduced || typeof el.animate !== 'function') return;
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (!canObserveIntersection()) return;
     if (el.dataset.marked) return;
 
     // The resolved height of the stroke, e.g. "100% 8px" → "8px".
@@ -114,10 +115,9 @@ export function Marker({
     const to = `100% ${height}`;
     el.style.backgroundSize = from;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      el,
+      () => {
         el.dataset.marked = 'true';
         el.style.backgroundSize = '';
         el.animate([{ backgroundSize: from }, { backgroundSize: to }], {
@@ -129,10 +129,9 @@ export function Marker({
       },
       { threshold: 0.75 },
     );
-    io.observe(el);
 
     return () => {
-      io.disconnect();
+      stop();
       el.style.backgroundSize = '';
       for (const a of el.getAnimations?.() ?? []) a.cancel();
     };

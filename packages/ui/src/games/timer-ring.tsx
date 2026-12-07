@@ -49,6 +49,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -123,16 +124,16 @@ function TimerRing({
       setNow(null);
       return;
     }
-    let timer: ReturnType<typeof setTimeout>;
+    let cancel = () => {};
     const tick = () => {
       const t = clockRef.current();
       setNow(t);
       const ms = deadline - t;
       if (ms <= 0) return;
-      timer = setTimeout(tick, Math.min(ms, (ms % 1000 || 1000) + 5));
+      cancel = after(Math.min(ms, (ms % 1000 || 1000) + 5), tick);
     };
     tick();
-    return () => clearTimeout(timer);
+    return () => cancel();
   }, [deadline]);
 
   // Announce sparingly, and expire once.

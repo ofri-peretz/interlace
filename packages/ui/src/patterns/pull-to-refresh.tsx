@@ -50,6 +50,8 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { listen } from '../lib/events.js';
+import { useTimeout } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Spinner } from '../primitives/spinner.js';
 
@@ -144,19 +146,17 @@ function PullToRefresh({
   }, []);
 
   /** Spring back, then drop the transform so fixed children are not held by it. */
-  const settleTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const settleTimer = useTimeout();
   const settle = React.useCallback(() => {
     stateRef.current = 'settling';
     setState('settling');
     setPull(0);
-    clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => {
+    settleTimer.set(() => {
       if (stateRef.current !== 'settling') return;
       stateRef.current = 'idle';
       setState('idle');
     }, SETTLE_MS);
-  }, [setPull]);
-  React.useEffect(() => () => clearTimeout(settleTimer.current), []);
+  }, [setPull, settleTimer]);
 
   // Never re-entered: the button is disabled and a pull cannot start while refreshing.
   const refresh = React.useCallback(async () => {
@@ -238,15 +238,14 @@ function PullToRefresh({
       if (wasPulling) settle();
     };
 
-    el.addEventListener('touchstart', onStart, { passive: true });
-    el.addEventListener('touchmove', onMove, { passive: false });
-    el.addEventListener('touchend', onEnd);
-    el.addEventListener('touchcancel', onCancel);
+    const offs = [
+      listen(el, 'touchstart', onStart, { passive: true }),
+      listen(el, 'touchmove', onMove, { passive: false }),
+      listen(el, 'touchend', onEnd),
+      listen(el, 'touchcancel', onCancel),
+    ];
     return () => {
-      el.removeEventListener('touchstart', onStart);
-      el.removeEventListener('touchmove', onMove);
-      el.removeEventListener('touchend', onEnd);
-      el.removeEventListener('touchcancel', onCancel);
+      for (const off of offs) off();
     };
   }, [disabled, refresh, setPull, settle, threshold]);
 

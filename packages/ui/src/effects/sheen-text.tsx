@@ -35,6 +35,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export interface SheenTextProps extends React.ComponentPropsWithoutRef<'span'> {
@@ -68,16 +69,15 @@ export function SheenText({
       [{ backgroundPosition: '0% 50%' }, { backgroundPosition: '100% 50%' }],
       { duration: duration * 1000, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' },
     );
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            if (entry?.isIntersecting) animation.play();
-            else animation.pause();
-          });
-    io?.observe(el);
+    const stopIo = observeIntersection(
+      el,
+      (entry) => {
+        if (entry.isIntersecting) animation.play();
+        else animation.pause();
+      },
+    );
     return () => {
-      io?.disconnect();
+      stopIo();
       animation.cancel();
     };
   }, [moving, duration]);

@@ -3,6 +3,8 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { listen } from '../lib/events.js';
+import { nextFrame } from '../lib/frame.js';
 
 /**
  * ReadingStrand — reading progress as the brand's draw verb: a single
@@ -93,9 +95,9 @@ export function ReadingStrand({
   const [progress, setProgress] = React.useState(0);
 
   React.useEffect(() => {
-    let frame = 0;
+    let cancelFrame: (() => void) | null = null;
     const measure = (): void => {
-      frame = 0;
+      cancelFrame = null;
       const el =
         (target ? document.getElementById(target) : null) ??
         document.documentElement;
@@ -105,15 +107,15 @@ export function ReadingStrand({
     // rAF-throttled: scroll fires per frame or faster; one measure per
     // frame is the ceiling. Passive — never blocks the scroll thread.
     const schedule = (): void => {
-      if (frame === 0) frame = requestAnimationFrame(measure);
+      if (cancelFrame === null) cancelFrame = nextFrame(measure);
     };
     measure();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
+    const offScroll = listen(window, 'scroll', schedule, { passive: true });
+    const offResize = listen(window, 'resize', schedule, { passive: true });
     return () => {
-      if (frame !== 0) cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      cancelFrame?.();
+      offScroll();
+      offResize();
     };
   }, [target]);
 

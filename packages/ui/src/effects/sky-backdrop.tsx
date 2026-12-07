@@ -41,6 +41,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export type SkySun = 'top-left' | 'top-right' | 'none';
@@ -141,18 +142,17 @@ export function SkyBackdrop({
         { duration: cloud.seconds * 1000, iterations: Infinity, easing: 'linear' },
       );
     });
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            for (const a of animations) {
-              if (entry?.isIntersecting) a.play();
-              else a.pause();
-            }
-          });
-    io?.observe(layer);
+    const stopIo = observeIntersection(
+      layer,
+      (entry) => {
+        for (const a of animations) {
+          if (entry.isIntersecting) a.play();
+          else a.pause();
+        }
+      },
+    );
     return () => {
-      io?.disconnect();
+      stopIo();
       for (const a of animations) a.cancel();
     };
   }, [moving, cloudList]);

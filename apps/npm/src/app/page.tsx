@@ -1,45 +1,30 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { GradientMesh } from "@interlace/ui/effects/gradient-mesh";
 import { Stack } from "@interlace/ui/stack";
 import { Typography } from "@interlace/ui/typography";
 import { SearchForm } from "@/components/search-form";
-import { authorHref, compareHref, githubHref, packageHref } from "@/lib/params";
-
-const COMPARISONS = [
-  ["react", "vue", "svelte"],
-  ["vitest", "jest"],
-  ["eslint", "oxlint", "@biomejs/biome"],
-  ["express", "fastify", "hono"],
-];
+import { QueryRedirect, Showcase } from "@/components/showcase";
+import { authorHref, githubHref, packageHref } from "@/lib/params";
 
 export default function Home() {
   return (
     <Stack gap="lg">
-      <Stack gap="xs">
-        <Typography variant="h1">npm insights</Typography>
-        <Typography tone="muted">
-          Weekly downloads, bundle size and release cadence for npm packages,
-          side by side. Fetched in your browser from public APIs; nothing is
-          stored.
-        </Typography>
-      </Stack>
-      <SearchForm />
-      <Stack gap="xs">
-        <Typography variant="h3" as="h2">
-          Example comparisons
-        </Typography>
-        <ul className="list-disc ps-6">
-          {COMPARISONS.map((names) => (
-            <li key={names.join()}>
-              <Link
-                className="underline underline-offset-2"
-                href={compareHref(names)}
-              >
-                {names.join(" vs ")}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Stack>
+      <Suspense>
+        <QueryRedirect />
+      </Suspense>
+      <GradientMesh className="rounded-xl border" intensity={0.5}>
+        <Stack gap="md" className="p-6 sm:p-10">
+          <Typography variant="h1">npm insights</Typography>
+          <Typography tone="muted" className="max-w-prose">
+            Downloads from last week to all time, bundle size and release
+            cadence for npm packages, side by side. Fetched in your browser from
+            public APIs; nothing is stored.
+          </Typography>
+          <SearchForm />
+        </Stack>
+      </GradientMesh>
+      <Showcase />
       <Stack gap="xs">
         <Typography variant="h3" as="h2">
           More views

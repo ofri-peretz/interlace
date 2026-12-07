@@ -100,6 +100,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { canObserveIntersection, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { Skeleton } from '../primitives/skeleton.js';
 
@@ -606,14 +607,13 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
   // The first view fills the seats in, once, left to right.
   React.useLayoutEffect(() => {
     const svg = plotRef.current;
-    if (!svg || reduced || typeof IntersectionObserver === 'undefined') return;
+    if (!svg || reduced || !canObserveIntersection()) return;
     const seats = Array.from(svg.querySelectorAll<SVGElement>('[data-slot="seat-chart-seat"]'));
     if (typeof seats[0]!.animate !== 'function') return;
     for (const seat of seats) seat.style.opacity = '0';
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      svg,
+      () => {
         const last = Math.max(1, seats.length - 1);
         seats.forEach((seat, i) => {
           seat.style.opacity = '';
@@ -628,9 +628,8 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
       },
       { threshold: 0.25 },
     );
-    io.observe(svg);
     return () => {
-      io.disconnect();
+      stop();
       for (const seat of seats) {
         seat.style.opacity = '';
         for (const animation of seat.getAnimations()) animation.cancel();

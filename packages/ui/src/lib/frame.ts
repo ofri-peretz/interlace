@@ -36,7 +36,7 @@ export function nextFrame(fn: FrameRequestCallback): () => void {
  */
 export function frameLoop(fn: (time: number) => boolean | void): () => void {
   if (!hasFrames()) return () => {};
-  let id = 0;
+  let id: number;
   const tick = (time: number) => {
     if (fn(time) === false) return;
     id = requestAnimationFrame(tick);
