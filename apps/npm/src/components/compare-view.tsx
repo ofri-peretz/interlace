@@ -12,6 +12,7 @@ import {
   type DataTableColumn,
 } from "@interlace/ui/patterns/data-table";
 import { Cluster, Stack } from "@interlace/ui/stack";
+import { TagList } from "@interlace/ui/tag";
 import { Toggle } from "@interlace/ui/toggle";
 import { Typography } from "@interlace/ui/typography";
 import { WithSource } from "@/components/head";
@@ -124,6 +125,49 @@ const COLUMNS: DataTableColumn<PackageFacts>[] = [
   },
 ];
 
+const depsOf = (p: PackageFacts): number | null =>
+  p.latest.ok ? Object.keys(p.latest.value.dependencies ?? {}).length : null;
+
+/** Each head-to-head metric: how to read it, which way wins, how to print it. */
+const METRICS: {
+  label: string;
+  of: (p: PackageFacts) => number | null;
+  low?: boolean;
+  fmt: (v: number) => string;
+}[] = [
+  {
+    label: "Most downloaded",
+    of: (p) => weeklyValue(p.weekly),
+    fmt: (v) => `${fmtCompact(v)} a week`,
+  },
+  {
+    label: "Fastest growing",
+    of: (p) => growthOf(p.weekly),
+    fmt: (v) => `${fmtPct(v)} over 4 weeks`,
+  },
+  {
+    label: "Smallest bundle",
+    of: (p) => (p.bundle.ok ? p.bundle.value.gzip : null),
+    low: true,
+    fmt: (v) => `${fmtBytes(v)} gzip`,
+  },
+  {
+    label: "Fewest dependencies",
+    of: depsOf,
+    low: true,
+    fmt: (v) => `${fmtCount(v)} deps`,
+  },
+];
+
+/** The leader and runner-up of one metric; packages without the number sit out. */
+export function podium(rows: PackageFacts[], m: (typeof METRICS)[number]) {
+  const ranked = rows
+    .map((p) => ({ name: p.name, v: m.of(p) }))
+    .filter((r): r is { name: string; v: number } => r.v != null)
+    .sort((a, b) => (m.low ? a.v - b.v : b.v - a.v));
+  return { first: ranked[0], second: ranked[1] };
+}
+
 export function CompareView() {
   const params = useSearchParams();
   const router = useRouter();
@@ -163,6 +207,15 @@ export function CompareView() {
         </Typography>
       </Stack>
       <SearchForm initial={names.join(", ")} />
+      {names.length > 1 && (
+        <TagList
+          aria-label="Remove a package"
+          items={names.map((n) => ({
+            label: `✕ ${n}`,
+            href: compareHref(names.filter((x) => x !== n)),
+          }))}
+        />
+      )}
 
       <Cluster>
         <WindowToggle
@@ -199,6 +252,23 @@ export function CompareView() {
           };
         })}
       />
+
+      {shown.length > 1 && (
+        <StatGroup
+          aria-label="Head to head"
+          cols={4}
+          stats={METRICS.map((m) => {
+            const { first, second } = podium(data ?? [], m);
+            return {
+              label: m.label,
+              value: first?.name ?? UNAVAILABLE,
+              delta: first && m.fmt(first.v),
+              tone: "success" as const,
+              footnote: second && `next: ${second.name}, ${m.fmt(second.v)}`,
+            };
+          })}
+        />
+      )}
 
       {failed.length > 0 && (
         <Alert variant="destructive">
