@@ -47,6 +47,28 @@ describe('order-model hostile input', () => {
     expect(dealOrder(null as never, 1)).toEqual([]);
   });
 
+  it('says why it refuses, so a phone gets a reason and not a blank error', () => {
+    expect(() => scoreOrder(null as never, ['a'])).toThrow('order and correct must be arrays');
+    expect(() => scoreOrder(['a', 'a'], ['a', 'a'])).toThrow('ids must be unique');
+    expect(() => scoreOrder(['a', 'c'], ['a', 'b'])).toThrow('order must hold exactly the same ids as correct');
+  });
+
+  it('takes exactly 500 items and refuses 501 on either side', () => {
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => `i${i}`);
+    expect(scoreOrder(ids(500), ids(500)).perfect).toBe(true);
+    expect(() => scoreOrder(ids(501), ids(500))).toThrow('at most 500 items');
+    expect(() => scoreOrder(ids(500), ids(501))).toThrow('at most 500 items');
+  });
+
+  it('deals an empty round as empty, not a hole', () => {
+    expect(dealOrder([], 1)).toEqual([]);
+  });
+
+  it('leaves the order alone when the item to move is off either end', () => {
+    expect(moveItem(['a', 'b', 'c'], -1, 0)).toEqual(['a', 'b', 'c']);
+    expect(moveItem(['a', 'b', 'c'], 3, 0)).toEqual(['a', 'b', 'c']);
+  });
+
   it('still scores an ordinary round', () => {
     expect(scoreOrder(['b', 'a'], ['a', 'b'])).toMatchObject({ inPlace: 0, pairs: 0, points: 0 });
     expect(scoreOrder(['a', 'b'], ['a', 'b'])).toMatchObject({ perfect: true, points: 100 });

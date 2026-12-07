@@ -223,6 +223,14 @@ describe('raised hands: the moves and the reading, exactly', () => {
     expect((as(hands, slice, { type: 'dismiss', by: id }, 'host') as { slice: any }).slice.hands).toEqual([]);
   });
 
+  it('refuses a call by a 65-character or empty id even when a player in the room has it', () => {
+    for (const id of [long(65), '']) {
+      const slice = { hands: [{ by: id, name: 'N', at: 1 }], speaking: null };
+      const here = { ...ctx('host', 1000, true), players: [...players, { id, name: 'N', connected: true }] };
+      expect(hands(slice, { type: 'call', by: id }, here as ActivityContext)).toEqual(BAD);
+    }
+  });
+
   it('calls the person asked for, or the first in line when no one is named', () => {
     let s = raised();
     s = (as(hands, s, { type: 'raise' }, 'bo', 200) as { slice: any }).slice;

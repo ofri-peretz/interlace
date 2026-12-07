@@ -144,6 +144,42 @@
       "class": "equivalent",
       "reason": "timeout comes from a lazy useState initialiser, so it never changes and the effect runs once whether its deps are [timeout] or [].",
       "since": "2026-12-07"
+    },
+    {
+      "id": "8297721b5fe5a1d3",
+      "file": "src/games/order-model.ts",
+      "line": 64,
+      "mutator": "EqualityOperator",
+      "class": "equivalent",
+      "reason": "At i = n the inner loop starts at n + 1, which is not below n, so the extra outer pass counts no pair.",
+      "since": "2026-12-07"
+    },
+    {
+      "id": "77dda5af99101b68",
+      "file": "src/games/order-model.ts",
+      "line": 67,
+      "mutator": "EqualityOperator",
+      "class": "equivalent",
+      "reason": "Ids are unique, so two different places never share a rank and < and <= agree on every pair.",
+      "since": "2026-12-07"
+    },
+    {
+      "id": "236036ba7479e03d",
+      "file": "src/games/order-model.ts",
+      "line": 101,
+      "mutator": "ArithmeticOperator",
+      "class": "equivalent",
+      "reason": "After the splice the array holds length - 1 items, so a target of length - 1 or length + 1 both append at the end.",
+      "since": "2026-12-07"
+    },
+    {
+      "id": "f74d974f4dd96dbc",
+      "file": "src/games/order-model.ts",
+      "line": 101,
+      "mutator": "NumericLiteral",
+      "class": "equivalent",
+      "reason": "After the splice the array holds length - 1 items, so a cap of length or length - 1 both append at the end.",
+      "since": "2026-12-07"
     }
   ]
 }
