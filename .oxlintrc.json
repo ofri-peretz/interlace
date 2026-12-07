@@ -41,6 +41,22 @@
     "interlace-react-features/jsx-key": "warn",
     "interlace-react-features/no-danger-with-children": "warn"
   },
+  "overrides": [
+    {
+      "files": ["**/*.test.*", "**/*.spec.*"],
+      "plugins": ["vitest"],
+      "rules": {
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error",
+        "vitest/expect-expect": "off",
+        "vitest/no-conditional-expect": "off",
+        "vitest/no-conditional-tests": "off",
+        "vitest/require-mock-type-parameters": "off",
+        "vitest/valid-expect": "off",
+        "vitest/valid-title": "off"
+      }
+    }
+  ],
   "ignorePatterns": [
     "node_modules",
     "**/dist/**",
