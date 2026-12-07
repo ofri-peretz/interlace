@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PhotoUpload, PhotoUploadError, type PhotoItem, type PhotoUploadProps } from '../src/patterns/photo-upload.js';
 import type { ImageRuntime } from '../src/patterns/photo-upload-runtime.js';
@@ -432,6 +432,9 @@ describe('what a screen reader hears', () => {
 });
 
 describe('cropping', () => {
+  // The cropper is React.lazy; under a loaded machine its first import outlasts findByRole's 1 s.
+  beforeAll(() => import('../src/patterns/photo-upload-crop.js'));
+
   it('opens the cropper, applies a crop, draws once more with it, and returns focus', async () => {
     const { input, runtime } = setup({ crop: { aspect: 1 }, manual: true, processing: { maxEdge: 4000 } });
     await userEvent.upload(input(), fileOf(jpeg({ width: 800, height: 600 }), 'a.jpg'));
