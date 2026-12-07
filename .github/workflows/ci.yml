@@ -63,6 +63,8 @@ jobs:
       - run: npm run protect:test
       # verification-scorecard.yml scores pass^3 from CI re-runs (--ci) and holds it with minPassK.
       - run: npm run scorecard:test
+      # The package-contract check fails on a broken `exports` fixture and passes a sound one.
+      - run: npm run contract:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
       # test first, as registry (drift) does. The release branch keeps its own.
@@ -83,6 +85,33 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+
+  # ─── Package contract: what a consumer of a published package gets ───
+  # publint, attw and a tarball install-and-import for each published package whose files changed
+  # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
+  package-contract:
+    name: package contract (publint, attw, tarball)
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Check the published packages this PR changed
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          node scripts/package-contract.mjs --base "origin/$BASE_REF"
+      - name: Check every published package
+        if: github.event_name != 'pull_request'
+        run: node scripts/package-contract.mjs --all
 
   # ─── Gate 5a: a feature PR carries sources only ────────────────────────
   # Registry output under apps/registry/public is rebuilt from source, so

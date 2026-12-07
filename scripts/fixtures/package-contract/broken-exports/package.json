@@ -1,0 +1,21 @@
+{
+  "name": "package-contract-broken-exports",
+  "version": "1.0.0",
+  "description": "Fixture: `exports` points at a file the tarball does not ship (scripts/package-contract.test.mjs).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./missing": {
+      "types": "./dist/missing.d.ts",
+      "default": "./dist/missing.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ]
+}
