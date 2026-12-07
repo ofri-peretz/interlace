@@ -57,6 +57,7 @@
 import * as React from "react";
 
 import { cn } from "../lib/cn.js";
+import { after } from "../lib/timers.js";
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -111,9 +112,9 @@ function FlipCard({
     pendingFocus.current = next;
     if (flippedProp === undefined) setUncontrolled(next);
     onFlippedChange?.(next);
-    setTimeout(() => {
+    after(0, () => {
       pendingFocus.current = null;
-    }, 0);
+    });
   };
 
   // After a turn, focus follows to the face now showing.

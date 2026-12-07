@@ -166,6 +166,16 @@ interface TopbarProps extends React.ComponentProps<"header"> {
   /** Label of the small-screen menu button. @default 'Menu' */
   menuLabel?: string;
   /**
+   * Accessible name of the primary navigation, in the row, the menu and the
+   * wrap row alike. @default 'Primary'
+   */
+  navLabel?: string;
+  /**
+   * What a screen reader hears after an external link's label, where sighted
+   * readers see the ↗. @default '(opens in a new tab)'
+   */
+  newTabLabel?: string;
+  /**
    * The edge the small-screen menu opens from; a drag back toward it closes it.
    * Topbar cannot know the page's direction, so an RTL page passes `left`.
    * `full` covers the whole screen, dropping from the top, with larger links.
@@ -307,6 +317,7 @@ function renderLinks(
   place: keyof typeof LINK,
   currentHref: string | undefined,
   renderLink: NonNullable<TopbarProps["renderLink"]>,
+  newTabLabel: string,
 ) {
   const rich = place === "panel" || place === "section";
   return links.map((link) => {
@@ -316,7 +327,7 @@ function renderLinks(
         <>
           {" "}
           <span aria-hidden>↗</span>
-          <span className="sr-only"> (opens in a new tab)</span>
+          <span className="sr-only"> {newTabLabel}</span>
         </>
       );
       return (
@@ -370,12 +381,13 @@ function renderMenu(
   entries: TopbarEntry[],
   currentHref: string | undefined,
   renderLink: NonNullable<TopbarProps["renderLink"]>,
+  newTabLabel: string,
 ) {
   return entries.map((entry, index) => {
     if (!isGroup(entry)) {
       return (
         <React.Fragment key={entry.href}>
-          {renderLinks([entry], "menu", currentHref, renderLink)}
+          {renderLinks([entry], "menu", currentHref, renderLink, newTabLabel)}
         </React.Fragment>
       );
     }
@@ -394,7 +406,7 @@ function renderMenu(
           {entry.label}
         </p>
         <ul className="flex flex-col">
-          {renderLinks(entry.items, "section", currentHref, renderLink).map(
+          {renderLinks(entry.items, "section", currentHref, renderLink, newTabLabel).map(
             (node, i) => (
               <li key={entry.items[i]!.href}>{node}</li>
             ),
@@ -410,13 +422,14 @@ function navEntries(
   entries: TopbarEntry[],
   currentHref: string | undefined,
   renderLink: NonNullable<TopbarProps["renderLink"]>,
+  newTabLabel: string,
 ): TopbarNavEntry[] {
   return entries.map((entry, index) => {
     if (!isGroup(entry)) {
       return {
         kind: "link",
         key: entry.href,
-        node: renderLinks([entry], "row", currentHref, renderLink),
+        node: renderLinks([entry], "row", currentHref, renderLink, newTabLabel),
       };
     }
     return {
@@ -429,7 +442,7 @@ function navEntries(
         <ul
           className={cn("grid gap-1", entry.items.length > 3 && "grid-cols-2")}
         >
-          {renderLinks(entry.items, "panel", currentHref, renderLink).map(
+          {renderLinks(entry.items, "panel", currentHref, renderLink, newTabLabel).map(
             (node, i) => (
               <li
                 key={entry.items[i]!.href}
@@ -456,6 +469,8 @@ function Topbar({
   currentHref,
   mobileNav = "menu",
   menuLabel = "Menu",
+  navLabel = "Primary",
+  newTabLabel = "(opens in a new tab)",
   menuSide = "right",
   collapseBelow = "md",
   edge = "always",
@@ -507,7 +522,8 @@ function Topbar({
         {hasLinks ? (
           <div className={cn("hidden items-center", at.row)}>
             <TopbarNav
-              entries={navEntries(links, currentHref, renderLink)}
+              entries={navEntries(links, currentHref, renderLink, newTabLabel)}
+              label={navLabel}
               className="text-sm"
             />
           </div>
@@ -522,8 +538,8 @@ function Topbar({
             {actions}
             {hasLinks && mobileNav === "menu" ? (
               <div className={at.small}>
-                <TopbarMenu label={menuLabel} side={menuSide}>
-                  {renderMenu(links, currentHref, renderLink)}
+                <TopbarMenu label={menuLabel} navLabel={navLabel} side={menuSide}>
+                  {renderMenu(links, currentHref, renderLink, newTabLabel)}
                 </TopbarMenu>
               </div>
             ) : null}
@@ -532,14 +548,14 @@ function Topbar({
       </div>
       {hasLinks && mobileNav === "wrap" ? (
         <nav
-          aria-label="Primary"
+          aria-label={navLabel}
           data-slot="topbar-wrap-nav"
           className={cn(
             "flex flex-wrap items-center gap-x-5 px-4 pb-1 text-sm xs:px-6 lg:px-8",
             at.small,
           )}
         >
-          {renderLinks(flatten(links), "wrap", currentHref, renderLink)}
+          {renderLinks(flatten(links), "wrap", currentHref, renderLink, newTabLabel)}
         </nav>
       ) : null}
     </header>

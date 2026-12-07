@@ -52,6 +52,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
+import { vibrate as pageVibrate } from '../lib/page.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 
@@ -75,13 +76,8 @@ export type HapticPattern = keyof typeof HAPTICS;
 
 /** A short vibration where the browser supports it. Returns whether it ran. */
 export function vibrate(pattern: HapticPattern | readonly number[] = 'tap'): boolean {
-  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
   const p = typeof pattern === 'string' ? HAPTICS[pattern] : pattern;
-  try {
-    return navigator.vibrate([...p]);
-  } catch {
-    return false;
-  }
+  return pageVibrate([...p]);
 }
 
 export interface CelebrateProps extends React.ComponentPropsWithoutRef<'span'> {

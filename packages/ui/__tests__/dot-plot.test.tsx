@@ -264,8 +264,9 @@ describe('<DotPlot> axis labels', () => {
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        constructor(cb: () => void) {
-          fit = cb;
+        constructor(cb: (entries: object[]) => void) {
+          // A real ResizeObserver always reports at least one entry.
+          fit = () => cb([{}]);
         }
         observe() {}
         disconnect = disconnect;

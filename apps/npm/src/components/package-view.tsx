@@ -1,22 +1,30 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Badge } from "@interlace/ui/badge";
 import { ChartFrame } from "@interlace/ui/charts/chart-frame";
 import { SeriesTable } from "@interlace/ui/charts/series-table";
-import { TimeSeries } from "@interlace/ui/charts/time-series";
+import { AreaChart, BarChart } from "@interlace/ui/charts/xy-chart";
+import { StatGroup } from "@interlace/ui/patterns/stat-group";
 import { Stack } from "@interlace/ui/stack";
-import { StatStrip } from "@interlace/ui/stat-strip";
 import { Typography } from "@interlace/ui/typography";
 import { SearchForm } from "@/components/search-form";
 import { useAsync } from "@/components/use-async";
-import { WindowToggle } from "@/components/window-toggle";
-import { isWindow, type WindowKey } from "@/lib/dates";
+import {
+  rangeOfKey,
+  TimeframeControl,
+  GRAIN_LABEL,
+  trendCaption,
+  useTimeframe,
+} from "@/components/window-toggle";
 import {
   fmtBytes,
   fmtCompact,
   fmtCount,
   fmtDate,
   fmtPct,
+  fmtSeconds,
+  fmtSlot,
   UNAVAILABLE,
 } from "@/lib/format";
 import {
@@ -25,7 +33,18 @@ import {
   weeklyValue,
   type PackageFacts,
 } from "@/lib/load";
-import { fetchPackument, licenseOf, SRC, type Packument } from "@/lib/npm";
+import {
+  downloadSeconds,
+  fetchBundleHistory,
+  fetchPackument,
+  licenseOf,
+  NETWORKS,
+  sideEffectsOf,
+  SRC,
+  treeShakeable,
+  type BundleVersion,
+  type Packument,
+} from "@/lib/npm";
 import {
   authorHref,
   compareHref,
@@ -33,20 +52,24 @@ import {
   packageHref,
 } from "@/lib/params";
 import type { Result } from "@/lib/result";
-import { medianGapDays, releasesPerMonth } from "@/lib/series";
+import { medianGapDays, momentum, releasesPerMonth } from "@/lib/series";
+import { BadgesPanel } from "@/components/badges-panel";
+import { readmeBadges } from "@/lib/badges";
 
 interface Data {
   facts: PackageFacts;
   packument: Result<Packument>;
+  history: Result<BundleVersion[]>;
 }
 
 async function load(key: string): Promise<Data> {
-  const [name, window] = key.split("|");
-  const [facts, packument] = await Promise.all([
-    loadPackage(fetch, name, window as WindowKey, new Date()),
+  const [name, start, end, daily] = key.split("|");
+  const [facts, packument, history] = await Promise.all([
+    loadPackage(fetch, name, rangeOfKey(start, end, daily), new Date()),
     fetchPackument(fetch, name),
+    fetchBundleHistory(fetch, name),
   ]);
-  return { facts, packument };
+  return { facts, packument, history };
 }
 
 const cleanRepo = (url: string) =>
@@ -57,12 +80,11 @@ const cleanRepo = (url: string) =>
 
 export function PackageView() {
   const params = useSearchParams();
-  const router = useRouter();
   const name = (params.get("name") ?? "").trim().toLowerCase();
-  const w = params.get("w");
-  const window: WindowKey = isWindow(w) ? w : "1y";
+  const tf = useTimeframe(packageHref(name));
+  const router = useRouter();
   const valid = isPackageName(name);
-  const { data, loading } = useAsync(valid ? `${name}|${window}` : "", load);
+  const { data, loading } = useAsync(valid ? `${name}|${tf.key}` : "", load);
 
   if (!valid) {
     return (
@@ -82,7 +104,17 @@ export function PackageView() {
           : (latest.repository.url ?? ""),
       )
     : null;
-  const weekly = f?.weekly.ok ? f.weekly.value : [];
+  const trend = f?.trend.ok ? f.trend.value : [];
+  const growth = f ? growthOf(f.weekly) : null;
+  const mom = f?.weekly.ok ? momentum(f.weekly.value) : null;
+  const unit = tf.by;
+  const bundle = f?.bundle.ok ? f.bundle.value : null;
+  const history = data?.history.ok ? data.history.value : [];
+  // The chart sorts slots as strings, so a zero-padded rank keeps version order.
+  const slotOf = (v: BundleVersion) =>
+    `${String(history.indexOf(v)).padStart(3, "0")}|${v.version}`;
+  const current = history.find((v) => v.version === latest?.version);
+  const sideEffects = bundle ? sideEffectsOf(bundle) : null;
   const times = data?.packument.ok ? (data.packument.value.time ?? null) : null;
   const releases = times ? releasesPerMonth(times, new Date()) : [];
   const versionCount = times
@@ -99,81 +131,196 @@ export function PackageView() {
           <Typography tone="muted">{latest.description}</Typography>
         )}
       </Stack>
+      <div className="max-w-xl">
+        <SearchForm
+          initial={[name]}
+          onChange={(names) =>
+            names.length > 1 && router.push(tf.keep(compareHref(names)))
+          }
+        />
+      </div>
 
-      <StatStrip
-        caption="Facts"
+      <StatGroup
+        aria-label="Facts"
+        cols={3}
+        layout="value-first"
         loading={loading}
-        items={[
+        stats={[
           {
-            key: "version",
-            label: "Latest version",
-            value: latest?.version ?? UNAVAILABLE,
-            note: SRC.registry.label,
-          },
-          {
-            key: "published",
-            label: "Last publish",
-            value: fmtDate(f?.published.ok ? f.published.value : null),
-            note: SRC.registry.label,
-          },
-          {
-            key: "weekly",
             label: "Weekly downloads",
             value: f ? fmtCount(weeklyValue(f.weekly)) : UNAVAILABLE,
-            note: SRC.downloads.label,
+            delta:
+              growth == null ? undefined : `${fmtPct(growth)} over 4 weeks`,
+            tone:
+              growth == null ? "default" : growth >= 0 ? "success" : "danger",
+            footnote: SRC.downloads.label,
           },
           {
-            key: "growth",
-            label: "4-week growth",
-            value: f ? fmtPct(growthOf(f.weekly)) : UNAVAILABLE,
-            note: SRC.downloads.label,
-          },
-          {
-            key: "dependents",
             label: "Dependents",
             value: f?.dependents.ok
               ? fmtCompact(f.dependents.value.packages)
               : UNAVAILABLE,
-            note: SRC.dependents.label,
+            footnote: SRC.dependents.label,
           },
           {
-            key: "license",
+            label: "Latest version",
+            value: latest?.version ?? UNAVAILABLE,
+            delta: `published ${fmtDate(f?.published.ok ? f.published.value : null)}`,
+            footnote: SRC.registry.label,
+          },
+          {
+            label: "Dependencies",
+            value: latest
+              ? fmtCount(Object.keys(latest.dependencies ?? {}).length)
+              : UNAVAILABLE,
+            footnote: SRC.registry.label,
+          },
+          {
             label: "License",
             value: (latest && licenseOf(latest)) || UNAVAILABLE,
-            note: SRC.registry.label,
+            footnote: SRC.registry.label,
           },
         ]}
       />
 
-      <WindowToggle
-        value={window}
-        onChange={(next) => router.replace(`${packageHref(name)}&w=${next}`)}
-      />
+      <TimeframeControl tf={tf} />
       <ChartFrame
-        title="Weekly downloads"
-        subtitle="Complete Monday to Sunday weeks"
+        title="Downloads"
+        subtitle={trendCaption(tf.span, tf.by)}
         sources={[{ label: SRC.downloads.label, href: SRC.downloads.href }]}
         note="Downloads count package fetches, including CI runs and mirrors. They are not users."
         updated={new Date().toISOString().slice(0, 10)}
         download={{
-          filename: `${name}-weekly-downloads`,
-          rows: weekly.map((p) => ({ week: p.t, downloads: p.v })),
+          filename: `${name}-downloads`,
+          rows: trend.map((p) => ({ [unit]: p.t, downloads: p.v })),
         }}
         table={
           <SeriesTable
-            series={[{ label: name, points: weekly }]}
-            caption={`Weekly downloads of ${name}`}
-            keyLabel="Week starting"
+            series={[{ label: name, points: trend }]}
+            caption={`Downloads of ${name}`}
+            keyLabel={GRAIN_LABEL[tf.by]}
           />
         }
       >
-        <TimeSeries
-          points={weekly}
-          label={name}
-          unit="downloads"
+        <AreaChart
+          series={[{ name, points: trend }]}
+          label={`Downloads of ${name}`}
+          formatTime={fmtSlot}
+          onZoom={tf.zoom}
           loading={loading}
-          error={f && !f.weekly.ok ? f.weekly.reason : undefined}
+          empty={
+            f && !f.trend.ok
+              ? `Downloads unavailable: ${f.trend.reason}`
+              : "No downloads in this range"
+          }
           height={260}
+        />
+      </ChartFrame>
+
+      <Stack gap="sm">
+        <Typography variant="h3" as="h2">
+          Bundle size
+        </Typography>
+        <StatGroup
+          aria-label="Bundle size"
+          cols={4}
+          layout="value-first"
+          loading={loading}
+          stats={[
+            {
+              label: "Minified",
+              value: bundle ? fmtBytes(bundle.size) : UNAVAILABLE,
+              footnote: SRC.bundle.label,
+            },
+            {
+              label: "Minified + gzip",
+              value: bundle ? fmtBytes(bundle.gzip) : UNAVAILABLE,
+              footnote: SRC.bundle.label,
+            },
+            ...Object.entries(NETWORKS).map(([net, rate]) => ({
+              label: `Download on ${net}`,
+              value: bundle
+                ? fmtSeconds(downloadSeconds(bundle.gzip, rate))
+                : UNAVAILABLE,
+              footnote: `${rate / 1000} kB/s, gzip size`,
+            })),
+          ]}
+        />
+        {bundle && (
+          <ul aria-label="Bundle traits" className="flex flex-wrap gap-2">
+            <li>
+              <Badge variant={treeShakeable(bundle) ? "success" : "secondary"}>
+                {treeShakeable(bundle)
+                  ? "Tree-shakeable"
+                  : "Not tree-shakeable"}
+              </Badge>
+            </li>
+            {sideEffects && (
+              <li>
+                <Badge
+                  variant={
+                    sideEffects === "Side-effect free" ? "success" : "warning"
+                  }
+                >
+                  {sideEffects}
+                </Badge>
+              </li>
+            )}
+            <li>
+              <Badge variant="outline">
+                {bundle.dependencyCount === 1
+                  ? "1 dependency bundled"
+                  : `${fmtCount(bundle.dependencyCount)} dependencies bundled`}
+              </Badge>
+            </li>
+          </ul>
+        )}
+      </Stack>
+
+      <ChartFrame
+        title="Size by version"
+        subtitle={`Minified and minified + gzip, the last ${history.length || 15} versions bundlephobia has built${current ? `; ${current.version} (latest) highlighted` : ""}.`}
+        sources={[{ label: SRC.bundle.label, href: SRC.bundle.href }]}
+        table={
+          <SeriesTable
+            series={[
+              {
+                label: "Minified",
+                points: history.map((v) => ({ t: v.version, v: v.size })),
+              },
+              {
+                label: "Minified + gzip",
+                points: history.map((v) => ({ t: v.version, v: v.gzip })),
+              },
+            ]}
+            caption={`Bundle size of ${name} by version`}
+            keyLabel="Version"
+          />
+        }
+      >
+        <BarChart
+          series={[
+            {
+              name: "Minified",
+              points: history.map((v) => ({ t: slotOf(v), v: v.size })),
+            },
+            {
+              name: "Minified + gzip",
+              points: history.map((v) => ({ t: slotOf(v), v: v.gzip })),
+            },
+          ]}
+          highlight={current ? slotOf(current) : undefined}
+          label={`Bundle size of ${name} by version`}
+          legendLabel="Size"
+          format={fmtBytes}
+          formatTime={(t) => t.split("|")[1] ?? t}
+          loading={loading}
+          empty={
+            data && !data.history.ok
+              ? `Size history unavailable: ${data.history.reason}`
+              : "Bundlephobia has not built any version yet"
+          }
+          height={220}
         />
       </ChartFrame>
 
@@ -182,42 +329,16 @@ export function PackageView() {
         subtitle={`Releases per month, last 24 months. ${versionCount == null ? "Version history unavailable." : `${versionCount} versions in total`}${gap == null ? "" : `, median ${gap.toFixed(1)} days between releases`}.`}
         sources={[{ label: SRC.registry.label, href: SRC.registry.href }]}
       >
-        <TimeSeries
+        <BarChart
           points={releases}
-          label="Releases"
-          unit="releases"
+          label="Releases per month"
+          name="Releases"
+          formatTime={fmtSlot}
           loading={loading}
-          error={!loading && !times ? "unavailable" : undefined}
+          empty="Version history unavailable"
           height={200}
         />
       </ChartFrame>
-
-      <StatStrip
-        caption="Bundle size (latest version)"
-        loading={loading}
-        items={[
-          {
-            key: "min",
-            label: "Minified",
-            value: f?.bundle.ok ? fmtBytes(f.bundle.value.size) : UNAVAILABLE,
-            note: SRC.bundle.label,
-          },
-          {
-            key: "gzip",
-            label: "Minified + gzip",
-            value: f?.bundle.ok ? fmtBytes(f.bundle.value.gzip) : UNAVAILABLE,
-            note: SRC.bundle.label,
-          },
-          {
-            key: "deps",
-            label: "Dependencies",
-            value: latest
-              ? fmtCount(Object.keys(latest.dependencies ?? {}).length)
-              : UNAVAILABLE,
-            note: SRC.registry.label,
-          },
-        ]}
-      />
 
       <Stack gap="xs">
         <Typography variant="h3" as="h2">
@@ -300,6 +421,16 @@ export function PackageView() {
           </li>
         </ul>
       </Stack>
+      <BadgesPanel
+        badges={readmeBadges(
+          name,
+          bundle && latest
+            ? { version: latest.version, size: bundle.size, gzip: bundle.gzip }
+            : null,
+          mom?.label ? { label: mom.label, g4: mom.g4 } : null,
+          new Date(),
+        )}
+      />
     </Stack>
   );
 }

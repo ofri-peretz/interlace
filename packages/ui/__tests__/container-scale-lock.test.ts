@@ -99,5 +99,5 @@ describe('container scale lock', () => {
         `NOTE: max-w-xs…2xl silently resolve to --spacing-* (8–96px!) here — ` +
         `see the header of this file.\n\n${violations.join('\n')}`,
     ).toEqual([]);
-  });
+  }, 30_000); // walks apps/*/src; 5s default flakes under machine load
 });

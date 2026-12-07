@@ -20,8 +20,9 @@ const { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious,
 
 let resize: (() => void) | undefined;
 class FakeResizeObserver {
-  constructor(callback: () => void) {
-    resize = callback;
+  constructor(callback: (entries: object[]) => void) {
+    // A real ResizeObserver always reports at least one entry.
+    resize = () => callback([{}]);
   }
   observe() {}
   disconnect() {}

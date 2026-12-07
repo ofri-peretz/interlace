@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { eventsByWeek, fetchRepos } from "../lib/github";
 import {
+  downloadSeconds,
   fetchBundle,
+  fetchBundleHistory,
   fetchDependents,
   fetchDownloads,
   fetchManyDownloads,
   fetchPortfolio,
+  searchAuthors,
   licenseOf,
+  NETWORKS,
+  searchPackages,
+  sideEffectsOf,
+  treeShakeable,
 } from "../lib/npm";
+import { fmtSeconds } from "../lib/format";
 import { mapLimit } from "../lib/result";
 
 type Route = (url: string) => { status?: number; body?: unknown } | Error;
@@ -99,6 +107,74 @@ describe("other npm sources", () => {
     );
     expect(calls[0]).toContain("%40types%2Fnode@latest");
   });
+  it("keeps the last built versions, oldest first", async () => {
+    const v = (version: string, publishedAt: string, size: number | null) => ({
+      version,
+      publishedAt,
+      size,
+      gzip: size == null ? null : size / 4,
+      built: size != null,
+    });
+    const res = await fetchBundleHistory(
+      fakeFetch(() => ({
+        body: {
+          versions: [
+            v("3.0.0", "2026-03-01", 400),
+            v("1.0.0", "2026-01-01", 100),
+            v("2.0.0", "2026-02-01", null),
+            v("2.1.0", "2026-02-15", 200),
+            v("1.9.0", "2026-04-01", 300),
+            v("4.0.0-canary.1", "2026-05-01", 500),
+          ],
+        },
+      })),
+      "a",
+      2,
+    );
+    expect(res).toMatchObject({
+      ok: true,
+      value: [
+        { version: "2.1.0", size: 200, gzip: 50 },
+        { version: "3.0.0", size: 400, gzip: 100 },
+      ],
+    });
+    expect(
+      await fetchBundleHistory(
+        fakeFetch(() => ({ status: 500 })),
+        "a",
+      ),
+    ).toMatchObject({ ok: false });
+    expect(
+      await fetchBundleHistory(
+        fakeFetch(() => ({ body: {} })),
+        "a",
+      ),
+    ).toMatchObject({ ok: true, value: [] });
+  });
+  it("reads tree-shaking, side effects and download time", () => {
+    const b = { size: 1, gzip: 50_000, dependencyCount: 0 };
+    expect(treeShakeable(b)).toBe(false);
+    expect(treeShakeable({ ...b, hasJSModule: "index.mjs" })).toBe(true);
+    expect(sideEffectsOf(b)).toBeNull();
+    expect(sideEffectsOf({ ...b, hasSideEffects: false })).toBe(
+      "Side-effect free",
+    );
+    expect(sideEffectsOf({ ...b, hasSideEffects: true })).toBe(
+      "Has side effects",
+    );
+    expect(sideEffectsOf({ ...b, hasSideEffects: ["a.js", "b.js"] })).toBe(
+      "Side effects in 2 files",
+    );
+    expect(sideEffectsOf({ ...b, hasSideEffects: [] })).toBe(
+      "Side-effect free",
+    );
+    expect(downloadSeconds(b.gzip, NETWORKS["Slow 3G"])).toBe(1);
+    expect([0.12, 3.44, 42.1].map(fmtSeconds)).toEqual([
+      "120 ms",
+      "3.4 s",
+      "42 s",
+    ]);
+  });
   it("reads string and object licenses", () => {
     expect(licenseOf({ name: "a", version: "1", license: "MIT" })).toBe("MIT");
     expect(
@@ -121,8 +197,33 @@ describe("other npm sources", () => {
         },
       };
     });
-    const res = await fetchPortfolio(f, "ofriperetz");
+    const res = await fetchPortfolio(f, "sindresorhus");
     expect(res.ok && res.value.length).toBe(300);
+  });
+  it("makes no request for an empty name (an empty maintainer: query pages to a CORS error)", async () => {
+    const calls: string[] = [];
+    const res = await fetchPortfolio(
+      fakeFetch(() => ({ body: { total: 0, objects: [] } }), calls),
+      " ",
+    );
+    expect(res.ok && res.value).toEqual([]);
+    expect(calls).toEqual([]);
+  });
+  it("suggests maintainers containing the text, prefix matches first", async () => {
+    const pkg = (...users: string[]) => ({
+      package: { maintainers: users.map((username) => ({ username })) },
+    });
+    const f = fakeFetch(() => ({
+      body: { objects: [pkg("bob", "SindreSorhus"), pkg("xsindre", "sindre")] },
+    }));
+    expect(await searchAuthors(f, "Sindre")).toEqual([
+      "sindre",
+      "sindresorhus",
+      "xsindre",
+    ]);
+    expect(await searchAuthors(f, " ")).toEqual([]);
+    const down = fakeFetch(() => ({ status: 500, body: {} }));
+    expect(await searchAuthors(down, "a")).toEqual([]);
   });
 });
 
@@ -202,5 +303,58 @@ describe("fetchManyDownloads", () => {
     expect(res.gone.ok).toBe(false);
     const scoped = res["@s/a"];
     expect(scoped.ok && scoped.value[0].v).toBe(3);
+  });
+});
+
+describe("searchPackages", () => {
+  const reg = {
+    objects: [
+      {
+        package: { name: "reac", description: "r" },
+        downloads: { weekly: 76 },
+      },
+      {
+        package: { name: "react", description: "R" },
+        downloads: { weekly: 9 },
+      },
+    ],
+  };
+  const npms = [
+    { package: { name: "react", description: "R" } },
+    { package: { name: "react-dom" } },
+  ];
+
+  it("puts the prefix-aware order first and fills downloads from the registry", async () => {
+    const f = fakeFetch((url) => ({
+      body: new URL(url).hostname === "api.npms.io" ? npms : reg,
+    }));
+    expect(await searchPackages(f, "reac")).toEqual([
+      { name: "react", description: "R", weekly: 9 },
+      { name: "react-dom", description: undefined, weekly: undefined },
+      { name: "reac", description: "r", weekly: 76 },
+    ]);
+  });
+
+  it("falls back to the registry alone when npms.io fails", async () => {
+    const f = fakeFetch((url) =>
+      new URL(url).hostname === "api.npms.io"
+        ? new Error("down")
+        : { body: reg },
+    );
+    expect((await searchPackages(f, "reac")).map((s) => s.name)).toEqual([
+      "reac",
+      "react",
+    ]);
+  });
+
+  it("asks nothing for a blank query", async () => {
+    const calls: string[] = [];
+    expect(
+      await searchPackages(
+        fakeFetch(() => ({ body: {} }), calls),
+        "  ",
+      ),
+    ).toEqual([]);
+    expect(calls).toEqual([]);
   });
 });

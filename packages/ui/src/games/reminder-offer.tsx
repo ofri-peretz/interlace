@@ -45,6 +45,7 @@ import * as React from 'react';
 import { BellRing } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import { dayKey } from './daily.js';
 import { isReminderTime, reminderIcs } from './reminder-model.js';
@@ -113,7 +114,7 @@ function ReminderOffer({
     document.body.append(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    after(1000, () => URL.revokeObjectURL(href));
     setAdded(true);
     onAdd?.(chosen);
   };

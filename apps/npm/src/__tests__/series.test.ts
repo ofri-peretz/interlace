@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { trendOf } from "@/lib/load";
 import {
   fillGaps,
+  momentum,
   growthPct,
   latestValue,
   medianGapDays,
   needsLog,
   normalizePeak,
   releasesPerMonth,
+  periodSums,
   sumSeries,
   weeklyRows,
   weeklySums,
@@ -121,5 +124,100 @@ describe("series", () => {
     expect(
       medianGapDays({ created: "x", "1.0.0": "2026-11-01T00:00:00Z" }),
     ).toBeNull();
+  });
+});
+
+describe("trendOf", () => {
+  const days = [
+    { t: "2026-12-04", v: 5 },
+    { t: "2026-12-05", v: 7 },
+    { t: "2026-12-06", v: 0 },
+  ];
+  it("drops a trailing 0 day npm has not counted yet", () => {
+    expect(
+      trendOf(days, { start: "2026-12-05", end: "2026-12-06", by: "day" }),
+    ).toEqual([{ t: "2026-12-05", v: 7 }]);
+  });
+  it("keeps a 0 day that is not the last", () => {
+    expect(
+      trendOf([...days, { t: "2026-12-07", v: 1 }], {
+        start: "2026-12-06",
+        end: "2026-12-07",
+        by: "day",
+      }),
+    ).toHaveLength(2);
+  });
+});
+
+describe("momentum", () => {
+  const weeks = (values: number[]) =>
+    values.map((v, i) => ({ t: `w${String(i).padStart(3, "0")}`, v }));
+
+  it("reads a flat series as Steady with zero growth", () => {
+    const m = momentum(weeks(Array(104).fill(100)));
+    expect(m).toMatchObject({ g4: 0, g13: 0, g52: 0, label: "Steady" });
+    expect(m.accel).toBeCloseTo(0);
+  });
+
+  it("reads a recent jump as Rising fast and accelerating", () => {
+    const m = momentum(weeks([...Array(100).fill(100), 150, 150, 150, 150]));
+    expect(m.g4).toBe(50);
+    expect(m.accel).toBeGreaterThan(0);
+    expect(m.label).toBe("Rising fast");
+  });
+
+  it("reads a recent drop as Declining", () => {
+    const m = momentum(weeks([...Array(100).fill(100), 70, 70, 70, 70]));
+    expect(m.label).toBe("Declining");
+  });
+
+  it("reads a small dip as Cooling", () => {
+    const m = momentum(weeks([...Array(100).fill(100), 94, 94, 94, 94]));
+    expect(m.label).toBe("Cooling");
+  });
+
+  it("says nothing it cannot measure", () => {
+    const m = momentum(weeks(Array(10).fill(100)));
+    expect(m).toMatchObject({ g13: null, g52: null, accel: null });
+    expect(m.label).toBe("Steady");
+    expect(momentum(weeks([1, 2])).label).toBeNull();
+  });
+});
+
+describe("periodSums", () => {
+  const days = [
+    { t: "2026-01-30", v: 1 },
+    { t: "2026-01-31", v: 2 },
+    { t: "2026-02-01", v: 3 },
+    { t: "2027-01-01", v: 4 },
+  ];
+  it("sums by month, keeping partial months", () => {
+    expect(periodSums(days, "month")).toEqual([
+      { t: "2026-01", v: 3 },
+      { t: "2026-02", v: 3 },
+      { t: "2027-01", v: 4 },
+    ]);
+  });
+  it("sums by year", () => {
+    expect(periodSums(days, "year")).toEqual([
+      { t: "2026", v: 6 },
+      { t: "2027", v: 4 },
+    ]);
+  });
+  it("leaves a period with a missing day unknown, not smaller", () => {
+    expect(periodSums([...days, { t: "2027-01-02", v: null }], "year")).toEqual(
+      [
+        { t: "2026", v: 6 },
+        { t: "2027", v: null },
+      ],
+    );
+  });
+  it("trendOf groups by the range's grain", () => {
+    expect(
+      trendOf(days, { start: "2026-01-01", end: "2027-12-31", by: "year" }),
+    ).toEqual([
+      { t: "2026", v: 6 },
+      { t: "2027", v: 4 },
+    ]);
   });
 });

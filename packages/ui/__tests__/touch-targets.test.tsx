@@ -105,8 +105,9 @@ describe('Prose scrolling regions', () => {
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        constructor(cb: () => void) {
-          resize = cb;
+        constructor(cb: (entries: object[]) => void) {
+          // A real ResizeObserver always reports at least one entry.
+          resize = () => cb([{}]);
         }
         observe() {}
         disconnect = disconnect;

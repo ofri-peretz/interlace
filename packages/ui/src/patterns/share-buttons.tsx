@@ -50,6 +50,8 @@ import * as React from 'react';
 import { Check, Cloud, Copy, Briefcase, Send } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { copyText } from '../lib/clipboard.js';
+import { useTimeout } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import { Cluster } from '../primitives/stack.js';
 
@@ -108,25 +110,14 @@ export function ShareButtons({
   ...props
 }: ShareButtonsProps) {
   const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
+  const reset = useTimeout();
 
   const handleCopy = React.useCallback(async () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), COPIED_RESET_MS);
-    } catch {
-      // Silently no-op on permission denial; consumer can wrap to show a toast.
-    }
-  }, [url]);
+    // Silently no-op on a missing clipboard or permission denial; consumer can wrap to show a toast.
+    if (!(await copyText(url))) return;
+    setCopied(true);
+    reset.set(() => setCopied(false), COPIED_RESET_MS);
+  }, [url, reset]);
 
   return (
     <Cluster

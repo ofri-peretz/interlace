@@ -75,6 +75,8 @@ import {
 } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { hasTouch, useOnline } from '../lib/page.js';
+import { after } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import { Progress, ProgressIndicator, ProgressTrack } from '../primitives/progress.js';
 import {
@@ -400,11 +402,11 @@ function PhotoUpload({
   itemsRef.current = items;
   const files = React.useRef(new Map<string, File>());
   const controllers = React.useRef(new Map<string, AbortController>());
-  const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>());
+  const timers = React.useRef(new Set<() => void>());
   const live = React.useRef(true);
   const [rejections, setRejections] = React.useState<{ added: number; skipped: string[] } | null>(null);
   const [drag, setDrag] = React.useState<'idle' | 'over'>('idle');
-  const [online, setOnline] = React.useState(true);
+  const online = useOnline();
   const wasOnline = React.useRef(true);
   const [released, setReleased] = React.useState(false);
   const [announce, setAnnounce] = React.useState('');
@@ -413,7 +415,7 @@ function PhotoUpload({
   const cropButton = React.useRef<HTMLElement | null>(null);
   const prev = React.useRef<readonly PhotoItem[] | null>(null);
   const buffer = React.useRef<string[]>([]);
-  const flush = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flush = React.useRef<(() => void) | null>(null);
   const chooseRef = React.useRef<HTMLInputElement>(null);
   const t = labels ?? {};
   const words = {
@@ -585,11 +587,11 @@ function PhotoUpload({
           };
           commit({ type: 'failed', id, error }, 'status', id);
           if (shouldAutoRetry({ ...error, retryable: byItself }, item.attempt, retries)) {
-            const timer = setTimeout(() => {
-              timers.current.delete(timer);
+            const cancel = after(retryDelay(item.attempt, random), () => {
+              timers.current.delete(cancel);
               if (live.current) commit({ type: 'retry', id }, 'retry', id);
-            }, retryDelay(item.attempt, random));
-            timers.current.add(timer);
+            });
+            timers.current.add(cancel);
           }
         },
       );
@@ -603,19 +605,8 @@ function PhotoUpload({
     if (manual && released && !items.some((i) => i.status === 'ready' || i.status === 'uploading')) setReleased(false);
   }, [items, concurrency, online, manual, released, startUpload]);
 
-  // Online and touch are read after mount, so the server and first client render agree.
-  React.useEffect(() => {
-    setTouch(typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
-    setOnline(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
-    const up = () => setOnline(true);
-    const down = () => setOnline(false);
-    window.addEventListener('online', up);
-    window.addEventListener('offline', down);
-    return () => {
-      window.removeEventListener('online', up);
-      window.removeEventListener('offline', down);
-    };
-  }, []);
+  // Touch is read after mount, so the server and first client render agree.
+  React.useEffect(() => setTouch(hasTouch()), []);
 
   // One announcement per change, coalesced over 400 ms. Nothing on the first render.
   React.useEffect(() => {
@@ -624,12 +615,12 @@ function PhotoUpload({
     wasOnline.current = online;
     if (said.length === 0) return;
     buffer.current.push(...said);
-    if (flush.current) clearTimeout(flush.current);
-    flush.current = setTimeout(() => {
+    flush.current?.();
+    flush.current = after(400, () => {
       setAnnounce(buffer.current.join('. '));
       buffer.current = [];
       flush.current = null;
-    }, 400);
+    });
   });
 
   // Unmount aborts every item, clears timers and revokes every preview.
@@ -640,8 +631,8 @@ function PhotoUpload({
     return () => {
       live.current = false;
       for (const c of ctrl.values()) c.abort();
-      for (const timer of tm) clearTimeout(timer);
-      if (flush.current) clearTimeout(flush.current);
+      for (const cancel of tm) cancel();
+      flush.current?.();
       for (const i of itemsRef.current) if (i.previewUrl) runtime.revokeObjectURL(i.previewUrl);
     };
   }, [runtime]);

@@ -9,6 +9,7 @@
  *
  * 5xx and network errors are retryable; 4xx is not (auth is flagged as such).
  */
+import { listen } from '../lib/events.js';
 import { PhotoUploadError, type PhotoUploader } from './photo-upload-model.js';
 
 export interface XhrUploaderInit {
@@ -51,7 +52,7 @@ export function xhrUploader(url: string, init: XhrUploaderInit = {}): PhotoUploa
       };
       xhr.onerror = () => reject(new PhotoUploadError('The connection dropped', { retryable: true, code: 'network' }));
       xhr.onabort = () => reject(new DOMException('aborted', 'AbortError'));
-      ctx.signal.addEventListener('abort', () => xhr.abort(), { once: true });
+      listen(ctx.signal, 'abort', () => xhr.abort(), { once: true });
       if (ctx.signal.aborted) return xhr.abort();
       if (init.field) {
         const form = new FormData();

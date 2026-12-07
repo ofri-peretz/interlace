@@ -56,6 +56,8 @@ import * as React from 'react';
 import { Check, Copy } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { copyText } from '../lib/clipboard.js';
+import { after, useTimeout } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import { QrCode } from './qr-code.js';
 import { formatJoinCode } from './room-model.js';
@@ -118,8 +120,7 @@ function useMinutesLeft(target: number | null | undefined, now: () => number): n
     if (!has || ms <= 0) return;
     // Wake at the next whole-minute boundary, or when the code runs out.
     const wait = ms % 60_000 || 60_000;
-    const t = setTimeout(() => tick((n) => n + 1), Math.min(wait, ms));
-    return () => clearTimeout(t);
+    return after(Math.min(wait, ms), () => tick((n) => n + 1));
   });
   if (!has) return null;
   return ms > 0 ? Math.ceil(ms / 60_000) : -1;
@@ -150,24 +151,22 @@ function JoinCode({
   const expired = minutes !== null && minutes < 0;
   const [copied, setCopied] = React.useState(false);
   const [status, setStatus] = React.useState('');
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
+  const timer = useTimeout();
 
   const place = where ?? hostOf(href);
   const spelled = Array.from(code).join(' ');
   const s = SIZE[size];
 
   const copy = async () => {
-    clearTimeout(timer.current);
-    try {
-      await navigator.clipboard.writeText(href);
+    timer.clear();
+    if (await copyText(href)) {
       setCopied(true);
       setStatus(labels?.copied ?? 'Link copied.');
-    } catch {
+    } else {
       setCopied(false);
       setStatus(labels?.copyFailed ?? 'Copy failed. Select the address and copy it.');
     }
-    timer.current = setTimeout(() => {
+    timer.set(() => {
       setCopied(false);
       setStatus('');
     }, 2400);

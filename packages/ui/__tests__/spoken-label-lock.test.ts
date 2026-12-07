@@ -8,20 +8,25 @@
  * wrote and still have its overlays announce English, and the only way out
  * was `showCloseButton={false}` plus a hand-made X that lost the 44px target.
  *
- * In shipped primitives, the text of a `sr-only` element may not start with a
- * literal word: it comes from a prop with an English default. A literal
- * `aria-label` on a root that spreads `{...props}` after it is already
- * overridable and is not this lock's concern.
+ * In shipped primitives and patterns, the text of a `sr-only` element may not
+ * start with a literal word: it comes from a prop with an English default.
+ * Patterns joined once the Topbar's "(opens in a new tab)", the last one
+ * there, became a prop (audit row 17). A literal `aria-label` on a root that
+ * spreads `{...props}` after it is already overridable and is not this
+ * lock's concern.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const DIR = resolve(__dirname, '../src/primitives');
+const SRC = resolve(__dirname, '../src');
+const DIRS = ['primitives', 'patterns'].map((dir) => join(SRC, dir));
 
-const FILES = readdirSync(DIR)
-  .filter((name) => name.endsWith('.tsx') && !/\.(stories|test)\./.test(name))
-  .map((name) => join(DIR, name));
+const FILES = DIRS.flatMap((dir) =>
+  readdirSync(dir)
+    .filter((name) => name.endsWith('.tsx') && !/\.(stories|test)\./.test(name))
+    .map((name) => join(dir, name)),
+);
 
 /** Code lines only: JSDoc and line comments describe markup, they do not ship it. */
 const code = (text: string): string =>
@@ -36,7 +41,7 @@ export const literalSpoken = (text: string): string[] =>
     .map((m) => m[1]!.trim())
     .filter((words) => /\p{L}/u.test(words));
 
-describe('spoken labels in primitives are props', () => {
+describe('spoken labels in primitives and patterns are props', () => {
   it('reads real files and finds sr-only text to guard', () => {
     expect(FILES.length).toBeGreaterThan(40);
     const all = FILES.map((f) => readFileSync(f, 'utf8')).join('\n');
@@ -53,10 +58,10 @@ describe('spoken labels in primitives are props', () => {
     expect(literalSpoken(' * <span className="sr-only">Close</span>')).toEqual([]);
   });
 
-  it('no primitive speaks a word its consumer cannot translate', () => {
+  it('no primitive or pattern speaks a word its consumer cannot translate', () => {
     const offenders = FILES.flatMap((file) =>
       literalSpoken(readFileSync(file, 'utf8')).map(
-        (words) => `${file.slice(DIR.length + 1)}: "${words}"`,
+        (words) => `${file.slice(SRC.length + 1)}: "${words}"`,
       ),
     );
     expect(

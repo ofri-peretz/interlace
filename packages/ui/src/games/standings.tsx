@@ -58,6 +58,7 @@ import * as React from 'react';
 import { CountUp } from '../effects/count-up.js';
 import { FlipGroup } from '../effects/flip-group.js';
 import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 import { rankEntries, type RankedEntry } from './leaderboard-model.js';
@@ -163,8 +164,7 @@ function Standings({
         );
     });
     // Beat three, once the totals have counted: the glide.
-    const t = setTimeout(() => setPhase('after'), countMs);
-    return () => clearTimeout(t);
+    return after(countMs, () => setPhase('after'));
   }, [roundKey, play, countMs]);
 
   const nf = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);

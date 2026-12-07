@@ -67,6 +67,8 @@ import * as React from 'react';
 import { Check, Copy } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
+import { copyText } from '../lib/clipboard.js';
+import { useTimeout } from '../lib/timers.js';
 import { Skeleton } from './skeleton.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -158,16 +160,11 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
     // early-return goes AFTER hook declarations so the call order is
     // stable across renders when `loading` flips.
     const [copied, setCopied] = React.useState(false);
-    const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const reset = useTimeout();
     const codeRef = React.useRef<HTMLElement>(null);
 
-    // Clear the pending reset timer on unmount so we don't setState on a
+    // `useTimeout` clears the pending reset timer on unmount so we don't setState on a
     // detached node (R25 — client component must clean up its own side-effects).
-    React.useEffect(() => {
-      return () => {
-        if (timerRef.current) clearTimeout(timerRef.current);
-      };
-    }, []);
 
     const handleCopy = React.useCallback(async () => {
       // Pull the raw text out of children. Strings copy directly; for nodes
@@ -176,22 +173,15 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
       const text =
         typeof children === 'string' ? children : copyableText(codeRef.current);
 
-      try {
-        // No clipboard API (insecure context, sandboxed iframe): do NOT
-        // flip "Copied!". An affordance that claims success without a
-        // write happening is a lie — the snippet stays selectable and
-        // manual copy still works.
-        if (!navigator?.clipboard?.writeText) return;
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        onCopied?.(text);
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => setCopied(false), COPIED_RESET_MS);
-      } catch {
-        // Clipboard can reject in insecure contexts / sandboxed iframes. We
-        // intentionally swallow — the snippet is still visible and selectable.
-      }
-    }, [children, onCopied]);
+      // No clipboard API, or it rejected (insecure context, sandboxed iframe):
+      // do NOT flip "Copied!". An affordance that claims success without a
+      // write happening is a lie — the snippet stays selectable and manual
+      // copy still works. `copyText` resolves false rather than throwing.
+      if (!(await copyText(text))) return;
+      setCopied(true);
+      onCopied?.(text);
+      reset.set(() => setCopied(false), COPIED_RESET_MS);
+    }, [children, onCopied, reset]);
 
     // Loading early-return AFTER all hooks (useState, useEffect,
     // useCallback, useRef) so hook order stays stable across renders.
