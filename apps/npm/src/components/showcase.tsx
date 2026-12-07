@@ -15,7 +15,7 @@ import { CountUp } from "@interlace/ui/effects/count-up";
 import { Reveal } from "@interlace/ui/effects/reveal";
 import { Typography } from "@interlace/ui/typography";
 import { useAsync } from "@/components/use-async";
-import { addDays, yesterday } from "@/lib/dates";
+import { addDays, NPM_EPOCH, yesterday } from "@/lib/dates";
 import { fmtCompact, fmtPct, fmtSlot } from "@/lib/format";
 import { fetchManyDownloads } from "@/lib/npm";
 import { compareHref, searchTarget } from "@/lib/params";
@@ -82,7 +82,11 @@ export function Showcase() {
               label: "react downloads last week",
               value: latestValue(weeks.react ?? []) ?? 0,
             },
-            { label: "years of daily npm history to explore", value: 11 },
+            {
+              label: "years of daily npm history to explore",
+              value:
+                new Date().getUTCFullYear() - Number(NPM_EPOCH.slice(0, 4)),
+            },
           ].map((s) => (
             <div key={s.label} className="rounded-lg border bg-card p-4">
               <Typography variant="h2" as="p" className="tabular-nums">
