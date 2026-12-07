@@ -15,13 +15,18 @@ Blocked on the npm redesign for the comparison URL itself. The URL encodes full 
 an `og:image` of the chart, and badges link back to it. Snippets copy-paste-run; the changelog
 has no gap over 30 days; links, canonical URLs and OG tags are validated.
 
-## How it will be checked
+## Why now
+
+On 2026-12-07 rule H of `check:engagement` relabelled these rules from `auto` to `planned`: the
+doctrine names them, but no check holds them yet. Each one that lands here turns back to `auto`.
+
+## Success criteria
 
 - Presubmit: a round-trip test (state → URL → state) (ENG-39); a link and OG-tag check on the
   built site (ENG-38).
 - Post-submit, daily: snippet smoke test (ENG-14) and changelog freshness (ENG-36).
 
-## Out of scope
+## Constraints
 
 Anything in `apps/npm` or `packages/ui/src/charts/xy-chart.tsx` while the redesign session owns
 them. No new runtime dependency (PRINCIPLES.md).

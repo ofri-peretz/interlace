@@ -16,12 +16,17 @@ Then: chart props reject 3D/radial/pie, every chart has a text summary and table
 legend toggles are buttons with `aria-pressed`, series meet 3:1 and are not told apart by color
 alone.
 
-## How it will be checked
+## Why now
+
+On 2026-12-07 rule H of `check:engagement` relabelled these rules from `auto` to `planned`: the
+doctrine names them, but no check holds them yet. Each one that lands here turns back to `auto`.
+
+## Success criteria
 
 - Presubmit, unit and axe on chart stories; a type-level reject of disallowed chart kinds
   (ENG-25); a contrast test over the series palette (ENG-71).
 
-## Out of scope
+## Constraints
 
 Anything in `apps/npm` or `packages/ui/src/charts/xy-chart.tsx` while the redesign session owns
 them. No new runtime dependency (PRINCIPLES.md).

@@ -15,14 +15,19 @@ Overlays need an explicit dismiss, consent toggles default off, decline copy has
 wording, no fake urgency, counts come from a source, and the first paid step is never
 pre-selected. Most of this is enforceable in `packages/ui` defaults and props.
 
-## How it will be checked
+## Why now
+
+On 2026-12-07 rule H of `check:engagement` relabelled these rules from `auto` to `planned`: the
+doctrine names them, but no check holds them yet. Each one that lands here turns back to `auto`.
+
+## Success criteria
 
 - Presubmit, unit: `Dialog`/`Banner` without a dismiss path fails to type-check or render
   (ENG-54, ENG-65); consent `Checkbox` defaults to unchecked (ENG-55).
 - Presubmit, static: a guilt-copy word list on decline buttons (ENG-60); countdown components
   require an end timestamp prop (ENG-56).
 
-## Out of scope
+## Constraints
 
 Anything in `apps/npm` or `packages/ui/src/charts/xy-chart.tsx` while the redesign session owns
 them. No new runtime dependency (PRINCIPLES.md).

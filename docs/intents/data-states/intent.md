@@ -14,13 +14,18 @@ ENG-12, ENG-13, ENG-17, ENG-18.
 Data components ship four stories (loading, empty, error, populated). "No results" never shows
 while a request is in flight; errors name the problem in words, not a bare code.
 
-## How it will be checked
+## Why now
+
+On 2026-12-07 rule H of `check:engagement` relabelled these rules from `auto` to `planned`: the
+doctrine names them, but no check holds them yet. Each one that lands here turns back to `auto`.
+
+## Success criteria
 
 - Presubmit, static: a data component (takes `data`/`rows`/`items`) without the four named
   stories fails (ENG-12).
 - Presubmit, play tests for ENG-13 and ENG-17; a lint on error strings for ENG-18.
 
-## Out of scope
+## Constraints
 
 Anything in `apps/npm` or `packages/ui/src/charts/xy-chart.tsx` while the redesign session owns
 them. No new runtime dependency (PRINCIPLES.md).

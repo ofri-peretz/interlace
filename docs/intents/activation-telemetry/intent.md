@@ -19,14 +19,19 @@ ENG-4, ENG-8, ENG-9, ENG-11, ENG-32, ENG-34, ENG-37, ENG-42, ENG-44, ENG-50.
    its props. The activation event named in each `ENGAGEMENT.md` is in it.
 4. A weekly post-submit job computes the five AARRR numbers and median time-to-value.
 
-## How it will be checked
+## Why now
+
+On 2026-12-07 rule H of `check:engagement` relabelled these rules from `auto` to `planned`: the
+doctrine names them, but no check holds them yet. Each one that lands here turns back to `auto`.
+
+## Success criteria
 
 - Presubmit, static: every `track('…')` call names an event in the schema, and every app's
   activation event is in the schema (extend `check-engagement.mjs`).
 - Presubmit, unit: `track` dispatches the event and is a no-op on the server.
 - Post-submit: the weekly report job; a missing number opens a `post-submit` issue.
 
-## Out of scope
+## Constraints
 
 Anything in `apps/npm` or `packages/ui/src/charts/xy-chart.tsx` while the redesign session owns
 them. No new runtime dependency (PRINCIPLES.md).
