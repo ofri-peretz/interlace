@@ -33,8 +33,8 @@ export function BadgesPanel({ badges }: { badges: readonly ReadmeBadge[] }) {
           Badges
         </Typography>
         <Typography tone="muted">
-          For a README. Size and downloads stay live (shields.io); momentum is a
-          snapshot of this month.
+          For a README. Downloads stay live (shields.io); sizes are pinned to
+          this version and momentum to this month, so refresh them on release.
         </Typography>
         <ul className="flex flex-col gap-3">
           {badges.map((b) => (

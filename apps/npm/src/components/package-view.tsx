@@ -414,6 +414,9 @@ export function PackageView() {
       <BadgesPanel
         badges={readmeBadges(
           name,
+          bundle && latest
+            ? { version: latest.version, size: bundle.size, gzip: bundle.gzip }
+            : null,
           mom?.label ? { label: mom.label, g4: mom.g4 } : null,
           new Date(),
         )}

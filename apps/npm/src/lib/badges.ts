@@ -1,4 +1,4 @@
-import { fmtPct } from "@/lib/format";
+import { fmtBytes, fmtPct } from "@/lib/format";
 import { packageHref } from "@/lib/params";
 import type { MomentumLabel } from "@/lib/series";
 
@@ -26,35 +26,51 @@ const esc = (s: string): string =>
     s.replace(/-/g, "--").replace(/_/g, "__").replace(/ /g, "_"),
   );
 
+const staticBadge = (label: string, msg: string, color: string): string =>
+  `https://img.shields.io/badge/${esc(label)}-${esc(msg)}-${color}`;
+
 /**
- * README badges for a package. Size and downloads are shields.io's live bundlephobia and npm
- * badges, the same sources this site reads.
- * ponytail: the momentum badge is a dated snapshot; a live one needs a runtime (PRINCIPLES 1).
+ * README badges for a package. Downloads is shields.io's live npm badge. Sizes are static badges
+ * pinned to a version: shields' bundlephobia badge is rate-limited upstream for every package
+ * (checked 2026-12-07), and a size only changes with a release.
+ * ponytail: momentum is a dated snapshot; a live one needs a runtime (PRINCIPLES 1).
  */
 export function readmeBadges(
   name: string,
+  bundle: { version: string; size: number; gzip: number } | null,
   trend: { label: MomentumLabel; g4: number | null } | null,
   today: Date,
 ): ReadmeBadge[] {
   const href = SITE + packageHref(name);
-  const pkg = name; // npm names are URL-safe; shields takes scoped names as @scope/pkg paths
-  const out: ReadmeBadge[] = [
-    {
-      label: "Minified size",
-      src: `https://img.shields.io/bundlephobia/min/${pkg}`,
-      href,
-    },
-    {
-      label: "Gzipped size",
-      src: `https://img.shields.io/bundlephobia/minzip/${pkg}`,
-      href,
-    },
-    {
-      label: "Weekly downloads",
-      src: `https://img.shields.io/npm/dw/${pkg}`,
-      href,
-    },
-  ];
+  const out: ReadmeBadge[] = [];
+  if (bundle) {
+    out.push(
+      {
+        label: `Minified size (${bundle.version})`,
+        src: staticBadge(
+          `min ${bundle.version}`,
+          fmtBytes(bundle.size),
+          "blue",
+        ),
+        href,
+      },
+      {
+        label: `Gzipped size (${bundle.version})`,
+        src: staticBadge(
+          `minzip ${bundle.version}`,
+          fmtBytes(bundle.gzip),
+          "blue",
+        ),
+        href,
+      },
+    );
+  }
+  // npm names are URL-safe; shields takes scoped names as @scope/pkg paths.
+  out.push({
+    label: "Weekly downloads",
+    src: `https://img.shields.io/npm/dw/${name}`,
+    href,
+  });
   if (trend) {
     const month = today.toLocaleString("en-US", {
       month: "short",
@@ -65,7 +81,7 @@ export function readmeBadges(
       trend.g4 === null ? trend.label : `${trend.label} ${fmtPct(trend.g4)}`;
     out.push({
       label: `Momentum (snapshot, ${month})`,
-      src: `https://img.shields.io/badge/${esc(`momentum ${month}`)}-${esc(msg)}-${MOMENTUM_COLOR[trend.label]}`,
+      src: staticBadge(`momentum ${month}`, msg, MOMENTUM_COLOR[trend.label]),
       href,
     });
   }
