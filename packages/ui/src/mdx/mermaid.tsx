@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 
 import { cn } from '../lib/cn.js';
-import { matchesMedia, onMediaChange } from '../lib/media-query.js';
+import { useMediaQuery } from '../lib/media-query.js';
 
 export interface MermaidProps {
   /** Mermaid chart source. Supports both raw text and MDX-attribute-escaped (`\n`, `\"`) input. */
@@ -16,15 +16,7 @@ export interface MermaidProps {
   themeCSS?: string;
 }
 
-function usePrefersDark(): boolean {
-  const [isDark, setIsDark] = useState<boolean>(false);
-  useEffect(() => {
-    const query = '(prefers-color-scheme: dark)';
-    setIsDark(matchesMedia(query));
-    return onMediaChange(query, setIsDark);
-  }, []);
-  return isDark;
-}
+const usePrefersDark = () => useMediaQuery('(prefers-color-scheme: dark)');
 
 /**
  * Mermaid diagram renderer for MDX.

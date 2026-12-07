@@ -75,8 +75,7 @@ import {
 } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
-import { listen } from '../lib/events.js';
-import { hasTouch, isOnline } from '../lib/page.js';
+import { hasTouch, useOnline } from '../lib/page.js';
 import { after } from '../lib/timers.js';
 import { Button } from '../primitives/button.js';
 import { Progress, ProgressIndicator, ProgressTrack } from '../primitives/progress.js';
@@ -407,7 +406,7 @@ function PhotoUpload({
   const live = React.useRef(true);
   const [rejections, setRejections] = React.useState<{ added: number; skipped: string[] } | null>(null);
   const [drag, setDrag] = React.useState<'idle' | 'over'>('idle');
-  const [online, setOnline] = React.useState(true);
+  const online = useOnline();
   const wasOnline = React.useRef(true);
   const [released, setReleased] = React.useState(false);
   const [announce, setAnnounce] = React.useState('');
@@ -606,19 +605,8 @@ function PhotoUpload({
     if (manual && released && !items.some((i) => i.status === 'ready' || i.status === 'uploading')) setReleased(false);
   }, [items, concurrency, online, manual, released, startUpload]);
 
-  // Online and touch are read after mount, so the server and first client render agree.
-  React.useEffect(() => {
-    setTouch(hasTouch());
-    setOnline(isOnline());
-    const up = () => setOnline(true);
-    const down = () => setOnline(false);
-    const offUp = listen(window, 'online', up);
-    const offDown = listen(window, 'offline', down);
-    return () => {
-      offUp();
-      offDown();
-    };
-  }, []);
+  // Touch is read after mount, so the server and first client render agree.
+  React.useEffect(() => setTouch(hasTouch()), []);
 
   // One announcement per change, coalesced over 400 ms. Nothing on the first render.
   React.useEffect(() => {

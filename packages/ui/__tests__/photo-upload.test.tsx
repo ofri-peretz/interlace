@@ -300,14 +300,18 @@ describe('uploading', () => {
 
   it('starts no upload while offline and resumes when the connection returns', async () => {
     const { input, onUpload } = setup();
+    // A browser flips navigator.onLine before it fires the event; mirror that.
+    const line = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
     await userEvent.upload(input(), fileOf(jpeg(), 'a.jpg'));
     await screen.findByText('Ready to upload');
     expect(onUpload).not.toHaveBeenCalled();
     expect(screen.getByText('Waiting for a connection')).toBeTruthy();
+    line.mockReturnValue(true);
     act(() => void window.dispatchEvent(new Event('online')));
     await done();
     expect(onUpload).toHaveBeenCalledTimes(1);
+    line.mockRestore();
   });
 
   it('runs at most `concurrency` uploads at once', async () => {
