@@ -4,6 +4,9 @@
  * The animation-frame scheduler every component builds on. Plain functions that
  * return their own cancel, so an effect's cleanup is one call, and a no-op on the
  * server or in a runtime without `requestAnimationFrame`.
+ *
+ * No stylesheet reset reaches a frame loop: a loop that animates must check
+ * `useReducedMotion` (prefers-reduced-motion) itself and settle on its end state.
  */
 
 const hasFrames = () => typeof requestAnimationFrame === 'function';

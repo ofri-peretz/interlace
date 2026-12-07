@@ -6,6 +6,9 @@
  * `setTimeout` and `setInterval` that hand back their own cancel, plus the one
  * hook every "Copied!"-style flag needs: a timeout that is cleared on unmount, so
  * a component never sets state after it is gone.
+ *
+ * An `every` that steps visible motion must check `useReducedMotion`
+ * (prefers-reduced-motion) itself; no stylesheet reset reaches it.
  */
 
 import { useEffect, useMemo, useRef } from 'react';

@@ -49,7 +49,7 @@ export function observeIntersection(
  *
  * @example
  * ```ts
- * useEffect(() => onceInView(el, () => el.animate(frames, timing), { threshold: 0.75 }), [el]);
+ * useEffect(() => onceInView(el, () => setSeen(true), { threshold: 0.75 }), [el]);
  * ```
  */
 export function onceInView(
