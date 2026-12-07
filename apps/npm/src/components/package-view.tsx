@@ -3,20 +3,21 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChartFrame } from "@interlace/ui/charts/chart-frame";
 import { SeriesTable } from "@interlace/ui/charts/series-table";
-import { TimeSeries } from "@interlace/ui/charts/time-series";
+import { AreaChart, BarChart } from "@interlace/ui/charts/xy-chart";
+import { StatGroup } from "@interlace/ui/patterns/stat-group";
 import { Stack } from "@interlace/ui/stack";
-import { StatStrip } from "@interlace/ui/stat-strip";
 import { Typography } from "@interlace/ui/typography";
 import { SearchForm } from "@/components/search-form";
 import { useAsync } from "@/components/use-async";
-import { WindowToggle } from "@/components/window-toggle";
-import { isWindow, type WindowKey } from "@/lib/dates";
+import { trendCaption, WindowToggle } from "@/components/window-toggle";
+import { isDaily, isWindow, type WindowKey } from "@/lib/dates";
 import {
   fmtBytes,
   fmtCompact,
   fmtCount,
   fmtDate,
   fmtPct,
+  fmtSlot,
   UNAVAILABLE,
 } from "@/lib/format";
 import {
@@ -82,7 +83,9 @@ export function PackageView() {
           : (latest.repository.url ?? ""),
       )
     : null;
-  const weekly = f?.weekly.ok ? f.weekly.value : [];
+  const trend = f?.trend.ok ? f.trend.value : [];
+  const growth = f ? growthOf(f.weekly) : null;
+  const unit = isDaily(window) ? "day" : "week";
   const times = data?.packument.ok ? (data.packument.value.time ?? null) : null;
   const releases = times ? releasesPerMonth(times, new Date()) : [];
   const versionCount = times
@@ -100,47 +103,53 @@ export function PackageView() {
         )}
       </Stack>
 
-      <StatStrip
-        caption="Facts"
+      <StatGroup
+        aria-label="Facts"
+        cols={3}
+        layout="value-first"
         loading={loading}
-        items={[
+        stats={[
           {
-            key: "version",
-            label: "Latest version",
-            value: latest?.version ?? UNAVAILABLE,
-            note: SRC.registry.label,
-          },
-          {
-            key: "published",
-            label: "Last publish",
-            value: fmtDate(f?.published.ok ? f.published.value : null),
-            note: SRC.registry.label,
-          },
-          {
-            key: "weekly",
             label: "Weekly downloads",
             value: f ? fmtCount(weeklyValue(f.weekly)) : UNAVAILABLE,
-            note: SRC.downloads.label,
+            delta:
+              growth == null ? undefined : `${fmtPct(growth)} over 4 weeks`,
+            tone:
+              growth == null ? "default" : growth >= 0 ? "success" : "danger",
+            footnote: SRC.downloads.label,
           },
           {
-            key: "growth",
-            label: "4-week growth",
-            value: f ? fmtPct(growthOf(f.weekly)) : UNAVAILABLE,
-            note: SRC.downloads.label,
+            label: "Minified + gzip",
+            value: f?.bundle.ok ? fmtBytes(f.bundle.value.gzip) : UNAVAILABLE,
+            delta: f?.bundle.ok
+              ? `${fmtBytes(f.bundle.value.size)} minified`
+              : undefined,
+            footnote: SRC.bundle.label,
           },
           {
-            key: "dependents",
             label: "Dependents",
             value: f?.dependents.ok
               ? fmtCompact(f.dependents.value.packages)
               : UNAVAILABLE,
-            note: SRC.dependents.label,
+            footnote: SRC.dependents.label,
           },
           {
-            key: "license",
+            label: "Latest version",
+            value: latest?.version ?? UNAVAILABLE,
+            delta: `published ${fmtDate(f?.published.ok ? f.published.value : null)}`,
+            footnote: SRC.registry.label,
+          },
+          {
+            label: "Dependencies",
+            value: latest
+              ? fmtCount(Object.keys(latest.dependencies ?? {}).length)
+              : UNAVAILABLE,
+            footnote: SRC.registry.label,
+          },
+          {
             label: "License",
             value: (latest && licenseOf(latest)) || UNAVAILABLE,
-            note: SRC.registry.label,
+            footnote: SRC.registry.label,
           },
         ]}
       />
@@ -150,29 +159,33 @@ export function PackageView() {
         onChange={(next) => router.replace(`${packageHref(name)}&w=${next}`)}
       />
       <ChartFrame
-        title="Weekly downloads"
-        subtitle="Complete Monday to Sunday weeks"
+        title="Downloads"
+        subtitle={trendCaption(window)}
         sources={[{ label: SRC.downloads.label, href: SRC.downloads.href }]}
         note="Downloads count package fetches, including CI runs and mirrors. They are not users."
         updated={new Date().toISOString().slice(0, 10)}
         download={{
-          filename: `${name}-weekly-downloads`,
-          rows: weekly.map((p) => ({ week: p.t, downloads: p.v })),
+          filename: `${name}-downloads`,
+          rows: trend.map((p) => ({ [unit]: p.t, downloads: p.v })),
         }}
         table={
           <SeriesTable
-            series={[{ label: name, points: weekly }]}
-            caption={`Weekly downloads of ${name}`}
-            keyLabel="Week starting"
+            series={[{ label: name, points: trend }]}
+            caption={`Downloads of ${name}`}
+            keyLabel={isDaily(window) ? "Day" : "Week starting"}
           />
         }
       >
-        <TimeSeries
-          points={weekly}
-          label={name}
-          unit="downloads"
+        <AreaChart
+          series={[{ name, points: trend }]}
+          label={`Downloads of ${name}`}
+          formatTime={fmtSlot}
           loading={loading}
-          error={f && !f.weekly.ok ? f.weekly.reason : undefined}
+          empty={
+            f && !f.trend.ok
+              ? `Downloads unavailable: ${f.trend.reason}`
+              : "No downloads in this range"
+          }
           height={260}
         />
       </ChartFrame>
@@ -182,42 +195,16 @@ export function PackageView() {
         subtitle={`Releases per month, last 24 months. ${versionCount == null ? "Version history unavailable." : `${versionCount} versions in total`}${gap == null ? "" : `, median ${gap.toFixed(1)} days between releases`}.`}
         sources={[{ label: SRC.registry.label, href: SRC.registry.href }]}
       >
-        <TimeSeries
+        <BarChart
           points={releases}
-          label="Releases"
-          unit="releases"
+          label="Releases per month"
+          name="Releases"
+          formatTime={fmtSlot}
           loading={loading}
-          error={!loading && !times ? "unavailable" : undefined}
+          empty="Version history unavailable"
           height={200}
         />
       </ChartFrame>
-
-      <StatStrip
-        caption="Bundle size (latest version)"
-        loading={loading}
-        items={[
-          {
-            key: "min",
-            label: "Minified",
-            value: f?.bundle.ok ? fmtBytes(f.bundle.value.size) : UNAVAILABLE,
-            note: SRC.bundle.label,
-          },
-          {
-            key: "gzip",
-            label: "Minified + gzip",
-            value: f?.bundle.ok ? fmtBytes(f.bundle.value.gzip) : UNAVAILABLE,
-            note: SRC.bundle.label,
-          },
-          {
-            key: "deps",
-            label: "Dependencies",
-            value: latest
-              ? fmtCount(Object.keys(latest.dependencies ?? {}).length)
-              : UNAVAILABLE,
-            note: SRC.registry.label,
-          },
-        ]}
-      />
 
       <Stack gap="xs">
         <Typography variant="h3" as="h2">

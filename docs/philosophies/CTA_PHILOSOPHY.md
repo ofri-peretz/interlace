@@ -1,5 +1,7 @@
 # CTA Philosophy
 
+> Sibling: [ENGAGEMENT_PHILOSOPHY.md](./ENGAGEMENT_PHILOSOPHY.md) adds the funnel, delight and dark-pattern rules (ENG-1..95) on top of these.
+
 Every call-to-action on this site — hero buttons, final-CTA banners, README
 "Install" buttons, OG-card link previews, plugin-page "Get started" links —
 is governed by this document. CTAs are the smallest unit of conversion;
@@ -17,7 +19,7 @@ reconsider.
 
 ## 1. A CTA is a promise about what happens next
 
-A button label is a contract with the reader: click this and *that* will
+A button label is a contract with the reader: click this and _that_ will
 happen. Vague labels ("Submit," "Click here," "Learn more") break the
 contract by hiding the destination. Decorative CTAs that promise more than
 they deliver burn trust, and trust is the one input we cannot top up.
@@ -41,7 +43,7 @@ promise).
 
 ## 2. One primary per surface
 
-The most-wanted action on a page is the primary CTA. *One.* A page with two
+The most-wanted action on a page is the primary CTA. _One._ A page with two
 primaries asks the reader to pick, and "pick" is friction
 ([`UX_PHILOSOPHY.md` #1](UX_PHILOSOPHY.md#1-adoption-is-friction-subtraction)).
 A tie is a loss.
@@ -117,7 +119,7 @@ either important enough to be primary or it isn't.
 **Mechanics**
 
 - **No "branded secondary"** that tries to sit between primary and outline.
-- **Destructive actions** (`destructive` variant) are a *modifier* of weight,
+- **Destructive actions** (`destructive` variant) are a _modifier_ of weight,
   not a fourth weight — a destructive primary still reads as "the primary on
   this surface."
 - **Motion on a CTA is a layer on the primary** (`<Sheen />` inside the
@@ -142,8 +144,8 @@ Every CTA's geometry comes from a single discrete size token on the canonical
 - **`xs`** — `h-6`, used in tag-row actions.
 
 Wrappers that re-pad their children (a `<span className="px-6 py-2">` inside
-a `<button className="px-6 py-3">`) are forbidden. *Stacked padding is the
-single largest source of sibling-mismatch bugs.*
+a `<button className="px-6 py-3">`) are forbidden. _Stacked padding is the
+single largest source of sibling-mismatch bugs._
 
 **Mechanics**
 
@@ -211,18 +213,18 @@ without a meaning category.
 ## 8. Motion is opt-in and scarce
 
 Animated CTAs (a `Button` with a `<Sheen />` inside) are visual
-debt: they pull every eye on the page, which is exactly the point — *and
-exactly why they cannot be the default*. Every animated CTA spends from the
+debt: they pull every eye on the page, which is exactly the point — _and
+exactly why they cannot be the default_. Every animated CTA spends from the
 motion budget defined in [`MOTION_PHILOSOPHY.md`](MOTION_PHILOSOPHY.md).
 
 **Mechanics**
 
 - **The default primary is static.** A filled `Button size="lg"
-  variant="default"` is what every page reaches for first.
+variant="default"` is what every page reaches for first.
 - **Animated CTA skins are reserved for primary marketing surfaces.**
   Landing hero, final-CTA banner, campaign banner. Never inside a content
   section, never in chrome, never in a card. Each marketing surface gets
-  *at most one* animated CTA (the surface's primary). The home page may
+  _at most one_ animated CTA (the surface's primary). The home page may
   legitimately ship two animated CTAs total — one in the hero, one in the
   final-CTA banner — because they're separate surfaces with their own
   visual frames.
@@ -245,7 +247,7 @@ is a regression. Cross-surface counts on the same page are allowed.
 
 The docs site, plugin READMEs, OG-card images, the eventual `@interlace/ui`
 consumer site, and the `claude.ai` integration cards all render CTAs through
-the same primitive. CTAs are how we *demonstrate* the package
+the same primitive. CTAs are how we _demonstrate_ the package
 ([`UX_PHILOSOPHY.md` #9](UX_PHILOSOPHY.md#9-the-docs-site-is-the-showcase));
 if our own CTAs are inconsistent, we've shipped the counter-example.
 
@@ -319,7 +321,7 @@ When designing or reviewing a CTA, ask, in order:
    inline padding?
 6. **#6 Touch** — ≥44px effective tap target on mobile?
 7. **#7 Icon** — sized to the button size? Carries meaning if leading?
-8. **#8 Motion** — if animated, is it the *one* primary on this page?
+8. **#8 Motion** — if animated, is it the _one_ primary on this page?
 9. **#9 Component** — routed through `@interlace/ui/button`?
 10. **#10 State** — focus-visible, hover, active, disabled, loading all
     handled?
@@ -360,7 +362,7 @@ lock it via tests. The contract:
 > `data-slot="button"` elements, exactly one `data-slot="sheen"` inside the
 > first, none in the second, and the `mb-16` gap.
 
-**Workflow if you need to break this contract:** edit this section *first*
+**Workflow if you need to break this contract:** edit this section _first_
 (state what's changing and why), then update the two test files, then
 change the code. Same workflow LAYOUT_PHILOSOPHY calls out for layout
 changes. Drift between principle, tests, and practice is the failure mode.

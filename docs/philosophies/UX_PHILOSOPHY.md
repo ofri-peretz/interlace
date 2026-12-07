@@ -1,5 +1,7 @@
 # UX Philosophy
 
+> Sibling: [ENGAGEMENT_PHILOSOPHY.md](./ENGAGEMENT_PHILOSOPHY.md) adds the funnel, delight and dark-pattern rules (ENG-1..95) on top of these.
+
 This is the foundational document for every UI/UX decision in this repo —
 the docs site, the `@interlace/ui` package, OG images, link metadata, the
 plugin READMEs themselves. Every component, page, and link decision should
@@ -118,7 +120,7 @@ ranking is the bottleneck, not our navigation.
   the tree without redirects (see #2).
 - **Cross-cutting indices.** Not just the file-tree sidebar, but
   cards-by-CWE, cards-by-OWASP, "rules to enable for a Node app", "rules
-  to enable for a React app." A reader's mental index is *not* the
+  to enable for a React app." A reader's mental index is _not_ the
   filesystem hierarchy.
 - **Inline TOC at the top of long rule docs**
   ([`fumadocs-ui/components/inline-toc`](node_modules/fumadocs-ui/dist/components/inline-toc.js)).
@@ -265,9 +267,9 @@ explicitly justified as a gap-fill in its file header.
 
 ## 10. Every component answers "would this travel?"
 
-A component belongs in the package only if an *unrelated* docs site
+A component belongs in the package only if an _unrelated_ docs site
 would adopt it. `<HeroCosmic>` travels — any OSS landing page wants it.
-`<RulesTable>` doesn't — it parses *our* README. The `@interlace/ui`
+`<RulesTable>` doesn't — it parses _our_ README. The `@interlace/ui`
 package is a portfolio: only travel-worthy work ships there.
 
 **Mechanics**

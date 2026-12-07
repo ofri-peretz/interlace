@@ -4,6 +4,7 @@ import {
   addMonths,
   splitRange,
   weekStart,
+  isDaily,
   windowStart,
   yesterday,
 } from "../lib/dates";
@@ -37,5 +38,16 @@ describe("dates", () => {
     expect(windowStart("2026-12-05", "all")).toBe("2015-01-10");
     expect(windowStart("2015-06-01", "3y")).toBe("2015-01-10");
     expect(windowStart("2026-12-05", "1y")).toBe("2025-12-06");
+    expect(windowStart("2026-12-05", "1w")).toBe("2026-11-29");
+    expect(windowStart("2026-12-05", "1m")).toBe("2026-11-06");
+    expect(windowStart("2026-12-05", "3m")).toBe("2026-09-06");
+    expect(windowStart("2026-12-05", "6m")).toBe("2026-06-06");
+  });
+
+  it("draws short windows as days and long ones as weeks", () => {
+    expect(["1w", "1m", "3m"].every((w) => isDaily(w as "1w"))).toBe(true);
+    expect(["6m", "1y", "3y", "all"].some((w) => isDaily(w as "6m"))).toBe(
+      false,
+    );
   });
 });
