@@ -596,6 +596,27 @@ const LIB_FILES = [
     description:
       '@interlace/ui — the `useReducedMotion` hook every interactive primitive uses to gate animations on the user\'s OS preference.',
   },
+  // The browser-API layer: every component reaches the browser through one of
+  // these, so each installs alone and a component pulls only the ones it uses
+  // (`registryDependencies` is read off its imports). `browser-api-lock` keeps
+  // raw calls out of everything else.
+  ...[
+    ['frame', 'Animation-frame scheduler', '`nextFrame` and `frameLoop`: requestAnimationFrame with its own cancel, a no-op on the server.'],
+    ['observe', 'Intersection and resize observers', '`observeIntersection`, `onceInView` and `observeResize`: observers that return their own disconnect and no-op where unsupported.'],
+    ['events', 'Event listener helper', '`listen(target, type, handler)`: addEventListener that returns its matching remove.'],
+    ['timers', 'Timers and useTimeout', '`after`, `every` and `useTimeout`: timers with their own cancel, cleared on unmount.'],
+    ['media-query', 'Media queries and useMediaQuery', '`matchesMedia`, `onMediaChange` and `useMediaQuery`: matchMedia read during the first client render, `false` on the server.'],
+    ['scroll', 'Scroll into view', '`scrollIntoView` that turns smooth scrolling instant for readers who prefer reduced motion.'],
+    ['storage', 'Safe Web Storage', '`readStorage` and `writeStorage`: localStorage and sessionStorage that never throw.'],
+    ['clipboard', 'Clipboard and share', '`copyText`, `canShare` and `share`: promises that resolve to what happened and never reject.'],
+    ['page', 'Page and device', '`isPageHidden`, `onPageVisibility`, `isOnline`, `hasTouch`, `isApplePlatform`, `userAgent` and `vibrate`, each safe on the server.'],
+  ].map(([name, title, what]) => ({
+    name,
+    sourceFile: `${name}.ts`,
+    target: `lib/${name}.ts`,
+    title,
+    description: `@interlace/ui — ${what}`,
+  })),
   // Phase 8.3. These three are what `theme-switcher.tsx` imports, so without
   // them the switcher installs with dangling relative imports — which is
   // exactly what `assertRegistryContract` reported.
