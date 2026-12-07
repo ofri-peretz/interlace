@@ -61,15 +61,20 @@ Target date for all: **2027-03-31**.
 | ----------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------- |
 | Presubmit p90 of 5 minutes or less ([FAST-CI](docs/ai-sdlc/FAST-CI.md)) | 3 of 10 repos (eslint 25m, burgee 29m over the 10-min ceiling) | 10 of 10, none over 10 min | `npm run ai-sdlc:ci-duration` → `.sdlc/bands/ci-duration.json` |
 
-### 4. Outside projects and companies use it
+### 4. Open-source goals: adoption and reach
 
-Our own products count apart from outside use, as dogfooding.
+Adoption comes first: a dependent or a company is use, and a follower or a download is reach.
+Our own products count apart, as dogfooding. Targets are proposed defaults; Ofri sets them.
 
-| Key result                                                                                             | Baseline                   | Target                      | Measured by                                                                         |
-| ------------------------------------------------------------------------------------------------------ | -------------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
-| Outside dependents: public repos not ours and not forks, per package                                   | Not measured               | Rising every quarter        | No instrument yet: our packages in public lockfiles or `package.json`               |
-| Companies using our packages: the count and the names                                                  | Not measured               | Rising every quarter        | No instrument yet: a company-org public lockfile, or the company saying so publicly |
-| Credibility signals: upstream merges, mentions, downloads, stars, followers (GitHub, LinkedIn, dev.to) | Not collected in one place | Tracked, never the headline | `agents` impact ingest                                                              |
+| Goal                                                                  | Baseline (2026-12-06)                   | Target (2027-03-31) | Measured by                                                                         |
+| --------------------------------------------------------------------- | --------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
+| **Adoption:** outside dependents, public repos not ours and not forks | Not measured                            | 100                 | No instrument yet: our packages in public lockfiles or `package.json`               |
+| **Adoption:** companies using our packages, the count and the names   | Not measured                            | 10 named            | No instrument yet: a company-org public lockfile, or the company saying so publicly |
+| **Adoption:** our packages merged upstream into open-source projects  | Not counted in one place                | 20 merged PRs       | `agents` impact ingest (external PRs)                                               |
+| **Reach:** weekly npm downloads, all our packages                     | about 136k (85 unscoped packages of 94) | 300k                | npm downloads API, read by `agents` impact ingest                                   |
+| **Reach:** GitHub stars across our repos                              | 1                                       | 250                 | GitHub API                                                                          |
+| **Reach:** GitHub followers                                           | 15                                      | 100                 | GitHub API                                                                          |
+| **Reach:** LinkedIn and dev.to followers                              | Not collected                           | Twice the baseline  | No instrument yet: read once by hand, then by `agents` impact ingest                |
 
 ### Reciprocity (the impact ledger)
 
