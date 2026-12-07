@@ -72,6 +72,7 @@ export default [
     ignores: [
       '**/dist/**',
       '**/.next/**',
+      '**/out/**',
       '**/.turbo/**',
       '**/node_modules/**',
       '**/storybook-static/**',
