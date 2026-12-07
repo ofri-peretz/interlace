@@ -22,6 +22,8 @@
  *      duration: not a Web Animations `duration: 200` (use `motionDuration(el, 'medium')`), not a
  *      Tailwind `duration-150` or `duration-[200ms]` (use `duration-(--duration-base)`), so a brand
  *      that retunes `--duration-*` retimes every component. Keyed by file, like E.
+ *   G. The primary CTA is marked (ENG-2). Each app with an ENGAGEMENT.md puts
+ *      `data-cta="primary"` on the action its "Primary CTA:" line names, and no file marks two.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
  *      an unsourced inference (`| inference | hypothesis |`), and
  *      the IDs run 1..N with no gap or repeat.
@@ -158,6 +160,28 @@ for (const app of apps) {
   );
   if (missing.length)
     failures.set(doc, `missing ${missing.join(" and ")} (ENG-2, ENG-8)`);
+}
+
+// G. Each app that declares a primary CTA marks it: at least one `data-cta="primary"` in its src,
+// and no file marks two (ENG-2).
+const CTA = /data-cta=["'{]+primary["'}]+/g;
+for (const app of apps) {
+  if (!existsSync(path.join(ROOT, `apps/${app}/ENGAGEMENT.md`))) continue; // B reports it
+  let marked = 0;
+  for (const f of walk(path.join(ROOT, "apps", app, "src"))) {
+    const n = (readFileSync(f, "utf8").match(CTA) || []).length;
+    marked += n;
+    if (n > 1)
+      failures.set(
+        `${rel(f)} [G]`,
+        `marks ${n} primary CTAs; a page has exactly one (ENG-2)`,
+      );
+  }
+  if (!marked)
+    failures.set(
+      `apps/${app} [G]`,
+      'marks no primary CTA; put data-cta="primary" on the action ENGAGEMENT.md names (ENG-2)',
+    );
 }
 
 // C. Every ENG rule names a year, and the IDs are 1..N.

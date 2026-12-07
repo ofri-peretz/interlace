@@ -125,7 +125,7 @@ export default async function HomePage() {
               plugins are UNSCOPED (`eslint-plugin-*`), locked by
               src/__tests__/package-naming-lock.test.ts. Copy lives in
               src/data/brand-messages.json. */}
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3" data-cta="primary">
             {core.map((p) => (
               <ProductCard
                 key={p.id}
