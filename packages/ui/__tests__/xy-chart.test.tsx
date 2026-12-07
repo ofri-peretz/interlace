@@ -103,6 +103,117 @@ describe("BarChart", () => {
   });
 });
 
+describe("BarChart series and highlight", () => {
+  it("stacks one bar per series per slot, with a legend", () => {
+    const { container } = render(
+      <BarChart
+        series={[
+          { name: "min", points: pts([10, 20]) },
+          { name: "gzip", points: pts([3, 6]) },
+        ]}
+        label="Size"
+      />,
+    );
+    expect(container.querySelectorAll("rect")).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "gzip" })).toBeTruthy();
+  });
+
+  it("highlight dims every other slot", () => {
+    const { container } = render(
+      <BarChart points={pts([1, 2, 3])} highlight="2026-01-02" label="R" />,
+    );
+    const ops = [...container.querySelectorAll("rect")].map((r) =>
+      r.getAttribute("class"),
+    );
+    expect(ops[1]).not.toBe(ops[0]);
+    expect(ops[0]).toBe(ops[2]);
+  });
+});
+
+describe("drag to zoom", () => {
+  const press = (el: HTMLElement, type: string, clientX: number) =>
+    fireEvent(el, new MouseEvent(type, { bubbles: true, clientX, button: 0 }));
+
+  it("calls onZoom with the first and last slot dragged across", () => {
+    const onZoom = vi.fn();
+    render(
+      <AreaChart
+        series={[{ name: "a", points: pts([1, 2, 3, 4, 5]) }]}
+        label="Z"
+        onZoom={onZoom}
+      />,
+    );
+    const plot = sized(screen.getByRole("group", { name: "Z" }));
+    press(plot, "pointerdown", 75);
+    press(plot, "pointermove", 25);
+    expect(
+      document.querySelector('[data-slot="chart-zoom-band"]'),
+    ).toBeTruthy();
+    press(plot, "pointerup", 25);
+    expect(onZoom).toHaveBeenCalledWith("2026-01-02", "2026-01-04");
+  });
+
+  it("a click without a drag does not zoom", () => {
+    const onZoom = vi.fn();
+    render(
+      <AreaChart
+        series={[{ name: "a", points: pts([1, 2, 3]) }]}
+        label="Z"
+        onZoom={onZoom}
+      />,
+    );
+    const plot = sized(screen.getByRole("group", { name: "Z" }));
+    press(plot, "pointerdown", 50);
+    press(plot, "pointerup", 50);
+    press(plot, "pointerdown", 0);
+    press(plot, "pointermove", 99);
+    press(plot, "pointercancel", 99);
+    press(plot, "pointerup", 99);
+    expect(onZoom).not.toHaveBeenCalled();
+  });
+});
+
+describe("drag ignored", () => {
+  it("without onZoom, with one slot, or with a non-primary button", () => {
+    const onZoom = vi.fn();
+    const drag = (label: string, button: number) => {
+      const plot = sized(screen.getByRole("group", { name: label }));
+      fireEvent(
+        plot,
+        new MouseEvent("pointerdown", { bubbles: true, clientX: 0, button }),
+      );
+      fireEvent(
+        plot,
+        new MouseEvent("pointermove", { bubbles: true, clientX: 99 }),
+      );
+      fireEvent(
+        plot,
+        new MouseEvent("pointerup", { bubbles: true, clientX: 99 }),
+      );
+    };
+    render(<BarChart points={pts([1, 2, 3])} label="A" />);
+    drag("A", 0);
+    render(
+      <AreaChart
+        series={[{ name: "a", points: pts([1]) }]}
+        label="B"
+        onZoom={onZoom}
+      />,
+    );
+    drag("B", 0);
+    render(
+      <AreaChart
+        series={[{ name: "a", points: pts([1, 2]) }]}
+        label="C"
+        onZoom={onZoom}
+      />,
+    );
+    drag("C", 2);
+    expect(onZoom).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="chart-zoom-band"]')).toBeNull();
+  });
+});
+
 describe("pointer and motion", () => {
   const series = [
     { name: "react", points: pts([10, 20, 30]) },

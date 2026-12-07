@@ -11,7 +11,14 @@
  *
  * `AreaChart` takes several series and draws a legend whose buttons hide and
  * show each one; a hidden series sinks to the baseline rather than vanishing,
- * and the y axis rescales to what is left. `BarChart` takes one series.
+ * and the y axis rescales to what is left. With `onZoom`, dragging across the
+ * plot selects a range of slots and hands its first and last `t` back; the
+ * caller owns the range (put it in the URL) and should offer a keyboard way
+ * to set it too, such as date inputs.
+ *
+ * `BarChart` takes one series, or several drawn in front of each other at the
+ * same slot, first behind: a part inside its whole (gzip inside minified).
+ * `highlight` names one slot to keep at full strength while the rest dim.
  *
  * ## Motion
  *
@@ -160,6 +167,8 @@ interface CartesianProps extends Omit<React.ComponentProps<"div">, "children"> {
   empty?: React.ReactNode;
   /** Accessible name of the legend. */
   legendLabel?: string;
+  /** Drag across the plot to pick a range; receives the first and last slot's `t`. */
+  onZoom?: (from: string, to: string) => void;
 }
 
 function Cartesian({
@@ -173,12 +182,15 @@ function Cartesian({
   loading = false,
   empty = "No data",
   legendLabel = "Show or hide a series",
+  onZoom,
+  highlight,
   className,
   ...props
-}: CartesianProps & { kind: "area" | "bar" }) {
+}: CartesianProps & { kind: "area" | "bar"; highlight?: string }) {
   const plot = React.useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = React.useState<readonly string[]>([]);
   const [active, setActive] = React.useState<number | null>(null);
+  const [drag, setDrag] = React.useState<{ a: number; b: number } | null>(null);
 
   const slots = [
     ...new Set(series.flatMap((s) => s.points.map((p) => p.t))),
@@ -228,14 +240,30 @@ function Cartesian({
     e.preventDefault();
     setActive(clamp(next));
   };
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (n === 0) return;
+  const slotAt = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const f = (e.clientX - r.left) / r.width;
-    setActive(
-      clamp(kind === "bar" ? Math.floor(f * n) : Math.round(f * (n - 1))),
-    );
+    return clamp(kind === "bar" ? Math.floor(f * n) : Math.round(f * (n - 1)));
   };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (n === 0) return;
+    const i = slotAt(e);
+    setActive(i);
+    if (drag) setDrag({ a: drag.a, b: i });
+  };
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!onZoom || n < 2 || e.button !== 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const i = slotAt(e);
+    setDrag({ a: i, b: i });
+  };
+  const onPointerUp = () => {
+    if (!drag) return;
+    const [lo, hi] = [Math.min(drag.a, drag.b), Math.max(drag.a, drag.b)];
+    setDrag(null);
+    if (hi > lo) onZoom?.(slots[lo]!, slots[hi]!);
+  };
+  const lit = highlight === undefined ? -1 : slots.indexOf(highlight);
 
   if (loading)
     return (
@@ -258,7 +286,7 @@ function Cartesian({
       className={cn("grid gap-3", className)}
       {...props}
     >
-      {kind === "area" && series.length > 1 ? (
+      {series.length > 1 ? (
         <div
           role="group"
           aria-label={legendLabel}
@@ -317,9 +345,15 @@ function Cartesian({
           aria-label={label}
           onKeyDown={onKeyDown}
           onPointerMove={onPointerMove}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => setDrag(null)}
           onPointerLeave={() => setActive(null)}
           onBlur={() => setActive(null)}
-          className="relative touch-pan-y rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            "relative touch-pan-y rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+            onZoom && "cursor-crosshair select-none",
+          )}
           style={{ height }}
         >
           <svg
@@ -341,23 +375,27 @@ function Cartesian({
               />
             ))}
             {kind === "bar"
-              ? slots.map((t, i) => {
-                  const y = ys[i] ?? 100;
-                  return (
-                    <rect
-                      key={t}
-                      x={(xs[i]! - 40 / n) * 10}
-                      width={(80 / n) * 10}
-                      y={y}
-                      height={100 - y}
-                      className={cn(
-                        tone(0).bar,
-                        "transition-opacity duration-(--duration-fast) ease-move",
-                        slot !== null && slot !== i && "opacity-40",
-                      )}
-                    />
-                  );
-                })
+              ? series.flatMap((s, k) =>
+                  slots.map((t, i) => {
+                    const y = ys[k * n + i] ?? 100;
+                    const dim =
+                      slot !== null ? slot !== i : lit >= 0 && lit !== i;
+                    return (
+                      <rect
+                        key={`${s.name}-${t}`}
+                        x={(xs[i]! - 40 / n) * 10}
+                        width={(80 / n) * 10}
+                        y={y}
+                        height={100 - y}
+                        className={cn(
+                          tone(k).bar,
+                          "transition-opacity duration-(--duration-fast) ease-move",
+                          dim && "opacity-40",
+                        )}
+                      />
+                    );
+                  }),
+                )
               : series.map((s, k) => {
                   const segs = runs(
                     xs,
@@ -396,6 +434,18 @@ function Cartesian({
                   );
                 })}
           </svg>
+
+          {drag && drag.a !== drag.b ? (
+            <div
+              aria-hidden
+              data-slot="chart-zoom-band"
+              className="pointer-events-none absolute inset-y-0 bg-foreground/10"
+              style={{
+                left: `${xs[Math.min(drag.a, drag.b)]}%`,
+                width: `${Math.abs(xs[drag.b]! - xs[drag.a]!)}%`,
+              }}
+            />
+          ) : null}
 
           {n === 0 ? (
             <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">
@@ -487,19 +537,32 @@ export function AreaChart(props: AreaChartProps) {
 
 export interface BarChartProps extends Omit<
   CartesianProps,
-  "series" | "legendLabel"
+  "series" | "onZoom"
 > {
-  points: readonly Point[];
+  points?: readonly Point[];
   /** The series name, shown in the tooltip. @default `label` */
   name?: string;
+  /**
+   * Several series at the same slots, drawn in front of each other, first
+   * behind; pass the whole before its part. Wins over `points`.
+   */
+  series?: readonly ChartSeries[];
+  /** One slot's `t` to keep at full strength while the others dim. */
+  highlight?: string;
 }
 
-/** One series as bars: the shape for counts per period. */
-export function BarChart({ points, name, label, ...props }: BarChartProps) {
+/** Bars: counts per period, or a part inside its whole per slot. */
+export function BarChart({
+  points = [],
+  name,
+  label,
+  series,
+  ...props
+}: BarChartProps) {
   return (
     <Cartesian
       kind="bar"
-      series={[{ name: name ?? label, points }]}
+      series={series ?? [{ name: name ?? label, points }]}
       label={label}
       {...props}
     />

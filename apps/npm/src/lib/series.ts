@@ -155,3 +155,60 @@ export function medianGapDays(times: Record<string, string>): number | null {
   const mid = Math.floor(gaps.length / 2);
   return gaps.length % 2 ? gaps[mid] : (gaps[mid - 1] + gaps[mid]) / 2;
 }
+
+export type MomentumLabel =
+  | "Rising fast"
+  | "Rising"
+  | "Steady"
+  | "Cooling"
+  | "Declining";
+
+/** Rank for sorting: Declining 0 to Rising fast 4. */
+export const MOMENTUM_RANK: Record<MomentumLabel, number> = {
+  Declining: 0,
+  Cooling: 1,
+  Steady: 2,
+  Rising: 3,
+  "Rising fast": 4,
+};
+
+export interface Momentum {
+  /** Each period against the one before it, in %: 4 weeks, 13 weeks (3 months), 52 weeks. */
+  g4: number | null;
+  g13: number | null;
+  g52: number | null;
+  /**
+   * Acceleration: the last 4 weeks' growth minus the 4-week pace the last 3 months
+   * implied (g13 compounded down to 4 weeks). Positive means speeding up.
+   */
+  accel: number | null;
+  label: MomentumLabel | null;
+}
+
+/** The 4-week pace a 13-week growth implies, compounded: (1 + g)^(4/13) - 1. */
+const pace4 = (g13: number): number => ((1 + g13 / 100) ** (4 / 13) - 1) * 100;
+
+/**
+ * Growth over 4 weeks, 3 months and a year, and a plain label from the slope (g4)
+ * and its acceleration. ponytail: fixed thresholds (±5% steady band, ±20% fast);
+ * tune them against real packages if the labels read wrong.
+ */
+export function momentum(weekly: readonly Point[]): Momentum {
+  const g4 = growthPct(weekly, 4);
+  const g13 = growthPct(weekly, 13);
+  const g52 = growthPct(weekly, 52);
+  const accel = g4 === null || g13 === null ? null : g4 - pace4(g13);
+  const label: MomentumLabel | null =
+    g4 === null
+      ? null
+      : g4 >= 20 || (g4 >= 8 && (accel ?? 0) >= 5)
+        ? "Rising fast"
+        : g4 >= 5
+          ? "Rising"
+          : g4 <= -15 || (g4 <= -8 && (accel ?? 0) <= -5)
+            ? "Declining"
+            : g4 <= -5
+              ? "Cooling"
+              : "Steady";
+  return { g4, g13, g52, accel, label };
+}

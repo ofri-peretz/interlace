@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { trendOf } from "@/lib/load";
 import {
   fillGaps,
+  momentum,
   growthPct,
   latestValue,
   medianGapDays,
@@ -132,13 +133,52 @@ describe("trendOf", () => {
     { t: "2026-12-06", v: 0 },
   ];
   it("drops a trailing 0 day npm has not counted yet", () => {
-    expect(trendOf(days, "2026-12-05", "1w")).toEqual([
-      { t: "2026-12-05", v: 7 },
-    ]);
+    expect(
+      trendOf(days, { start: "2026-12-05", end: "2026-12-06", daily: true }),
+    ).toEqual([{ t: "2026-12-05", v: 7 }]);
   });
   it("keeps a 0 day that is not the last", () => {
     expect(
-      trendOf([...days, { t: "2026-12-07", v: 1 }], "2026-12-06", "1w"),
+      trendOf([...days, { t: "2026-12-07", v: 1 }], {
+        start: "2026-12-06",
+        end: "2026-12-07",
+        daily: true,
+      }),
     ).toHaveLength(2);
+  });
+});
+
+describe("momentum", () => {
+  const weeks = (values: number[]) =>
+    values.map((v, i) => ({ t: `w${String(i).padStart(3, "0")}`, v }));
+
+  it("reads a flat series as Steady with zero growth", () => {
+    const m = momentum(weeks(Array(104).fill(100)));
+    expect(m).toMatchObject({ g4: 0, g13: 0, g52: 0, label: "Steady" });
+    expect(m.accel).toBeCloseTo(0);
+  });
+
+  it("reads a recent jump as Rising fast and accelerating", () => {
+    const m = momentum(weeks([...Array(100).fill(100), 150, 150, 150, 150]));
+    expect(m.g4).toBe(50);
+    expect(m.accel).toBeGreaterThan(0);
+    expect(m.label).toBe("Rising fast");
+  });
+
+  it("reads a recent drop as Declining", () => {
+    const m = momentum(weeks([...Array(100).fill(100), 70, 70, 70, 70]));
+    expect(m.label).toBe("Declining");
+  });
+
+  it("reads a small dip as Cooling", () => {
+    const m = momentum(weeks([...Array(100).fill(100), 94, 94, 94, 94]));
+    expect(m.label).toBe("Cooling");
+  });
+
+  it("says nothing it cannot measure", () => {
+    const m = momentum(weeks(Array(10).fill(100)));
+    expect(m).toMatchObject({ g13: null, g52: null, accel: null });
+    expect(m.label).toBe("Steady");
+    expect(momentum(weeks([1, 2])).label).toBeNull();
   });
 });

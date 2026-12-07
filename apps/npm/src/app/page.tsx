@@ -33,25 +33,25 @@ export default function Home() {
           <li>
             <Link
               className="underline underline-offset-2"
-              href={packageHref("oxmutate")}
+              href={packageHref("react")}
             >
-              One package: oxmutate
+              One package: react
             </Link>
           </li>
           <li>
             <Link
               className="underline underline-offset-2"
-              href={authorHref("ofriperetz")}
+              href={authorHref("sindresorhus")}
             >
-              An npm author&apos;s portfolio: ofriperetz
+              An npm author&apos;s portfolio: sindresorhus
             </Link>
           </li>
           <li>
             <Link
               className="underline underline-offset-2"
-              href={githubHref("ofri-peretz")}
+              href={githubHref("vercel")}
             >
-              A GitHub profile: ofri-peretz
+              A GitHub profile: vercel
             </Link>
           </li>
         </ul>
