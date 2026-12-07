@@ -58,7 +58,9 @@ function walkSync(dir: string, out: string[] = []): string[] {
 }
 
 describe('class escape lock', () => {
-  it('no escaped quotes inside arbitrary-variant attribute selectors', () => {
+  // ponytail: reads every source and registry file in five trees; under machine load that I/O alone
+  // passed the default 5 s, so the budget covers the scan, not the check.
+  it('no escaped quotes inside arbitrary-variant attribute selectors', { timeout: 30_000 }, () => {
     const violations: string[] = [];
     for (const root of SCAN_ROOTS) {
       for (const file of walkSync(root)) {
