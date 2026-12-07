@@ -35,8 +35,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.base.sha }}
-          sparse-checkout: scripts
           persist-credentials: false
+          # Only scripts/ is needed; the baseline PNGs (54 MB) stay out like every checkout.
+          filter: blob:none
+          sparse-checkout: |
+            /scripts/
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       # The base branch predates the gate on the PR that adds it: pass that one run.
       - run: |
           if [ -f scripts/check-visual-evidence.mjs ]; then
