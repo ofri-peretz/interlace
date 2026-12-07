@@ -1,0 +1,47 @@
+name: ci-duration
+
+# Maintain stage: the presubmit time budget in docs/ai-sdlc/FAST-CI.md. Daily, measure the p90
+# wall clock of each ofri-peretz repo's last 20 PR commits. A repo over 5 minutes gets one open
+# issue carrying an intent (commented on each run while it stays over); over 10 minutes the
+# issue is marked a Maintain-stage incident. Back on target closes it. Not a PR check: the state
+# it reads lives in other repos.
+#
+# GITHUB_TOKEN reads public repos only; private ones report "no data" until
+# AI_SDLC_AUDIT_TOKEN (repo:read) is added. Issues are filed here with the default token.
+
+on:
+  schedule:
+    - cron: "43 7 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      [
+        "scripts/ai-sdlc/**",
+        ".sdlc/bands/ci-duration.json",
+        ".github/workflows/ci-duration.yml",
+      ]
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  issues: write
+
+jobs:
+  band:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.AI_SDLC_AUDIT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version-file: .nvmrc
+      - run: node --test scripts/ai-sdlc/ai-sdlc.test.mjs
+      - if: github.event_name == 'pull_request'
+        run: node scripts/ai-sdlc/ci-duration.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: github.event_name != 'pull_request'
+        run: |
+          gh label create post-submit --repo "$GITHUB_REPOSITORY" --color FBCA04 --description 'Found by a scheduled check' 2>/dev/null || true
+          node scripts/ai-sdlc/ci-duration.mjs --issues --check | tee -a "$GITHUB_STEP_SUMMARY"

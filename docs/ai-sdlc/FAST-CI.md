@@ -35,8 +35,8 @@ Both are defined in [GLOSSARY.md](../../GLOSSARY.md).
 | 5–10 min                      | Over budget. Optimise it, using the ladder below.                                                                    |
 | > 10 min                      | Past the ceiling (Beck's ten-minute build). Only allowed with Ofri's written agreement, logged as a decision record. |
 
-The clock measures the slowest required job for one app or package, from push to its last
-required check. A monorepo meets the budget per package, through `--affected` runs.
+The clock runs from the first check starting to the last required check ending (see "How we
+measure it"). A monorepo meets the budget per package, through `--affected` runs.
 
 ## When a check is over budget
 
@@ -119,7 +119,24 @@ works through `REVIEW.md` and `.sdlc/checklist.yaml`.
 
 ## How we measure it
 
-Not measured yet. The plan is a control band per repo, `.sdlc/bands/ci-duration.json`, holding
-the p90 wall clock of required checks over the last 20 runs on main. Going over 5 minutes writes
-an intent, and going over 10 minutes is a Maintain-stage incident. Until that band exists, this
-budget is a target and nothing enforces it.
+`npm run ai-sdlc:ci-duration` measures it, and `.github/workflows/ci-duration.yml` runs it daily
+across every repo the AI-SDLC audit lists. For each repo it reads, through `gh api`, the last 20
+PR commits that finished, and times each one:
+
+- **The clock** starts when the first check run starts (skipped and cancelled ones excluded; only
+  the first attempt of each check counts, so a re-run does not stretch it) and stops when the
+  last _required_ check ends. Required means the default branch ruleset's
+  `required_status_checks`. A repo with none counts every check run. A check that is not required,
+  such as a slow storybook job, can start the clock but never holds it open.
+- **The band** is `.sdlc/bands/ci-duration.json`: graded on p90, budget 5 minutes, ceiling 10.
+  The report shows p50 and p90 per repo. A human changes the band; the watcher never does.
+- **Over 5 minutes** opens one issue per repo (label `post-submit`) whose body is an intent:
+  bring that repo's presubmit under budget by the ladder above. Each later run comments on it while
+  the repo stays over, and a run back on target closes it.
+- **Over 10 minutes** marks the issue a Maintain-stage incident. An agreed exception is a decision
+  record, and the check does not read it, so the issue stays open as the reminder.
+
+The clock starts at the first check, not at the push, so queue time before any runner picks the
+job up is not counted. Private repos read as "no data" until `AI_SDLC_AUDIT_TOKEN` is set.
+`--check` is proven to fail on `scripts/ai-sdlc/fixtures/ci-duration-over-budget.json`
+(`npm run ai-sdlc:test`).
