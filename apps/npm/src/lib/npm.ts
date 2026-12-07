@@ -217,6 +217,7 @@ export async function fetchPortfolio(
   user: string,
 ): Promise<Result<PortfolioPackage[]>> {
   const packages: PortfolioPackage[] = [];
+  if (!user.trim()) return ok(packages, SRC.registry);
   for (let from = 0; ; from += 250) {
     const page = await getJson<SearchBody>(
       f,

@@ -46,7 +46,7 @@ import {
   SRC,
   type PortfolioPackage,
 } from "@/lib/npm";
-import { authorHref, packageHref } from "@/lib/params";
+import { authorHref, authorParam, packageHref } from "@/lib/params";
 import type { Result } from "@/lib/result";
 
 /** Unscoped packages share bulk calls (128 each), scoped ones cost a call each; past this the page says it stopped. */
@@ -175,7 +175,7 @@ function AuthorSearch({ initial = "" }: { initial?: string }) {
 
 export function AuthorView() {
   const params = useSearchParams();
-  const name = (params.get("name") ?? "").trim().toLowerCase();
+  const name = authorParam(params);
   const tf = useTimeframe(authorHref(name));
   const { data, loading } = useAsync(name ? `${name}|${tf.key}` : "", load);
 

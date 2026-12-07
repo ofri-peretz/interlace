@@ -200,6 +200,15 @@ describe("other npm sources", () => {
     const res = await fetchPortfolio(f, "sindresorhus");
     expect(res.ok && res.value.length).toBe(300);
   });
+  it("makes no request for an empty name (an empty maintainer: query pages to a CORS error)", async () => {
+    const calls: string[] = [];
+    const res = await fetchPortfolio(
+      fakeFetch(() => ({ body: { total: 0, objects: [] } }), calls),
+      " ",
+    );
+    expect(res.ok && res.value).toEqual([]);
+    expect(calls).toEqual([]);
+  });
   it("suggests maintainers containing the text, prefix matches first", async () => {
     const pkg = (...users: string[]) => ({
       package: { maintainers: users.map((username) => ({ username })) },

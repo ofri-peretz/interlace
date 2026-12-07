@@ -23,6 +23,9 @@ export const compareHref = (names: readonly string[]): string =>
   `/compare?p=${names.map(encodeURIComponent).join(",")}`;
 export const packageHref = (name: string): string =>
   `/package?name=${encodeURIComponent(name)}`;
+/** The npm username of /author; `u` is accepted as a short alias of `name`. */
+export const authorParam = (p: URLSearchParams): string =>
+  (p.get("name") ?? p.get("u") ?? "").trim().toLowerCase();
 export const authorHref = (name: string): string =>
   `/author?name=${encodeURIComponent(name)}`;
 export const githubHref = (user: string): string =>
