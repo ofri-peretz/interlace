@@ -1215,6 +1215,42 @@ const starterItem = (entry) => ({
   docs: entry.body,
 });
 
+/**
+ * The browser floor, shipped as `~/.browserslistrc` so a consumer's autoprefixer,
+ * lightningcss and bundler target the same browsers our CSS was checked against.
+ */
+const buildBrowserslistItem = async () => {
+  SOURCE_PATHS.set('browserslist', ['.browserslistrc']);
+  const content = await readFile(path.join(REPO_ROOT, '.browserslistrc'), 'utf8');
+  return {
+    $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+    name: 'browserslist',
+    type: 'registry:item',
+    title: 'Browserslist',
+    description:
+      '@interlace/ui — the browser floor (Safari 16.4, Chrome 111, Firefox 128) as a project-root .browserslistrc.',
+    author: AUTHOR,
+    categories: categoriesFor('browserslist', 'util'),
+    dependencies: [],
+    registryDependencies: [],
+    files: [
+      {
+        path: 'registry/interlace-ui/config/browserslistrc',
+        target: '~/.browserslistrc',
+        type: 'registry:file',
+        content,
+      },
+    ],
+    meta: {
+      tier: 'util',
+      client: false,
+      minViewport: null,
+      loading: false,
+      ...versionMetaFor('browserslist'),
+    },
+  };
+};
+
 // ─── Stylesheet registry items ───────────────────────────────────────────────
 //
 // Publishes the @interlace/ui CSS contract as two `registry:style` items
@@ -1480,6 +1516,7 @@ export const buildAll = async () => {
   items.push(...(await buildStyleItems()));
   // Starter bundles next — most-prominent install surface for new consumers.
   for (const entry of STARTER_BUNDLES) items.push(buildStarterItem(entry));
+  items.push(await buildBrowserslistItem());
   // Lib utilities — needed for components to compile in the consumer tree.
   for (const entry of LIB_FILES) items.push(await buildLibItem(entry));
   // Per-primitive items (largest cohort, alphabetical).

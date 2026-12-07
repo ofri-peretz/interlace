@@ -1,0 +1,7 @@
+# The browser floor: matches Tailwind v4's own lightningcss floor, so CSS we ship never needs more than it does.
+safari >= 16.4
+ios_saf >= 16.4
+chrome >= 111
+edge >= 111
+firefox >= 128
+samsung >= 22
