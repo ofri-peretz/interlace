@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * @interlace/ui — Progress
@@ -6,10 +6,9 @@
  * Determinate progress indicator. Wraps the Base UI `Progress` compound — Root,
  * Track, Indicator, Label, Value — and re-exports DS-styled parts that consume
  * theme tokens (no raw px, no hex). The Track defines the rail height (`size`);
- * the Indicator carries the filled tone (`tone`). Width animation is
- * disabled when `prefers-reduced-motion: reduce` is set — per the MOTION
- * philosophy, a CSS `transition-[width]` would otherwise animate from 0 → value
- * on every render, including for users who opted out.
+ * the Indicator carries the filled tone (`tone`). The fill moves with a
+ * transform, never a layout property (ENG-86), and the transition is skipped
+ * when `prefers-reduced-motion: reduce` is set.
  *
  * ## Anatomy
  *
@@ -38,7 +37,7 @@
  * | R13  | Ecosystem first                  | `@base-ui/react/progress` owns ARIA, value math, indeterminate |
  * | R14  | Declares min viewport            | `data-min-viewport={String(MIN_VIEWPORT)}` + exported const |
  * | R17  | API parity                       | Mirrors Base UI Progress part names (Root/Track/Indicator/Label/Value) |
- * | R18  | Tailwind only                    | Zero inline `style`; cva classes only                       |
+ * | R18  | Tailwind only                    | cva classes; the one inline style is the fill offset Base UI's width implies |
  * | R19  | Tokens only                      | h-1/2/3 = 4/8/12px on Tailwind's spacing scale; tones from `--color-*` |
  * | R20  | AA contrast                      | Track on `bg-secondary`; Indicator on `bg-primary/success/warning/destructive` |
  * | R25  | Client component                 | useReducedMotion → matchMedia hook → 'use client' required  |
@@ -46,16 +45,16 @@
  *
  * Out of scope: this primitive does NOT ship the `<XCircle />` "error" leading
  * icon or the "complete" check — those belong one level up in a composed
- * `ProgressCard` block. The indicator transition is also intentionally simple
- * (width-only) so it composes inside any parent layout without bleeding motion.
+ * `ProgressCard` block. The indicator transition is transform-only, so it
+ * never reflows the parent layout.
  */
 
-import * as React from 'react';
-import { Progress as BaseProgress } from '@base-ui/react/progress';
-import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from "react";
+import { Progress as BaseProgress } from "@base-ui/react/progress";
+import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from '../lib/cn.js';
-import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { cn } from "../lib/cn.js";
+import { useReducedMotion } from "../lib/use-reduced-motion.js";
 
 /**
  * Minimum viable viewport (CSS px) for this primitive. Below it, the
@@ -77,19 +76,19 @@ const Progress = React.forwardRef<
       ref={ref}
       data-slot="progress"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('w-full', className)}
+      className={cn("w-full", className)}
       {...props}
     />
   );
 });
-Progress.displayName = 'Progress';
+Progress.displayName = "Progress";
 
 // ─────────────────────────────────────────────────────────────────
 // ProgressTrack — the rail. `size` controls height (4/8/12px).
 // ─────────────────────────────────────────────────────────────────
 const progressTrackVariants = cva(
   // Base — surface, radius, clipping for the indicator fill.
-  'relative w-full overflow-hidden rounded-full bg-secondary',
+  "relative w-full overflow-hidden rounded-full bg-secondary",
   {
     variants: {
       /**
@@ -98,12 +97,12 @@ const progressTrackVariants = cva(
        * No raw [px] values; sizes live on the canonical spacing scale.
        */
       size: {
-        sm: 'h-1',
-        md: 'h-2',
-        lg: 'h-3',
+        sm: "h-1",
+        md: "h-2",
+        lg: "h-3",
       },
     },
-    defaultVariants: { size: 'md' },
+    defaultVariants: { size: "md" },
   },
 );
 
@@ -124,17 +123,19 @@ const ProgressTrack = React.forwardRef<
     />
   );
 });
-ProgressTrack.displayName = 'ProgressTrack';
+ProgressTrack.displayName = "ProgressTrack";
 
 // ─────────────────────────────────────────────────────────────────
 // ProgressIndicator — filled portion. `tone` controls the bar color.
-// Width is driven by BaseProgress.Indicator (sets `style.width`); we
-// only animate the transition (and gate it on reduced-motion).
+// BaseProgress.Indicator writes `style.width = "<pct>%"`. We keep the fill
+// full width and slide it left by the remainder inside the clipped track, so
+// the transition runs on `transform` and the leading edge stays rounded
+// (scaleX would squash it).
 // ─────────────────────────────────────────────────────────────────
 const progressIndicatorVariants = cva(
   // Base — absolute fill, inherits track radius. NO transition here:
   // it's appended conditionally in JSX so reduced-motion users skip it.
-  'h-full w-full flex-1 rounded-full',
+  "h-full w-full flex-1 rounded-full",
   {
     variants: {
       /**
@@ -142,15 +143,31 @@ const progressIndicatorVariants = cva(
        * spelling; under the hood it maps to `bg-destructive` (shadcn canon).
        */
       tone: {
-        default: 'bg-primary',
-        success: 'bg-success',
-        warning: 'bg-warning',
-        danger: 'bg-destructive',
+        default: "bg-primary",
+        success: "bg-success",
+        warning: "bg-warning",
+        danger: "bg-destructive",
       },
     },
-    defaultVariants: { tone: 'default' },
+    defaultVariants: { tone: "default" },
   },
 );
+
+/** Turns Base UI's inline `width: <pct>%` into a full-width fill slid by the remainder. */
+function slideFill(props: React.ComponentProps<"div">) {
+  const pct = Number.parseFloat(String(props.style?.width));
+  if (!Number.isFinite(pct)) return <div {...props} />; // indeterminate: no width yet
+  return (
+    <div
+      {...props}
+      style={{
+        ...props.style,
+        width: "100%",
+        transform: `translateX(${pct - 100}%)`,
+      }}
+    />
+  );
+}
 
 type ProgressIndicatorProps = React.ComponentProps<
   typeof BaseProgress.Indicator
@@ -167,18 +184,20 @@ const ProgressIndicator = React.forwardRef<
       ref={ref}
       data-slot="progress-indicator"
       data-tone={tone ?? undefined}
+      render={slideFill}
       className={cn(
         progressIndicatorVariants({ tone }),
-        // Width-only transition. Omitted entirely when the user has
-        // prefers-reduced-motion: reduce — no easing, no duration.
-        reduceMotion ? undefined : 'transition-[width] duration-(--duration-medium) ease-move',
+        // Omitted entirely under prefers-reduced-motion: reduce.
+        reduceMotion
+          ? undefined
+          : "transition-transform duration-(--duration-medium) ease-move",
         className,
       )}
       {...props}
     />
   );
 });
-ProgressIndicator.displayName = 'ProgressIndicator';
+ProgressIndicator.displayName = "ProgressIndicator";
 
 // ─────────────────────────────────────────────────────────────────
 // ProgressLabel — accessible label associated with the progressbar.
@@ -193,12 +212,12 @@ const ProgressLabel = React.forwardRef<
     <BaseProgress.Label
       ref={ref}
       data-slot="progress-label"
-      className={cn('text-ui-sm font-medium text-foreground', className)}
+      className={cn("text-ui-sm font-medium text-foreground", className)}
       {...props}
     />
   );
 });
-ProgressLabel.displayName = 'ProgressLabel';
+ProgressLabel.displayName = "ProgressLabel";
 
 // ─────────────────────────────────────────────────────────────────
 // ProgressValue — current value rendered as text (e.g. "62%").
@@ -213,12 +232,12 @@ const ProgressValue = React.forwardRef<
     <BaseProgress.Value
       ref={ref}
       data-slot="progress-value"
-      className={cn('text-ui-sm tabular-nums text-muted-foreground', className)}
+      className={cn("text-ui-sm tabular-nums text-muted-foreground", className)}
       {...props}
     />
   );
 });
-ProgressValue.displayName = 'ProgressValue';
+ProgressValue.displayName = "ProgressValue";
 
 export {
   Progress,
