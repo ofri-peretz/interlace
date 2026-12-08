@@ -19,6 +19,8 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 - ENG-75: every JS-motion file reads the setting (`toc`, `reading-strand`, `starfield`,
   `count-up`, `decode-text`, `charts/use-tween.ts:28`).
 - ENG-74: `effects/count-up.tsx` renders the final value for screen readers (lines 16, 23, 165, 168) with tabular numerals.
+- ENG-21: no error, alert, advisory, deprecation, billing or not-found file in `packages/ui/src`
+  imports a delight effect or carries playful copy; rule R guards it (2026-12-08).
 - ENG-81: 75 primitives; 165 story files carry a `play:` interaction test.
 
 ## Fixed
