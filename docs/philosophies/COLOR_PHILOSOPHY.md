@@ -391,6 +391,15 @@ CI gates that prevent drift:
   JSX outside the allowed-list (the gradient/brand exceptions).
 - **Token diff in PR.** Any change to `@theme` is shown as its own
   visual diff in PR (rendered swatches in a comment).
+- **Every token resolves** (`npm run check:tokens`). A custom property
+  that nothing defines resolves to nothing, silently: `var(--x)` falls
+  to the initial value and `p-(--x)` drops the padding. Every reference
+  without a fallback in `packages/ui/src` must name a property
+  `packages/ui` defines. Every brand-tier `--interlace-*` state token a
+  component reads (`-hover`, `-active`, `-subtle`) is mapped in
+  `semantics.css` and registered as a `--color-*`, the two-tier model
+  Radix, Primer, Polaris and Material share: components read the
+  semantic name, themes swap the value behind it.
 
 ---
 

@@ -73,6 +73,9 @@ jobs:
       # Spacing grid gate and its own tests (LAYOUT_PHILOSOPHY §3).
       - run: npm run check:spacing:test
       - run: npm run check:spacing
+      # Token resolution gate and its own tests (COLOR_PHILOSOPHY, "Every token resolves").
+      - run: npm run check:tokens:test
+      - run: npm run check:tokens
       # The visual-evidence judge's own tests (visual-evidence.yml runs it per PR).
       - run: npm run check:visual-evidence:test
       # docs/AI_SDLC.md's "What CI checks" table names every pull-request check, and only those.
