@@ -8,6 +8,7 @@ Activation event: `story_interacted`, a visitor changes a control or runs an int
 story beyond the default render. Declared, not yet emitted (hypothesis; ENG-8). Storybook is a
 contributor tool; its funnel is adoption of the components, measured on the registry.
 
-Primary CTA: the component's Docs page, linking to its registry install command.
+Primary CTA: "Install from the registry" on the Welcome page (`src/install-cta.tsx`,
+`data-cta="primary"`), linking to the registry where every component is a one-line install.
 
 Signature motion: none beyond the components' own; every story renders under reduced motion.
