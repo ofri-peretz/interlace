@@ -112,6 +112,26 @@ export function sortActionLabel(
 }
 
 /**
+ * The table's current order, as a sentence (ENG-28: sort state is shown, and
+ * the default is stated rather than implied).
+ *
+ * `aria-sort` and the glyph live in one header each; a reader scanning the
+ * caption should not have to hunt the headers to learn what order the rows
+ * are in. With no sort and no `naturalOrder` there is nothing honest to say,
+ * so it returns `null` and the caption stays as it was.
+ */
+export function sortStateLabel(
+  current: DataTableSort | null | undefined,
+  columnName: (columnId: string) => string,
+  naturalOrder?: string,
+): string | null {
+  if (current) {
+    return `Sorted by ${columnName(current.columnId)}, ${current.direction === 'asc' ? 'ascending' : 'descending'}`;
+  }
+  return naturalOrder ? `Default order: ${naturalOrder}` : null;
+}
+
+/**
  * Sort rows locally.
  *
  * The table never calls this — it renders `rows` in the order it was given,

@@ -127,6 +127,12 @@ const meta: Meta<typeof DataTable<Plugin>> = {
         'Current sort (`{ columnId, direction }`) or `null` for the natural order. Deliberately NOT internal state — it belongs in the URL.',
       table: { type: { summary: 'DataTableSort | null' }, defaultValue: { summary: 'null' }, category: 'State' },
     },
+    naturalOrder: {
+      control: 'text',
+      description:
+        'What the natural order IS ("newest first"), stated in the caption while `sort` is null. An active sort is always stated ("Sorted by Downloads, descending"); without this prop an unsorted table says nothing rather than guess (ENG-28).',
+      table: { type: { summary: 'string' }, category: 'State' },
+    },
     onSortChange: {
       action: 'sortChange',
       description:
@@ -204,9 +210,13 @@ export const Sorted: Story = {
     ...BASE,
     sort: { columnId: 'downloads', direction: 'desc' },
     rows: sortRows(PLUGINS, { columnId: 'downloads', direction: 'desc' }, sortValue),
-    caption: 'Plugins by downloads, descending',
+    caption: 'Plugins',
   },
   play: async ({ canvasElement }) => {
+    // ENG-28: the caption states the order, so nobody hunts the headers for it.
+    await expect(
+      canvasElement.querySelector('[data-slot="data-table-sort-state"]'),
+    ).toHaveTextContent('Sorted by Downloads, descending');
     const heads = [...canvasElement.querySelectorAll('thead th')];
     const sorted = heads.filter((th) => th.getAttribute('aria-sort') === 'descending');
     await expect(sorted).toHaveLength(1);
@@ -228,6 +238,7 @@ export const KeyboardSort: Story = {
         rows={sortRows(PLUGINS, sort, sortValue)}
         sort={sort}
         onSortChange={setSort}
+        naturalOrder="registry order"
         caption="Sort from the keyboard: Tab to a header, then Enter"
       />
     );
@@ -257,6 +268,9 @@ export const KeyboardSort: Story = {
       await waitFor(() =>
         expect(rules.closest('th')).toHaveAttribute('aria-sort', 'none'),
       );
+      await expect(
+        canvasElement.querySelector('[data-slot="data-table-sort-state"]'),
+      ).toHaveTextContent('Default order: registry order');
       const first = canvasElement.querySelector('tbody th[scope="row"]');
       await expect(first?.textContent).toBe('eslint-plugin-nestjs');
     });

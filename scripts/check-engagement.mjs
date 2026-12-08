@@ -43,6 +43,10 @@
  *      packages/ui/styles/structure/motion.css sit in 100-500 ms, and no file in packages/ui/src
  *      multiplies a non-ambient motionDuration() by a factor above 1, which would leave the band
  *      while still reading a token. Ambient loops are exempt. Keyed by file.
+ *   S. Sort state is stated (ENG-28). A file in packages/ui/src that sets `aria-sort` on a
+ *      header also renders a `*-sort-state` slot, the caption line that says "Sorted by X,
+ *      descending" or "Default order: …", so the order is readable without hunting headers.
+ *      Keyed by file.
  *   R. Serious surfaces stay plain (ENG-21). A file in packages/ui/src named for an error,
  *      alert, advisory, deprecation, billing or not-found surface imports no delight effect
  *      (celebrate, sheen, sparkle-like effects under effects/) and carries no playful copy
@@ -241,6 +245,14 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
       `${rel(file)} [O]`,
       "error panel has no Retry; accept onRetry and render a Retry button (ENG-18)",
     );
+}
+
+// S. Sort state is stated (ENG-28).
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  if (/aria-sort=/.test(src) && !/data-slot="[\w-]*sort-state"/.test(src))
+    failures.set(`${rel(file)} [S]`, "sets aria-sort but never states the order; render a sort-state line (ENG-28)");
 }
 
 // R. Serious surfaces stay plain (ENG-21).
