@@ -26,6 +26,11 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-17, No-results echoes the query (ComboboxCompose).** The default empty state said
+  "No results found." whatever was typed. It now reads `No results for "<query>".`, and
+  `emptyMessage` also takes a `(query) => ReactNode` function. Rule T fails a fixed-string
+  default. Still open under ENG-17: suggesting alternatives and the 1 s search timing, so the
+  row's Check stays planned. PR `feat/eng-tick-1208`.
 - **ENG-28, Sort state is stated (the `packages/ui` half).** `DataTable` already marked the
   sorted header with `aria-sort` and an arrow that changes shape, but nothing said the order
   outright, and an unsorted table never said what its default was. The caption now ends with

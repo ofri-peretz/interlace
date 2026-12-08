@@ -47,6 +47,9 @@
  *      header also renders a `*-sort-state` slot, the caption line that says "Sorted by X,
  *      descending" or "Default order: …", so the order is readable without hunting headers.
  *      Keyed by file.
+ *   T. No-results echoes the query (ENG-17). No file in packages/ui/src defaults
+ *      `emptyMessage` to a fixed string; the default is a function of the query, so the empty
+ *      state says what found nothing. Comment lines are skipped. Keyed by file.
  *   R. Serious surfaces stay plain (ENG-21). A file in packages/ui/src named for an error,
  *      alert, advisory, deprecation, billing or not-found surface imports no delight effect
  *      (celebrate, sheen, sparkle-like effects under effects/) and carries no playful copy
@@ -253,6 +256,14 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const src = readFileSync(file, "utf8");
   if (/aria-sort=/.test(src) && !/data-slot="[\w-]*sort-state"/.test(src))
     failures.set(`${rel(file)} [S]`, "sets aria-sort but never states the order; render a sort-state line (ENG-28)");
+}
+
+// T. No-results echoes the query (ENG-17).
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx")) continue;
+  const lines = readFileSync(file, "utf8").split("\n").filter((l) => !/^\s*(\*|\/\/)/.test(l));
+  if (lines.some((l) => /\bemptyMessage\s*=\s*['"`]/.test(l)))
+    failures.set(`${rel(file)} [T]`, "defaults emptyMessage to a fixed string; echo the query instead (ENG-17)");
 }
 
 // R. Serious surfaces stay plain (ENG-21).
