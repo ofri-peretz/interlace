@@ -311,6 +311,21 @@ test("P: a raw easing fails; a token, linear or a comment passes", () => {
   );
 });
 
+test("R: delight or playful copy on an error surface fails; plain error and delight elsewhere pass", () => {
+  for (const [file, line] of [
+    ["packages/ui/src/patterns/error-fallback.tsx", "import { Celebrate } from '../effects/celebrate.js';"],
+    ["packages/ui/src/primitives/alert.tsx", "const title = 'Oops, something broke';"],
+    ["packages/ui/src/templates/not-found-template.tsx", "const t = 'Lost? \u{1F389}';"],
+  ]) {
+    const r = run({ [file]: line + "\n" });
+    assert.equal(r.ok, false, file);
+    assert.match(r.out, /\[R\]: line 1 puts delight/);
+  }
+  assert.equal(run({ "packages/ui/src/primitives/alert.tsx": "const title = 'The request failed. Retry.';\n" }).ok, true);
+  assert.equal(run({ "packages/ui/src/games/duel.tsx": "import { Celebrate } from '../effects/celebrate.js';\n" }).ok, true);
+  assert.equal(run({ "packages/ui/src/effects/reveal.tsx": "// nothing loops\n" }).ok, true);
+});
+
 test("Q: a token stretched past the band fails; ambient and the band pass", () => {
   const r = run({ "packages/ui/src/fx.tsx": "el.animate(k, { duration: motionDuration(el, 'slow') * 1.5 });\n" });
   assert.equal(r.ok, false);

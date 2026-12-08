@@ -43,6 +43,10 @@
  *      packages/ui/styles/structure/motion.css sit in 100-500 ms, and no file in packages/ui/src
  *      multiplies a non-ambient motionDuration() by a factor above 1, which would leave the band
  *      while still reading a token. Ambient loops are exempt. Keyed by file.
+ *   R. Serious surfaces stay plain (ENG-21). A file in packages/ui/src named for an error,
+ *      alert, advisory, deprecation, billing or not-found surface imports no delight effect
+ *      (celebrate, sheen, sparkle-like effects under effects/) and carries no playful copy
+ *      ("oops", "whoops", "uh-oh", "yikes", or a celebration emoji). Keyed by file.
  *   K. Keyboard opens are instant (ENG-85). When a component in packages/ui/src animates on
  *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
  *      drops those animations while a keyboard-focused element is on the page
@@ -237,6 +241,17 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
       `${rel(file)} [O]`,
       "error panel has no Retry; accept onRetry and render a Retry button (ENG-18)",
     );
+}
+
+// R. Serious surfaces stay plain (ENG-21).
+const SERIOUS = /(^|[/-])(error|alert|advisory|deprecation|billing|not-found)[^/]*\.tsx$/;
+const DELIGHT = /from ['"][^'"]*effects\/(celebrate|sheen|sheen-text|starfield|decode-text|split-text|rotating-text|scroll-text|light-beam|edge-glow|gradient-mesh|sky-backdrop)(\.js)?['"]/;
+const PLAYFUL = /\b(oops|whoops|uh-oh|yikes)\b|[\u{1F389}\u{1F973}\u{1F38A}\u{2728}\u{1F605}\u{1F648}]/iu;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!SERIOUS.test(rel(file))) continue;
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex((line) => DELIGHT.test(line) || PLAYFUL.test(line));
+  if (i > -1) failures.set(`${rel(file)} [R]`, `line ${i + 1} puts delight or playful copy on a serious surface (ENG-21)`);
 }
 
 // Q. Durations stay in the 100-500 ms band (ENG-76).
