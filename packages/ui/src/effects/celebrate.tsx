@@ -127,7 +127,7 @@ function Celebrate({ play, tone = 'primary', rays = 12, haptic = false, classNam
           { transform: `rotate(${a}deg) translateY(-${r0 + 6}px) scaleY(1)`, opacity: 1, offset: 0.3 },
           { transform: `rotate(${a}deg) translateY(-${far}px) scaleY(0.4)`, opacity: 0 },
         ],
-        { duration: motionDuration(ray, 'slow') * 1.5, easing },
+        { duration: motionDuration(ray, 'slow'), easing },
       );
     });
   }, [play, reduced, haptic, count]);

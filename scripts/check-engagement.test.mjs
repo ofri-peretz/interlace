@@ -311,6 +311,22 @@ test("P: a raw easing fails; a token, linear or a comment passes", () => {
   );
 });
 
+test("Q: a token stretched past the band fails; ambient and the band pass", () => {
+  const r = run({ "packages/ui/src/fx.tsx": "el.animate(k, { duration: motionDuration(el, 'slow') * 1.5 });\n" });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /fx\.tsx \[Q\]: line 1 stretches a motion token/);
+  const css = run({ "packages/ui/styles/structure/motion.css": "  --duration-slow: 600ms;\n" });
+  assert.equal(css.ok, false);
+  assert.match(css.out, /--duration-slow is 600ms/);
+  for (const line of [
+    "el.animate(k, { duration: motionDuration(el, 'ambient') * 2 });",
+    "el.animate(k, { duration: motionDuration(el, 'slow') * 0.5 });",
+    "el.animate(k, { duration: motionDuration(el, 'slow') });",
+  ])
+    assert.equal(run({ "packages/ui/src/fx.tsx": line + "\n" }).ok, true, line);
+  assert.equal(run({ "packages/ui/styles/structure/motion.css": "  --duration-fast: 100ms;\n  --duration-ambient: 6000ms;\n" }).ok, true);
+});
+
 test("K: a popup animating on data-open fails without the keyboard clamp in preflight", () => {
   const menu = {
     "packages/ui/src/menu.tsx": "const c = 'data-[open]:animate-in data-[closed]:animate-out';\n",
