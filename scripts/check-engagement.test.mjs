@@ -319,6 +319,14 @@ test("S: aria-sort without a stated order fails; with a sort-state slot it passe
   assert.equal(run({ "packages/ui/src/patterns/grid.tsx": head + '<span data-slot="grid-sort-state" />\n' }).ok, true);
 });
 
+test("T: a fixed-string emptyMessage default fails; a query-echo default passes", () => {
+  const r = run({ "packages/ui/src/primitives/pick.tsx": "function P({ emptyMessage = 'No results found.' }) {}\n" });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /pick\.tsx \[T\]: defaults emptyMessage to a fixed string/);
+  const ok = " * emptyMessage=\"No plugin matches.\"\nfunction P({ emptyMessage = echo }) {}\n";
+  assert.equal(run({ "packages/ui/src/primitives/pick.tsx": ok }).ok, true);
+});
+
 test("R: delight or playful copy on an error surface fails; plain error and delight elsewhere pass", () => {
   for (const [file, line] of [
     ["packages/ui/src/patterns/error-fallback.tsx", "import { Celebrate } from '../effects/celebrate.js';"],

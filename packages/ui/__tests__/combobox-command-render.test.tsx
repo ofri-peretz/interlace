@@ -68,6 +68,7 @@ if (typeof globalThis.PointerEvent === 'undefined') {
 
 import {
   Combobox,
+  ComboboxCompose,
   ComboboxContent,
   ComboboxControl,
   ComboboxEmpty,
@@ -407,5 +408,29 @@ describe('useCommandPaletteHotkey', () => {
     press({ key: 'k', metaKey: true });
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
+  });
+});
+
+/* ── ComboboxCompose no-results (ENG-17) ────────────────────────────────── */
+
+describe('ComboboxCompose no-results echoes the query (ENG-17)', () => {
+  it('names what was searched by default', async () => {
+    const user = userEvent.setup();
+    render(<ComboboxCompose items={ITEMS} aria-label="Plugin" />);
+    await user.type(screen.getByRole('combobox', { name: 'Plugin' }), 'zzz');
+    expect(await screen.findByText('No results for "zzz".')).toBeTruthy();
+  });
+
+  it('passes the query to a function emptyMessage', async () => {
+    const user = userEvent.setup();
+    render(
+      <ComboboxCompose
+        items={ITEMS}
+        aria-label="Plugin"
+        emptyMessage={(q) => `Nothing named ${q}`}
+      />,
+    );
+    await user.type(screen.getByRole('combobox', { name: 'Plugin' }), 'qq');
+    expect(await screen.findByText('Nothing named qq')).toBeTruthy();
   });
 });

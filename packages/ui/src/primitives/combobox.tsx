@@ -562,8 +562,12 @@ interface ComboboxComposeProps {
   items: readonly ComboboxComposeItem[];
   /** Placeholder for the text input. */
   placeholder?: string;
-  /** Shown when the query matches nothing. */
-  emptyMessage?: React.ReactNode;
+  /**
+   * Shown when the query matches nothing. A function receives the query, so
+   * the message can echo it. The default does: `No results for "jwt".`
+   * (ENG-17: a no-results state says what was searched).
+   */
+  emptyMessage?: React.ReactNode | ((query: string) => React.ReactNode);
   /** Accessible name for the input. Required — the field has no visible label. */
   'aria-label'?: string;
   /** Initially selected item. Uncontrolled. */
@@ -604,10 +608,14 @@ function useWarnDuplicateValues(items: readonly ComboboxComposeItem[]) {
   }, [duplicates]);
 }
 
+/** Echo the query back, so "no results" says what found nothing (ENG-17). */
+const defaultEmptyMessage = (query: string): string =>
+  query.trim() ? `No results for "${query.trim()}".` : 'No results found.';
+
 function ComboboxCompose({
   items,
   placeholder,
-  emptyMessage = 'No results found.',
+  emptyMessage = defaultEmptyMessage,
   'aria-label': ariaLabel,
   defaultValue,
   value,
@@ -618,9 +626,11 @@ function ComboboxCompose({
   className,
 }: ComboboxComposeProps) {
   useWarnDuplicateValues(items);
+  const [query, setQuery] = React.useState('');
   return (
     <Combobox
       items={items}
+      onInputValueChange={setQuery}
       defaultValue={defaultValue}
       value={value}
       onValueChange={onValueChange}
@@ -636,7 +646,9 @@ function ComboboxCompose({
         {clearable ? <ComboboxClear /> : null}
       </ComboboxControl>
       <ComboboxContent>
-        <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+        <ComboboxEmpty>
+          {typeof emptyMessage === 'function' ? emptyMessage(query) : emptyMessage}
+        </ComboboxEmpty>
         {/* Function child, NOT `items.map(...)` — see the Filtering note in
             the file header. A mapped list renders every row forever. */}
         <ComboboxList>
