@@ -225,6 +225,18 @@ export const KeyboardFlow: Story = {
       );
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
+
+    await step('Opened and closed at once, it ends closed (ENG-91)', async () => {
+      trigger.focus();
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => expect(document.querySelector('[role="menu"]')).toBeTruthy());
+      // Close while the enter animation is still running.
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(document.querySelector('[role="menu"]')).toBeFalsy());
+      // Outlast the longest exit (--duration-slow) so a late animationend can't reopen it.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(document.querySelector('[role="menu"]')).toBeFalsy();
+    });
   },
 };
 
