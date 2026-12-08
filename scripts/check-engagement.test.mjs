@@ -306,3 +306,19 @@ test("L: a test-runner without a reduced-motion pass in CI fails", () => {
     true,
   );
 });
+
+test("M: a popup primitive without an ENG-91 play fails once Storybook has primitive stories", () => {
+  const popup = {
+    "apps/storybook/ENGAGEMENT.md": APP,
+    "apps/storybook/src/page.tsx": 'export const y = <a data-cta="primary" />;\n',
+    "packages/ui/src/primitives/drop-menu.tsx": "const c = 'data-open:animate-in';\n",
+    "packages/ui/styles/page/preflight.css":
+      ":root:has(:focus-visible) :is([data-open], [data-closed]) {\n  animation: none !important;\n}\n",
+  };
+  assert.equal(run(popup).ok, true, "no stories folder: nothing to check");
+  const story = "apps/storybook/src/stories/primitives/DropMenu.stories.tsx";
+  const r = run({ ...popup, [story]: "export const Flow = {};\n" });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /DropMenu\.stories\.tsx \[M\]: packages\/ui\/src\/primitives\/drop-menu\.tsx/);
+  assert.equal(run({ ...popup, [story]: "step('ends closed (ENG-91)')\n" }).ok, true);
+});

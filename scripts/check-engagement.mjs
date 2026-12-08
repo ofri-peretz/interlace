@@ -29,6 +29,9 @@
  *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
  *      drops those animations while a keyboard-focused element is on the page
  *      (`:root:has(:focus-visible)`).
+ *   M. Animations are interruptible (ENG-91). Each primitive in packages/ui/src/primitives that
+ *      animates on `data-open` or `data-closed` has a story in apps/storybook/src/stories/primitives
+ *      whose play opens and closes it at once and asserts the closed end state, naming `ENG-91`.
  *   L. Every play() passes under reduced motion (ENG-88). When Storybook has a test-runner, it
  *      emulates `prefers-reduced-motion: reduce` under SB_REDUCED_MOTION, and ci.yml runs that
  *      pass over every story with a play function (`--includeTags play-fn`).
@@ -161,6 +164,21 @@ if (animated && !(existsSync(preflight) && KEYBOARD_CLAMP.test(readFileSync(pref
     "packages/ui/styles/page/preflight.css [K]",
     `${rel(animated)} animates popups on open/close, and preflight has no :root:has(:focus-visible) clamp (ENG-85)`,
   );
+
+// M. Opened and closed at once, a popup ends closed (ENG-91).
+// ponytail: checks the play names ENG-91, not what it asserts; review reads the step.
+const stories = path.join(ROOT, "apps/storybook/src/stories/primitives");
+if (existsSync(stories))
+  for (const file of walk(path.join(ROOT, "packages/ui/src/primitives"))) {
+    if (!POPUP_ANIMATION.test(readFileSync(file, "utf8"))) continue;
+    const name = path.basename(file).replace(/\.tsx?$/, "").replace(/(?:^|-)(\w)/g, (_, c) => c.toUpperCase());
+    const story = path.join(stories, `${name}.stories.tsx`);
+    if (!existsSync(story) || !readFileSync(story, "utf8").includes("ENG-91"))
+      failures.set(
+        `${rel(story)} [M]`,
+        `${rel(file)} animates on open/close; no play opens and closes it at once (ENG-91)`,
+      );
+  }
 
 // L. Every play() also passes under reduced motion (ENG-88).
 const runner = path.join(ROOT, "apps/storybook/.storybook/test-runner.ts");
