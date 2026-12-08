@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One trigger toggles one panel. Reach for it for "Show more" reveals, advanced-settings drawers, and footnotes — anywhere a single region of content is optional. For several sections where opening one should close the others, use `Accordion` instead; for content that overlays the page rather than pushing it down, use `Popover` or `Dialog`. The controls below sit on the root (`Collapsible`), which owns the open state; `CollapsibleTrigger` and `CollapsiblePanel` are styling-only wrappers over the Base UI parts. Per `MOTION_PHILOSOPHY.md` the height transition is killed under `prefers-reduced-motion`. MIN_VIEWPORT = 320px.',
+          'One trigger toggles one panel. Reach for it for "Show more" reveals, advanced-settings drawers, and footnotes — anywhere a single region of content is optional. For several sections where opening one should close the others, use `Accordion` instead; for content that overlays the page rather than pushing it down, use `Popover` or `Dialog`. The controls below sit on the root (`Collapsible`), which owns the open state; `CollapsibleTrigger` and `CollapsiblePanel` are styling-only wrappers over the Base UI parts. Per `MOTION_PHILOSOPHY.md` the grid-rows transition is killed under `prefers-reduced-motion`. MIN_VIEWPORT = 320px.',
       },
     },
   },
