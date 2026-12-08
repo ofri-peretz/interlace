@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
 import { InstallCta } from '../install-cta';
 
 <Meta title="Welcome" />
@@ -9,7 +9,11 @@ shadcn-compatible primitives for the **Interlace ESLint ecosystem** — 332+ sec
 
 This Storybook is the live component reference. Every primitive here is also available as a one-line install from the [Interlace shadcn registry](https://ds.interlace.tools).
 
-<InstallCta />
+<Unstyled>
+  <div className="my-6">
+    <InstallCta />
+  </div>
+</Unstyled>
 
 ## What's in here
 
