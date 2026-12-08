@@ -52,6 +52,9 @@
  *   T. No-results echoes the query (ENG-17). No file in packages/ui/src defaults
  *      `emptyMessage` to a fixed string; the default is a function of the query, so the empty
  *      state says what found nothing. Comment lines are skipped. Keyed by file.
+ *   U. Empty waits for the load (ENG-13). A file in packages/ui/src that declares an
+ *      `emptyMessage` prop also declares a `loading` prop, so "No results" never renders while
+ *      the list is still arriving. Keyed by file.
  *   R. Serious surfaces stay plain (ENG-21). A file in packages/ui/src named for an error,
  *      alert, advisory, deprecation, billing or not-found surface imports no delight effect
  *      (celebrate, sheen, sparkle-like effects under effects/) and carries no playful copy
@@ -266,6 +269,14 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const lines = readFileSync(file, "utf8").split("\n").filter((l) => !/^\s*(\*|\/\/)/.test(l));
   if (lines.some((l) => /\bemptyMessage\s*=\s*['"`]/.test(l)))
     failures.set(`${rel(file)} [T]`, "defaults emptyMessage to a fixed string; echo the query instead (ENG-17)");
+}
+
+// U. Empty waits for the load (ENG-13).
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  if (/\bemptyMessage\??:/.test(src) && !/\bloading\??:/.test(src))
+    failures.set(`${rel(file)} [U]`, "has an emptyMessage but no loading prop; no-results would show mid-load (ENG-13)");
 }
 
 // R. Serious surfaces stay plain (ENG-21).

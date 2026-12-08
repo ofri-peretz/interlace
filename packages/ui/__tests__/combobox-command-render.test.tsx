@@ -434,3 +434,21 @@ describe('ComboboxCompose no-results echoes the query (ENG-17)', () => {
     expect(await screen.findByText('Nothing named qq')).toBeTruthy();
   });
 });
+
+/* ── ComboboxCompose loading (ENG-13) ─────────────────────────────────── */
+
+describe('ComboboxCompose holds no-results while loading (ENG-13)', () => {
+  it('says Loading… and not No results while items arrive', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<ComboboxCompose items={[]} loading aria-label="Plugin" />);
+    const input = screen.getByRole('combobox', { name: 'Plugin' });
+    expect(input.getAttribute('aria-busy')).toBe('true');
+    await user.type(input, 'zzz');
+    expect(await screen.findByText('Loading…')).toBeTruthy();
+    expect(screen.queryByText(/No results/)).toBeNull();
+    rerender(<ComboboxCompose items={[]} aria-label="Plugin" />);
+    expect(await screen.findByText('No results for "zzz".')).toBeTruthy();
+    expect(screen.queryByText('Loading…')).toBeNull();
+    expect(input.getAttribute('aria-busy')).toBeNull();
+  });
+});

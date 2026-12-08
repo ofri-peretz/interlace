@@ -192,6 +192,36 @@ export const Compose: Story = {
 };
 
 /**
+ * `ComboboxCompose` while its items load: the popup says "Loading…" and holds
+ * back "No results" until the list arrives (ENG-13). Type to see it.
+ */
+export const ComposeLoading: Story = {
+  render: () => {
+    const [items, setItems] = React.useState<typeof PLUGINS>([]);
+    React.useEffect(() => {
+      const t = setTimeout(() => setItems(PLUGINS), 2000);
+      return () => clearTimeout(t);
+    }, []);
+    return (
+      <ComboboxCompose
+        className="w-72 max-w-full"
+        items={items}
+        loading={items.length === 0}
+        aria-label="Plugin"
+        placeholder="Search plugins…"
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox', { name: 'Plugin' });
+    await userEvent.type(input, 'n');
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByText('Loading…')).toBeVisible();
+    await expect(body.queryByText(/No results/)).toBeNull();
+  },
+};
+
+/**
  * A trigger button instead of a clear button — the "looks like a Select,
  * types like a Combobox" shape. The trigger opens the popup without the user
  * having to type first.
