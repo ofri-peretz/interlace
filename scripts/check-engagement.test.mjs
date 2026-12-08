@@ -182,6 +182,29 @@ test("E: a layout transition fails; a transform transition passes", () => {
   );
 });
 
+test("I: an exit on the enter curve, or slower than its enter, fails", () => {
+  const sameCurve = run({
+    "packages/ui/src/pop.tsx":
+      "const c = 'duration-(--duration-base) ease-enter data-ending-style:opacity-0';\n",
+  });
+  assert.equal(sameCurve.ok, false);
+  assert.match(sameCurve.out, /packages\/ui\/src\/pop\.tsx \[I\]/);
+  const slowExit = run({
+    "packages/ui/src/pop.tsx":
+      "const c = 'duration-(--duration-fast) ease-enter data-[closed]:ease-exit " +
+      "data-[closed]:duration-(--duration-slow)';\n",
+  });
+  assert.match(slowExit.out, /\[I2\]/);
+  assert.equal(
+    run({
+      "packages/ui/src/pop.tsx":
+        "const c = 'duration-(--duration-base) ease-enter data-ending-style:ease-exit " +
+        "data-ending-style:duration-(--duration-fast) data-ending-style:opacity-0';\n",
+    }).ok,
+    true,
+  );
+});
+
 test("F: a raw duration fails; a token duration passes", () => {
   const waapi = run({
     "packages/ui/src/pop.tsx":
@@ -208,6 +231,45 @@ test("F: a raw duration fails; a token duration passes", () => {
   );
 });
 
+test("J: slow hover or press feedback fails; base feedback or a slow non-pointer transition passes", () => {
+  for (const v of [
+    "hover:border-primary",
+    "motion-safe:group-hover:scale-105",
+    "active:scale-95",
+  ]) {
+    const r = run({
+      "packages/ui/src/card.tsx": `const c = 'transition-transform duration-(--duration-slow) ${v}';\n`,
+    });
+    assert.equal(r.ok, false, v);
+    assert.match(r.out, /card\.tsx \[J\]: line 1/);
+  }
+  assert.equal(
+    run({
+      "packages/ui/src/card.tsx":
+        "const c = 'transition-colors duration-(--duration-base) hover:bg-muted';\n" +
+        "\n\n\nconst d = 'transition-opacity duration-(--duration-medium) data-[active]:opacity-100';\n",
+    }).ok,
+    true,
+  );
+});
+
+test("K: a popup animating on data-open fails without the keyboard clamp in preflight", () => {
+  const menu = {
+    "packages/ui/src/menu.tsx": "const c = 'data-[open]:animate-in data-[closed]:animate-out';\n",
+  };
+  const r = run(menu);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /preflight\.css \[K\]: packages\/ui\/src\/menu\.tsx/);
+  assert.equal(
+    run({
+      ...menu,
+      "packages/ui/styles/page/preflight.css":
+        ":root:has(:focus-visible) :is([data-open], [data-closed]) {\n  animation: none !important;\n}\n",
+    }).ok,
+    true,
+  );
+});
+
 test("allowlist: a listed gap passes; a stale entry fails", () => {
   const allow = (o) => ({
     "scripts/check-engagement.allow.json": JSON.stringify(o),
@@ -223,4 +285,40 @@ test("allowlist: a listed gap passes; a stale entry fails", () => {
     run(allow({ "apps/demo/ENGAGEMENT.md": "G1" })).out,
     /passes now; remove the entry/,
   );
+});
+
+test("L: a test-runner without a reduced-motion pass in CI fails", () => {
+  const sb = {
+    "apps/storybook/ENGAGEMENT.md": APP,
+    "apps/storybook/src/page.tsx": 'export const y = <a data-cta="primary" />;\n',
+  };
+  const runner = { ...sb, "apps/storybook/.storybook/test-runner.ts": "export default {};\n" };
+  const r = run(runner);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /test-runner\.ts \[L\]/);
+  assert.match(r.out, /ci\.yml \[L\]/);
+  assert.equal(
+    run({
+      ...sb,
+      "apps/storybook/.storybook/test-runner.ts": "page.emulateMedia({ reducedMotion: 'reduce' });\n",
+      ".github/workflows/ci.yml": "env:\n  SB_REDUCED_MOTION: '1'\nrun: npx test-storybook --includeTags play-fn\n",
+    }).ok,
+    true,
+  );
+});
+
+test("M: a popup primitive without an ENG-91 play fails once Storybook has primitive stories", () => {
+  const popup = {
+    "apps/storybook/ENGAGEMENT.md": APP,
+    "apps/storybook/src/page.tsx": 'export const y = <a data-cta="primary" />;\n',
+    "packages/ui/src/primitives/drop-menu.tsx": "const c = 'data-open:animate-in';\n",
+    "packages/ui/styles/page/preflight.css":
+      ":root:has(:focus-visible) :is([data-open], [data-closed]) {\n  animation: none !important;\n}\n",
+  };
+  assert.equal(run(popup).ok, true, "no stories folder: nothing to check");
+  const story = "apps/storybook/src/stories/primitives/DropMenu.stories.tsx";
+  const r = run({ ...popup, [story]: "export const Flow = {};\n" });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /DropMenu\.stories\.tsx \[M\]: packages\/ui\/src\/primitives\/drop-menu\.tsx/);
+  assert.equal(run({ ...popup, [story]: "step('ends closed (ENG-91)')\n" }).ok, true);
 });

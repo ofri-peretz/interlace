@@ -175,6 +175,17 @@ export const KeyboardFlow: Story = {
         canvas.getByRole('button', { name: /second question/i }),
       );
     });
+
+    await step('Expanded and collapsed at once, it ends collapsed (ENG-91)', async () => {
+      first.focus();
+      await userEvent.keyboard('{Enter}');
+      // Collapse while the expand animation is still running.
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(first.getAttribute('aria-expanded')).toBe('false'));
+      // Outlast the longest exit (--duration-slow) so a late animationend can't reopen it.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(first.getAttribute('aria-expanded')).toBe('false');
+    });
   },
 };
 

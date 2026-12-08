@@ -56,7 +56,8 @@ export const Default: Story = {
     const region = await canvas.findByRole('region', { name: 'Install the app' });
     await expect(region).toBeTruthy();
     await expect(canvas.getByRole('button', { name: 'Install' })).toBeTruthy();
-    await Promise.all(region.getAnimations().map((a) => a.finished));
+    const finite = region.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(finite.map((a) => a.finished));
   },
 };
 

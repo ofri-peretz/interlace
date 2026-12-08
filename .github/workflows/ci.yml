@@ -421,6 +421,18 @@ jobs:
           npx http-server storybook-static -p 6006 -s &
           npx wait-on tcp:6006
           npx test-storybook --config-dir .storybook --url http://localhost:6006 $STORIES
+      # ENG-88: every play() again with prefers-reduced-motion: reduce. Same
+      # assertions, same end state; only stories with a play function (play-fn tag).
+      - name: Run play tests under reduced motion
+        if: needs.storybook-build.outputs.axe != 'none'
+        working-directory: apps/storybook
+        env:
+          SB_REDUCED_MOTION: '1'
+          STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}
+        run: |
+          (npx http-server storybook-static -p 6007 -s &)
+          npx wait-on tcp:6007
+          npx test-storybook --config-dir .storybook --url http://localhost:6007 --includeTags play-fn $STORIES
 
   # ─── Guard rails: pixels and accessibility in every reading condition ──
   # Every component's default story, in light, dark, phone, right-to-left,

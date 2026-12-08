@@ -210,6 +210,20 @@ html {
   }
 }
 
+/* Keyboard opens are instant (ENG-85). A menu, dialog, popover or accordion
+ * opened or closed from the keyboard skips its enter/exit animation: the
+ * reader asked for it by key and is already reading. `:focus-visible` is the
+ * browser's own keyboard-modality signal, so no JS tracks the input.
+ * ponytail: a focused text field also matches :focus-visible, so a popup
+ * opened by mouse while a field keeps focus (a combobox) skips its fade too;
+ * add a modality attribute if that ever reads wrong. Browsers without
+ * :has() keep the animation. */
+@supports selector(:has(*)) {
+  :root:has(:focus-visible) :is([data-open], [data-closed]) {
+    animation: none !important;
+  }
+}
+
 /* View transitions (`document.startViewTransition`, React <ViewTransition>,
  * cross-document `@view-transition`). The browser's default crossfade is
  * retimed to the motion tokens, so a page swap moves like the rest of the

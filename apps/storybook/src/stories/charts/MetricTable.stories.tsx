@@ -63,6 +63,12 @@ const meta: Meta<typeof MetricTable> = {
         'Render a `<Skeleton variant="metric-table" />` — header row plus body rows at the width the data will occupy.',
       table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'State' },
     },
+    labels: {
+      control: 'object',
+      description:
+        'Every fixed word the table writes or speaks: `metric`, `trend`, `change`, `noData`, `selectHint`, `errorDetail`. Pass only the ones to change; the rest stay English. See the Translated story.',
+      table: { type: { summary: 'Partial<MetricTableLabels>' }, category: 'Content' },
+    },
     className: {
       control: 'text',
       description:
@@ -279,6 +285,34 @@ export const Dark: Story = {
 export const Rtl: Story = {
   args: { rows: METRIC_ROWS, caption: 'Ecosystem metrics' },
   decorators: [withRtl],
+};
+
+/**
+ * Every fixed word comes from `labels`: the column headers, the "No data" heard
+ * in an empty cell and the selection hint read after the caption. A Hebrew page
+ * passes its own and nothing English is left, written or spoken.
+ */
+export const Translated: Story = {
+  args: {
+    rows: METRIC_ROWS,
+    caption: 'מדדי המערכת',
+    onSelect: () => {},
+    labels: {
+      metric: 'מדד',
+      trend: 'מגמה',
+      change: 'שינוי',
+      noData: 'אין נתונים',
+      selectHint: '. אפשר לבחור כל שורה כדי להציג אותה בגרף; Enter או רווח על שורה ממוקדת.',
+      errorDetail: 'השורות לא ידועות, לא ריקות.',
+    },
+  },
+  decorators: [withRtl],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('columnheader', { name: 'מדד' })).toBeTruthy();
+    await expect(canvas.getByRole('columnheader', { name: 'מגמה' })).toBeTruthy();
+    await expect(canvas.queryByRole('columnheader', { name: 'Metric' })).toBeNull();
+  },
 };
 
 /**

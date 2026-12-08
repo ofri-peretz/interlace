@@ -227,7 +227,10 @@ export const Journey: Story = {
       await expect(args.onSubmit).toHaveBeenCalledTimes(1);
     });
     // Let the step slide settle, so the a11y scan reads the text at full opacity.
-    await Promise.all(canvasElement.getAnimations({ subtree: true }).map((a) => a.finished));
+    // Finite ones only: an infinite animation never finishes and hangs the run. A cancelled one
+    // rejects `finished` with AbortError ("The user aborted a request"), so catch it.
+    const finite = canvasElement.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(finite.map((a) => a.finished.catch(() => {})));
   },
 };
 

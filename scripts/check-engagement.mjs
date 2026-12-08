@@ -22,6 +22,19 @@
  *      duration: not a Web Animations `duration: 200` (use `motionDuration(el, 'medium')`), not a
  *      Tailwind `duration-150` or `duration-[200ms]` (use `duration-(--duration-base)`), so a brand
  *      that retunes `--duration-*` retimes every component. Keyed by file, like E.
+ *   J. Pointer feedback is fast (ENG-84). In packages/ui/src, a `duration-(--duration-medium|slow|
+ *      ambient)` within two lines of a `hover:` or `active:` variant fails: feedback a reader
+ *      triggers many times a session runs on `--duration-base` (150 ms) or faster.
+ *   K. Keyboard opens are instant (ENG-85). When a component in packages/ui/src animates on
+ *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
+ *      drops those animations while a keyboard-focused element is on the page
+ *      (`:root:has(:focus-visible)`).
+ *   M. Animations are interruptible (ENG-91). Each primitive in packages/ui/src/primitives that
+ *      animates on `data-open` or `data-closed` has a story in apps/storybook/src/stories/primitives
+ *      whose play opens and closes it at once and asserts the closed end state, naming `ENG-91`.
+ *   L. Every play() passes under reduced motion (ENG-88). When Storybook has a test-runner, it
+ *      emulates `prefers-reduced-motion: reduce` under SB_REDUCED_MOTION, and ci.yml runs that
+ *      pass over every story with a play function (`--includeTags play-fn`).
  *   G. The primary CTA is marked (ENG-2). Each app with an ENGAGEMENT.md puts
  *      `data-cta="primary"` on the action its "Primary CTA:" line names, and no file marks two.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
@@ -136,6 +149,90 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(
       `${rel(file)} [F]`,
       `line ${i + 1} writes a raw duration; use motionDuration() or duration-(--duration-*) (ENG-83)`,
+    );
+}
+
+// K. A popup opened or closed from the keyboard does not animate (ENG-85).
+const POPUP_ANIMATION = /data-(?:\[open\]|open|\[closed\]|closed):animate-/;
+const KEYBOARD_CLAMP = /:root:has\(:focus-visible\)\s*:is\(\[data-open\],\s*\[data-closed\]\)\s*\{[^}]*animation:\s*none/;
+const preflight = path.join(ROOT, "packages/ui/styles/page/preflight.css");
+const animated = walk(path.join(ROOT, "packages/ui/src")).find((file) =>
+  POPUP_ANIMATION.test(readFileSync(file, "utf8")),
+);
+if (animated && !(existsSync(preflight) && KEYBOARD_CLAMP.test(readFileSync(preflight, "utf8"))))
+  failures.set(
+    "packages/ui/styles/page/preflight.css [K]",
+    `${rel(animated)} animates popups on open/close, and preflight has no :root:has(:focus-visible) clamp (ENG-85)`,
+  );
+
+// M. Opened and closed at once, a popup ends closed (ENG-91).
+// ponytail: checks the play names ENG-91, not what it asserts; review reads the step.
+const stories = path.join(ROOT, "apps/storybook/src/stories/primitives");
+if (existsSync(stories))
+  for (const file of walk(path.join(ROOT, "packages/ui/src/primitives"))) {
+    if (!POPUP_ANIMATION.test(readFileSync(file, "utf8"))) continue;
+    const name = path.basename(file).replace(/\.tsx?$/, "").replace(/(?:^|-)(\w)/g, (_, c) => c.toUpperCase());
+    const story = path.join(stories, `${name}.stories.tsx`);
+    if (!existsSync(story) || !readFileSync(story, "utf8").includes("ENG-91"))
+      failures.set(
+        `${rel(story)} [M]`,
+        `${rel(file)} animates on open/close; no play opens and closes it at once (ENG-91)`,
+      );
+  }
+
+// L. Every play() also passes under reduced motion (ENG-88).
+const runner = path.join(ROOT, "apps/storybook/.storybook/test-runner.ts");
+if (existsSync(runner)) {
+  const ci = path.join(ROOT, ".github/workflows/ci.yml");
+  const ciText = existsSync(ci) ? readFileSync(ci, "utf8") : "";
+  if (!/reducedMotion:\s*'reduce'/.test(readFileSync(runner, "utf8")))
+    failures.set(`${rel(runner)} [L]`, "no reduced-motion mode: emulateMedia({ reducedMotion: 'reduce' }) (ENG-88)");
+  if (!/SB_REDUCED_MOTION[\s\S]*?test-storybook[^\n]*--includeTags play-fn/.test(ciText))
+    failures.set(".github/workflows/ci.yml [L]", "no SB_REDUCED_MOTION test-storybook pass over play-fn stories (ENG-88)");
+}
+
+// J. Hover and press feedback is at most --duration-base (ENG-84).
+// ponytail: a ±2-line window, not a class-string parse; toggles are left to review.
+const SLOW_DURATION = /duration-\(--duration-(?:medium|slow|ambient)\)/;
+const POINTER_VARIANT = /(?:^|[\s"'`:])(?:group-|peer-)?(?:hover|active):/;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex(
+    (line, n) =>
+      SLOW_DURATION.test(line) &&
+      POINTER_VARIANT.test(lines.slice(Math.max(0, n - 2), n + 3).join("\n")),
+  );
+  if (i > -1)
+    failures.set(
+      `${rel(file)} [J]`,
+      `line ${i + 1} gives hover/press feedback a duration over 150 ms; use duration-(--duration-base) (ENG-84)`,
+    );
+}
+
+// I. A component with an exit state leaves on the exit curve, never slower than it enters (ENG-82).
+// ponytail: per file, not per element; split the class string if a file mixes unrelated surfaces.
+const EXIT_STATE = /data-(?:ending-style|\[ending-style\]|\[closed\])/;
+const RANK = { fast: 1, base: 2, medium: 3, slow: 4, ambient: 5 };
+const DUR = /(\S*?)duration-\(--duration-(\w+)\)/g;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const src = readFileSync(file, "utf8");
+  if (!EXIT_STATE.test(src) || !/\bease-enter\b/.test(src)) continue;
+  if (!/\bease-exit\b/.test(src))
+    failures.set(
+      `${rel(file)} [I]`,
+      "has an exit state but leaves on ease-enter; add an ease-exit for the exit (ENG-82)",
+    );
+  let enter = 0,
+    exit = 0;
+  for (const [, prefix, name] of src.matchAll(DUR)) {
+    const r = RANK[name] ?? 0;
+    if (EXIT_STATE.test(prefix)) exit = Math.max(exit, r);
+    else enter = Math.max(enter, r);
+  }
+  if (exit > enter)
+    failures.set(
+      `${rel(file)} [I2]`,
+      "exits slower than it enters; an exit duration is never longer than the enter (ENG-82)",
     );
 }
 

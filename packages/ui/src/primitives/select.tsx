@@ -154,7 +154,7 @@ function SelectContent({
             'origin-(--transform-origin)',
             'data-starting-style:opacity-0 data-starting-style:scale-95',
             'data-ending-style:opacity-0 data-ending-style:scale-95',
-            'transition-[opacity,scale] duration-(--duration-base) ease-enter',
+            'transition-[opacity,scale] duration-(--duration-base) ease-enter data-ending-style:ease-exit data-ending-style:duration-(--duration-fast)',
             'p-2',
             popupClassName,
           )}

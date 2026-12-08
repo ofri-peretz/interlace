@@ -1,6 +1,6 @@
 /**
- * Spoken label lock: every word a primitive says to a screen reader can be
- * translated.
+ * Spoken label lock: every word a shipped component says to a screen reader
+ * can be translated.
  *
  * The corner X of a dialog, sheet and drawer said "Close", the combobox X
  * "Clear", the pagination gap "More pages", in a `sr-only` span with no prop
@@ -8,19 +8,24 @@
  * wrote and still have its overlays announce English, and the only way out
  * was `showCloseButton={false}` plus a hand-made X that lost the 44px target.
  *
- * In shipped primitives and patterns, the text of a `sr-only` element may not
- * start with a literal word: it comes from a prop with an English default.
+ * In every shipped component, the text of a `sr-only` element may not start
+ * with a literal word: it comes from a prop with an English default.
  * Patterns joined once the Topbar's "(opens in a new tab)", the last one
- * there, became a prop (audit row 17). A literal `aria-label` on a root that
- * spreads `{...props}` after it is already overridable and is not this
- * lock's concern.
+ * there, became a prop (audit row 17). Every other folder joined once
+ * MetricTable's "Trend", "No data" and selection hint moved into `labels`
+ * (audit row 18): a folder left out is where the next one hides. A literal
+ * `aria-label` on a root that spreads `{...props}` after it is already
+ * overridable and is not this lock's concern.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = resolve(__dirname, '../src');
-const DIRS = ['primitives', 'patterns'].map((dir) => join(SRC, dir));
+/** Every folder of shipped components, read from disk so a new one is covered. */
+const DIRS = readdirSync(SRC, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => join(SRC, entry.name));
 
 const FILES = DIRS.flatMap((dir) =>
   readdirSync(dir)
@@ -41,9 +46,12 @@ export const literalSpoken = (text: string): string[] =>
     .map((m) => m[1]!.trim())
     .filter((words) => /\p{L}/u.test(words));
 
-describe('spoken labels in primitives and patterns are props', () => {
+describe('spoken labels in shipped components are props', () => {
   it('reads real files and finds sr-only text to guard', () => {
-    expect(FILES.length).toBeGreaterThan(40);
+    expect(DIRS.map((dir) => dir.slice(SRC.length + 1))).toEqual(
+      expect.arrayContaining(['primitives', 'patterns', 'charts', 'games', 'templates']),
+    );
+    expect(FILES.length).toBeGreaterThan(200);
     const all = FILES.map((f) => readFileSync(f, 'utf8')).join('\n');
     expect(all.match(/\bsr-only\b/g)?.length ?? 0).toBeGreaterThanOrEqual(6);
   });
@@ -58,7 +66,7 @@ describe('spoken labels in primitives and patterns are props', () => {
     expect(literalSpoken(' * <span className="sr-only">Close</span>')).toEqual([]);
   });
 
-  it('no primitive or pattern speaks a word its consumer cannot translate', () => {
+  it('no shipped component speaks a word its consumer cannot translate', () => {
     const offenders = FILES.flatMap((file) =>
       literalSpoken(readFileSync(file, 'utf8')).map(
         (words) => `${file.slice(SRC.length + 1)}: "${words}"`,

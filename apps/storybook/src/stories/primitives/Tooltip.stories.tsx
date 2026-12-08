@@ -190,6 +190,20 @@ export const KeyboardFlow: Story = {
       );
       expect(document.activeElement).toBe(trigger);
     });
+
+    await step('Shown and hidden at once, it ends hidden (ENG-91)', async () => {
+      trigger.blur();
+      trigger.focus();
+      await waitFor(() =>
+        expect(document.querySelector('[data-slot="tooltip-content"]')).toBeTruthy(),
+      );
+      // Hide while the enter animation is still running.
+      trigger.blur();
+      await waitFor(() => expect(document.querySelector('[data-slot="tooltip-content"]')).toBeFalsy());
+      // Outlast the longest exit (--duration-slow) so a late animationend can't reopen it.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(document.querySelector('[data-slot="tooltip-content"]')).toBeFalsy();
+    });
   },
 };
 

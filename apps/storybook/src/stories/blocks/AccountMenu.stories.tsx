@@ -295,7 +295,30 @@ export const InTopbar: Story = {
   decorators: [(Story) => <Story />],
   render: (args) => <InTopbarFlow labels={args.labels} />,
   play: async ({ canvasElement, step }) => {
+    // Measure after the web font settles, or the first width is the fallback font's.
+    await document.fonts.ready;
+    // A previous story's reader size (TextSize150) can still be transitioning out. Under reduced
+    // motion the clamp is 0.01ms, but a transition starts only at the next style flush, so flush
+    // first, then wait for every running animation, then one frame for layout.
+    const settled = async () => {
+      canvasElement.getBoundingClientRect();
+      // Running, finite ones only, and capped at 1s: an infinite or paused one never finishes. A
+      // cancelled one rejects `finished` with AbortError ("The user aborted a request"), so catch it.
+      const running = document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+      await Promise.race([
+        Promise.all(running.map((a) => a.finished.catch(() => {}))),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
+      ]);
+      await new Promise(requestAnimationFrame);
+    };
     const canvas = within(canvasElement);
+    // Warm-up: one pass through every state, so whatever the previous story left settles first.
+    for (const key of ['unknown', 'signed-out', 'signed-in'] as const) {
+      await userEvent.click(canvas.getByRole('button', { name: `Show ${key}` }));
+    }
+    await settled();
     const lefts: number[] = [];
     const widths: number[] = [];
     for (const key of ['unknown', 'signed-out', 'signed-in'] as const) {
@@ -305,6 +328,7 @@ export const InTopbar: Story = {
         await waitFor(() =>
           expect(canvasElement.querySelector('[data-slot="account-menu"]')).toHaveAttribute('data-state', key),
         );
+        await settled();
         lefts.push(neighbour.getBoundingClientRect().left);
         widths.push(canvasElement.querySelector('[data-slot="account-menu"]')!.getBoundingClientRect().width);
       });

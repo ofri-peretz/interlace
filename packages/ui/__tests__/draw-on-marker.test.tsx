@@ -119,6 +119,7 @@ describe('DrawOn', () => {
     reduced.value = true;
     const { container } = render(<Drawing />);
     expect(container.querySelector('path')!.style.strokeDashoffset).toBe('');
+    expect(container.querySelector<HTMLElement>('[data-slot="draw-on"]')!.dataset.drawn).toBe('true'); // ENG-88
     expect(animateSpy).not.toHaveBeenCalled();
   });
 
@@ -172,6 +173,7 @@ describe('Marker', () => {
     reduced.value = true;
     const { container } = render(<Marker>phrase</Marker>);
     expect(container.querySelector('mark')!.style.backgroundSize).toBe('');
+    expect(container.querySelector('mark')!.dataset.marked).toBe('true'); // ENG-88
     expect(animateSpy).not.toHaveBeenCalled();
   });
 });
