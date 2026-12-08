@@ -52,7 +52,7 @@ export function ChartTooltip({
       data-slot="chart-tooltip"
       aria-hidden
       className={cn(
-        "pointer-events-none absolute top-2 min-w-36 max-w-64 rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg",
+        "pointer-events-none absolute top-2 min-w-36 max-w-64 rounded-lg border bg-popover px-4 py-2 text-xs text-popover-foreground shadow-lg",
         x > 50 ? "-translate-x-[calc(100%+0.75rem)]" : "translate-x-3",
         className,
       )}
@@ -61,7 +61,7 @@ export function ChartTooltip({
       {...props}
     >
       <div className="mb-2 font-medium">{title}</div>
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2">
         {rows.map((row) => (
           <React.Fragment key={row.key}>
             <dt className="flex min-w-0 items-center gap-2 text-muted-foreground">

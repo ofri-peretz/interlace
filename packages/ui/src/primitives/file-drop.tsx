@@ -229,7 +229,7 @@ export function FileDrop({
           add(Array.from(event.dataTransfer.files));
         }}
         className={cn(
-          'border-input bg-background text-foreground relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-4 py-8 text-center',
+          'border-input bg-background text-foreground relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center',
           'transition-[border-color,background-color] duration-(--duration-fast) ease-enter hover:border-ring/60 hover:bg-muted/40',
           'has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background',
           'data-[dragging]:border-primary data-[dragging]:bg-primary/6',
@@ -254,7 +254,7 @@ export function FileDrop({
             else syncInput(event.currentTarget, files);
           }}
         />
-        <UploadIcon aria-hidden="true" className="text-muted-foreground mb-1 size-6" />
+        <UploadIcon aria-hidden="true" className="text-muted-foreground mb-2 size-6" />
         <span data-slot="file-drop-label" className="font-medium">
           {label}
         </span>
@@ -280,7 +280,7 @@ export function FileDrop({
             <li
               key={`${file.name}-${file.size}-${index}`}
               data-slot="file-drop-item"
-              className="border-border bg-card text-card-foreground flex min-w-0 items-center gap-3 rounded-lg border py-2 ps-3 pe-2"
+              className="border-border bg-card text-card-foreground flex min-w-0 items-center gap-4 rounded-lg border py-2 ps-4 pe-2"
             >
               <FileIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
               <span className="min-w-0 flex-1 break-words text-sm">{file.name}</span>

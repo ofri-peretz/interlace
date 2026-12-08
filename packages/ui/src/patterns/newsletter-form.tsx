@@ -130,7 +130,7 @@ export function NewsletterForm({
           </Field>
 
           <label className="flex items-start gap-4 text-ui-sm">
-            <Checkbox name="consent" required className="mt-1" />
+            <Checkbox name="consent" required className="mt-2" />
             <span className="text-muted-foreground">{consentLabel}</span>
           </label>
 

@@ -165,7 +165,7 @@ function WordCloud({
           render={<ul />}
           data-slot="word-cloud-list"
           className={cn(
-            'flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center',
+            'flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center',
             size === 'stage' ? 'min-h-48 gap-x-8 gap-y-2' : 'min-h-32',
           )}
         >
@@ -340,7 +340,7 @@ function WordEntry({
       data-min-viewport={String(MIN_VIEWPORT)}
       noValidate
       onSubmit={submit}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <div data-slot="word-entry-field" className="grid gap-2">
@@ -384,7 +384,7 @@ function WordEntry({
           {sent.map((w) => (
             <li
               key={w}
-              className="bg-primary/10 text-foreground motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:duration-(--duration-base) motion-safe:ease-enter rounded-full px-3 py-1 text-sm font-medium"
+              className="bg-primary/10 text-foreground motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:duration-(--duration-base) motion-safe:ease-enter rounded-full px-4 py-2 text-sm font-medium"
             >
               {w}
             </li>

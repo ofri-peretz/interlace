@@ -255,14 +255,14 @@ export function DataTable<Row>({
 
   const columnCount = columns.length + (selectable ? 1 : 0);
   const headState = pageSelectionState(pageKeys, selected);
-  const cellPadding = dense ? 'px-3 py-1' : 'px-3 py-2';
+  const cellPadding = dense ? 'px-4 py-2' : 'px-4 py-2';
 
   if (loading) {
     return (
       <div
         data-slot="data-table"
         data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn('flex w-full flex-col gap-3', className)}
+        className={cn('flex w-full flex-col gap-4', className)}
         {...props}
       >
         <Skeleton variant="data-table" label={`Loading ${caption}`} />
@@ -274,7 +274,7 @@ export function DataTable<Row>({
     <div
       data-slot="data-table"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex w-full flex-col gap-3', className)}
+      className={cn('flex w-full flex-col gap-4', className)}
       {...props}
     >
       {/* Rendered unconditionally, even while empty: a live region inserted
@@ -286,7 +286,7 @@ export function DataTable<Row>({
       {selectable && selected.length > 0 ? (
         <div
           data-slot="data-table-selection"
-          className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted px-3 py-2 text-sm"
+          className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted px-4 py-2 text-sm"
         >
           <span className="text-muted-foreground">
             {selectionMessage(selected.length)}
@@ -329,7 +329,7 @@ export function DataTable<Row>({
             className={cn(
               // `text-start`, not `text-left`: in RTL the caption belongs on
               // the reading edge with the row headers it introduces.
-              'px-3 py-2 text-start text-xs text-muted-foreground',
+              'px-4 py-2 text-start text-xs text-muted-foreground',
               captionHidden && 'sr-only',
             )}
           >
@@ -394,7 +394,7 @@ export function DataTable<Row>({
                         type="button"
                         data-slot="data-table-sort"
                         className={cn(
-                          'flex w-full items-center gap-1 rounded-sm text-xs font-medium uppercase tracking-wide hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                          'flex w-full items-center gap-2 rounded-sm text-xs font-medium uppercase tracking-wide hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                           cellPadding,
                           column.align === 'end' && 'justify-end',
                         )}
@@ -423,7 +423,7 @@ export function DataTable<Row>({
           <tbody>
             {error !== null && error !== undefined ? (
               <tr data-slot="data-table-message">
-                <td colSpan={columnCount} className="px-3 py-8 text-center">
+                <td colSpan={columnCount} className="px-4 py-8 text-center">
                   <div
                     role="alert"
                     className="flex flex-col items-center gap-2 text-sm text-destructive"
@@ -446,7 +446,7 @@ export function DataTable<Row>({
               <tr data-slot="data-table-message">
                 <td
                   colSpan={columnCount}
-                  className="px-3 py-8 text-center text-sm text-muted-foreground"
+                  className="px-4 py-8 text-center text-sm text-muted-foreground"
                 >
                   {empty ?? 'No results.'}
                 </td>
@@ -581,7 +581,7 @@ function DataTablePager({
 
   return (
     <Pagination>
-      {/* gap-2, not the primitive's gap-1: `size-9` targets plus an 8px
+      {/* gap-2, not the primitive's gap-2: `size-9` targets plus an 8px
           boundary gap keep axe's target-spacing math clear (WCAG 2.2 2.5.8). */}
       <PaginationContent className="gap-2">
         <PaginationItem>

@@ -86,7 +86,7 @@ function PaginationContent({
       // overflows any container narrower than its content (a 9-page bar
       // measured 444px inside a 375px viewport and pushed the page sideways).
       className={cn(
-        'flex flex-row flex-wrap items-center justify-center gap-1',
+        'flex flex-row flex-wrap items-center justify-center gap-2',
         className,
       )}
       {...props}
@@ -155,7 +155,7 @@ function PaginationPrevious({
     <PaginationLink
       aria-label={ariaLabel}
       size="default"
-      className={cn('gap-1 px-2 xs:ps-2', className)}
+      className={cn('gap-2 px-2 xs:ps-2', className)}
       {...props}
     >
       <ChevronLeftIcon className="rtl:-scale-x-100" />
@@ -174,7 +174,7 @@ function PaginationNext({
     <PaginationLink
       aria-label={ariaLabel}
       size="default"
-      className={cn('gap-1 px-2 xs:pe-2', className)}
+      className={cn('gap-2 px-2 xs:pe-2', className)}
       {...props}
     >
       <span className="hidden xs:block">{label}</span>

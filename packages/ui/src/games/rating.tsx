@@ -221,7 +221,7 @@ function Rating({
           ))}
         </RadioGroup>
       ) : shown ? (
-        <div ref={chartRef} aria-hidden data-slot="rating-chart" className="grid gap-1">
+        <div ref={chartRef} aria-hidden data-slot="rating-chart" className="grid gap-2">
           <div className="flex h-24 items-end gap-2 border-b">
             {room.counts.map((n, i) => {
               const v = steps[i] as number;
@@ -231,7 +231,7 @@ function Rating({
                   {earlier ? (
                     <span
                       data-slot="rating-before"
-                      className="border-muted-foreground/60 absolute inset-x-1 bottom-0 rounded-t-sm border border-b-0 border-dashed"
+                      className="border-muted-foreground/60 absolute inset-x-2 bottom-0 rounded-t-sm border border-b-0 border-dashed"
                       style={{ height: `${ghost * 100}%` }}
                     />
                   ) : null}

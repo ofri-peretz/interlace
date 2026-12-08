@@ -242,7 +242,7 @@ export const Meter = React.forwardRef<HTMLDivElement, MeterProps>(function Meter
       data-state={resolved.state}
       data-scale={scale}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex w-full min-w-0 flex-col gap-1', className)}
+      className={cn('flex w-full min-w-0 flex-col gap-2', className)}
       {...props}
     >
       <div className="flex min-w-0 items-baseline justify-between gap-2">
@@ -448,7 +448,7 @@ export const RankedBarList = React.forwardRef<HTMLElement, RankedBarListProps>(
             {/* A log axis that is not labelled is an argument disguised as a
                 measurement: it flatters every small row on the list. */}
             {scale === 'log' ? (
-              <span className="rounded-sm border border-border px-2 py-1 font-mono text-ui-sm leading-none text-muted-foreground">
+              <span className="rounded-sm border border-border px-2 py-2 font-mono text-ui-sm leading-none text-muted-foreground">
                 log scale
               </span>
             ) : null}

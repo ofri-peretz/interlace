@@ -260,12 +260,12 @@ function QuizQuestion({
       data-state={revealed ? 'revealed' : 'asking'}
       data-outcome={revealed ? result.outcome : undefined}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('@container grid gap-5', className)}
+      className={cn('@container grid gap-6', className)}
       onKeyDown={handleKeyDown}
       {...props}
     >
       {meta || timed ? (
-        <div data-slot="quiz-question-header" className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+        <div data-slot="quiz-question-header" className="flex min-h-10 flex-wrap items-center justify-between gap-4">
           <div data-slot="quiz-question-meta" className="text-muted-foreground text-sm font-medium">
             {meta}
           </div>
@@ -308,7 +308,7 @@ function QuizQuestion({
         role="group"
         aria-labelledby={promptId}
         data-slot="quiz-question-choices"
-        className="grid grid-cols-1 gap-3 @md:grid-cols-2"
+        className="grid grid-cols-1 gap-4 @md:grid-cols-2"
       >
         {choices.map((c, i) => {
           const mark = markOf(c.id);
@@ -324,7 +324,7 @@ function QuizQuestion({
               disabled={revealed}
               onClick={() => answer(c.id)}
               className={cn(
-                'group/choice relative flex min-h-16 items-center gap-3 rounded-lg border-2 px-4 py-3 text-start text-base font-medium',
+                'group/choice relative flex min-h-16 items-center gap-4 rounded-lg border-2 px-4 py-4 text-start text-base font-medium',
                 'bg-card text-card-foreground border-border',
                 'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',
                 'motion-safe:transition-[transform,background-color,border-color,opacity] motion-safe:duration-(--duration-fast)',
@@ -412,7 +412,7 @@ function QuizQuestion({
           )}
           inert={revealed ? undefined : true}
         >
-          <div id={explanationId} className="text-muted-foreground -m-1 min-h-0 overflow-hidden p-1 text-sm leading-relaxed">
+          <div id={explanationId} className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed">
             {explanation}
           </div>
         </div>

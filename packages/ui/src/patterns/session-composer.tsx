@@ -250,7 +250,7 @@ function SessionComposer({
           <Heading id={catalogueId} className="font-heading text-lg font-semibold">
             {labels?.catalogue ?? 'Modules'}
           </Heading>
-          <ul className="grid gap-3">
+          <ul className="grid gap-4">
             {modules.map((m) => {
               const isIn = ids.includes(m.id);
               const isRequired = requiredSet.has(m.id);
@@ -268,7 +268,7 @@ function SessionComposer({
                   data-seen={seenSet.has(m.id) ? '' : undefined}
                   data-fits={fits ? '' : undefined}
                   className={cn(
-                    'bg-card text-card-foreground grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 rounded-xl border p-4',
+                    'bg-card text-card-foreground grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-2 rounded-xl border p-4',
                     isIn && 'border-primary',
                   )}
                 >
@@ -291,7 +291,7 @@ function SessionComposer({
                       </Button>
                     )}
                   </div>
-                  <p className="text-muted-foreground flex flex-wrap gap-x-3 text-sm">
+                  <p className="text-muted-foreground flex flex-wrap gap-x-4 text-sm">
                     <span className="tabular-nums">{min(m.minutes)}</span>
                     {seenSet.has(m.id) ? <span>{labels?.seen ?? 'Seen before'}</span> : null}
                     {isRequired ? <span>{labels?.required ?? 'Always included'}</span> : null}
@@ -343,7 +343,7 @@ function SessionComposer({
                     data-slot="session-composer-step"
                     data-step-id={id}
                     data-required={isRequired ? '' : undefined}
-                    className="bg-card text-card-foreground flex items-center gap-3 rounded-lg border px-3 py-2"
+                    className="bg-card text-card-foreground flex items-center gap-4 rounded-lg border px-4 py-2"
                   >
                     <span aria-hidden="true" className="text-muted-foreground w-5 text-end text-sm tabular-nums">
                       {nf.format(i + 1)}
@@ -356,7 +356,7 @@ function SessionComposer({
                       </span>
                     </span>
                     {isRequired ? null : (
-                      <div role="group" aria-label={m.title} className="flex shrink-0 gap-1">
+                      <div role="group" aria-label={m.title} className="flex shrink-0 gap-2">
                         <Button
                           type="button"
                           size="icon-sm"

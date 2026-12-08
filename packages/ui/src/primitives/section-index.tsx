@@ -71,7 +71,7 @@ export function SectionIndex({
       data-slot="section-index"
       data-testid={testId}
       className={cn(
-        'flex items-baseline gap-3 text-sm font-medium uppercase tracking-wider text-muted-foreground',
+        'flex items-baseline gap-4 text-sm font-medium uppercase tracking-wider text-muted-foreground',
         className,
       )}
       {...rest}

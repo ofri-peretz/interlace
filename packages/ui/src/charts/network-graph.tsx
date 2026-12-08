@@ -295,7 +295,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
         className={cn('w-full overflow-hidden rounded-xl border border-border bg-card', className)}
         {...props}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-2 text-xs text-muted-foreground">
           <span>
             {labels.counts(number(nodes.length), number(edges.length))}
             {caption ? ` · ${caption}` : ''}
@@ -309,7 +309,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
                   aria-pressed={limit === option}
                   onClick={() => setLimit(option)}
                   className={cn(
-                    'rounded border px-2 py-1',
+                    'rounded border px-2 py-2',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                     limit === option
                       ? 'border-primary bg-primary text-primary-foreground'

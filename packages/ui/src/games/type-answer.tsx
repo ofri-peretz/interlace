@@ -251,11 +251,11 @@ function TypeAnswer({
       data-state={revealed ? 'revealed' : 'asking'}
       data-outcome={revealed ? result.outcome : undefined}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-5', className)}
+      className={cn('grid gap-6', className)}
       {...props}
     >
       {meta || timed ? (
-        <div data-slot="type-answer-header" className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+        <div data-slot="type-answer-header" className="flex min-h-10 flex-wrap items-center justify-between gap-4">
           <div className="text-muted-foreground text-sm font-medium">{meta}</div>
           {timed && !revealed ? (
             <div className="flex items-center gap-2">
@@ -385,7 +385,7 @@ function TypeAnswer({
         >
           <div
             id={explanationId}
-            className="text-muted-foreground -m-1 min-h-0 overflow-hidden p-1 text-sm leading-relaxed"
+            className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed"
           >
             {explanation}
           </div>

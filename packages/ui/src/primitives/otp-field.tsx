@@ -101,7 +101,7 @@ function OtpField({
         <OTPField.Separator
           key={`sep-${i}`}
           data-slot="otp-field-separator"
-          className="bg-muted-foreground/60 mx-1 h-0.5 w-3 shrink-0 rounded-full"
+          className="bg-muted-foreground/60 mx-2 h-0.5 w-3 shrink-0 rounded-full"
         />,
       );
     }

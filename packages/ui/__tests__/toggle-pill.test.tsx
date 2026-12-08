@@ -37,12 +37,11 @@ describe('toggleVariants pill/xs', () => {
     expect(classes).not.toContain('hover:bg-muted');
   });
 
-  it('owns its adjunct spacing: gap-1 beats the base gap-2', () => {
-    // 4px label↔count — the spacing TimelineMap.Filter shipped with
-    // (was ml-1 per child); the visual baseline pins it in pixels.
-    const tokens = classes.split(/\s+/);
-    expect(tokens).toContain('gap-1');
-    expect(tokens).not.toContain('gap-2');
+  it('spaces its adjunct with the base gap-2, the smallest 8px step', () => {
+    // 8px label↔count (was a 4px gap-1 before the strict 8px grid);
+    // the visual baseline pins it in pixels.
+    const gaps = classes.split(/\s+/).filter((t) => /^gap-/.test(t));
+    expect(gaps).toEqual(['gap-2']);
   });
 
   it('is a bordered, rounded-full pill — identity survives greyscale', () => {

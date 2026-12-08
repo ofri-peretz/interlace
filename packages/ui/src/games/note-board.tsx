@@ -128,7 +128,7 @@ function AddNote({
     <form
       data-slot="note-board-add"
       noValidate
-      className="grid gap-1"
+      className="grid gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         const check = checkText(value, { maxLength, blocklist });
@@ -234,9 +234,9 @@ function NoteBoard({
               key={col.id}
               data-slot="note-board-column"
               aria-labelledby={headingId}
-              className="bg-muted/50 grid content-start gap-3 rounded-xl border p-3"
+              className="bg-muted/50 grid content-start gap-4 rounded-xl border p-4"
             >
-              <header className="flex items-baseline justify-between gap-2 px-1">
+              <header className="flex items-baseline justify-between gap-2 px-2">
                 <h3 id={headingId} className={cn('font-heading font-semibold', stage ? 'text-xl' : 'text-base')}>
                   {title}
                 </h3>
@@ -248,7 +248,7 @@ function NoteBoard({
                 </span>
               </header>
               {col.notes.length === 0 ? (
-                <p className="text-muted-foreground px-1 text-sm">{labels?.empty ?? 'No notes yet.'}</p>
+                <p className="text-muted-foreground px-2 text-sm">{labels?.empty ?? 'No notes yet.'}</p>
               ) : (
                 <ul data-slot="note-board-notes" className="grid gap-2">
                   {col.notes.map((note) => (
@@ -258,13 +258,13 @@ function NoteBoard({
                       data-flip-id={note.id}
                       tabIndex={-1}
                       className={cn(
-                        'bg-card focus-visible:outline-ring flex items-start gap-2 rounded-lg border p-3 shadow-xs outline-offset-2 focus-visible:outline-2',
+                        'bg-card focus-visible:outline-ring flex items-start gap-2 rounded-lg border p-4 shadow-xs outline-offset-2 focus-visible:outline-2',
                         stage ? 'text-lg' : 'text-sm',
                       )}
                     >
                       <span className="min-w-0 flex-1 text-pretty">{note.text}</span>
                       {onMove ? (
-                        <span className="-my-1 -me-1 flex shrink-0">
+                        <span className="-my-2 -me-2 flex shrink-0">
                           {ci > 0 ? (
                             <Button
                               type="button"

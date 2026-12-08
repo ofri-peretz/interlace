@@ -256,7 +256,7 @@ function AnswerPad({
         aria-labelledby={prompt ? promptId : undefined}
         aria-label={prompt ? undefined : (labels?.group ?? 'Your answer')}
         data-slot="answer-pad-choices"
-        className={cn('grid gap-3', display === 'keys' ? 'grid-cols-2' : 'grid-cols-1 @md:grid-cols-2')}
+        className={cn('grid gap-4', display === 'keys' ? 'grid-cols-2' : 'grid-cols-1 @md:grid-cols-2')}
       >
         {choices.map((c, i) => {
           const key = choiceKey(i);
@@ -287,7 +287,7 @@ function AnswerPad({
               aria-disabled={!open || undefined}
               onClick={() => pick(c.id)}
               className={cn(
-                'relative flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-start text-base font-medium',
+                'relative flex items-center gap-4 rounded-lg border-2 px-4 py-4 text-start text-base font-medium',
                 display === 'keys' ? 'min-h-24 justify-center' : 'min-h-16',
                 'bg-card text-card-foreground border-border',
                 'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',
@@ -338,7 +338,7 @@ function AnswerPad({
                 <span
                   aria-hidden
                   data-slot="answer-pad-points"
-                  className="bg-success text-success-foreground pointer-events-none absolute -top-3 end-3 rounded-full px-2 py-1 text-sm font-bold tabular-nums shadow-sm"
+                  className="bg-success text-success-foreground pointer-events-none absolute -top-4 end-4 rounded-full px-2 py-2 text-sm font-bold tabular-nums shadow-sm"
                 >
                   +{points.toLocaleString(locale)}
                 </span>

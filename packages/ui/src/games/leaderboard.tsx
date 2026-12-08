@@ -87,7 +87,7 @@ function Row({
       data-current={current ? '' : undefined}
       className={cn('border-border border-t first:border-t-0', current && 'bg-primary/8')}
     >
-      <td className={cn('py-2 ps-3 pe-2 tabular-nums', entry.rank <= 3 ? 'font-semibold' : 'text-muted-foreground')}>
+      <td className={cn('py-2 ps-4 pe-2 tabular-nums', entry.rank <= 3 ? 'font-semibold' : 'text-muted-foreground')}>
         {entry.tied ? `=${entry.rank}` : entry.rank}
       </td>
       <th scope="row" className="max-w-0 py-2 pe-2 text-start font-normal">
@@ -100,7 +100,7 @@ function Row({
           ) : null}
         </span>
       </th>
-      <td className={cn('py-2 ps-2 pe-3 text-end tabular-nums', current && 'font-semibold')}>{score}</td>
+      <td className={cn('py-2 ps-2 pe-4 text-end tabular-nums', current && 'font-semibold')}>{score}</td>
     </tr>
   );
 }
@@ -130,10 +130,10 @@ function Leaderboard({
         data-slot="leaderboard"
         data-state="hidden"
         data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn('border-border text-muted-foreground rounded-xl border border-dashed p-5 text-sm', className)}
+        className={cn('border-border text-muted-foreground rounded-xl border border-dashed p-6 text-sm', className)}
         {...props}
       >
-        {showCaption ? <p className="text-foreground mb-1 font-semibold">{caption}</p> : null}
+        {showCaption ? <p className="text-foreground mb-2 font-semibold">{caption}</p> : null}
         <p data-slot="leaderboard-hidden">
           {(labels?.hidden ?? ((m: number, p: number) => `The board shows once ${m} people have played. ${p} so far.`))(
             min,
@@ -154,7 +154,7 @@ function Leaderboard({
     >
       <table data-slot="leaderboard-table" className="w-full table-fixed border-collapse text-sm">
         <caption
-          className={cn(showCaption ? 'border-border border-b px-3 py-2 text-start font-semibold' : 'sr-only')}
+          className={cn(showCaption ? 'border-border border-b px-4 py-2 text-start font-semibold' : 'sr-only')}
         >
           {caption}
         </caption>

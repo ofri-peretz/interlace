@@ -229,8 +229,8 @@ function InstallPrompt({
       )}
       {...props}
     >
-      <div className="flex flex-col gap-3 @md:flex-row @md:items-center">
-        <div className="flex min-w-0 flex-1 gap-3">
+      <div className="flex flex-col gap-4 @md:flex-row @md:items-center">
+        <div className="flex min-w-0 flex-1 gap-4">
           {icon ? (
             <span
               aria-hidden

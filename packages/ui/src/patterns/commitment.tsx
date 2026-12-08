@@ -225,7 +225,7 @@ function CommitmentPicker({
           ref={summaryRef}
           tabIndex={-1}
           data-slot="commitment-summary"
-          className="bg-card text-card-foreground focus-visible:outline-ring grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 rounded-xl border p-4 outline-offset-4 focus-visible:outline-2"
+          className="bg-card text-card-foreground focus-visible:outline-ring grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-2 rounded-xl border p-4 outline-offset-4 focus-visible:outline-2"
         >
           <span
             ref={iconRef}

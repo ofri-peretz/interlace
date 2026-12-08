@@ -190,7 +190,7 @@ export function AuthorByline({
               </span>
               <span
                 data-slot="author-byline-reading-time"
-                className="inline-flex items-center gap-1"
+                className="inline-flex items-center gap-2"
               >
                 <Clock className="size-4" aria-hidden />
                 {readingTimeMinutes} min read

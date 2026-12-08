@@ -68,7 +68,7 @@ const statCardVariants = cva("flex flex-col gap-2", {
      * sits: on `bg-primary` the number and label are `primary-foreground`.
      */
     surface: {
-      card: "border-border bg-card text-card-foreground rounded-xl border p-5",
+      card: "border-border bg-card text-card-foreground rounded-xl border p-6",
       plain: "border-t border-current/25 pt-4",
     },
     tone: {

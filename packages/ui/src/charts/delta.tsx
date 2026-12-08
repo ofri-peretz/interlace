@@ -166,7 +166,7 @@ export const Delta = React.forwardRef<HTMLSpanElement, DeltaProps>(function Delt
     >
       {/* Glyph and digits are decorative duplicates of the sentence below —
           announcing "▲ + 1 2 4" before the sentence is worse than silence. */}
-      <span aria-hidden className="mr-1 text-[0.75em] leading-none">
+      <span aria-hidden className="mr-2 text-[0.75em] leading-none">
         {GLYPH[change.direction]}
       </span>
       <span aria-hidden>

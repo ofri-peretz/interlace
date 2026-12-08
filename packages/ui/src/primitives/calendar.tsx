@@ -367,7 +367,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
       className={cn('w-full max-w-96 text-foreground', className)}
       {...props}
     >
-      <div data-slot="calendar-header" className="flex items-center justify-between gap-2 pb-3">
+      <div data-slot="calendar-header" className="flex items-center justify-between gap-2 pb-4">
         <Button
           type="button"
           variant="ghost"
@@ -414,7 +414,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
                 scope="col"
                 abbr={fmt.weekdayLong.format(weekdayDate(d))}
                 data-slot="calendar-weekday"
-                className="text-muted-foreground pb-1 text-xs font-normal"
+                className="text-muted-foreground pb-2 text-xs font-normal"
               >
                 {fmt.weekdayShort.format(weekdayDate(d))}
               </th>
@@ -426,7 +426,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
             <tr key={week[0]}>
               {week.map((date) => {
                 if (!isSameMonth(date, month)) {
-                  return <td key={date} role="gridcell" className="p-1" />;
+                  return <td key={date} role="gridcell" className="p-2" />;
                 }
                 const { disabled, selected, isToday, marked, state } = dayState(date, {
                   bounds,
@@ -447,7 +447,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
                     key={date}
                     role="gridcell"
                     aria-selected={selected || undefined}
-                    className="p-1"
+                    className="p-2"
                   >
                     <button
                       type="button"
@@ -484,7 +484,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
                           aria-hidden="true"
                           data-slot="calendar-day-mark"
                           className={cn(
-                            'absolute bottom-1 start-1/2 h-1 -translate-x-1/2 rounded-full rtl:translate-x-1/2',
+                            'absolute bottom-2 start-1/2 h-1 -translate-x-1/2 rounded-full rtl:translate-x-1/2',
                             isToday && !marked ? 'w-3' : 'w-1',
                             selected ? 'bg-primary-foreground' : 'bg-primary',
                           )}

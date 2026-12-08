@@ -126,7 +126,7 @@ const ChoiceCardGroup = React.forwardRef<HTMLDivElement, ChoiceCardGroupProps>(f
     'data-type': type,
     'data-layout': layout,
     'data-min-viewport': String(MIN_VIEWPORT),
-    className: cn('grid gap-3', LAYOUT[layout], className),
+    className: cn('grid gap-4', LAYOUT[layout], className),
   });
 
   if (props.type === 'multiple') {
@@ -166,7 +166,7 @@ const NameContext = React.createContext<string | undefined>(undefined);
 
 const CARD =
   // Base UI renders a span with the role; every part inside is a span too, so the markup stays valid.
-  'group/choice-card relative flex min-h-11 cursor-pointer flex-col items-start gap-1 rounded-xl border border-border bg-card p-4 pe-11 text-start text-card-foreground focus-visible:outline-hidden ' +
+  'group/choice-card relative flex min-h-11 cursor-pointer flex-col items-start gap-2 rounded-xl border border-border bg-card p-4 pe-12 text-start text-card-foreground focus-visible:outline-hidden ' +
   'transition-[border-color,background-color,box-shadow,scale] duration-(--duration-fast) ease-enter motion-safe:active:scale-[0.97] ' +
   'hover:border-ring/60 hover:bg-muted/40 ' +
   'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
@@ -175,7 +175,7 @@ const CARD =
   'aria-invalid:border-destructive';
 
 const INDICATOR =
-  'absolute end-3 top-3 flex size-5 items-center justify-center border border-input bg-background text-primary-foreground ' +
+  'absolute end-4 top-4 flex size-5 items-center justify-center border border-input bg-background text-primary-foreground ' +
   'transition-[background-color,border-color] duration-(--duration-fast) ease-enter ' +
   'group-data-[checked]/choice-card:border-primary group-data-[checked]/choice-card:bg-primary';
 

@@ -104,7 +104,7 @@ const SPEAKER_INSIDE: Record<DialogueTone, string> = {
 const INSIDE_LI =
   "group-data-[speakers=inside]/dialogue:grid group-data-[speakers=inside]/dialogue:[grid-template-areas:'turn']";
 const INSIDE_SPEAKER =
-  'group-data-[speakers=inside]/dialogue:z-raised group-data-[speakers=inside]/dialogue:[grid-area:turn] group-data-[speakers=inside]/dialogue:self-start group-data-[speakers=inside]/dialogue:justify-self-start group-data-[speakers=inside]/dialogue:px-4 group-data-[speakers=inside]/dialogue:pt-3 group-data-[speakers=inside]/dialogue:font-bold group-data-[speakers=inside]/dialogue:text-(--dialogue-speaker)';
+  'group-data-[speakers=inside]/dialogue:z-raised group-data-[speakers=inside]/dialogue:[grid-area:turn] group-data-[speakers=inside]/dialogue:self-start group-data-[speakers=inside]/dialogue:justify-self-start group-data-[speakers=inside]/dialogue:px-4 group-data-[speakers=inside]/dialogue:pt-4 group-data-[speakers=inside]/dialogue:font-bold group-data-[speakers=inside]/dialogue:text-(--dialogue-speaker)';
 const INSIDE_BUBBLE =
   'group-data-[speakers=inside]/dialogue:[grid-area:turn] group-data-[speakers=inside]/dialogue:pt-8';
 
@@ -126,7 +126,7 @@ function DialogueTurn({ speaker, side = 'start', tone, className, children, ...p
       data-side={side}
       data-tone={resolvedTone}
       className={cn(
-        'flex max-w-[85%] flex-col gap-1',
+        'flex max-w-[85%] flex-col gap-2',
         end ? 'items-end self-end' : 'items-start',
         INSIDE_LI,
         SPEAKER_INSIDE[resolvedTone],
@@ -140,7 +140,7 @@ function DialogueTurn({ speaker, side = 'start', tone, className, children, ...p
       <div
         data-slot="dialogue-bubble"
         className={cn(
-          'rounded-2xl px-4 py-3 text-base leading-relaxed',
+          'rounded-2xl px-4 py-4 text-base leading-relaxed',
           end ? 'rounded-se-sm' : 'rounded-ss-sm',
           BUBBLE[resolvedTone],
           INSIDE_BUBBLE,

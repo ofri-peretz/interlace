@@ -145,7 +145,7 @@ export function Carousel({ className, children, ...props }: CarouselProps) {
         aria-roledescription="carousel"
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
-          'relative grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-3 [--carousel-gap:1rem] [--carousel-item-size:min(20rem,85%)]',
+          'relative grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-4 [--carousel-gap:1rem] [--carousel-item-size:min(20rem,85%)]',
           className,
         )}
         {...props}
@@ -184,7 +184,7 @@ export function CarouselContent({ className, children, onScroll, ...props }: Car
         onScroll?.(event);
       }}
       className={cn(
-        'col-span-3 row-start-2 -mx-1 flex snap-x snap-mandatory gap-(--carousel-gap) overflow-x-auto overscroll-x-contain px-1 py-2 scroll-px-1 motion-safe:scroll-smooth',
+        'col-span-3 row-start-2 -mx-2 flex snap-x snap-mandatory gap-(--carousel-gap) overflow-x-auto overscroll-x-contain px-2 py-2 scroll-px-1 motion-safe:scroll-smooth',
         'rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         className,
       )}

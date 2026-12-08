@@ -180,13 +180,13 @@ function DotVote({
                   data-slot="dot-vote-idea"
                   data-dots={n}
                   className={cn(
-                    'flex items-center gap-3 rounded-lg border px-3 py-2',
+                    'flex items-center gap-4 rounded-lg border px-4 py-2',
                     'motion-safe:transition-colors motion-safe:duration-(--duration-fast)',
                     n > 0 ? 'border-primary bg-primary/5' : 'bg-background',
                   )}
                 >
                   <span className="min-w-0 flex-1 text-base text-pretty">{idea.text}</span>
-                  <span aria-hidden className="flex gap-1">
+                  <span aria-hidden className="flex gap-2">
                     {Array.from({ length: cap }, (_, i) => (
                       <span
                         key={`pip-${i}`}
@@ -200,7 +200,7 @@ function DotVote({
                     ))}
                   </span>
                   <span className="sr-only">{countWords(n, nf.format(n))}</span>
-                  <span className="flex gap-1">
+                  <span className="flex gap-2">
                     <Button
                       type="button"
                       variant="outline"
@@ -226,7 +226,7 @@ function DotVote({
               );
             })}
           </ul>
-          <div data-slot="dot-vote-footer" className="flex flex-wrap items-center justify-between gap-3">
+          <div data-slot="dot-vote-footer" className="flex flex-wrap items-center justify-between gap-4">
             <p aria-live="polite" className="text-muted-foreground text-sm tabular-nums">
               {(labels?.left ?? ((n: number, f: string) => `${f} ${n === 1 ? 'dot' : 'dots'} left`))(
                 left,
@@ -266,7 +266,7 @@ function DotVote({
                   data-slot="dot-vote-row"
                   data-flip-id={row.id}
                   data-mine={yours > 0 ? '' : undefined}
-                  className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-3 gap-y-1"
+                  className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-x-4 gap-y-2"
                 >
                   <span className="text-muted-foreground text-sm font-semibold tabular-nums">
                     {row.rank > 0 ? nf.format(row.rank) : ''}

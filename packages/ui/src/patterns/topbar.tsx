@@ -231,13 +231,13 @@ const LINK = {
     "aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[1.15rem]",
   ),
   wrap: "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 inline-flex min-h-11 items-center transition-colors",
-  menu: "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 items-center rounded-md px-3 font-medium aria-[current=page]:font-semibold",
+  menu: "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:font-semibold",
   /** An item in a group's panel: icon, label and description in one target. */
   panel:
-    "hover:bg-muted focus-visible:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring flex gap-3 rounded-lg p-3 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden",
+    "hover:bg-muted focus-visible:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring flex gap-4 rounded-lg p-4 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden",
   /** An item in a group's section of the small-screen menu. */
   section:
-    "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 gap-3 rounded-md px-3 py-2 aria-[current=page]:font-semibold",
+    "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 gap-4 rounded-md px-4 py-2 aria-[current=page]:font-semibold",
 } as const;
 
 /**
@@ -292,12 +292,12 @@ function richLabel(
         <span
           aria-hidden
           data-slot="topbar-item-icon"
-          className="text-muted-foreground mt-1 flex size-5 shrink-0 items-center justify-center [&_svg]:size-5"
+          className="text-muted-foreground mt-2 flex size-5 shrink-0 items-center justify-center [&_svg]:size-5"
         >
           {link.icon}
         </span>
       ) : null}
-      <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex min-w-0 flex-col gap-2">
         <span className={labelClass}>
           {link.label}
           {external}
@@ -401,7 +401,7 @@ function renderMenu(
       >
         <p
           aria-hidden={typeof entry.label === "string" ? true : undefined}
-          className="text-muted-foreground px-3 pb-1 text-xs font-semibold tracking-wider uppercase"
+          className="text-muted-foreground px-4 pb-2 text-xs font-semibold tracking-wider uppercase"
         >
           {entry.label}
         </p>
@@ -440,7 +440,7 @@ function navEntries(
       wide: entry.items.length > 3,
       node: (
         <ul
-          className={cn("grid gap-1", entry.items.length > 3 && "grid-cols-2")}
+          className={cn("grid gap-2", entry.items.length > 3 && "grid-cols-2")}
         >
           {renderLinks(entry.items, "panel", currentHref, renderLink, newTabLabel).map(
             (node, i) => (
@@ -531,7 +531,7 @@ function Topbar({
         {actions || (hasLinks && mobileNav === "menu") ? (
           <div
             className={cn(
-              "ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1 xs:gap-2",
+              "ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2 xs:gap-2",
               at.actions,
             )}
           >
@@ -551,7 +551,7 @@ function Topbar({
           aria-label={navLabel}
           data-slot="topbar-wrap-nav"
           className={cn(
-            "flex flex-wrap items-center gap-x-5 px-4 pb-1 text-sm xs:px-6 lg:px-8",
+            "flex flex-wrap items-center gap-x-6 px-4 pb-2 text-sm xs:px-6 lg:px-8",
             at.small,
           )}
         >

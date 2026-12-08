@@ -266,7 +266,7 @@ function CommandPaletteInput({
   return (
     <div
       data-slot="command-palette-input-wrapper"
-      className="border-border flex h-12 items-center gap-2 border-b px-3"
+      className="border-border flex h-12 items-center gap-2 border-b px-4"
     >
       <SearchIcon
         aria-hidden="true"
@@ -299,7 +299,7 @@ function CommandPaletteList({
     <BaseCombobox.List
       data-slot="command-palette-list"
       className={cn(
-        'flex max-h-80 flex-col overflow-x-hidden overflow-y-auto p-1 focus-visible:outline-hidden',
+        'flex max-h-80 flex-col overflow-x-hidden overflow-y-auto p-2 focus-visible:outline-hidden',
         className,
       )}
       {...props}
@@ -317,7 +317,7 @@ function CommandPaletteItem({
       className={cn(
         // 40px tall — over the 24px floor of SC 2.5.8, and comfortable for a
         // surface the user drives at speed.
-        'text-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors duration-(--duration-fast) outline-hidden select-none',
+        'text-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm transition-colors duration-(--duration-fast) outline-hidden select-none',
         'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
         'data-disabled:pointer-events-none data-disabled:opacity-50',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -349,7 +349,7 @@ function CommandPaletteGroupLabel({
     <BaseCombobox.GroupLabel
       data-slot="command-palette-group-label"
       className={cn(
-        'text-muted-foreground px-3 pt-3 pb-2 text-xs font-medium',
+        'text-muted-foreground px-4 pt-4 pb-2 text-xs font-medium',
         className,
       )}
       {...props}
@@ -373,7 +373,7 @@ function CommandPaletteEmpty({
     <BaseCombobox.Empty
       data-slot="command-palette-empty"
       className={cn(
-        'text-muted-foreground px-3 py-10 text-center text-sm empty:py-0',
+        'text-muted-foreground px-4 py-10 text-center text-sm empty:py-0',
         className,
       )}
       {...props}
@@ -388,7 +388,7 @@ function CommandPaletteSeparator({
   return (
     <BaseCombobox.Separator
       data-slot="command-palette-separator"
-      className={cn('bg-border pointer-events-none -mx-1 my-1 h-px', className)}
+      className={cn('bg-border pointer-events-none -mx-2 my-2 h-px', className)}
       {...props}
     />
   );

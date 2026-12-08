@@ -244,7 +244,7 @@ export const TimeSlider = React.forwardRef<HTMLDivElement, TimeSliderProps>(func
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         </Button>
 
-        <div data-slot="time-slider-scale" className="flex min-w-0 flex-1 flex-col gap-1">
+        <div data-slot="time-slider-scale" className="flex min-w-0 flex-1 flex-col gap-2">
           <DirectionProvider direction={direction}>
             <Slider
               value={index}

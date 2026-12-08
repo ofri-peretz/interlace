@@ -103,7 +103,7 @@ export function Banner({
       className={cn('border-b px-4 py-2 text-sm', TONE[tone], className)}
       {...props}
     >
-      <div className="mx-auto flex max-w-(--container-wide) items-center justify-center gap-x-3 gap-y-1">
+      <div className="mx-auto flex max-w-(--container-wide) items-center justify-center gap-x-4 gap-y-2">
         {icon ? (
           <span aria-hidden className="shrink-0 [&_svg]:size-4">
             {icon}
@@ -126,7 +126,7 @@ export function Banner({
               if (openProp === undefined) setOpenState(false);
               onOpenChange?.(false);
             }}
-            className="focus-visible:ring-ring -my-1 ms-auto inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-80 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
+            className="focus-visible:ring-ring -my-2 ms-auto inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-80 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
           >
             <XIcon aria-hidden className="size-4" />
           </button>

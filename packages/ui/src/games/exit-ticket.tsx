@@ -110,12 +110,12 @@ const step =
 
 function Results({ questions, summary, nf }: { questions: readonly TicketQuestion[]; summary: readonly QuestionSummary[]; nf: Intl.NumberFormat }) {
   return (
-    <ul data-slot="exit-ticket-results" className="grid gap-3 text-sm">
+    <ul data-slot="exit-ticket-results" className="grid gap-4 text-sm">
       {questions.map((q) => {
         const s = summary.find((x) => x.id === q.id);
         if (!s) return null;
         return (
-          <li key={q.id} className="grid gap-1">
+          <li key={q.id} className="grid gap-2">
             <span className="font-semibold">{q.prompt}</span>
             {s.kind === 'nps' ? (
               <span data-slot="exit-ticket-nps">
@@ -194,7 +194,7 @@ function ExitTicket({
       {...props}
     >
       {answering ? (
-        <form data-slot="exit-ticket-form" onSubmit={send} className="grid gap-5">
+        <form data-slot="exit-ticket-form" onSubmit={send} className="grid gap-6">
           {questions.map((q) => {
             const id = `${baseId}-${q.id}`;
             const current = Object.hasOwn(draft, q.id) ? draft[q.id] : undefined;
@@ -240,7 +240,7 @@ function ExitTicket({
               {privacy}
             </p>
           ) : null}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             <Button type="submit" size="lg" disabled={!answered} data-slot="exit-ticket-send">
               {labels?.send ?? 'Send'}
             </Button>

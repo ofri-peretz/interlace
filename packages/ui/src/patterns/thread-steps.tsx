@@ -208,7 +208,7 @@ function ThreadStep({ title, state, className, children, ...props }: ThreadStepP
           )}
         </svg>
       </span>
-      <div className="col-start-2 min-w-0 space-y-1">
+      <div className="col-start-2 min-w-0 space-y-2">
         <p className="font-medium leading-6">
           {title}
           {state ? <span className="sr-only">{` (${STATE_TEXT[state]})`}</span> : null}

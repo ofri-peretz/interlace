@@ -132,7 +132,7 @@ function QuestionBoard({
       {...props}
     >
       {questions.length > 0 ? (
-        <FlipGroup render={<ol />} data-slot="question-board-list" className="grid gap-3">
+        <FlipGroup render={<ol />} data-slot="question-board-list" className="grid gap-4">
           {questions.map((q) => {
             const formatted = nf.format(q.count);
             return (
@@ -150,13 +150,13 @@ function QuestionBoard({
                 )}
               >
                 {q.pinned ? (
-                  <span aria-hidden className="bg-primary absolute inset-y-3 start-0 w-1 rounded-e-full" />
+                  <span aria-hidden className="bg-primary absolute inset-y-4 start-0 w-1 rounded-e-full" />
                 ) : null}
                 <div className="grid min-w-0 gap-2">
                   {q.pinned || q.mine ? (
-                    <p className="flex flex-wrap gap-x-3 text-xs font-semibold">
+                    <p className="flex flex-wrap gap-x-4 text-xs font-semibold">
                       {q.pinned ? (
-                        <span className="text-primary inline-flex items-center gap-1">
+                        <span className="text-primary inline-flex items-center gap-2">
                           <Pin aria-hidden className="size-3.5" />
                           {labels?.pinned ?? 'Answering now'}
                         </span>
@@ -332,7 +332,7 @@ function QuestionAsk({
           if (state.kind !== 'idle') setState({ kind: 'idle' });
         }}
       />
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-4">
         <span
           data-slot="question-ask-count"
           className={cn('text-xs tabular-nums', remaining < 0 ? 'text-destructive' : 'text-muted-foreground')}
@@ -397,7 +397,7 @@ function QueueRow({ q, children, meta }: { q: RankedQuestion; children: React.Re
       data-slot="question-queue-item"
       data-status={q.status}
       data-pinned={q.pinned ? '' : undefined}
-      className={cn('grid gap-2 rounded-md border p-3', q.pinned && 'border-primary')}
+      className={cn('grid gap-2 rounded-md border p-4', q.pinned && 'border-primary')}
     >
       <p className="break-words text-sm">{q.text}</p>
       <div className="flex flex-wrap items-center gap-2">

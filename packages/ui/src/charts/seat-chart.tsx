@@ -716,7 +716,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
         onBlur={() => setHovered(null)}
         onClick={() => setPinned((current) => (current === g.index ? null : g.index))}
         className={cn(
-          '-mx-2 flex min-h-target w-[calc(100%+0.75rem)] min-w-0 items-baseline gap-2 rounded-md px-2 py-1 text-start',
+          '-mx-2 flex min-h-target w-[calc(100%+0.75rem)] min-w-0 items-baseline gap-2 rounded-md px-2 py-2 text-start',
           'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
           'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
         )}
@@ -733,7 +733,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
 
   const vacantEntry =
     vacant > 0 ? (
-      <li className="flex min-h-target min-w-0 items-baseline gap-2 py-1">
+      <li className="flex min-h-target min-w-0 items-baseline gap-2 py-2">
         <Swatch vacant />
         <span className="text-muted-foreground min-w-0 flex-1">{labels.vacant}</span>
         <span className="text-foreground shrink-0 font-medium tabular-nums">{number(vacant)}</span>
@@ -768,7 +768,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
       data-min-viewport={String(MIN_VIEWPORT)}
       data-total={String(total)}
       aria-labelledby={label ? labelId : undefined}
-      className={cn('@container/seats m-0 flex w-full min-w-0 flex-col gap-3', className)}
+      className={cn('@container/seats m-0 flex w-full min-w-0 flex-col gap-4', className)}
       {...props}
     >
       {label ? (
@@ -874,10 +874,10 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
       </p>
 
       {placed.length > 0 ? (
-        <div data-slot="seat-chart-legend" className="flex flex-col gap-3">
+        <div data-slot="seat-chart-legend" className="flex flex-col gap-4">
           {sides.length > 0 ? (
             bySide.map((block, b) => (
-              <div key={block.key} className="flex flex-col gap-1">
+              <div key={block.key} className="flex flex-col gap-2">
                 <p className="text-muted-foreground m-0 text-caption">
                   {block.label ? (
                     <>

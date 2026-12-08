@@ -131,7 +131,7 @@ function RoundSummary({
       aria-labelledby={`${id}-title`}
       data-slot="round-summary"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('@container grid gap-5', className)}
+      className={cn('@container grid gap-6', className)}
       {...props}
     >
       <div className="grid gap-2">
@@ -152,7 +152,7 @@ function RoundSummary({
       </div>
 
       {xp !== undefined || goal || streak ? (
-        <dl data-slot="round-summary-stats" className="grid gap-3 @md:auto-cols-fr @md:grid-flow-col">
+        <dl data-slot="round-summary-stats" className="grid gap-4 @md:auto-cols-fr @md:grid-flow-col">
           {xp !== undefined ? (
             <div data-slot="round-summary-stat" data-stat="xp" className={STAT}>
               <dt className="text-muted-foreground text-sm">{labels?.xp ?? 'XP earned'}</dt>
@@ -167,7 +167,7 @@ function RoundSummary({
             </div>
           ) : null}
           {goal ? (
-            <div data-slot="round-summary-stat" data-stat="goal" className={cn(STAT, 'grid-cols-[auto_1fr] items-center gap-x-3')}>
+            <div data-slot="round-summary-stat" data-stat="goal" className={cn(STAT, 'grid-cols-[auto_1fr] items-center gap-x-4')}>
               <dt className="sr-only">{labels?.goal ?? 'Daily goal'}</dt>
               <dd className="contents">
                 <GoalRing
@@ -178,7 +178,7 @@ function RoundSummary({
                   locale={locale}
                   labels={{ name: labels?.goal ?? 'Daily goal' }}
                 />
-                <span className="grid gap-1">
+                <span className="grid gap-2">
                   <span className="text-muted-foreground text-sm" aria-hidden>
                     {labels?.goal ?? 'Daily goal'}
                   </span>
@@ -217,7 +217,7 @@ function RoundSummary({
         <div
           role="status"
           data-slot="round-summary-highlight"
-          className="border-primary/30 bg-primary/5 flex items-center gap-3 rounded-xl border p-4"
+          className="border-primary/30 bg-primary/5 flex items-center gap-4 rounded-xl border p-4"
         >
           <Celebrate play={play ? 'highlight' : null} tone="primary">
             <CelebrateCheck tone="primary" animate={celebrate} />
@@ -227,7 +227,7 @@ function RoundSummary({
       ) : null}
 
       {children ? (
-        <div data-slot="round-summary-actions" className="grid gap-3">
+        <div data-slot="round-summary-actions" className="grid gap-4">
           {children}
         </div>
       ) : null}

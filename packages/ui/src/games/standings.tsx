@@ -185,7 +185,7 @@ function Standings({
       data-phase={phase}
       data-min-viewport={String(MIN_VIEWPORT)}
       aria-labelledby={captionId}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <p
@@ -213,7 +213,7 @@ function Standings({
               data-current={current ? '' : undefined}
               data-moved={moved > 0 ? 'up' : moved < 0 ? 'down' : undefined}
               className={cn(
-                'border-border bg-card text-card-foreground flex items-center gap-3 rounded-lg border px-3 py-2',
+                'border-border bg-card text-card-foreground flex items-center gap-4 rounded-lg border px-4 py-2',
                 current && 'border-primary bg-primary/8',
               )}
             >
@@ -226,7 +226,7 @@ function Standings({
               >
                 {tied ? `=${rank}` : rank}
               </span>
-              <span className="grid min-w-0 flex-1 gap-1">
+              <span className="grid min-w-0 flex-1 gap-2">
                 <span data-slot="standings-name" className="flex min-w-0 items-center gap-2">
                   <span data-slot="standings-name-text" className={cn('min-w-0 wrap-anywhere', current && 'font-semibold')}>
                     {final.name}

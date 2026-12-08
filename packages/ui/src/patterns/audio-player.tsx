@@ -67,7 +67,7 @@ function AudioPlayer({
     <figure
       data-slot="audio-player"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('bg-card text-card-foreground border-border space-y-3 rounded-xl border p-4', className)}
+      className={cn('bg-card text-card-foreground border-border space-y-4 rounded-xl border p-4', className)}
       {...props}
     >
       <figcaption>

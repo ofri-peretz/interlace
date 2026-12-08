@@ -134,7 +134,7 @@ function TimelineItem({
       data-slot="timeline-item"
       data-marker={marker}
       className={cn(
-        "relative min-w-0 ps-9 pb-5",
+        "relative min-w-0 ps-10 pb-6",
         "@3xl/timeline:ps-0 @3xl/timeline:pt-10 @3xl/timeline:pb-0",
         // This item's stretch of the rule, reaching across the gap to the next.
         "@3xl/timeline:after:border-primary @3xl/timeline:after:absolute @3xl/timeline:after:start-0 @3xl/timeline:after:-end-4 @3xl/timeline:after:top-4 @3xl/timeline:after:border-t-[3px] @3xl/timeline:after:content-['']",
@@ -147,7 +147,7 @@ function TimelineItem({
         aria-hidden
         data-slot="timeline-dot"
         className={cn(
-          "absolute start-px top-1 z-raised size-[1.125rem] rounded-full border-4",
+          "absolute start-px top-2 z-raised size-[1.125rem] rounded-full border-4",
           "@3xl/timeline:top-2 @3xl/timeline:start-0",
           DOT[marker],
         )}

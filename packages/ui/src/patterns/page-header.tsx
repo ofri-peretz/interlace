@@ -104,7 +104,7 @@ export function PageHeader({
           ) : null}
         </div>
         {meta ? (
-          <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-sm">
+          <div className="text-muted-foreground flex flex-wrap items-center gap-4 text-sm">
             {meta}
           </div>
         ) : null}

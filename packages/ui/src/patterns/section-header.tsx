@@ -81,7 +81,7 @@ const sectionHeaderEyebrowVariants = cva(
 
 /** The pill: a quiet outlined chip around the eyebrow, Untitled-style section label. */
 const EYEBROW_PILL =
-  "border-border bg-muted/60 text-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 font-medium";
+  "border-border bg-muted/60 text-foreground inline-flex items-center gap-2 rounded-full border px-4 py-2 font-medium";
 
 const sectionHeaderVariants = cva("", {
   variants: {
@@ -110,7 +110,7 @@ const sectionHeaderTitleVariants = cva("font-heading font-bold text-balance", {
     size: {
       // text-section floors at 28px, under the 32px where tracking-display starts.
       default: "text-section tracking-heading mb-4",
-      display: "text-display tracking-display mb-5",
+      display: "text-display tracking-display mb-6",
     },
   },
   defaultVariants: {

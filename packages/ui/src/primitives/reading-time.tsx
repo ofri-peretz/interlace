@@ -26,7 +26,7 @@
  * Article metadata is a content-surface fixture; it must read on every
  * device that renders text, including a 320 CSS-px iPhone SE. The badge
  * stays on one line because the label is short and the icon collapses
- * to `gap-1`.
+ * to `gap-2`.
  *
  * | Rule | Concept                          | Where in this file                                          |
  * | ---- | -------------------------------- | ----------------------------------------------------------- |
@@ -36,7 +36,7 @@
  * | R8   | No `isXxx`                       | `showIcon` is a presence flag, not a state machine          |
  * | R14  | Declares min viewport            | `data-min-viewport={String(MIN_VIEWPORT)}` + exported const |
  * | R18  | Tailwind only                    | Zero inline `style`; utility classes only                   |
- * | R19  | Tokens only                      | `text-muted-foreground` + `text-sm` + `gap-1` token utilities |
+ * | R19  | Tokens only                      | `text-muted-foreground` + `text-sm` + `gap-2` token utilities |
  * | R20  | AA contrast                      | `--muted-foreground` clears AA on `--background`            |
  * | R25  | Server component                 | No hooks → no `'use client'`                                |
  * | R26  | A11y from native el              | `<span>` is inert text; icon marked `aria-hidden`           |
@@ -91,7 +91,7 @@ export const ReadingTime = React.forwardRef<HTMLSpanElement, ReadingTimeProps>(
         data-min-viewport={String(MIN_VIEWPORT)}
         data-reading-time={minutes}
         className={cn(
-          'inline-flex items-center gap-1 text-muted-foreground text-sm',
+          'inline-flex items-center gap-2 text-muted-foreground text-sm',
           className,
         )}
         {...props}

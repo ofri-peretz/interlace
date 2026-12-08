@@ -140,7 +140,7 @@ function SignInMethods({
               data-slot="sign-in-method"
               data-method={m.id}
               data-connected={m.connected ? '' : undefined}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4"
             >
               <span className="border-border bg-background flex size-10 shrink-0 items-center justify-center rounded-lg border [&_svg]:size-5">
                 {icon}

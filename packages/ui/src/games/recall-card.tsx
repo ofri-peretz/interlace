@@ -223,7 +223,7 @@ function RecallCard({
           role="region"
           aria-label={words.answer}
           tabIndex={-1}
-          className="focus-visible:outline-ring -m-1 min-h-0 overflow-hidden rounded-md p-1 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-ring -m-2 min-h-0 overflow-hidden rounded-md p-2 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {answer}
         </div>

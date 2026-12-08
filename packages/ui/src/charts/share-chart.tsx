@@ -539,7 +539,7 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
       <ul
         data-slot="share-chart-legend"
         aria-label={labels.categories}
-        className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-ui-sm"
+        className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-ui-sm"
       >
         {categories.map((c, i) => (
           <li key={c.id}>
@@ -554,7 +554,7 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
               onBlur={() => setHovered(null)}
               onClick={() => setPinned((current) => (current === i ? null : i))}
               className={cn(
-                '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-1 text-start',
+                '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-2 text-start',
                 'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
                 'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
               )}
@@ -572,7 +572,7 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
         ref={listRef}
         data-slot="share-chart-rows"
         className={cn(
-          'm-0 grid list-none gap-y-3 p-0',
+          'm-0 grid list-none gap-y-4 p-0',
           diverging ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]',
           diverging
             ? '@md/share:grid-cols-[minmax(6rem,14rem)_auto_minmax(0,1fr)_auto]'
@@ -580,8 +580,8 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
         )}
       >
         {diverging && sideLabels ? (
-          <li aria-hidden className="col-span-full grid grid-cols-subgrid items-end gap-x-3 text-caption text-muted-foreground">
-            <span className="col-span-full flex justify-between gap-3 @md/share:col-span-3 @md/share:col-start-2">
+          <li aria-hidden className="col-span-full grid grid-cols-subgrid items-end gap-x-4 text-caption text-muted-foreground">
+            <span className="col-span-full flex justify-between gap-4 @md/share:col-span-3 @md/share:col-start-2">
               <span>{sideLabels[0]}</span>
               <span className="text-end">{sideLabels[1]}</span>
             </span>
@@ -599,7 +599,7 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
             <li
               key={`${row.label}-${index}`}
               data-slot="share-chart-row"
-              className="col-span-full grid grid-cols-subgrid items-center gap-x-3 gap-y-1"
+              className="col-span-full grid grid-cols-subgrid items-center gap-x-4 gap-y-2"
             >
               <span
                 data-slot="share-chart-row-label"

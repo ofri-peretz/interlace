@@ -157,7 +157,7 @@ function FocusGridItem({
               title
             )}
           </Heading>
-          {description ? <p className="mt-1 text-sm opacity-90">{description}</p> : null}
+          {description ? <p className="mt-2 text-sm opacity-90">{description}</p> : null}
         </div>
       </article>
     </li>

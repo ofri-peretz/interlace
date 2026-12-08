@@ -95,15 +95,28 @@ A six-step scale. Every margin, padding, and gap maps to one.
 and stay there. New tokens get added to this table, not invented per
 component.
 
-**The 8px grid.** All spacing sits on an 8px base step. The finest allowed
-value is the half step, 4px (0.5 × 8), so every padding, margin, gap and
-inset is a multiple of 4px. In Tailwind (`--spacing: 0.25rem`) that means
-whole steps: `p-1`, `gap-2` and `px-3` are fine, while `0.5`, `1.5`, `2.5`
-and `3.5` (2, 6, 10 and 14px) are not. Arbitrary values and CSS
-declarations follow the same rule (`p-[3px]` and `padding: 0.625rem` fail).
+**The 8px grid.** All spacing is a multiple of 8px: every padding, margin,
+gap and inset. There is no 4px half step. In Tailwind (`--spacing: 0.25rem`)
+that means even steps only: `p-2`, `gap-4` and `px-6` (8, 16 and 24px) are
+fine, while `p-1`, `gap-3` and `py-1.5` (4, 12 and 6px) are not. Arbitrary
+values and CSS declarations follow the same rule (`p-[4px]` and
+`padding: 0.75rem` fail). A class that reads a token (`p-(--spacing-target)`)
+must name a token `packages/ui/styles` defines; an undefined one resolves to
+nothing, which is how AlertDialog shipped with no padding at all.
 Sizes (`w-`, `h-`, `size-`), transforms and `em` values are exempt: they
 size or move things and don't space them. `npm run check:spacing`
 (`scripts/check-spacing.mjs`) enforces this in pre-push and CI.
+
+**The surface sets the padding.** Padding follows the kind of surface, the
+ladder [shadcn/ui](https://ui.shadcn.com/docs/components/dialog) and
+[Radix Themes](https://www.radix-ui.com/themes/docs/theme/spacing) share:
+a modal (Dialog, AlertDialog, Sheet header and footer) gets 24px (`p-6`), a
+floating card (Popover, HoverCard) 16px (`p-4`), a menu 8px (`p-2`). Inside a
+surface the gap is smaller than the padding (`gap-4 p-6`, never `gap-6 p-6`),
+so the edge separates more than the siblings do (proximity). Density, when we
+add it, is one setting that moves the whole ladder, the way Radix's `scaling`
+and Stripe's `spacingUnit` do, never per-component overrides.
+`packages/ui/__tests__/surface-padding-lock.test.ts` locks the ladder.
 
 ### 4. Mobile-first, progressive enhancement
 

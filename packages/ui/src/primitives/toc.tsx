@@ -289,9 +289,9 @@ type TocInternals = {
 };
 
 const LEVEL_INDENT: Record<TocItem['level'], string> = {
-  2: 'ps-3',
+  2: 'ps-4',
   3: 'ps-6',
-  4: 'ps-9',
+  4: 'ps-10',
 };
 
 const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
@@ -385,7 +385,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
         {title ? (
           <p
             data-slot="toc-title"
-            className="text-foreground mb-3 ps-3 text-caption font-medium"
+            className="text-foreground mb-4 ps-4 text-caption font-medium"
           >
             {title}
           </p>
@@ -529,7 +529,7 @@ export function TocBar({
         <DrawerTrigger
           data-slot="toc-bar-trigger"
           className={cn(
-            'group/bar flex min-h-12 w-full items-center gap-3 rounded-md px-1 py-1 text-start',
+            'group/bar flex min-h-12 w-full items-center gap-4 rounded-md px-2 py-2 text-start',
             'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
           )}
         >

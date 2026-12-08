@@ -173,7 +173,7 @@ function TextWall({
         render={<ul />}
         duration={250}
         data-slot="text-wall-list"
-        className={cn('grid items-start gap-3 @md:grid-cols-2 @4xl:grid-cols-3', stage ? 'text-lg' : 'text-base')}
+        className={cn('grid items-start gap-4 @md:grid-cols-2 @4xl:grid-cols-3', stage ? 'text-lg' : 'text-base')}
       >
         {shown.map((p) => (
           <Post key={p.id} id={p.id} text={p.text} enter={!reduced && !(loaded.current?.has(p.id) ?? false)} />

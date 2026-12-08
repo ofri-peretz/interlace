@@ -164,7 +164,7 @@ function ShareCard({
     <div
       data-slot="share-card"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('border-border bg-card text-card-foreground grid gap-3 rounded-xl border p-5', className)}
+      className={cn('border-border bg-card text-card-foreground grid gap-4 rounded-xl border p-6', className)}
       {...props}
     >
       <p data-slot="share-card-title" className="font-heading font-semibold">

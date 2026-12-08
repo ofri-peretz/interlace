@@ -143,7 +143,7 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
         data-testid={testId}
         data-status={status}
         aria-label={label}
-        className={cn('flex flex-col gap-3', className)}
+        className={cn('flex flex-col gap-4', className)}
         {...rest}
       >
         <CodeEditor
@@ -180,7 +180,7 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
               <li
                 key={`${f.line}-${f.ruleId ?? 'parse'}-${index}`}
                 className={cn(
-                  'rounded-lg border-s-2 bg-muted/40 px-3 py-2 text-xs',
+                  'rounded-lg border-s-2 bg-muted/40 px-4 py-2 text-xs',
                   f.severity === 'error' ? 'border-destructive' : 'border-chart-4',
                 )}
               >
@@ -190,7 +190,7 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
                 )}
                 {/* The analyzer's sentence verbatim, line breaks kept —
                     a CWE-tagged multi-line message IS the product. */}
-                <pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-foreground">
+                <pre className="mt-2 whitespace-pre-wrap font-mono text-xs text-foreground">
                   {f.message}
                 </pre>
               </li>

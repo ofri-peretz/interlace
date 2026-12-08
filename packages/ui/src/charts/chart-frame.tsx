@@ -261,7 +261,7 @@ export const ChartFrame = React.forwardRef<HTMLElement, ChartFrameProps>(functio
       {...props}
     >
       {title || subtitle ? (
-        <header data-slot="chart-frame-header" className="flex max-w-prose flex-col gap-1">
+        <header data-slot="chart-frame-header" className="flex max-w-prose flex-col gap-2">
           {title ? (
             <Heading
               id={titleId}
@@ -284,7 +284,7 @@ export const ChartFrame = React.forwardRef<HTMLElement, ChartFrameProps>(functio
       {hasFooter ? (
         <figcaption
           data-slot="chart-frame-footer"
-          className="text-muted-foreground border-border flex flex-col gap-2 border-t pt-3 text-caption"
+          className="text-muted-foreground border-border flex flex-col gap-2 border-t pt-4 text-caption"
         >
           {sources.length > 0 ? (
             <p data-slot="chart-frame-sources" className="m-0">
@@ -317,7 +317,7 @@ export const ChartFrame = React.forwardRef<HTMLElement, ChartFrameProps>(functio
             </p>
           ) : null}
           {updated || download ? (
-            <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-2">
               {updated ? (
                 <span>
                   {labels.updated}{' '}

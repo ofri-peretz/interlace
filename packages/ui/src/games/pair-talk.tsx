@@ -75,7 +75,7 @@ import {
 export const MIN_VIEWPORT = 320 as const;
 
 const SELECT =
-  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-1 text-sm focus-visible:outline-hidden focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-2 text-sm focus-visible:outline-hidden focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /** The minutes the host can choose from; 0 is no timer. */
 const MINUTES = [0, 1, 2, 3, 5, 10] as const;
@@ -189,11 +189,11 @@ function PairHost({
       data-slot="pair-host"
       data-state={state ? 'paired' : 'none'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('@container flex flex-col gap-5', className)}
+      className={cn('@container flex flex-col gap-6', className)}
       {...props}
     >
       {state ? (
-        <div data-slot="pair-host-bar" className="flex flex-wrap items-center gap-3">
+        <div data-slot="pair-host-bar" className="flex flex-wrap items-center gap-4">
           <p data-slot="pair-host-round" className="text-lg font-semibold tabular-nums">
             {(L.round ?? ((r: number) => `Round ${r}`))(state.round)}
           </p>
@@ -214,7 +214,7 @@ function PairHost({
           </Button>
         </div>
       ) : (
-        <div data-slot="pair-host-setup" className="flex flex-wrap items-end gap-3">
+        <div data-slot="pair-host-setup" className="flex flex-wrap items-end gap-4">
           <p className="text-muted-foreground basis-full text-sm">
             {L.empty ?? 'Pair everyone up. Each pair gets a card to talk about.'}
           </p>
@@ -357,10 +357,10 @@ function PairCard({ room, selfId, now = Date.now, labels, className, ...props }:
       data-slot="pair-card"
       data-state={found && found.partners.length ? 'paired' : 'waiting'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('bg-card text-card-foreground border-border flex flex-col gap-4 rounded-2xl border p-5', className)}
+      className={cn('bg-card text-card-foreground border-border flex flex-col gap-4 rounded-2xl border p-6', className)}
       {...props}
     >
-      <div ref={boxRef} role="status" data-slot="pair-card-live" className="flex flex-col gap-3">
+      <div ref={boxRef} role="status" data-slot="pair-card-live" className="flex flex-col gap-4">
         <p className="text-muted-foreground text-sm font-semibold tabular-nums">{(L.round ?? ((r: number) => `Round ${r}`))(state.round)}</p>
         {found && found.partners.length ? (
           <h2 data-slot="pair-card-partner" className="text-xl font-semibold break-words">
@@ -374,7 +374,7 @@ function PairCard({ room, selfId, now = Date.now, labels, className, ...props }:
         )}
         {found?.pair.prompt ? (
           <div data-slot="pair-card-prompt" className="bg-muted text-foreground rounded-xl p-4">
-            <p className="text-muted-foreground mb-1 text-xs font-semibold">{L.card ?? 'Card'}</p>
+            <p className="text-muted-foreground mb-2 text-xs font-semibold">{L.card ?? 'Card'}</p>
             <p className="text-lg break-words">{found.pair.prompt}</p>
           </div>
         ) : null}

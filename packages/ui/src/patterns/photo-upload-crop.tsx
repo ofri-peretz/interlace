@@ -179,7 +179,7 @@ export default function PhotoCropper({ item, aspect, shape, labels, onApply, onC
             }}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <Button type="button" variant="outline" size="icon" onClick={() => turn(-1)} aria-label={words.rotateLeft}>
             <RotateCcwIcon aria-hidden="true" />
           </Button>

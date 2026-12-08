@@ -129,7 +129,7 @@ const themeSwitcherVariants = cva(
     variants: {
       size: {
         sm: 'h-control-sm px-2 text-ui-sm',
-        default: 'h-control px-3 text-ui-sm',
+        default: 'h-control px-4 text-ui-sm',
       },
     },
     defaultVariants: { size: 'default' },

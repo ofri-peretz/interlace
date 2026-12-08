@@ -172,7 +172,7 @@ function DebateCorners({
               data-slot="debate-corners-option"
               data-speaking={isSpeaking ? '' : undefined}
               className={cn(
-                'bg-background text-foreground relative grid min-h-16 gap-1 overflow-hidden rounded-lg border p-3 text-start',
+                'bg-background text-foreground relative grid min-h-16 gap-2 overflow-hidden rounded-lg border p-4 text-start',
                 'motion-safe:transition-colors motion-safe:duration-(--duration-fast) hover:bg-muted',
                 'data-[checked]:border-primary data-[checked]:ring-primary data-[checked]:ring-1',
                 'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-70',
@@ -180,7 +180,7 @@ function DebateCorners({
                 isSpeaking && 'border-foreground border-2',
               )}
             >
-              <span className="flex items-start gap-3">
+              <span className="flex items-start gap-4">
                 <span
                   aria-hidden
                   className="bg-muted text-muted-foreground grid size-7 shrink-0 place-items-center rounded-md text-sm font-semibold"

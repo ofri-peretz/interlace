@@ -108,7 +108,7 @@ function Toolbar({
         jumpToEnd(event);
       }}
       className={cn(
-        'group/toolbar flex flex-wrap items-center gap-1',
+        'group/toolbar flex flex-wrap items-center gap-2',
         'data-[orientation=vertical]:flex-col data-[orientation=vertical]:flex-nowrap data-[orientation=vertical]:items-stretch',
         className,
       )}
@@ -147,7 +147,7 @@ function ToolbarLink({ className, ...props }: React.ComponentProps<typeof BaseTo
       className={cn(
         // Inherits its colour and is underlined at rest, like Button's
         // `link` variant: a toolbar sits on surfaces the DS does not paint.
-        'rounded-md px-2 py-1 text-sm underline decoration-from-font underline-offset-4 focus-visible:outline-hidden hover:decoration-2',
+        'rounded-md px-2 py-2 text-sm underline decoration-from-font underline-offset-4 focus-visible:outline-hidden hover:decoration-2',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         className,
       )}
@@ -161,7 +161,7 @@ function ToolbarGroup({ className, ...props }: React.ComponentProps<typeof BaseT
     <BaseToolbar.Group
       data-slot="toolbar-group"
       className={cn(
-        'flex items-center gap-1',
+        'flex items-center gap-2',
         'group-data-[orientation=vertical]/toolbar:flex-col',
         className,
       )}
@@ -181,8 +181,8 @@ function ToolbarSeparator({
       // toolbar's: a horizontal bar gets a vertical rule.
       className={cn(
         'bg-border shrink-0',
-        'data-[orientation=vertical]:mx-1 data-[orientation=vertical]:h-5 data-[orientation=vertical]:w-px',
-        'data-[orientation=horizontal]:my-1 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full',
+        'data-[orientation=vertical]:mx-2 data-[orientation=vertical]:h-5 data-[orientation=vertical]:w-px',
+        'data-[orientation=horizontal]:my-2 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full',
         className,
       )}
       {...props}

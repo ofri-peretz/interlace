@@ -332,7 +332,7 @@ function Agenda({
       data-slot="agenda"
       data-phase={phase}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-5', className)}
+      className={cn('grid gap-6', className)}
       {...props}
     >
       <div data-slot="agenda-now" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
@@ -363,7 +363,7 @@ function Agenda({
             )}
           >
             <span>{over ? `+${formatClock(status.leftMs)}` : formatClock(status.leftMs)}</span>
-            <span className="mt-1 text-sm font-medium">
+            <span className="mt-2 text-sm font-medium">
               {phase === 'paused'
                 ? (labels?.paused ?? 'Paused')
                 : over
@@ -387,7 +387,7 @@ function Agenda({
 
       {status.item?.notes ? (
         <div data-slot="agenda-notes" className="bg-muted/60 rounded-lg p-4">
-          <p className="text-muted-foreground mb-1 text-xs font-medium">{labels?.notes ?? 'Notes'}</p>
+          <p className="text-muted-foreground mb-2 text-xs font-medium">{labels?.notes ?? 'Notes'}</p>
           <p className="text-sm whitespace-pre-line">{status.item.notes}</p>
         </div>
       ) : null}
@@ -433,7 +433,7 @@ function Agenda({
 
       <div>
         <p className="text-muted-foreground mb-2 text-xs font-medium">{labels?.list ?? 'Running order'}</p>
-        <ol data-slot="agenda-list" className="grid gap-1">
+        <ol data-slot="agenda-list" className="grid gap-2">
           {items.map((it, i) => {
             const done = i < index;
             const on = i === index;
@@ -444,7 +444,7 @@ function Agenda({
                 aria-current={on ? 'step' : undefined}
                 data-state={done ? 'done' : on ? 'current' : 'upcoming'}
                 className={cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm motion-safe:transition-colors motion-safe:duration-(--duration-base)',
+                  'flex items-center gap-4 rounded-md px-4 py-2 text-sm motion-safe:transition-colors motion-safe:duration-(--duration-base)',
                   on ? 'bg-primary/10 text-foreground font-medium' : done ? 'text-muted-foreground' : 'text-foreground',
                 )}
               >
@@ -519,7 +519,7 @@ function AgendaNow({
       {eyebrow ? (
         <p className={cn('text-muted-foreground font-medium', stage ? 'text-lg' : 'text-sm')}>{eyebrow}</p>
       ) : null}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <p className={cn('font-heading font-semibold text-balance', stage ? 'text-h1' : 'text-2xl')}>
           <Rise id={status.item?.id} reduced={reduced}>
             {title}

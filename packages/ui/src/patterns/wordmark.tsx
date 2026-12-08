@@ -97,12 +97,12 @@ const VARIANT: Record<WordmarkVariant, string> = {
 // The plate's padding and rule. `sm` keeps the proportions at about two
 // thirds; `responsive` is `sm` on a phone and `md` from the `md` breakpoint,
 // so a stacked lockup does not take a fifth of a phone's screen in a sticky bar.
-const MD_FRAME = 'rounded-lg border-[3px] px-5 pt-2 pb-2 outline-[3px] outline-offset-[-7px]';
-const SM_FRAME = 'rounded-md border-2 px-3 pt-1 pb-1 outline-2 outline-offset-[-5px]';
+const MD_FRAME = 'rounded-lg border-[3px] px-6 pt-2 pb-2 outline-[3px] outline-offset-[-7px]';
+const SM_FRAME = 'rounded-md border-2 px-4 pt-2 pb-2 outline-2 outline-offset-[-5px]';
 const FRAME: Record<WordmarkSize, string> = {
   md: MD_FRAME,
   sm: SM_FRAME,
-  responsive: `${SM_FRAME} md:rounded-lg md:border-[3px] md:px-5 md:pt-2 md:pb-2 md:outline-[3px] md:outline-offset-[-7px]`,
+  responsive: `${SM_FRAME} md:rounded-lg md:border-[3px] md:px-6 md:pt-2 md:pb-2 md:outline-[3px] md:outline-offset-[-7px]`,
 };
 
 type WordmarkCommon = {

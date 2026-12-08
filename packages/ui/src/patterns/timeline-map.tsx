@@ -597,7 +597,7 @@ function TimelineMapFilter({ className, ...rest }: TimelineMapFilterProps) {
       data-testid={`${testId}-filter`}
       role="group"
       aria-label="Filter by category"
-      className={cn('mb-3 flex flex-wrap gap-2', className)}
+      className={cn('mb-4 flex flex-wrap gap-2', className)}
       {...rest}
     >
       {/* The pill styling lives on Toggle's `pill` variant, not here —
@@ -619,7 +619,7 @@ function TimelineMapFilter({ className, ...rest }: TimelineMapFilterProps) {
               muted-foreground measured 4.37:1 on the ACTIVE pill's
               strand-a/10 tint — under the 4.5 AA floor. Inactive pills
               are muted anyway, so nothing changes visually there.
-              No ml-1: the pill variant's gap-1 owns the 4px. */}
+              No ml-2: the pill variant's gap-2 owns the 4px. */}
           <span>{count}</span>
         </Toggle>
       ))}
@@ -788,7 +788,7 @@ function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
           <React.Fragment key={lane.name}>
             <div
               className={cn(
-                'sticky left-0 z-raised flex h-11 items-center justify-between gap-2 border-b border-border/60 bg-card pr-3 text-[0.6875rem] font-medium leading-tight text-foreground',
+                'sticky left-0 z-raised flex h-11 items-center justify-between gap-2 border-b border-border/60 bg-card pr-4 text-[0.6875rem] font-medium leading-tight text-foreground',
                 laneIdx % 2 === 1 && 'bg-muted/40',
               )}
             >
@@ -881,7 +881,7 @@ function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
             aria-hidden
             width={stripWidth}
             height={layout.lanes.length * LANE_H}
-            className="pointer-events-none absolute left-40 top-5 text-strand-b"
+            className="pointer-events-none absolute left-40 top-6 text-strand-b"
           >
             {shownEdges.map((e) => {
               const lit =
@@ -917,7 +917,7 @@ function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
             aria-hidden
             width={stripWidth}
             height={layout.lanes.length * LANE_H}
-            className="pointer-events-none absolute left-40 top-5 text-strand-a"
+            className="pointer-events-none absolute left-40 top-6 text-strand-a"
           >
             {/* The reader's own thread: warm strand-a over the cool
                 corpus web, drawn — never faded — with the draw verb
@@ -1035,7 +1035,7 @@ function TimelineMapDetail({
       data-testid={`${testId}-detail`}
       aria-live="polite"
       className={cn(
-        'mt-3 flex min-h-12 items-center rounded-lg bg-muted/40 px-4 text-sm',
+        'mt-4 flex min-h-12 items-center rounded-lg bg-muted/40 px-4 text-sm',
         className,
       )}
       {...rest}

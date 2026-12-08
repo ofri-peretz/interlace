@@ -131,7 +131,7 @@ function DuelInvite({ href, message, onShare, labels, className, ...props }: Due
     <div
       data-slot="duel-invite"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('border-border bg-card text-card-foreground grid gap-3 rounded-xl border p-5', className)}
+      className={cn('border-border bg-card text-card-foreground grid gap-4 rounded-xl border p-6', className)}
       {...props}
     >
       <p data-slot="duel-invite-title" className="font-heading flex items-center gap-2 font-semibold">
@@ -156,7 +156,7 @@ function DuelInvite({ href, message, onShare, labels, className, ...props }: Due
           value={href}
           aria-label={labels?.field ?? 'Challenge link'}
           onFocus={(e) => e.currentTarget.select()}
-          className="border-input bg-background w-full rounded-lg border px-3 py-2 text-sm"
+          className="border-input bg-background w-full rounded-lg border px-4 py-2 text-sm"
         />
       ) : null}
       <span data-slot="duel-invite-status" aria-live="polite" className="sr-only">
@@ -201,7 +201,7 @@ function DuelCard({ name, score, onAccept, description, format, locale, labels, 
       data-min-viewport={String(MIN_VIEWPORT)}
       aria-labelledby={headingId}
       className={cn(
-        'border-border bg-card text-card-foreground grid justify-items-start gap-3 rounded-xl border p-5',
+        'border-border bg-card text-card-foreground grid justify-items-start gap-4 rounded-xl border p-6',
         className,
       )}
       {...props}
@@ -215,7 +215,7 @@ function DuelCard({ name, score, onAccept, description, format, locale, labels, 
       </p>
       {description ? <div className="text-muted-foreground text-sm">{description}</div> : null}
       {onAccept ? (
-        <Button data-slot="duel-card-accept" type="button" size="lg" className="mt-1" onClick={onAccept}>
+        <Button data-slot="duel-card-accept" type="button" size="lg" className="mt-2" onClick={onAccept}>
           {labels?.accept ?? 'Play the same game'}
         </Button>
       ) : null}
@@ -358,14 +358,14 @@ function DuelCompare({
         data-side={side}
         data-won={won ? '' : undefined}
         className={cn(
-          'flex min-w-0 flex-col gap-1 rounded-xl border p-3',
+          'flex min-w-0 flex-col gap-2 rounded-xl border p-4',
           side === 'a' ? 'items-end text-end' : 'items-start text-start',
           won ? 'border-primary' : 'border-border',
         )}
       >
         <span
           className={cn(
-            'flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1',
+            'flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-2',
             side === 'a' ? 'justify-end' : 'justify-start',
           )}
         >
@@ -397,7 +397,7 @@ function DuelCompare({
       <td className={cn('py-2 tabular-nums', side === 'a' ? 'pe-2 text-end' : 'ps-2 text-start')}>
         <span
           className={cn(
-            'flex flex-col gap-1 @sm:items-center @sm:gap-2',
+            'flex flex-col gap-2 @sm:items-center @sm:gap-2',
             side === 'a' ? 'items-end @sm:flex-row-reverse' : 'items-start @sm:flex-row',
             win ? 'font-semibold' : 'text-muted-foreground',
           )}

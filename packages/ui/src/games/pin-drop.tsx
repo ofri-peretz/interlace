@@ -443,7 +443,7 @@ function PinDrop({
         <p
           aria-hidden
           data-slot="pin-drop-legend"
-          className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs"
+          className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-2 text-xs"
         >
           <span className="flex items-center gap-2">
             <span className="bg-primary size-3 rounded-full" />
@@ -535,7 +535,7 @@ function PinMap({
       data-slot="pin-map"
       data-state={target ? 'revealed' : 'open'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <PinField

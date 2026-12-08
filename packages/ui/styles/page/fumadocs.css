@@ -147,12 +147,12 @@
   padding-inline-start: 16px !important;
 }
 [data-toc-popover-content] a[data-depth='3'] {
-  padding-inline-start: 28px !important;
+  padding-inline-start: 32px !important;
 }
 [data-toc-popover-content] a[data-depth='4'],
 [data-toc-popover-content] a[data-depth='5'],
 [data-toc-popover-content] a[data-depth='6'] {
-  padding-inline-start: 36px !important;
+  padding-inline-start: 40px !important;
 }
 } /* end @layer utilities */
 
@@ -198,7 +198,7 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.5rem;
   margin-bottom: 0.5rem;
 }
 
