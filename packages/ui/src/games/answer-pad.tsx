@@ -217,7 +217,7 @@ function AnswerPad({
           { transform: 'translateX(3px)', offset: 0.65 },
           { transform: 'translateX(0)' },
         ],
-        { duration: motionDuration(miss, 'medium'), easing: 'ease-out' },
+        { duration: motionDuration(miss, 'medium'), easing: motionEase(miss, 'enter') },
       );
   }, [revealed, correct, value, reduced]);
 

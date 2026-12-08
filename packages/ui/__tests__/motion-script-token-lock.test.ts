@@ -12,8 +12,8 @@
  * #243, after this lock landed in #249, because the lock only looked for
  * `cubic-bezier(`.
  *
- * Charts are listed by file while the data components work owns them. Both
- * lists may only shrink.
+ * Both lists are empty since ENG-77 moved the last charts, loops and one-shot
+ * fades to motionEase (ambient loops use `move`). Keep them empty.
  */
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -26,23 +26,10 @@ const SRC = resolve(__dirname, '../src');
 const HOME = 'lib/motion-token.ts';
 
 /** Every entry carries its reason. */
-const ALLOWED: Record<string, string> = {
-  'charts/dot-plot.tsx': 'charts belong to the data components work',
-  'charts/seat-chart.tsx': 'charts belong to the data components work',
-  'charts/share-chart.tsx': 'charts belong to the data components work',
-};
+const ALLOWED: Record<string, string> = {};
 
 /** Files that still pass a keyword curve to Web Animations, each with its reason. */
-const KEYWORD_KNOWN: Record<string, string> = {
-  'effects/gradient-mesh.tsx': 'an endless ambient drift; no motion token names a loop yet',
-  'effects/grid-field.tsx': 'an endless ambient drift; no motion token names a loop yet',
-  'effects/sheen-text.tsx': 'an endless ambient drift; no motion token names a loop yet',
-  'effects/sheen.tsx': 'an endless ambient drift; no motion token names a loop yet',
-  'games/answer-pad.tsx': 'a one-shot fade; move it to motionEase',
-  'games/pin-drop.tsx': 'a one-shot fade; move it to motionEase',
-  'games/room-goal.tsx': 'a one-shot pulse; move it to motionEase',
-  'patterns/thread-steps.tsx': 'a one-shot draw; move it to motionEase',
-};
+const KEYWORD_KNOWN: Record<string, string> = {};
 
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {

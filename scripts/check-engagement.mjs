@@ -34,6 +34,11 @@
  *      panel (`data-state="error"` with `role="alert"`) renders `onClick={onRetry}`. Inline glyph
  *      errors (a sparkline cell) carry no alert and leave the retry to their container. Keyed by
  *      file.
+ *   P. Easing comes from the tokens (ENG-77). No file in packages/ui/src outside
+ *      lib/motion-token.ts types a `cubic-bezier(`, a Web Animations `easing: 'ease…'`, or a
+ *      Tailwind `ease-in`/`ease-out`/`ease-in-out` class; use motionEase() or `ease-enter`,
+ *      `ease-exit`, `ease-move`. `linear` stays: a constant-speed loop has no token. Comment lines
+ *      are skipped. Keyed by file.
  *   K. Keyboard opens are instant (ENG-85). When a component in packages/ui/src animates on
  *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
  *      drops those animations while a keyboard-focused element is on the page
@@ -227,6 +232,19 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(
       `${rel(file)} [O]`,
       "error panel has no Retry; accept onRetry and render a Retry button (ENG-18)",
+    );
+}
+
+// P. Easing comes from the tokens (ENG-77).
+const RAW_EASE = /cubic-bezier\(|easing:\s*['"]ease|(?<![-\w(,])ease-(?:in-out|in|out)(?![-\w])/;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (file.endsWith(path.join("lib", "motion-token.ts"))) continue;
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex((line) => !/^\s*(?:\*|\/\/)/.test(line) && RAW_EASE.test(line));
+  if (i > -1)
+    failures.set(
+      `${rel(file)} [P]`,
+      `line ${i + 1} types a raw easing; use motionEase() or ease-enter/exit/move (ENG-77)`,
     );
 }
 

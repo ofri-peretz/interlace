@@ -102,6 +102,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { canObserveIntersection, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 import { Skeleton } from '../primitives/skeleton.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -507,7 +508,6 @@ const CY = TOP + SCALE;
 
 const SPREAD_MS = 520;
 const SEAT_MS = 280;
-const EASE_ENTER = 'cubic-bezier(0.2, 0, 0, 1)';
 
 const fillOf = (group: PlacedGroup) => {
   const shades = SHADES[group.tone];
@@ -622,7 +622,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
               { opacity: 0, transform: 'scale(0.4)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: SEAT_MS, delay: (i / last) * SPREAD_MS, easing: EASE_ENTER, fill: 'backwards' },
+            { duration: SEAT_MS, delay: (i / last) * SPREAD_MS, easing: motionEase(seat, 'enter'), fill: 'backwards' },
           );
         });
       },

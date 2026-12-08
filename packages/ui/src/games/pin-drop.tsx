@@ -158,7 +158,7 @@ function PinField({ src, aspect, pins, mine, answer, arrive, stage, answerLabel 
       });
     }
     if (line && typeof line.animate === 'function') {
-      line.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: motionDuration(line, 'slow'), easing: 'ease-out' });
+      line.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: motionDuration(line, 'slow'), easing: motionEase(line, 'enter') });
     }
   }, [answer, arrive]);
 

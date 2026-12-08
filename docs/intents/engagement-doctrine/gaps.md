@@ -22,6 +22,12 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-77, Easing only from tokens.** Fourteen files typed their own curve: three charts held a
+  private `cubic-bezier`, four ambient loops and four one-shot fades passed `'ease-in-out'` or
+  `'ease-out'` to Web Animations, and four used Tailwind's `ease-out` class. Each now reads
+  `motionEase()` or the `ease-enter` class, so a brand that retunes `--ease-enter` retunes them
+  too. Rule P exited 1 on the fourteen unfixed files; `motion-script-token-lock`'s two
+  allowlists are now empty.
 - **ENG-83, Raw durations in CSS strings.** `view-transition` wrote 180ms/300ms into its page
   transition CSS, which rule F missed. It now uses `var(--duration-base)` and `var(--duration-medium)`,
   and rule F also catches a raw time in an `animation:`/`transition:` shorthand or `*-duration:`.
