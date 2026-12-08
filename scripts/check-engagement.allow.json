@@ -1,5 +1,4 @@
 {
   "apps/npm/ENGAGEMENT.md": "gaps.md G1: apps/npm is owned by the feat/npm-ux-redesign session until it merges",
-  "packages/ui/src/patterns/topbar-nav.tsx [E]": "gaps.md G3: Base UI's NavigationMenu.Positioner writes top/left inline; the panel slide between triggers needs the library to position by transform",
-  "packages/ui/src/games/reactions.tsx [Q]": "gaps.md G10: a reaction rises 420% of its height and fades; at 400 ms it reads as a flicker. Decide whether a particle float is a UI transition (band applies) or ambient"
+  "packages/ui/src/patterns/topbar-nav.tsx [E]": "gaps.md G3: Base UI's NavigationMenu.Positioner writes top/left inline; the panel slide between triggers needs the library to position by transform"
 }
