@@ -58,6 +58,7 @@ import {
   resolveDataState,
   type AnnouncementOptions,
 } from '../primitives/data-state.js';
+import { Button } from '../primitives/button.js';
 import { Skeleton } from '../primitives/skeleton.js';
 import {
   concentricLayout,
@@ -150,6 +151,8 @@ export interface NetworkGraphProps extends Omit<React.ComponentProps<'div'>, 'on
    * reader of an absence that may not exist.
    */
   error?: unknown;
+  /** Renders a Retry button in the error panel; omit it and the panel only explains. */
+  onRetry?: () => void;
   /** Context for the absence sentences — noun, coverage, reason. */
   announce?: AnnouncementOptions;
   /** The locale for numbers. @default the reader's */
@@ -171,6 +174,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
       renderDetail,
       loading = false,
       error,
+      onRetry,
       announce,
       locale,
       labels: labelsProp,
@@ -264,6 +268,11 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
           <p role="alert" className="text-sm text-destructive">
             {announceDataState('error', announce)} {labels.unknown}
           </p>
+          {onRetry ? (
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
+              Retry
+            </Button>
+          ) : null}
         </div>
       );
     }

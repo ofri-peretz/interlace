@@ -117,6 +117,7 @@ import {
   resolveDataState,
   type AnnouncementOptions,
 } from "../primitives/data-state.js";
+import { Button } from "../primitives/button.js";
 import { Skeleton } from "../primitives/skeleton.js";
 import { Delta, type DeltaLabels, type Polarity } from "./delta.js";
 import { SeriesTable } from "./series-table.js";
@@ -344,6 +345,8 @@ export interface TimeSeriesProps extends Omit<
    * `DATA_STATES`.
    */
   error?: unknown;
+  /** Renders a Retry button in the error panel; omit it and the panel only explains. */
+  onRetry?: () => void;
   /** Context for the absence sentences — noun, coverage, reason. */
   announce?: AnnouncementOptions;
   /** The locale for numbers. @default the reader's */
@@ -366,6 +369,7 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(
       polarity = "normal",
       loading = false,
       error,
+      onRetry,
       announce,
       locale,
       labels: labelsProp,
@@ -648,6 +652,11 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(
             {announceDataState("error", announce)} The history is unknown, not
             absent — this is not an empty series.
           </p>
+          {onRetry ? (
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
+              Retry
+            </Button>
+          ) : null}
         </figure>
       );
     }

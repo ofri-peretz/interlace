@@ -97,6 +97,7 @@ import {
   resolveDataState,
   type AnnouncementOptions,
 } from '../primitives/data-state.js';
+import { Button } from '../primitives/button.js';
 import { Skeleton } from '../primitives/skeleton.js';
 import { SeriesTable } from './series-table.js';
 import {
@@ -227,6 +228,8 @@ export interface DistributionProps
    * request. Ranked directly under `loading`, per `DATA_STATES`.
    */
   error?: unknown;
+  /** Renders a Retry button in the error panel; omit it and the panel only explains. */
+  onRetry?: () => void;
   /** Context for the absence sentences — noun, coverage, reason. */
   announce?: AnnouncementOptions;
   /** The locale for numbers. @default the reader's */
@@ -247,6 +250,7 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(
       showTable = false,
       loading = false,
       error,
+      onRetry,
       announce,
       locale,
       labels: labelsProp,
@@ -375,6 +379,11 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(
             {announceDataState('error', announce)} The shape of this
             distribution is unknown, not flat.
           </p>
+          {onRetry ? (
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
+              Retry
+            </Button>
+          ) : null}
         </figure>
       );
     }

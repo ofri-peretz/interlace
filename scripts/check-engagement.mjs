@@ -29,6 +29,10 @@
  *      an `active:` style in its tag, or `buttonVariants(`, or names a constant defined in the same
  *      file whose value has one (directly or through one more constant). xy-chart.tsx is out of
  *      scope while the redesign owns it. Keyed by file.
+ *   O. A failed load can be retried (ENG-18). A file in packages/ui/src whose error branch is a
+ *      panel (`data-state="error"` with `role="alert"`) renders `onClick={onRetry}`. Inline glyph
+ *      errors (a sparkline cell) carry no alert and leave the retry to their container. Keyed by
+ *      file.
  *   K. Keyboard opens are instant (ENG-85). When a component in packages/ui/src animates on
  *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
  *      drops those animations while a keyboard-focused element is on the page
@@ -210,6 +214,17 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(
       `${rel(file)} [J]`,
       `line ${i + 1} gives hover/press feedback a duration over 150 ms; use duration-(--duration-base) (ENG-84)`,
+    );
+}
+
+// O. A failed load can be retried (ENG-18).
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx") || file.endsWith("xy-chart.tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  if (/data-state="error"/.test(src) && /role="alert"/.test(src) && !/onClick=\{onRetry\}/.test(src))
+    failures.set(
+      `${rel(file)} [O]`,
+      "error panel has no Retry; accept onRetry and render a Retry button (ENG-18)",
     );
 }
 
