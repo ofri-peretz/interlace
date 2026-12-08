@@ -286,3 +286,23 @@ test("allowlist: a listed gap passes; a stale entry fails", () => {
     /passes now; remove the entry/,
   );
 });
+
+test("L: a test-runner without a reduced-motion pass in CI fails", () => {
+  const sb = {
+    "apps/storybook/ENGAGEMENT.md": APP,
+    "apps/storybook/src/page.tsx": 'export const y = <a data-cta="primary" />;\n',
+  };
+  const runner = { ...sb, "apps/storybook/.storybook/test-runner.ts": "export default {};\n" };
+  const r = run(runner);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /test-runner\.ts \[L\]/);
+  assert.match(r.out, /ci\.yml \[L\]/);
+  assert.equal(
+    run({
+      ...sb,
+      "apps/storybook/.storybook/test-runner.ts": "page.emulateMedia({ reducedMotion: 'reduce' });\n",
+      ".github/workflows/ci.yml": "env:\n  SB_REDUCED_MOTION: '1'\nrun: npx test-storybook --includeTags play-fn\n",
+    }).ok,
+    true,
+  );
+});

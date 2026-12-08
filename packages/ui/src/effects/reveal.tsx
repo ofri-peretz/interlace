@@ -90,8 +90,12 @@ export function Reveal({
   // Before paint: hide the block, so it can arrive instead of flashing.
   React.useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduced || typeof el.animate !== "function") return;
-    if (!canObserveIntersection()) return;
+    if (!el) return;
+    // ENG-88: no motion, same end state.
+    if (reduced || typeof el.animate !== "function" || !canObserveIntersection()) {
+      el.dataset.revealed = "true";
+      return;
+    }
     // Once played, a prop change (or a Fast Refresh) never plays it again.
     if (el.dataset.revealed) return;
     el.style.opacity = "0";
