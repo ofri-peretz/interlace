@@ -311,8 +311,10 @@ export const InTopbar: Story = {
         widths.push(canvasElement.querySelector('[data-slot="account-menu"]')!.getBoundingClientRect().width);
       });
     }
-    await expect(new Set(lefts.map((n) => Math.round(n * 10))).size).toBe(1);
-    await expect(new Set(widths.map((n) => Math.round(n * 10))).size).toBe(1);
+    // Under a pixel: a 0.1px bucket split sub-pixel jitter into "moved" (ENG-88 pass).
+    const spread = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+    await expect(spread(lefts)).toBeLessThan(1);
+    await expect(spread(widths)).toBeLessThan(1);
   },
 };
 
