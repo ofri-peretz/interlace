@@ -243,7 +243,7 @@ function DrawerContent({
           data-direction={direction}
           data-min-viewport={String(MIN_VIEWPORT)}
           className={cn(
-            'bg-background text-foreground relative flex min-h-0 flex-col shadow-lg focus-visible:outline-hidden',
+            'bg-background text-foreground relative flex min-h-0 flex-col shadow-xl focus-visible:outline-hidden',
             // Opening takes the slow band and leaves in the medium one, faster
             // still after a flick. While a finger drags, no transition: the
             // panel is wherever the finger is.
