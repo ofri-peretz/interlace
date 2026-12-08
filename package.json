@@ -52,6 +52,8 @@
     "check:engagement:test": "node --test scripts/check-engagement.test.mjs",
     "check:spacing": "node scripts/check-spacing.mjs",
     "check:spacing:test": "node --test scripts/check-spacing.test.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:tokens:test": "node --test scripts/check-tokens.test.mjs",
     "ci-table:check": "node scripts/ci-table-lock.mjs",
     "ci-table:test": "node --test scripts/ci-table-lock.test.mjs",
     "check:visual-evidence:test": "node --test scripts/check-visual-evidence.test.mjs",
