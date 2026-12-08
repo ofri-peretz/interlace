@@ -16,7 +16,7 @@
     "url": "git+https://github.com/ofri-peretz/interlace.git",
     "directory": "packages/cli"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "ofri-peretz <https://github.com/ofri-peretz>",
   "type": "module",
   "bin": {
