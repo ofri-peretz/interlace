@@ -716,7 +716,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
         onBlur={() => setHovered(null)}
         onClick={() => setPinned((current) => (current === g.index ? null : g.index))}
         className={cn(
-          '-mx-1.5 flex min-h-target w-[calc(100%+0.75rem)] min-w-0 items-baseline gap-2 rounded-md px-1.5 py-0.5 text-start',
+          '-mx-2 flex min-h-target w-[calc(100%+0.75rem)] min-w-0 items-baseline gap-2 rounded-md px-2 py-1 text-start',
           'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
           'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
         )}
@@ -733,7 +733,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
 
   const vacantEntry =
     vacant > 0 ? (
-      <li className="flex min-h-target min-w-0 items-baseline gap-2 py-0.5">
+      <li className="flex min-h-target min-w-0 items-baseline gap-2 py-1">
         <Swatch vacant />
         <span className="text-muted-foreground min-w-0 flex-1">{labels.vacant}</span>
         <span className="text-foreground shrink-0 font-medium tabular-nums">{number(vacant)}</span>
@@ -791,7 +791,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
                   i === 0 ? 'items-start text-start' : i === tallies.length - 1 ? 'items-end text-end' : 'items-center text-center',
                 )}
               >
-                <span className="text-muted-foreground flex items-center gap-1.5 text-caption">
+                <span className="text-muted-foreground flex items-center gap-2 text-caption">
                   <Swatch className={t.fill} />
                   {t.label}
                 </span>
@@ -909,18 +909,18 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
           </caption>
           <thead>
             <tr className="border-border border-b">
-              <th scope="col" className="py-1.5 pe-4 text-start font-medium">
+              <th scope="col" className="py-2 pe-4 text-start font-medium">
                 {labels.group}
               </th>
               {sides.length > 0 ? (
-                <th scope="col" className="py-1.5 pe-4 text-start font-medium">
+                <th scope="col" className="py-2 pe-4 text-start font-medium">
                   {labels.side}
                 </th>
               ) : null}
-              <th scope="col" className="py-1.5 pe-4 text-end font-medium">
+              <th scope="col" className="py-2 pe-4 text-end font-medium">
                 {labels.seats}
               </th>
-              <th scope="col" className="py-1.5 text-end font-medium">
+              <th scope="col" className="py-2 text-end font-medium">
                 {labels.share}
               </th>
             </tr>
@@ -928,35 +928,35 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
           <tbody>
             {groups.map((group, index) => (
               <tr key={`${group.label}-${index}`} className="border-border border-b">
-                <th scope="row" className="py-1.5 pe-4 text-start font-normal">
+                <th scope="row" className="py-2 pe-4 text-start font-normal">
                   {group.label}
                 </th>
                 {sides.length > 0 ? (
-                  <td className="py-1.5 pe-4">{sides.find((side) => side.id === group.side)?.label ?? '—'}</td>
+                  <td className="py-2 pe-4">{sides.find((side) => side.id === group.side)?.label ?? '—'}</td>
                 ) : null}
-                <td className="py-1.5 pe-4 text-end">{number(byIndex.get(index)!.seats)}</td>
-                <td className="py-1.5 text-end">{pct(byIndex.get(index)!.seats)}</td>
+                <td className="py-2 pe-4 text-end">{number(byIndex.get(index)!.seats)}</td>
+                <td className="py-2 text-end">{pct(byIndex.get(index)!.seats)}</td>
               </tr>
             ))}
             {vacant > 0 ? (
               <tr className="border-border border-b">
-                <th scope="row" className="py-1.5 pe-4 text-start font-normal">
+                <th scope="row" className="py-2 pe-4 text-start font-normal">
                   {labels.vacant}
                 </th>
-                {sides.length > 0 ? <td className="py-1.5 pe-4">—</td> : null}
-                <td className="py-1.5 pe-4 text-end">{number(vacant)}</td>
-                <td className="py-1.5 text-end">{pct(vacant)}</td>
+                {sides.length > 0 ? <td className="py-2 pe-4">—</td> : null}
+                <td className="py-2 pe-4 text-end">{number(vacant)}</td>
+                <td className="py-2 text-end">{pct(vacant)}</td>
               </tr>
             ) : null}
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row" className="py-1.5 pe-4 text-start font-medium">
+              <th scope="row" className="py-2 pe-4 text-start font-medium">
                 {labels.total}
               </th>
               {sides.length > 0 ? <td /> : null}
-              <td className="py-1.5 pe-4 text-end font-medium">{number(total)}</td>
-              <td className="py-1.5 text-end">{majority !== undefined ? labels.majorityCell(number(majority)) : ''}</td>
+              <td className="py-2 pe-4 text-end font-medium">{number(total)}</td>
+              <td className="py-2 text-end">{majority !== undefined ? labels.majorityCell(number(majority)) : ''}</td>
             </tr>
           </tfoot>
         </table>

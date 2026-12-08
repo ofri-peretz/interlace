@@ -230,12 +230,12 @@ function GroupGrid({ groups, current, size = 'default', className, ...props }: G
             )}
           >
             <p className={cn('font-heading font-semibold', stage ? 'text-xl' : 'text-base')}>{g.label}</p>
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="flex flex-wrap gap-2">
               {g.members.map((m) => (
                 <li
                   key={m.id}
                   data-flip-id={m.id}
-                  className={cn('bg-muted rounded-full px-2.5 py-0.5', stage ? 'text-base' : 'text-sm')}
+                  className={cn('bg-muted rounded-full px-2 py-1', stage ? 'text-base' : 'text-sm')}
                 >
                   {m.name}
                 </li>

@@ -403,7 +403,7 @@ describe("Topbar motion", () => {
     const home = within(container.querySelector("nav")!).getByRole("link", {
       name: "Home",
     });
-    expect(home.className).toContain("px-2.5");
+    expect(home.className).toContain("px-2");
     expect(home.className).toContain("focus-visible:ring-offset-2");
   });
 

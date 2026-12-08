@@ -496,8 +496,8 @@ function LiveRoomLobby({
                     data-self={self ? '' : undefined}
                     data-away={p.connected ? undefined : ''}
                     className={cn(
-                      'bg-card text-card-foreground inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border py-1.5 ps-3.5 text-sm font-medium',
-                      onRemove ? 'pe-1' : 'pe-3.5',
+                      'bg-card text-card-foreground inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border py-2 ps-4 text-sm font-medium',
+                      onRemove ? 'pe-1' : 'pe-4',
                       self ? 'border-primary' : 'border-border',
                       !p.connected && 'text-muted-foreground border-dashed',
                     )}

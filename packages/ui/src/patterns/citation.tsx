@@ -225,7 +225,7 @@ function Citation({
                 under comfortable density) without moving text. */}
             <PopoverTrigger
               data-slot="citation-trigger"
-              className="bg-primary/10 text-primary hover:bg-primary/15 relative inline-flex max-w-[min(var(--citation-chip-max-width,24ch),100%)] items-center rounded-md px-1.5 align-baseline text-xs font-semibold whitespace-nowrap after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+              className="bg-primary/10 text-primary hover:bg-primary/15 relative inline-flex max-w-[min(var(--citation-chip-max-width,24ch),100%)] items-center rounded-md px-2 align-baseline text-xs font-semibold whitespace-nowrap after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
             >
               {/* A long publisher list ends in an ellipsis instead of widening
                   the page; the whole text stays in the name and the popover.
@@ -240,11 +240,11 @@ function Citation({
         ) : (
           <>
             {children}
-            <sup className="ms-0.5">
+            <sup className="ms-1">
               <PopoverTrigger
                 data-slot="citation-trigger"
                 aria-label={label}
-                className="text-primary hover:bg-accent relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm px-0.5 text-xs font-semibold tabular-nums after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+                className="text-primary hover:bg-accent relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm px-1 text-xs font-semibold tabular-nums after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
               >
                 [{number}]
               </PopoverTrigger>

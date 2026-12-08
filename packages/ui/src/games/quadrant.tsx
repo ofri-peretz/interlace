@@ -132,8 +132,8 @@ function Poles({ axes, stage }: { axes: QuadrantAxes; stage?: boolean }) {
     <>
       <span className={cn(text, 'start-1/2 top-1 -translate-x-1/2 rtl:translate-x-1/2')}>{axes.y[1]}</span>
       <span className={cn(text, 'start-1/2 bottom-1 -translate-x-1/2 rtl:translate-x-1/2')}>{axes.y[0]}</span>
-      <span className={cn(text, 'start-1.5 top-1/2 -translate-y-1/2')}>{axes.x[0]}</span>
-      <span className={cn(text, 'end-1.5 top-1/2 -translate-y-1/2')}>{axes.x[1]}</span>
+      <span className={cn(text, 'start-2 top-1/2 -translate-y-1/2')}>{axes.x[0]}</span>
+      <span className={cn(text, 'end-2 top-1/2 -translate-y-1/2')}>{axes.x[1]}</span>
     </>
   );
 }
@@ -185,7 +185,7 @@ function QuadrantChart({ points, axes, mine, before, stage, arrive, locale, labe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrive]);
 
-  const key = cn('text-muted-foreground flex items-center gap-1.5', stage ? 'text-sm' : 'text-xs');
+  const key = cn('text-muted-foreground flex items-center gap-2', stage ? 'text-sm' : 'text-xs');
   return (
     <div ref={ref} aria-hidden data-slot="quadrant-chart" className="grid gap-2">
       <div className="bg-card relative aspect-square w-full overflow-hidden rounded-lg border">

@@ -202,7 +202,7 @@ function Streak({
         data-status={summary.status}
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
-          'border-border bg-card text-card-foreground inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold tabular-nums',
+          'border-border bg-card text-card-foreground inline-flex min-h-8 items-center gap-2 rounded-full border px-3 text-sm font-semibold tabular-nums',
           className,
         )}
         {...props}
@@ -248,7 +248,7 @@ function Streak({
       <ol
         data-slot="streak-days"
         aria-label={labels?.days ?? 'Recent days'}
-        className="xs:gap-2 flex flex-wrap gap-1.5"
+        className="xs:gap-2 flex flex-wrap gap-2"
       >
         {days.map((d) => (
           <li
@@ -281,7 +281,7 @@ function Streak({
         </p>
       ) : null}
       {protection && (summary.shields > 0 || summary.nextShieldIn !== null) ? (
-        <p data-slot="streak-shields" className="text-muted-foreground flex items-center gap-1.5 text-sm">
+        <p data-slot="streak-shields" className="text-muted-foreground flex items-center gap-2 text-sm">
           <Shield aria-hidden className={cn('size-4 shrink-0', summary.shields > 0 && 'text-primary')} />
           {summary.shields > 0
             ? (labels?.shields ??

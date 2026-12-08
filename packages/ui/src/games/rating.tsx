@@ -200,7 +200,7 @@ function Rating({
           aria-labelledby={questionId}
           value={draft}
           onValueChange={(v) => setDraft(v as number)}
-          className="flex gap-1.5"
+          className="flex gap-2"
         >
           {steps.map((v) => (
             <Radio.Root
@@ -222,7 +222,7 @@ function Rating({
         </RadioGroup>
       ) : shown ? (
         <div ref={chartRef} aria-hidden data-slot="rating-chart" className="grid gap-1">
-          <div className="flex h-24 items-end gap-1.5 border-b">
+          <div className="flex h-24 items-end gap-2 border-b">
             {room.counts.map((n, i) => {
               const v = steps[i] as number;
               const ghost = earlier ? share(earlier.counts[i] as number, earlier.count) / top : 0;
@@ -248,7 +248,7 @@ function Rating({
               );
             })}
           </div>
-          <div className="text-muted-foreground flex gap-1.5 text-center text-xs tabular-nums [&_svg]:mx-auto [&_svg]:size-4">
+          <div className="text-muted-foreground flex gap-2 text-center text-xs tabular-nums [&_svg]:mx-auto [&_svg]:size-4">
             {steps.map((v) => (
               <span key={v} className="flex-1">
                 {faces ? faces[v - first]?.icon : one.format(v)}

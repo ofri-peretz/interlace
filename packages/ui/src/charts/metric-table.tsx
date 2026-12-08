@@ -246,7 +246,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                 >
                   <th
                     scope="row"
-                    className="whitespace-nowrap px-3 py-1.5 text-start font-normal"
+                    className="whitespace-nowrap px-3 py-2 text-start font-normal"
                   >
                     {row.label}
                   </th>
@@ -259,7 +259,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                       columns the space first and squeezes this one to a zero
                       content box, which clips the digits and leaves only the
                       direction glyph visible. The numbers ARE the column. */}
-                  <td className="whitespace-nowrap px-3 py-1.5 text-end">
+                  <td className="whitespace-nowrap px-3 py-2 text-end">
                     <Delta points={row.points} polarity={row.polarity} unit={row.unit} />
                   </td>
                   {columns.map((column) => {
@@ -268,7 +268,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                       <td
                         key={column}
                         className={cn(
-                          'px-3 py-1.5 text-end tabular-nums',
+                          'px-3 py-2 text-end tabular-nums',
                           value == null && 'text-muted-foreground',
                         )}
                       >

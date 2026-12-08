@@ -389,7 +389,7 @@ function ComboboxGroupLabel({
     <BaseCombobox.GroupLabel
       data-slot="combobox-group-label"
       className={cn(
-        'text-muted-foreground px-3 py-1.5 text-xs font-medium',
+        'text-muted-foreground px-3 py-2 text-xs font-medium',
         className,
       )}
       {...props}
@@ -484,7 +484,7 @@ function ComboboxChips({
     <BaseCombobox.Chips
       data-slot="combobox-chips"
       className={cn(
-        'border-input flex w-full flex-wrap items-center gap-1.5 rounded-lg border bg-background text-foreground p-1.5 shadow-xs',
+        'border-input flex w-full flex-wrap items-center gap-2 rounded-lg border bg-background text-foreground p-2 shadow-xs',
         'focus-within:border-ring',
         className,
       )}

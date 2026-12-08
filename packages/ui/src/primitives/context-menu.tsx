@@ -189,7 +189,7 @@ function ContextMenuItem({
     <BaseContextMenu.Item
       data-slot="context-menu-item"
       className={cn(
-        'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none',
+        'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-2 text-sm outline-hidden select-none',
         '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
@@ -208,7 +208,7 @@ function ContextMenuCheckboxItem({
     <BaseContextMenu.CheckboxItem
       data-slot="context-menu-checkbox-item"
       className={cn(
-        'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pe-2 ps-8 text-sm outline-hidden select-none',
+        'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm py-2 pe-2 ps-8 text-sm outline-hidden select-none',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
@@ -239,7 +239,7 @@ function ContextMenuRadioItem({
     <BaseContextMenu.RadioItem
       data-slot="context-menu-radio-item"
       className={cn(
-        'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pe-2 ps-8 text-sm outline-hidden select-none',
+        'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm py-2 pe-2 ps-8 text-sm outline-hidden select-none',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
@@ -262,7 +262,7 @@ function ContextMenuLabel({
   return (
     <BaseContextMenu.GroupLabel
       data-slot="context-menu-label"
-      className={cn('text-muted-foreground px-2 py-1.5 text-xs font-semibold', className)}
+      className={cn('text-muted-foreground px-2 py-2 text-xs font-semibold', className)}
       {...props}
     />
   );

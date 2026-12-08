@@ -195,7 +195,7 @@ function ToolbarInput({ className, ...props }: React.ComponentProps<typeof BaseT
     <BaseToolbar.Input
       data-slot="toolbar-input"
       className={cn(
-        'border-input bg-background text-foreground placeholder:text-muted-foreground h-control-sm min-w-0 rounded-lg border px-2.5 text-sm shadow-xs focus-visible:outline-hidden',
+        'border-input bg-background text-foreground placeholder:text-muted-foreground h-control-sm min-w-0 rounded-lg border px-2 text-sm shadow-xs focus-visible:outline-hidden',
         'focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,

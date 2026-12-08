@@ -67,7 +67,7 @@ export function RemoteSourceCallout({
         className,
       )}
     >
-      <span className="inline-flex items-center gap-1.5 font-medium">
+      <span className="inline-flex items-center gap-2 font-medium">
         <RadioIcon className="size-4" aria-hidden />
         {COPY[variant]}
       </span>

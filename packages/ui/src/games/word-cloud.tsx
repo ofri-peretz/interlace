@@ -343,7 +343,7 @@ function WordEntry({
       className={cn('grid gap-3', className)}
       {...props}
     >
-      <div data-slot="word-entry-field" className="grid gap-1.5">
+      <div data-slot="word-entry-field" className="grid gap-2">
         <label htmlFor={inputId} className="text-sm font-medium">
           {labels?.field ?? 'Your word'}
         </label>

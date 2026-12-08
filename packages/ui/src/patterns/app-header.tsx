@@ -182,7 +182,7 @@ function AppHeaderBack({ href, label = 'Back', iconOnly = false, renderLink = de
     href,
     'data-slot': 'app-header-back',
     className: cn(
-      'text-primary hover:bg-muted -ms-1 inline-flex min-h-11 min-w-11 items-center gap-0.5 rounded-md pe-2 text-base font-medium',
+      'text-primary hover:bg-muted -ms-1 inline-flex min-h-11 min-w-11 items-center gap-1 rounded-md pe-2 text-base font-medium',
       'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
       iconOnly && 'justify-center pe-0',
     ),

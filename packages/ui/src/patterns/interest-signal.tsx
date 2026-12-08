@@ -284,7 +284,7 @@ function InterestBoard({
               data-slot="interest-board-row"
               data-rank={r.rank}
               data-mine={r.mine ? '' : undefined}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1.5"
+              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2"
             >
               <span data-slot="interest-board-label" className="min-w-0 font-medium text-pretty">
                 {labelOf.get(r.id)}

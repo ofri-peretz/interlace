@@ -85,7 +85,7 @@ function LevelMeter({ xp, gained = 0, curve, locale, labels, className, ...props
       className={cn('grid gap-2', className)}
       {...props}
     >
-      <div data-slot="level-meter-head" className="flex items-center gap-2.5">
+      <div data-slot="level-meter-head" className="flex items-center gap-2">
         <span
           aria-hidden
           data-slot="level-meter-badge"
@@ -99,7 +99,7 @@ function LevelMeter({ xp, gained = 0, curve, locale, labels, className, ...props
         {g > 0 ? (
           <span
             data-slot="level-meter-gained"
-            className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-sm font-semibold tabular-nums motion-safe:transition-[translate,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-enter motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0"
+            className="bg-primary/10 text-primary rounded-full px-2 py-1 text-sm font-semibold tabular-nums motion-safe:transition-[translate,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-enter motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0"
           >
             <span aria-hidden>{(labels?.gained ?? ((n: string) => `+${n} XP`))(nf.format(g))}</span>
             <span className="sr-only">{(labels?.gainedSpoken ?? ((n: string) => `${n} XP earned`))(nf.format(g))}</span>

@@ -84,11 +84,11 @@ const toggleVariants = cva(
         /**
          * The pill's native size: min-h-6 is the 24px WCAG 2.2 SC 2.5.8
          * (AA) target floor — the same floor the TimelineMap chips were
-         * audited against at every viewport (a bare px-2.5/py-0.5 pill
+         * audited against at every viewport (a bare px-2/py-1 pill
          * rendered 22px tall). min-height, not height, so a wrapped
          * label grows the pill instead of clipping.
          */
-        xs: 'min-h-6 px-2.5 py-0.5 text-xs',
+        xs: 'min-h-6 px-2 py-1 text-xs',
         sm: 'h-control-sm px-2',
         md: 'h-control px-3',
         lg: 'h-control-lg px-4',

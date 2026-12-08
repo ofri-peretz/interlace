@@ -151,7 +151,7 @@ export const SeriesTable = React.forwardRef<HTMLDivElement, SeriesTableProps>(
               <tr key={key}>
                 <th
                   scope="row"
-                  className="border-b border-border px-3 py-1.5 text-start font-normal"
+                  className="border-b border-border px-3 py-2 text-start font-normal"
                 >
                   {key}
                 </th>
@@ -160,7 +160,7 @@ export const SeriesTable = React.forwardRef<HTMLDivElement, SeriesTableProps>(
                   return (
                     <td
                       key={series[i].label}
-                      className="border-b border-border px-3 py-1.5 text-end"
+                      className="border-b border-border px-3 py-2 text-end"
                     >
                       {/* "No data" spelled out, not an em dash — a screen
                           reader announces "—" as nothing at all. */}

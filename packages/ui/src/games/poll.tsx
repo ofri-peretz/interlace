@@ -174,7 +174,7 @@ function Poll({
               type="button"
               variant="outline"
               size="lg"
-              className="h-auto min-h-11 justify-start py-2.5 text-start whitespace-normal"
+              className="h-auto min-h-11 justify-start py-2 text-start whitespace-normal"
               onClick={() => cast(o.id)}
             >
               {o.label}

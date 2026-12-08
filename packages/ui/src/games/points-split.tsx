@@ -143,7 +143,7 @@ function PointsSplit({
           const n = split[o.id] ?? 0;
           const stepText = nf.format(step);
           return (
-            <li key={o.id} data-slot="points-split-option" className="grid gap-1.5">
+            <li key={o.id} data-slot="points-split-option" className="grid gap-2">
               <div className="flex items-center gap-3">
                 <span className="min-w-0 flex-1 text-sm font-medium">{o.label}</span>
                 <Button

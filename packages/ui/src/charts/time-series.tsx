@@ -735,7 +735,7 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(
             {drawn.map((series, index) => (
               <li
                 key={named(series.label)}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-2"
               >
                 {/* The swatch repeats the line's DASH, not only its hue, so the
                   legend identifies the same way the plot does. A row of five

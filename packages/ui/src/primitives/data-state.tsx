@@ -158,7 +158,7 @@ export const DataStateBadge = React.forwardRef<
         // `align-items: stretch` blows it to the full column width and the
         // border reads as a field rather than a tag. jsdom cannot see that —
         // it reports every box as 0×0.
-        'inline-flex w-fit max-w-full items-center gap-1 whitespace-nowrap rounded-sm border bg-background px-1.5 py-0.5 align-middle font-mono text-ui-sm leading-none',
+        'inline-flex w-fit max-w-full items-center gap-1 whitespace-nowrap rounded-sm border bg-background px-2 py-1 align-middle font-mono text-ui-sm leading-none',
         presentation.chip,
         className,
       )}

@@ -87,10 +87,10 @@ function Row({
       data-current={current ? '' : undefined}
       className={cn('border-border border-t first:border-t-0', current && 'bg-primary/8')}
     >
-      <td className={cn('py-2.5 ps-3 pe-2 tabular-nums', entry.rank <= 3 ? 'font-semibold' : 'text-muted-foreground')}>
+      <td className={cn('py-2 ps-3 pe-2 tabular-nums', entry.rank <= 3 ? 'font-semibold' : 'text-muted-foreground')}>
         {entry.tied ? `=${entry.rank}` : entry.rank}
       </td>
-      <th scope="row" className="max-w-0 py-2.5 pe-2 text-start font-normal">
+      <th scope="row" className="max-w-0 py-2 pe-2 text-start font-normal">
         <span className="flex min-w-0 items-center gap-2">
           <span className={cn('truncate', current && 'font-semibold')}>{entry.name}</span>
           {current ? (
@@ -100,7 +100,7 @@ function Row({
           ) : null}
         </span>
       </th>
-      <td className={cn('py-2.5 ps-2 pe-3 text-end tabular-nums', current && 'font-semibold')}>{score}</td>
+      <td className={cn('py-2 ps-2 pe-3 text-end tabular-nums', current && 'font-semibold')}>{score}</td>
     </tr>
   );
 }
@@ -154,7 +154,7 @@ function Leaderboard({
     >
       <table data-slot="leaderboard-table" className="w-full table-fixed border-collapse text-sm">
         <caption
-          className={cn(showCaption ? 'border-border border-b px-3 py-2.5 text-start font-semibold' : 'sr-only')}
+          className={cn(showCaption ? 'border-border border-b px-3 py-2 text-start font-semibold' : 'sr-only')}
         >
           {caption}
         </caption>

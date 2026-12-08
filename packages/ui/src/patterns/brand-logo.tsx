@@ -92,7 +92,7 @@ function BrandLogo({ markSize = 22, className, children, ...props }: BrandLogoPr
   return (
     <span
       data-slot="brand-logo"
-      className={cn('inline-flex items-center gap-2.5', className)}
+      className={cn('inline-flex items-center gap-2', className)}
       {...props}
     >
       <BrandMark size={markSize} />

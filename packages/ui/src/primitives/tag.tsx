@@ -69,7 +69,7 @@ const tagVariants = cva(
     // The chip stays small; an invisible pad takes the tap, at least
     // --spacing-target (24px, or 44px under data-density="comfortable").
     "after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
-    'px-2.5 py-0.5 text-xs',
+    'px-2 py-1 text-xs',
     'transition-colors',
     // Brand-accent hover lift (only on the interactive surface).
     'hover:border-primary/60',

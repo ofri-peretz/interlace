@@ -287,9 +287,9 @@ describe('target sizes clear the 24px floor (WCAG 2.2 SC 2.5.8)', () => {
   }
 
   it('list rows are padded to a comfortable row height', () => {
-    // `py-2` + a `text-sm` line box ≈ 36px; `py-2.5` ≈ 40px. Both clear 24.
+    // `py-2` + a `text-sm` line box ≈ 36px, which clears 24.
     expect(COMBOBOX).toMatch(/function ComboboxItem[\s\S]*?py-2\b/);
-    expect(PALETTE).toMatch(/function CommandPaletteItem[\s\S]*?py-2\.5\b/);
+    expect(PALETTE).toMatch(/function CommandPaletteItem[\s\S]*?py-2\b/);
   });
 });
 

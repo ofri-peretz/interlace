@@ -474,7 +474,7 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(
             data-slot="distribution-legend"
             className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground"
           >
-            <li className="flex items-center gap-1.5">
+            <li className="flex items-center gap-2">
               {/* The swatch repeats the MARK, not only the hue: a filled block
                   for the bars, a dashed rule for the step. A legend of two
                   identical bars in two colours identifies nothing in
@@ -484,7 +484,7 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(
               </svg>
               {primaryName}
             </li>
-            <li className="flex items-center gap-1.5">
+            <li className="flex items-center gap-2">
               <svg aria-hidden width={24} height={8} viewBox="0 0 24 8" className="shrink-0">
                 <line
                   x1={0}
