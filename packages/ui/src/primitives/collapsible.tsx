@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * @interlace/ui — Collapsible
@@ -15,7 +15,8 @@
  *
  *   Collapsible (Base.Root, data-min-viewport)
  *     ├─ CollapsibleTrigger (Base.Trigger — button surface)
- *     └─ CollapsiblePanel   (Base.Panel — height-animated container)
+ *     └─ CollapsiblePanel   (Base.Panel — grid-rows-animated container)
+ *         └─ collapsible-panel-inner (min-h-0 clip)
  *
  * ## MIN_VIEWPORT — 320
  *
@@ -44,10 +45,10 @@
  * UI's vocabulary. Consumers wanting Radix-style naming can re-alias on import.
  */
 
-import * as React from 'react';
-import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
+import * as React from "react";
+import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
 
-import { cn } from '../lib/cn.js';
+import { cn } from "../lib/cn.js";
 
 /**
  * Minimum viable viewport (CSS px) for this primitive. Below it, the
@@ -73,7 +74,7 @@ const Collapsible = React.forwardRef<
     />
   );
 });
-Collapsible.displayName = 'Collapsible';
+Collapsible.displayName = "Collapsible";
 
 // ─────────────────────────────────────────────────────────────────
 // CollapsibleTrigger (Base.Trigger) — the button surface.
@@ -88,41 +89,48 @@ const CollapsibleTrigger = React.forwardRef<
       ref={ref}
       data-slot="collapsible-trigger"
       className={cn(
-        'text-ui rounded-sm font-medium focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50',
+        "text-ui rounded-sm font-medium focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
         // The trigger is often a bare row of text: a ring 2px clear of it
         // marks focus without touching the words.
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
       {...props}
     />
   );
 });
-CollapsibleTrigger.displayName = 'CollapsibleTrigger';
+CollapsibleTrigger.displayName = "CollapsibleTrigger";
 
 // ─────────────────────────────────────────────────────────────────
-// CollapsiblePanel (Base.Panel) — height-animated content region.
-// Base UI sets the `height` CSS var across open/closed; we only need to
-// clip overflow so the animation reads cleanly. `data-[starting-style]` /
-// `data-[ending-style]` collapse height to 0 at the boundary; reduced-motion
-// short-circuits the animation duration to 0.01ms via preflight.
+// CollapsiblePanel (Base.Panel) — grid-rows-animated content region (ENG-86).
+// The panel is a one-row grid whose track runs 0fr→1fr; the inner node
+// (min-h-0, overflow-hidden) shrinks with it. No height transition, so Base
+// UI's measured `--collapsible-panel-height` goes unused. Base UI still waits
+// for this transition before unmounting on close.
 // ─────────────────────────────────────────────────────────────────
 const CollapsiblePanel = React.forwardRef<
   React.ElementRef<typeof BaseCollapsible.Panel>,
   React.ComponentProps<typeof BaseCollapsible.Panel>
->(function CollapsiblePanel({ className, ...props }, ref) {
+>(function CollapsiblePanel({ className, children, ...props }, ref) {
   return (
     <BaseCollapsible.Panel
       ref={ref}
       data-slot="collapsible-panel"
       className={cn(
-        'overflow-hidden transition-[height] data-[ending-style]:h-0 data-[starting-style]:h-0',
+        "grid grid-rows-[1fr] transition-[grid-template-rows] duration-(--duration-medium) ease-move data-[ending-style]:grid-rows-[0fr] data-[starting-style]:grid-rows-[0fr]",
         className,
       )}
       {...props}
-    />
+    >
+      <div
+        data-slot="collapsible-panel-inner"
+        className="min-h-0 overflow-hidden"
+      >
+        {children}
+      </div>
+    </BaseCollapsible.Panel>
   );
 });
-CollapsiblePanel.displayName = 'CollapsiblePanel';
+CollapsiblePanel.displayName = "CollapsiblePanel";
 
 export { Collapsible, CollapsibleTrigger, CollapsiblePanel };
