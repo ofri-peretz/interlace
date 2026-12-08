@@ -240,7 +240,7 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
               onClick={handleCopy}
               aria-label={copied ? 'Copied to clipboard' : 'Copy code to clipboard'}
               className={cn(
-                'inline-flex items-center gap-2 rounded-lg px-2 py-2',
+                'motion-safe:active:scale-[0.97] inline-flex items-center gap-2 rounded-lg px-2 py-2',
                 'text-ui-sm text-muted-foreground hover:text-foreground',
                 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 'transition-colors',

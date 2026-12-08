@@ -25,6 +25,10 @@
  *   J. Pointer feedback is fast (ENG-84). In packages/ui/src, a `duration-(--duration-medium|slow|
  *      ambient)` within two lines of a `hover:` or `active:` variant fails: feedback a reader
  *      triggers many times a session runs on `--duration-base` (150 ms) or faster.
+ *   N. Every button shows it was pressed (ENG-16). Each raw `<button` in packages/ui/src carries
+ *      an `active:` style in its tag, or `buttonVariants(`, or names a constant defined in the same
+ *      file whose value has one (directly or through one more constant). xy-chart.tsx is out of
+ *      scope while the redesign owns it. Keyed by file.
  *   K. Keyboard opens are instant (ENG-85). When a component in packages/ui/src animates on
  *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
  *      drops those animations while a keyboard-focused element is on the page
@@ -206,6 +210,43 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(
       `${rel(file)} [J]`,
       `line ${i + 1} gives hover/press feedback a duration over 150 ms; use duration-(--duration-base) (ENG-84)`,
+    );
+}
+
+// N. Every button shows a pressed state (ENG-16).
+// ponytail: reads the opening tag and same-file constants; a class built in another file needs an
+// allowlist entry or an inline `active:`.
+const PRESSED = /active:|buttonVariants\(|data-\[pressed/;
+// True when text names a constant (or a constant built from one) whose value has a press style.
+function namesPressed(text, src, depth = 2) {
+  return [...text.matchAll(/\b[A-Za-z_]\w*\b/g)].some(([id]) => {
+    const def = src.match(new RegExp(`\\b(?:const|let)\\s+${id}\\s*=([^;]*);`, "s"));
+    return def && (PRESSED.test(def[1]) || (depth > 0 && namesPressed(def[1], src, depth - 1)));
+  });
+}
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx") || file.endsWith("xy-chart.tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  const bad = [];
+  for (const m of src.matchAll(/<button(?=[\s>])/g)) {
+    const lineNo = src.slice(0, m.index).split("\n").length;
+    if (/^\s*(\*|\/\/)/.test(src.split("\n")[lineNo - 1])) continue;
+    let depth = 0;
+    let end = m.index;
+    for (; end < src.length; end++) {
+      if (src[end] === "{") depth++;
+      else if (src[end] === "}") depth--;
+      else if (src[end] === ">" && depth === 0) break;
+    }
+    const tag = src.slice(m.index, end + 1);
+    if (/^<button\s*\/?>$|type="button" \/>$/.test(tag)) continue; // a render-prop default
+    if (PRESSED.test(tag) || namesPressed(tag, src)) continue;
+    bad.push(lineNo);
+  }
+  if (bad.length)
+    failures.set(
+      `${rel(file)} [N]`,
+      `<button> on line(s) ${bad.join(", ")} has no press state; add motion-safe:active:scale-[0.97] (ENG-16)`,
     );
 }
 
