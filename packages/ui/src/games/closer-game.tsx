@@ -319,7 +319,7 @@ function CloserGame({
             lockIn(commitTyped());
           }}
         >
-          <div className="grid min-w-0 flex-1 basis-36 gap-1.5">
+          <div className="grid min-w-0 flex-1 basis-36 gap-2">
             <label htmlFor={inputId} className="text-muted-foreground text-sm">
               {labels?.type ?? 'Or type it'}
             </label>

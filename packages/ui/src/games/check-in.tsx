@@ -164,7 +164,7 @@ function CheckIn({
           if (valueProp === undefined) setOwn(id);
           onPick?.(id);
         }}
-        className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-1.5"
+        className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2"
       >
         {moods.map((m) => (
           <Radio.Root
@@ -187,7 +187,7 @@ function CheckIn({
       </RadioGroup>
 
       {shown ? (
-        <div aria-hidden data-slot="check-in-spread" className="flex h-16 items-end gap-1.5 border-b">
+        <div aria-hidden data-slot="check-in-spread" className="flex h-16 items-end gap-2 border-b">
           {room.counts.map((c) => (
             <span
               key={c.id}

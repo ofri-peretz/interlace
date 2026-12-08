@@ -95,6 +95,16 @@ A six-step scale. Every margin, padding, and gap maps to one.
 and stay there. New tokens get added to this table, not invented per
 component.
 
+**The 8px grid.** All spacing sits on an 8px base step. The finest allowed
+value is the half step, 4px (0.5 × 8), so every padding, margin, gap and
+inset is a multiple of 4px. In Tailwind (`--spacing: 0.25rem`) that means
+whole steps: `p-1`, `gap-2` and `px-3` are fine, while `0.5`, `1.5`, `2.5`
+and `3.5` (2, 6, 10 and 14px) are not. Arbitrary values and CSS
+declarations follow the same rule (`p-[3px]` and `padding: 0.625rem` fail).
+Sizes (`w-`, `h-`, `size-`), transforms and `em` values are exempt: they
+size or move things and don't space them. `npm run check:spacing`
+(`scripts/check-spacing.mjs`) enforces this in pre-push and CI.
+
 ### 4. Mobile-first, progressive enhancement
 
 Base classes describe the smallest viewport. Breakpoints only *add*

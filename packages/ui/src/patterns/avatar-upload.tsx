@@ -239,7 +239,7 @@ export function AvatarUpload(allProps: AvatarUploadProps) {
         </Avatar>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-col gap-2">
         <div data-slot="avatar-upload-actions" className="flex flex-wrap items-center gap-2">
           <label
             data-slot="avatar-upload-choose"

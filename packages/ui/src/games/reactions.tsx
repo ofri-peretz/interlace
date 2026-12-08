@@ -279,7 +279,7 @@ function ReactionStream({
               <li
                 key={kind}
                 data-kind={kind}
-                className="bg-card text-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium tabular-nums [&_svg]:size-4"
+                className="bg-card text-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium tabular-nums [&_svg]:size-4"
               >
                 <span aria-hidden className="text-primary inline-flex">
                   {k.icon}
@@ -432,11 +432,11 @@ function HandQueue({ hands, speaking = null, onCall, onLower, onDone, labels, cl
       {hands.length === 0 ? (
         <p className="text-muted-foreground text-sm">{labels?.empty ?? 'No hands up.'}</p>
       ) : (
-        <ol data-slot="hand-queue-list" className="grid gap-1.5">
+        <ol data-slot="hand-queue-list" className="grid gap-2">
           {hands.map((h, i) => (
             <li
               key={h.by}
-              className="motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base) motion-safe:ease-enter flex items-center gap-2 rounded-md border px-3 py-1.5"
+              className="motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base) motion-safe:ease-enter flex items-center gap-2 rounded-md border px-3 py-2"
             >
               <span className="text-muted-foreground w-5 text-xs tabular-nums">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate text-sm">{h.name}</span>

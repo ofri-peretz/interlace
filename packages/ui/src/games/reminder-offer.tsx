@@ -132,7 +132,7 @@ function ReminderOffer({
       {...props}
     >
       <div className="flex items-start gap-3">
-        <BellRing aria-hidden className="text-primary mt-0.5 size-5 shrink-0" />
+        <BellRing aria-hidden className="text-primary mt-1 size-5 shrink-0" />
         <div className="grid gap-1">
           <h3 id={`${id}-title`} data-slot="reminder-offer-title" className="font-heading font-semibold">
             {labels?.title ?? 'A nudge each day?'}

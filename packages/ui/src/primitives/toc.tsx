@@ -440,7 +440,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
                       data-active={isActive ? '' : undefined}
                       onClick={(event) => handleClick(event, item.id)}
                       className={cn(
-                        'block rounded-sm py-1.5 pe-2 leading-snug',
+                        'block rounded-sm py-2 pe-2 leading-snug',
                         LEVEL_INDENT[item.level],
                         'text-muted-foreground hover:text-foreground motion-safe:transition-colors motion-safe:duration-(--duration-fast)',
                         'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',

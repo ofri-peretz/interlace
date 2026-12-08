@@ -218,7 +218,7 @@ function PairHost({
           <p className="text-muted-foreground basis-full text-sm">
             {L.empty ?? 'Pair everyone up. Each pair gets a card to talk about.'}
           </p>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label htmlFor={timeId} className="text-sm font-medium">
               {L.time ?? 'Time for each round'}
             </label>
@@ -266,7 +266,7 @@ function PairHost({
                 <p className="font-semibold break-words">
                   {pair.members.length === 1 ? `${names} · ${L.alone ?? 'Waiting for a partner'}` : names}
                   {pair.members.some((m) => room.players.find((p) => p.id === m)?.connected === false) ? (
-                    <span className="text-muted-foreground ms-1.5 text-xs font-normal">{L.away ?? 'away'}</span>
+                    <span className="text-muted-foreground ms-2 text-xs font-normal">{L.away ?? 'away'}</span>
                   ) : null}
                 </p>
                 {pair.prompt ? <p className="text-muted-foreground text-sm break-words">{pair.prompt}</p> : null}

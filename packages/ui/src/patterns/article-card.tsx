@@ -618,7 +618,7 @@ function MetaChips({
   tone: 'muted' | 'scrim';
   testId: string;
 }) {
-  const baseChip = 'flex items-center gap-1.5 text-caption tabular-nums';
+  const baseChip = 'flex items-center gap-2 text-caption tabular-nums';
   const onScrim = tone === 'scrim';
   const colorClass = onScrim
     ? 'text-scrim-foreground/90'
@@ -765,7 +765,7 @@ function StackBody({
           <div
             data-slot="article-card-tags"
             data-testid={`${testId}-tags`}
-            className="mt-auto flex flex-wrap gap-1.5 pt-2"
+            className="mt-auto flex flex-wrap gap-2 pt-2"
           >
             {visibleTags.map((tag) => (
               <Badge
@@ -780,7 +780,7 @@ function StackBody({
               <Badge
                 variant="outline"
                 size="sm"
-                className="px-1.5"
+                className="px-2"
               >
                 +{overflowTags}
               </Badge>
@@ -854,14 +854,14 @@ function OverlayBody({
           <div
             data-slot="article-card-tags"
             data-testid={`${testId}-tags`}
-            className="mb-4 flex flex-wrap gap-1.5"
+            className="mb-4 flex flex-wrap gap-2"
           >
             {visibleTags.map((tag) => (
               <Badge
                 key={tag}
                 variant="scrim"
                 size="sm"
-                className="px-2.5"
+                className="px-2"
               >
                 #{tag}
               </Badge>
@@ -870,7 +870,7 @@ function OverlayBody({
               <Badge
                 variant="scrim"
                 size="sm"
-                className="px-1.5"
+                className="px-2"
               >
                 +{overflowTags}
               </Badge>

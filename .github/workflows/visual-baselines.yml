@@ -1,13 +1,16 @@
 name: visual-baselines
 
-# Renders the screenshot baselines that are missing on a branch, in the same pinned Playwright
-# image the `storybook (visual)` checks use (`apps/storybook/scripts/visual-docker.sh`), and
-# commits only the new PNGs back to that branch. For a machine that cannot run the image.
+# Renders screenshot baselines on a branch, in the same pinned Playwright image the
+# `storybook (visual)` checks use (`apps/storybook/scripts/visual-docker.sh`), and commits only
+# the PNGs back to that branch. For a machine that cannot run the image, or a change (spacing,
+# a token) that moves hundreds of shots and would hold a laptop for ten minutes.
 #
-# Run it from the Actions tab (or `gh workflow run visual-baselines.yml -f ref=<branch>`).
-# It never touches main, and it only writes files that do not exist yet: a baseline that
-# already exists is never rewritten here (`--update-snapshots=missing`); an intended change to
-# one is still `npm run visual:docker:update` and a reviewed diff.
+#   gh workflow run visual-baselines.yml -f ref=<branch>               # missing ones only
+#   gh workflow run visual-baselines.yml -f ref=<branch> -f mode=all   # rewrite changed ones too
+#
+# It never touches main. `missing` never rewrites an existing baseline. `all` does, for an
+# intended visual change: the rewritten PNGs land as a commit on the PR, so the change is still
+# a reviewed diff, just rendered where CI renders.
 #
 # A push made with GITHUB_TOKEN does not start other workflows, so push an empty commit to the
 # branch afterwards to run the checks over the new baselines.
@@ -16,9 +19,14 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch to add missing baselines to (not main)
+        description: Branch to write baselines to (not main)
         required: true
         type: string
+      mode:
+        description: missing = add absent baselines; all = also rewrite ones that changed
+        type: choice
+        options: [missing, all]
+        default: missing
 
 permissions:
   contents: write
@@ -31,9 +39,10 @@ jobs:
   baselines:
     name: baselines (${{ inputs.ref }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       REF: ${{ inputs.ref }}
+      MODE: ${{ inputs.mode }}
       TURBO_TELEMETRY_DISABLED: 1
     steps:
       - name: Refuse the default branch
@@ -56,7 +65,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx turbo run build-storybook --filter=@interlace/storybook
-      - name: Render the missing baselines in the pinned Playwright image
+      - name: Render the baselines in the pinned Playwright image
         # Playwright writes a missing snapshot and still fails that test ("writing actual"),
         # so this step exits 1 exactly when it did its job. The commit step stages only PNGs,
         # and the PR's own `storybook (visual)` checks judge them.
@@ -64,16 +73,21 @@ jobs:
         working-directory: apps/storybook
         # CI is cleared: matrix.spec.ts throws on a missing baseline when CI is set, and
         # this step exists to write the missing ones.
-        run: CI= bash scripts/visual-docker.sh --project=matrix --update-snapshots=missing
+        run: |
+          if [ "$MODE" = all ]; then
+            CI= bash scripts/visual-docker.sh --project=matrix --project=chromium --update-snapshots
+          else
+            CI= bash scripts/visual-docker.sh --project=matrix --update-snapshots=missing
+          fi
       - name: Commit the new PNGs to the branch
         run: |
-          git add apps/storybook/visual/baselines
+          git add apps/storybook/visual/baselines 'apps/storybook/visual/*-snapshots'
           if git diff --cached --quiet; then
-            echo "No baseline was missing."
+            echo "No baseline was missing or changed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "test(ui): baselines for new stories, rendered by CI" \
+          git commit -m "test(ui): visual baselines ($MODE), rendered by CI" \
             -m "Verified-by: none (baselines rendered by CI run ${GITHUB_RUN_ID})"
           git push origin "HEAD:refs/heads/${REF}"

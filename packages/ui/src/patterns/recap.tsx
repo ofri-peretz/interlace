@@ -186,9 +186,9 @@ function Recap({
               <li key={i}>
                 <a
                   href={l.href}
-                  className="group focus-visible:outline-ring grid gap-0.5 rounded-sm outline-offset-4 focus-visible:outline-2"
+                  className="group focus-visible:outline-ring grid gap-1 rounded-sm outline-offset-4 focus-visible:outline-2"
                 >
-                  <span className="text-primary inline-flex items-center gap-1.5 font-medium underline-offset-4 group-hover:underline group-focus-visible:underline">
+                  <span className="text-primary inline-flex items-center gap-2 font-medium underline-offset-4 group-hover:underline group-focus-visible:underline">
                     {l.label}
                     <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
                   </span>

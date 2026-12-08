@@ -195,7 +195,7 @@ function TeamBoard({
           <p className="text-muted-foreground basis-full text-sm">
             {L.empty ?? 'No teams yet. Choose how many and make them.'}
           </p>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label htmlFor={countId} className="text-sm font-medium">
               {L.count ?? 'Number of teams'}
             </label>
@@ -262,7 +262,7 @@ function TeamBoard({
                   />
                 </div>
                 <p className="text-muted-foreground text-xs tabular-nums">{(L.size ?? SIZE)(people.length)}</p>
-                <ul className="flex list-none flex-col gap-1.5 p-0">
+                <ul className="flex list-none flex-col gap-2 p-0">
                   {people.map((p) => (
                     <MemberRow key={p.id} player={p} teams={teams} labels={L} onMove={(to) => write(moveToTeam(teams, p.id, to))} />
                   ))}
@@ -276,7 +276,7 @@ function TeamBoard({
       {teams && loose.length ? (
         <section data-slot="team-board-unassigned" aria-label={L.unassigned ?? 'No team yet'} className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold">{L.unassigned ?? 'No team yet'}</h3>
-          <ul className="flex list-none flex-col gap-1.5 p-0">
+          <ul className="flex list-none flex-col gap-2 p-0">
             {loose.map((p) => (
               <MemberRow key={p.id} player={p} teams={teams} labels={L} onMove={(to) => write(moveToTeam(teams, p.id, to))} />
             ))}
@@ -333,7 +333,7 @@ function MemberRow({
     >
       <span className={cn('min-w-0 truncate text-sm', !player.connected && 'text-muted-foreground')}>
         {player.name}
-        {player.connected ? null : <span className="ms-1.5 text-xs">{labels.away ?? 'away'}</span>}
+        {player.connected ? null : <span className="ms-2 text-xs">{labels.away ?? 'away'}</span>}
       </span>
       <select
         data-slot="team-board-move"
@@ -428,7 +428,7 @@ function TeamScoreboard({ room, by = 'average', selfId, locale, labels, classNam
                 data-rank={r.rank}
                 data-mine={r.id === mine ? '' : undefined}
                 style={teamStyle(r.index)}
-                className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5"
+                className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2"
               >
                 <span className="text-muted-foreground w-6 text-sm font-semibold tabular-nums">
                   {r.rank}
@@ -445,7 +445,7 @@ function TeamScoreboard({ room, by = 'average', selfId, locale, labels, classNam
                   <span aria-hidden>{fmt.format(value)}</span>
                   <span className="sr-only">{(L.points ?? ((n: number, b) => (b === 'average' ? `${n} per player` : `${n} points`)))(value, by)}</span>
                   {r.gained > 0 ? (
-                    <span className="text-muted-foreground ms-1.5 text-xs font-medium">{(L.gained ?? ((n: number) => `+${n}`))(r.gained)}</span>
+                    <span className="text-muted-foreground ms-2 text-xs font-medium">{(L.gained ?? ((n: number) => `+${n}`))(r.gained)}</span>
                   ) : null}
                 </span>
                 <span aria-hidden className="bg-muted col-span-3 block h-2 overflow-hidden rounded-full">

@@ -426,7 +426,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
             <tr key={week[0]}>
               {week.map((date) => {
                 if (!isSameMonth(date, month)) {
-                  return <td key={date} role="gridcell" className="p-0.5" />;
+                  return <td key={date} role="gridcell" className="p-1" />;
                 }
                 const { disabled, selected, isToday, marked, state } = dayState(date, {
                   bounds,
@@ -447,7 +447,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
                     key={date}
                     role="gridcell"
                     aria-selected={selected || undefined}
-                    className="p-0.5"
+                    className="p-1"
                   >
                     <button
                       type="button"

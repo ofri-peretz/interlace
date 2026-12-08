@@ -43,10 +43,6 @@ const ALLOWED: Record<string, { classes: string[]; why: string }> = {
     classes: ['border-l', 'border-r', 'after:left-full', 'after:right-full'],
     why: 'the classes are the resolved screen edge and swipe; `direction="start" | "end"` maps to one from `DirectionProvider`, because the panel is portalled',
   },
-  'patterns/topbar-nav.tsx': {
-    classes: ['left-0'],
-    why: 'the hover pill moves by a measured `getBoundingClientRect().left` offset',
-  },
   'patterns/timeline-map.tsx': {
     classes: ['left-0', 'pr-3', 'left-40'],
     why: 'the time axis runs left to right, and its label column is pinned to it',

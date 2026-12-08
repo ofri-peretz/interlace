@@ -70,6 +70,9 @@ jobs:
       # Engagement doctrine gate and its own tests (each rule fails on a fixture that breaks it).
       - run: npm run check:engagement:test
       - run: npm run check:engagement
+      # Spacing grid gate and its own tests (LAYOUT_PHILOSOPHY §3).
+      - run: npm run check:spacing:test
+      - run: npm run check:spacing
       # The visual-evidence judge's own tests (visual-evidence.yml runs it per PR).
       - run: npm run check:visual-evidence:test
       # docs/AI_SDLC.md's "What CI checks" table names every pull-request check, and only those.

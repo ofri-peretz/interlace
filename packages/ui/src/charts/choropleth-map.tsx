@@ -446,7 +446,7 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
                 onBlur={() => setActiveBin(null)}
                 onClick={() => setPinnedBin((current) => (current === b ? null : b))}
                 className={cn(
-                  '-mx-1.5 flex min-h-target items-center gap-2 rounded-md px-1.5 py-0.5',
+                  '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-1',
                   'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
                   'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
                 )}
@@ -459,7 +459,7 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
             </li>
           ))}
           {missing ? (
-            <li className="flex min-h-target items-center gap-2 py-0.5">
+            <li className="flex min-h-target items-center gap-2 py-1">
               <svg aria-hidden viewBox="0 0 12 12" className="size-3 shrink-0 overflow-visible">
                 <rect width="12" height="12" rx="2" strokeWidth={1} fill={hatch} className="stroke-border" />
               </svg>
@@ -547,10 +547,10 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
           <caption className="text-muted-foreground pb-2 text-start text-caption">{tableCaption}</caption>
           <thead>
             <tr className="border-border border-b">
-              <th scope="col" className="py-1.5 pe-4 text-start font-medium">
+              <th scope="col" className="py-2 pe-4 text-start font-medium">
                 {labels.area}
               </th>
-              <th scope="col" className="py-1.5 text-end font-medium">
+              <th scope="col" className="py-2 text-end font-medium">
                 {legendLabel ?? labels.value}
               </th>
             </tr>
@@ -561,10 +561,10 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
               const v = values[area.id];
               return (
                 <tr key={area.id} className="border-border border-b">
-                  <th scope="row" className="py-1.5 pe-4 text-start font-normal">
+                  <th scope="row" className="py-2 pe-4 text-start font-normal">
                     {area.label}
                   </th>
-                  <td className="py-1.5 text-end">{finite(v) ? format(v) : labels.noData}</td>
+                  <td className="py-2 text-end">{finite(v) ? format(v) : labels.noData}</td>
                 </tr>
               );
             })}

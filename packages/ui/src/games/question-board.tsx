@@ -152,7 +152,7 @@ function QuestionBoard({
                 {q.pinned ? (
                   <span aria-hidden className="bg-primary absolute inset-y-3 start-0 w-1 rounded-e-full" />
                 ) : null}
-                <div className="grid min-w-0 gap-1.5">
+                <div className="grid min-w-0 gap-2">
                   {q.pinned || q.mine ? (
                     <p className="flex flex-wrap gap-x-3 text-xs font-semibold">
                       {q.pinned ? (
@@ -180,7 +180,7 @@ function QuestionBoard({
                     aria-pressed={q.voted}
                     aria-label={(labels?.vote ?? VOTE)(q.count, q.voted, formatted)}
                     onClick={() => onVote(q.id, !q.voted)}
-                    className="h-auto min-h-11 min-w-14 flex-col gap-0 py-1.5"
+                    className="h-auto min-h-11 min-w-14 flex-col gap-0 py-2"
                   >
                     <ArrowUp
                       aria-hidden

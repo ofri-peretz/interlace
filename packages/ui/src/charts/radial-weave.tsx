@@ -232,7 +232,7 @@ export const RadialWeave = React.forwardRef<HTMLElement, RadialWeaveProps>(funct
           className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground"
         >
           {drawn.map((series, index) => (
-            <li key={named(series.label)} className="flex items-center gap-1.5">
+            <li key={named(series.label)} className="flex items-center gap-2">
               <svg aria-hidden width={24} height={8} viewBox="0 0 24 8" className="shrink-0">
                 <line
                   x1={0}

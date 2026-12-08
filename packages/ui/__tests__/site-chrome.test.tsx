@@ -374,7 +374,11 @@ describe("Topbar motion", () => {
     fireEvent.pointerOver(about);
     expect(pill.hasAttribute("data-visible")).toBe(true);
     expect(pill.hasAttribute("data-instant")).toBe(true);
-    expect(pill.style.getPropertyValue("--pill-w")).toMatch(/px$/);
+    // The pill spans the row and is clipped to the item: clip-path paints, a width transition lays out.
+    expect(pill.style.getPropertyValue("--pill-l")).toMatch(/px$/);
+    expect(pill.style.getPropertyValue("--pill-r")).toMatch(/px$/);
+    expect(pill.className).toContain("transition-[clip-path,opacity]");
+    expect(pill.className).not.toMatch(/width/);
     fireEvent.pointerOver(screen.getByRole("button", { name: "Products" }));
     expect(pill.hasAttribute("data-instant")).toBe(false);
     fireEvent.pointerOver(pill.parentElement!);
@@ -399,7 +403,7 @@ describe("Topbar motion", () => {
     const home = within(container.querySelector("nav")!).getByRole("link", {
       name: "Home",
     });
-    expect(home.className).toContain("px-2.5");
+    expect(home.className).toContain("px-2");
     expect(home.className).toContain("focus-visible:ring-offset-2");
   });
 
@@ -500,7 +504,9 @@ describe("Prose", () => {
     const { container } = render(<Prose>x</Prose>);
     const classes = container.firstElementChild!.className;
     expect(classes).toContain("[&_figure:not([data-slot])>blockquote]:my-0");
-    expect(classes).toContain("[&_figure:not([data-slot])>figcaption]:text-ui-sm");
+    expect(classes).toContain(
+      "[&_figure:not([data-slot])>figcaption]:text-ui-sm",
+    );
     // A component's own figure (data-slot) keeps its caption.
     expect(classes).not.toContain("[&_figcaption]:");
   });
@@ -575,7 +581,9 @@ describe("Footer", () => {
     );
     const brand = container.querySelector('[data-slot="footer-brand"]')!;
     expect(brand.parentElement!.className).toContain("grid-cols-2");
-    expect(brand.parentElement!.className).toContain("md:grid-cols-[1fr_1fr_1fr]");
+    expect(brand.parentElement!.className).toContain(
+      "md:grid-cols-[1fr_1fr_1fr]",
+    );
     expect(brand.className).toContain("col-span-2");
     expect(brand.className).toContain("md:col-span-1");
   });

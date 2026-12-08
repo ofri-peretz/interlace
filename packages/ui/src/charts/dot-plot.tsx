@@ -415,7 +415,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
   const lo = ticks[0]!;
   const hi = ticks.at(-1)!;
   const span = hi - lo;
-  // The track is inset by a dot's radius (`px-1.5`), so a dot at either end is never clipped.
+  // The track is inset by a dot's radius (`px-2`), so a dot at either end is never clipped.
   const pct = (v: number) => `${Number((Math.min(1, Math.max(0, (v - lo) / span)) * 100).toFixed(3))}%`;
   // A pin or hover can outlive its series when `series` shrinks; then nothing is picked out.
   const picked = hovered ?? pinned;
@@ -459,7 +459,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
               onBlur={() => setHovered(null)}
               onClick={() => setPinned((current) => (current === i ? null : i))}
               className={cn(
-                '-mx-1.5 flex min-h-target items-center gap-2 rounded-md px-1.5 py-0.5',
+                '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-1',
                 'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
                 'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
               )}
@@ -497,7 +497,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
                 <span className="text-foreground text-ui-sm break-words">{row.label}</span>
                 {row.note ? <span className="text-muted-foreground text-caption">{row.note}</span> : null}
               </span>
-              <span className="relative block min-w-0 px-1.5">
+              <span className="relative block min-w-0 px-2">
                 <svg
                   aria-hidden
                   width="100%"
@@ -572,7 +572,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
           className="col-span-full grid grid-cols-subgrid gap-x-3 text-caption text-muted-foreground tabular-nums"
         >
           <span className="hidden @md/dots:block" />
-          <span className="block min-w-0 px-1.5">
+          <span className="block min-w-0 px-2">
             {/* Mirrored with the rows in a right-to-left page; each label is mirrored back so it reads. */}
             <svg ref={axisRef} width="100%" height="16" className="block h-4 w-full overflow-visible rtl:-scale-x-100">
               {ticks.map((t, i) => (
@@ -599,11 +599,11 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
           </caption>
           <thead>
             <tr className="border-border border-b">
-              <th scope="col" className="py-1.5 pe-4 text-start font-medium">
+              <th scope="col" className="py-2 pe-4 text-start font-medium">
                 <span className="sr-only">{labels.row}</span>
               </th>
               {series.map((s) => (
-                <th key={s.id} scope="col" className="py-1.5 pe-4 text-end font-medium last:pe-0">
+                <th key={s.id} scope="col" className="py-2 pe-4 text-end font-medium last:pe-0">
                   {s.label}
                 </th>
               ))}
@@ -612,13 +612,13 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
           <tbody>
             {sorted.map(({ row, index }) => (
               <tr key={`${row.label}-${index}`} className="border-border border-b">
-                <th scope="row" className="py-1.5 pe-4 text-start font-normal">
+                <th scope="row" className="py-2 pe-4 text-start font-normal">
                   {row.label}
                 </th>
                 {series.map((s) => {
                   const v = row.values[s.id];
                   return (
-                    <td key={s.id} className="py-1.5 pe-4 text-end last:pe-0">
+                    <td key={s.id} className="py-2 pe-4 text-end last:pe-0">
                       {finite(v) ? format(v) : labels.noData}
                     </td>
                   );

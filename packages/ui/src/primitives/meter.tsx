@@ -448,7 +448,7 @@ export const RankedBarList = React.forwardRef<HTMLElement, RankedBarListProps>(
             {/* A log axis that is not labelled is an argument disguised as a
                 measurement: it flatters every small row on the list. */}
             {scale === 'log' ? (
-              <span className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-ui-sm leading-none text-muted-foreground">
+              <span className="rounded-sm border border-border px-2 py-1 font-mono text-ui-sm leading-none text-muted-foreground">
                 log scale
               </span>
             ) : null}

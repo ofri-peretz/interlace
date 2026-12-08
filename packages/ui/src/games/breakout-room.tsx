@@ -222,7 +222,7 @@ function BreakoutHost({
           <p className="text-muted-foreground basis-full text-sm">
             {L.empty ?? 'Split the room into groups. People move to their group on their phone.'}
           </p>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label htmlFor={ids.groups} className="text-sm font-medium">
               {L.groups ?? 'Number of groups'}
             </label>
@@ -240,7 +240,7 @@ function BreakoutHost({
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label htmlFor={ids.time} className="text-sm font-medium">
               {L.time ?? 'Time for each group'}
             </label>
@@ -342,7 +342,7 @@ function BreakoutHost({
               >
                 <h3 className="truncate font-semibold">{group.name}</h3>
                 <p className="text-muted-foreground text-xs tabular-nums">{(L.size ?? PEOPLE)(people.length)}</p>
-                <ul className="flex list-none flex-col gap-1.5 p-0">
+                <ul className="flex list-none flex-col gap-2 p-0">
                   {people.map((p) => (
                     <GroupMember
                       key={p.id}
@@ -382,7 +382,7 @@ function GroupMember({
     <li data-slot="breakout-host-member" data-player-id={player.id} className="flex min-w-0 items-center justify-between gap-2">
       <span className={cn('min-w-0 truncate text-sm', !player.connected && 'text-muted-foreground')}>
         {player.name}
-        {player.connected ? null : <span className="ms-1.5 text-xs">{labels.away ?? 'away'}</span>}
+        {player.connected ? null : <span className="ms-2 text-xs">{labels.away ?? 'away'}</span>}
       </span>
       <select
         data-slot="breakout-host-move"
@@ -523,7 +523,7 @@ function BreakoutCard({ room, selfId, now = Date.now, labels, className, ...prop
                   data-self={p.id === selfId ? '' : undefined}
                   data-away={p.connected ? undefined : ''}
                   className={cn(
-                    'bg-background inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-sm',
+                    'bg-background inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1 text-sm',
                     p.id === selfId ? 'border-primary font-semibold' : 'border-border',
                     !p.connected && 'text-muted-foreground border-dashed',
                   )}

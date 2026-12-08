@@ -151,7 +151,7 @@ function RoomGoal({
           {streak >= 2 ? (
             <span
               data-slot="room-goal-streak"
-              className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 font-medium"
+              className="bg-primary/10 text-primary rounded-full px-2 py-1 font-medium"
             >
               {(labels?.streak ?? ((n: number, f: string) => `${f} rounds in a row`))(streak, nf.format(streak))}
             </span>
@@ -200,7 +200,7 @@ function RoomGoal({
                 data-milestone={m.at}
                 data-reached={hit ? '' : undefined}
                 className={cn(
-                  'flex items-center gap-1.5 rounded-full border px-2.5 py-1',
+                  'flex items-center gap-2 rounded-full border px-2 py-1',
                   hit ? 'border-primary bg-primary/10 text-foreground' : 'text-muted-foreground',
                 )}
               >

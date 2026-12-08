@@ -209,7 +209,7 @@ function ExitTicket({
                   aria-labelledby={id}
                   value={current === undefined ? null : current}
                   onValueChange={(v) => set(q.id, v as number | string)}
-                  className={cn('flex gap-1.5', q.kind === 'choice' ? 'flex-col' : 'flex-wrap')}
+                  className={cn('flex gap-2', q.kind === 'choice' ? 'flex-col' : 'flex-wrap')}
                 >
                   {q.kind === 'choice'
                     ? q.options.map((o) => (

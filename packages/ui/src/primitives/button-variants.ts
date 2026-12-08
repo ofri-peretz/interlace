@@ -123,8 +123,8 @@ const buttonVariants = cva(
       },
       size: {
         default: 'h-control px-4 py-2 has-[>svg]:px-3',
-        xs: "h-control-xs gap-1 rounded-lg px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-control-sm rounded-lg gap-1.5 px-3 has-[>svg]:px-2.5',
+        xs: "h-control-xs gap-1 rounded-lg px-2 text-xs has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",
+        sm: 'h-control-sm rounded-lg gap-2 px-3 has-[>svg]:px-2',
         lg: 'h-control-lg rounded-lg px-6 has-[>svg]:px-4',
         icon: 'size-control',
         'icon-xs': "size-control-xs rounded-lg [&_svg:not([class*='size-'])]:size-3",

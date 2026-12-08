@@ -78,7 +78,7 @@ export interface TopbarNavProps {
  * them. The ring sits 2px outside the box on the page colour.
  */
 export const TOPBAR_ROW_ITEM =
-  "relative inline-flex min-h-control items-center gap-1 rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "relative inline-flex min-h-control items-center gap-1 rounded-md px-2 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const TRIGGER = cn(
   TOPBAR_ROW_ITEM,
@@ -101,8 +101,10 @@ function placePill(
   // The first placement after hiding jumps without sliding in from the last spot.
   if (!pill.hasAttribute("data-visible")) pill.setAttribute("data-instant", "");
   else pill.removeAttribute("data-instant");
-  pill.style.setProperty("--pill-x", `${box.left - from.left}px`);
-  pill.style.setProperty("--pill-w", `${box.width}px`);
+  // The pill spans the row and is clipped down to the item. Clipping paints without layout, and
+  // `round` keeps the ends' radius where a scaleX would stretch them.
+  pill.style.setProperty("--pill-l", `${box.left - from.left}px`);
+  pill.style.setProperty("--pill-r", `${from.right - box.right}px`);
   pill.setAttribute("data-visible", "");
 }
 
@@ -150,7 +152,7 @@ export function TopbarNav({
           ref={pillRef}
           aria-hidden
           data-slot="topbar-nav-pill"
-          className="bg-foreground/6 pointer-events-none absolute inset-y-0 left-0 z-backdrop w-(--pill-w) translate-x-(--pill-x) rounded-md opacity-0 data-visible:opacity-100 motion-safe:transition-[translate,width,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move motion-safe:data-instant:transition-opacity"
+          className="bg-foreground/6 pointer-events-none absolute inset-0 z-backdrop [clip-path:inset(0_var(--pill-r)_0_var(--pill-l)_round_var(--radius-md))] opacity-0 data-visible:opacity-100 motion-safe:transition-[clip-path,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move motion-safe:data-instant:transition-opacity"
         />
         <NavigationMenu.List className="flex items-center gap-1">
           {entries.map((entry) =>

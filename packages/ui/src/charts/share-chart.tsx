@@ -554,7 +554,7 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
               onBlur={() => setHovered(null)}
               onClick={() => setPinned((current) => (current === i ? null : i))}
               className={cn(
-                '-mx-1.5 flex min-h-target items-center gap-2 rounded-md px-1.5 py-0.5 text-start',
+                '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-1 text-start',
                 'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
                 'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
               )}
@@ -676,11 +676,11 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
           </caption>
           <thead>
             <tr className="border-border border-b">
-              <th scope="col" className="py-1.5 pe-4 text-start font-medium">
+              <th scope="col" className="py-2 pe-4 text-start font-medium">
                 <span className="sr-only">{labels.row}</span>
               </th>
               {categories.map((c) => (
-                <th key={c.id} scope="col" className="py-1.5 pe-4 text-end font-medium last:pe-0">
+                <th key={c.id} scope="col" className="py-2 pe-4 text-end font-medium last:pe-0">
                   {c.label}
                 </th>
               ))}
@@ -689,12 +689,12 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
           <tbody>
             {sorted.map(({ row, index }, r) => (
               <tr key={`${row.label}-${index}`} className="border-border border-b">
-                <th scope="row" className="py-1.5 pe-4 text-start font-normal">
+                <th scope="row" className="py-2 pe-4 text-start font-normal">
                   {row.label}
                   {row.note ? <span className="text-muted-foreground block text-caption">{row.note}</span> : null}
                 </th>
                 {geometry.rows[r]!.segments.map((seg) => (
-                  <td key={seg.category} className="py-1.5 pe-4 text-end last:pe-0">
+                  <td key={seg.category} className="py-2 pe-4 text-end last:pe-0">
                     {format(seg.share)}
                   </td>
                 ))}
