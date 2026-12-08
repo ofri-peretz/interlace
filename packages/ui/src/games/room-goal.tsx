@@ -137,21 +137,21 @@ function RoomGoal({
       data-slot="room-goal"
       data-state={done ? 'done' : 'progress'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
-      <div data-slot="room-goal-header" className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div data-slot="room-goal-header" className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <span
           id={labelId}
           className={cn('font-heading font-semibold text-balance', stage ? 'text-section' : 'text-lg')}
         >
           {label}
         </span>
-        <span className={cn('flex items-baseline gap-3 tabular-nums', stage ? 'text-xl' : 'text-sm')}>
+        <span className={cn('flex items-baseline gap-4 tabular-nums', stage ? 'text-xl' : 'text-sm')}>
           {streak >= 2 ? (
             <span
               data-slot="room-goal-streak"
-              className="bg-primary/10 text-primary rounded-full px-2 py-1 font-medium"
+              className="bg-primary/10 text-primary rounded-full px-2 py-2 font-medium"
             >
               {(labels?.streak ?? ((n: number, f: string) => `${f} rounds in a row`))(streak, nf.format(streak))}
             </span>
@@ -200,7 +200,7 @@ function RoomGoal({
                 data-milestone={m.at}
                 data-reached={hit ? '' : undefined}
                 className={cn(
-                  'flex items-center gap-2 rounded-full border px-2 py-1',
+                  'flex items-center gap-2 rounded-full border px-2 py-2',
                   hit ? 'border-primary bg-primary/10 text-foreground' : 'text-muted-foreground',
                 )}
               >

@@ -119,7 +119,7 @@ const HIDE_FROM = {
 } as const;
 
 const ITEM = cn(
-  'group/tab relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-1 py-2',
+  'group/tab relative flex min-h-14 flex-col items-center justify-center gap-2 rounded-md px-2 py-2',
   'text-muted-foreground text-xs font-medium',
   'hover:text-foreground data-active:text-foreground data-active:font-semibold',
   'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
@@ -166,7 +166,7 @@ function TabBar({
       )}
       {...props}
     >
-      <ul className="mx-auto grid max-w-(--container-content) auto-cols-fr grid-flow-col px-1">
+      <ul className="mx-auto grid max-w-(--container-content) auto-cols-fr grid-flow-col px-2">
         {items.map((item) => {
           const active = item.href === current;
           const hasBadge = item.badge !== undefined && item.badge !== false && item.badge !== 0;
@@ -202,8 +202,8 @@ function TabBar({
                           className={cn(
                             'bg-primary text-primary-foreground ring-background absolute rounded-full ring-2',
                             item.badge === true
-                              ? 'end-3 top-1 size-2.5'
-                              : 'start-[calc(50%+0.25rem)] -top-1 min-w-5 px-1 text-center text-[0.6875rem] leading-5 font-semibold tabular-nums',
+                              ? 'end-4 top-2 size-2.5'
+                              : 'start-[calc(50%+0.5rem)] -top-2 min-w-5 px-2 text-center text-[0.6875rem] leading-5 font-semibold tabular-nums',
                           )}
                         >
                           {item.badge === true ? null : badgeText(item.badge as number)}

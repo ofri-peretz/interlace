@@ -445,7 +445,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
         </figcaption>
       ) : null}
 
-      <ul data-slot="dot-plot-legend" aria-label={labels.series} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-ui-sm">
+      <ul data-slot="dot-plot-legend" aria-label={labels.series} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-ui-sm">
         {series.map((s, i) => (
           <li key={s.id}>
             <button
@@ -459,7 +459,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
               onBlur={() => setHovered(null)}
               onClick={() => setPinned((current) => (current === i ? null : i))}
               className={cn(
-                '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-1',
+                '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-2',
                 'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
                 'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
               )}
@@ -491,7 +491,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
             <li
               key={`${row.label}-${index}`}
               data-slot="dot-plot-row"
-              className="col-span-full grid grid-cols-subgrid items-center gap-x-3"
+              className="col-span-full grid grid-cols-subgrid items-center gap-x-4"
             >
               <span aria-hidden className="col-span-full flex min-w-0 flex-col @md/dots:col-span-1">
                 <span className="text-foreground text-ui-sm break-words">{row.label}</span>
@@ -569,7 +569,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
         <li
           aria-hidden
           data-slot="dot-plot-axis"
-          className="col-span-full grid grid-cols-subgrid gap-x-3 text-caption text-muted-foreground tabular-nums"
+          className="col-span-full grid grid-cols-subgrid gap-x-4 text-caption text-muted-foreground tabular-nums"
         >
           <span className="hidden @md/dots:block" />
           <span className="block min-w-0 px-2">

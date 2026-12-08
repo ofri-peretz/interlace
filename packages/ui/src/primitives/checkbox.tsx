@@ -85,7 +85,7 @@ const Checkbox = React.forwardRef<
         // to unchecked. Same tokens as checked → same 8.80:1 / 11.79:1.
         'data-[indeterminate]:bg-primary data-[indeterminate]:text-primary-foreground dark:data-[indeterminate]:bg-primary data-[indeterminate]:border-primary',
         // SC 2.5.8 — transparent 24×24 hit area around the 16px box.
-        "relative before:absolute before:-inset-1 before:content-['']",
+        "relative before:absolute before:-inset-2 before:content-['']",
         className,
       )}
       {...props}

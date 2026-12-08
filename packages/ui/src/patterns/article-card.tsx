@@ -480,7 +480,7 @@ interface BodyProps extends Omit<ArticleCardBaseProps, 'title' | 'data-testid'> 
  * scale's floor. The old `text-[10px]` was below every readable minimum.
  */
 const OVER_COVER_CHIP =
-  'absolute top-3 z-raised flex items-center gap-1 rounded-lg bg-scrim/70 px-2 py-1 text-caption font-bold tracking-wider text-scrim-foreground uppercase backdrop-blur-sm';
+  'absolute top-4 z-raised flex items-center gap-2 rounded-lg bg-scrim/70 px-2 py-2 text-caption font-bold tracking-wider text-scrim-foreground uppercase backdrop-blur-sm';
 
 /** Top-right chip used to attribute the source of the article (e.g., "Dev.to"). */
 function SourceChip({ label, testId }: { label: string; testId: string }) {
@@ -488,7 +488,7 @@ function SourceChip({ label, testId }: { label: string; testId: string }) {
     <div
       data-slot="article-card-source"
       data-testid={`${testId}-source`}
-      className={cn(OVER_COVER_CHIP, 'end-3')}
+      className={cn(OVER_COVER_CHIP, 'end-4')}
     >
       {label}
     </div>
@@ -501,7 +501,7 @@ function FeaturedChip({ testId }: { testId: string }) {
     <div
       data-slot="article-card-featured-chip"
       data-testid={`${testId}-featured-chip`}
-      className={cn(OVER_COVER_CHIP, 'start-3')}
+      className={cn(OVER_COVER_CHIP, 'start-4')}
     >
       <Sparkles className="h-3 w-3" aria-hidden />
       Featured
@@ -708,7 +708,7 @@ function StackBody({
       </div>
 
       {(author || publishedAt) && (
-        <CardHeader data-slot="article-card-byline" className="pt-4 pb-3">
+        <CardHeader data-slot="article-card-byline" className="pt-4 pb-4">
           <div className="flex w-full items-center justify-between gap-2 min-w-0">
             {author ? (
               <div className="flex items-center gap-2 min-w-0">
@@ -740,7 +740,7 @@ function StackBody({
       )}
 
       {/* Content order (top → bottom): title, description, tags.
-          Tags after description per top-1% blog-card convention — the
+          Tags after description per top-2% blog-card convention — the
           reader's eye lands on the headline first, not on metadata. */}
       <CardContent className="flex grow flex-col gap-2 pt-0">
         <CardTitle
@@ -792,7 +792,7 @@ function StackBody({
       {meta ? (
         <CardFooter
           data-slot="article-card-meta"
-          className="text-muted-foreground mt-2 gap-4 border-t border-border pt-3"
+          className="text-muted-foreground mt-2 gap-4 border-t border-border pt-4"
         >
           <MetaChips meta={meta} tone="muted" testId={testId} />
           <span className="ms-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -903,7 +903,7 @@ function OverlayBody({
 
         <div
           data-slot="article-card-meta"
-          className="flex flex-wrap items-center gap-3 md:gap-4 text-scrim-foreground/90 text-ui"
+          className="flex flex-wrap items-center gap-4 md:gap-4 text-scrim-foreground/90 text-ui"
         >
           {author ? (
             <div className="flex items-center gap-2 min-w-0">
@@ -934,7 +934,7 @@ function OverlayBody({
           {meta ? (
             <>
               <span aria-hidden className="hidden xs:inline text-scrim-foreground/40">•</span>
-              <div className="hidden xs:flex items-center gap-3 md:gap-4">
+              <div className="hidden xs:flex items-center gap-4 md:gap-4">
                 <MetaChips meta={meta} tone="scrim" testId={testId} />
               </div>
             </>
@@ -942,7 +942,7 @@ function OverlayBody({
         </div>
       </div>
 
-      <span className="absolute top-3 end-14 z-raised opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="absolute top-4 end-14 z-raised opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         <ExternalLink className="h-5 w-5 text-scrim-foreground drop-shadow" aria-hidden />
       </span>
     </>

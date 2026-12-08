@@ -181,7 +181,7 @@ function JoinCode({
       className={cn('@container', className)}
       {...props}
     >
-      <div className="flex flex-col items-center gap-5 text-center @md:flex-row @md:items-center @md:gap-8 @md:text-start">
+      <div className="flex flex-col items-center gap-6 text-center @md:flex-row @md:items-center @md:gap-8 @md:text-start">
         {expired ? null : (
           <QrCode
             data-slot="join-code-qr"

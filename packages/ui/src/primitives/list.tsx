@@ -70,8 +70,8 @@ const MARKER = {
 
 const DENSITY = {
   compact: 'space-y-2',
-  default: 'space-y-3',
-  relaxed: 'space-y-5',
+  default: 'space-y-4',
+  relaxed: 'space-y-6',
 } as const;
 
 type ListOwnProps = {

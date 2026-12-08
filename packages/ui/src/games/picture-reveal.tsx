@@ -133,7 +133,7 @@ function PictureReveal({
       data-slot="picture-reveal"
       data-state={revealed ? 'revealed' : off === 0 ? 'hidden' : 'revealing'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <div
@@ -187,7 +187,7 @@ function PictureReveal({
         <ol
           data-slot="picture-reveal-clues"
           aria-label={labels?.clues ?? 'Clues'}
-          className={cn('grid gap-1 empty:hidden', stage ? 'text-lg' : 'text-sm')}
+          className={cn('grid gap-2 empty:hidden', stage ? 'text-lg' : 'text-sm')}
         >
           {shownClues.map((clue, i) => (
             <li

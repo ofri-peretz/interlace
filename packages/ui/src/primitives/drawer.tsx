@@ -255,7 +255,7 @@ function DrawerContent({
           )}
           {...props}
         >
-          {direction === 'bottom' ? <DrawerHandle className="mt-3" /> : null}
+          {direction === 'bottom' ? <DrawerHandle className="mt-4" /> : null}
           {/* The body is the scroller, so it takes focus: with only text
               inside, arrow keys and Page Down could not reach a long body
               otherwise (axe `scrollable-region-focusable`). */}
@@ -271,10 +271,10 @@ function DrawerContent({
           >
             {children}
           </BaseDrawer.Content>
-          {direction === 'top' ? <DrawerHandle className="mb-3" /> : null}
+          {direction === 'top' ? <DrawerHandle className="mb-4" /> : null}
           <BaseDrawer.Close
             data-slot="drawer-close-x"
-            className="ring-offset-background focus-visible:ring-ring absolute top-1 end-1 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
+            className="ring-offset-background focus-visible:ring-ring absolute top-2 end-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
           >
             <XIcon className="size-4" />
             <span className="sr-only">{closeLabel}</span>

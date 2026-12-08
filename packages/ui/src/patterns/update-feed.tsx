@@ -153,7 +153,7 @@ function UpdateFeed({
             <GroupHeading
               id={headingId}
               data-slot="update-feed-date"
-              className="text-muted-foreground text-sm font-medium @2xl:pt-1"
+              className="text-muted-foreground text-sm font-medium @2xl:pt-2"
             >
               <time dateTime={group.key}>{dateFormat.format(toDate(group.key))}</time>
             </GroupHeading>
@@ -165,16 +165,16 @@ function UpdateFeed({
                     key={entry.id}
                     data-slot="update-feed-entry"
                     data-new={isNew ? '' : undefined}
-                    className="grid gap-1 py-4 first:pt-0 last:pb-0"
+                    className="grid gap-2 py-4 first:pt-0 last:pb-0"
                   >
                     {entry.kind || isNew ? (
                       <p
                         data-slot="update-feed-kind"
-                        className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium"
+                        className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-2 text-xs font-medium"
                       >
                         {entry.kind ? <span>{entry.kind}</span> : null}
                         {isNew ? (
-                          <span className="text-primary inline-flex items-center gap-1 font-semibold">
+                          <span className="text-primary inline-flex items-center gap-2 font-semibold">
                             <span aria-hidden className="bg-primary size-1.5 rounded-full" />
                             {words.new}
                           </span>

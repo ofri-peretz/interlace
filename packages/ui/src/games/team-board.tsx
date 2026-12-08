@@ -85,7 +85,7 @@ import {
 export const MIN_VIEWPORT = 320 as const;
 
 const SELECT =
-  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-1 text-sm focus-visible:outline-hidden focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-2 text-sm focus-visible:outline-hidden focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /** A team's colour as a custom property, so a class can paint with it (`bg-(--team)`). */
 const teamStyle = (index: number) => ({ '--team': teamColor(index) }) as React.CSSProperties;
@@ -187,11 +187,11 @@ function TeamBoard({
       data-slot="team-board"
       data-state={teams ? 'ready' : 'empty'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('@container flex flex-col gap-5', className)}
+      className={cn('@container flex flex-col gap-6', className)}
       {...props}
     >
       {teams ? null : (
-        <div data-slot="team-board-setup" className="flex flex-wrap items-end gap-3">
+        <div data-slot="team-board-setup" className="flex flex-wrap items-end gap-4">
           <p className="text-muted-foreground basis-full text-sm">
             {L.empty ?? 'No teams yet. Choose how many and make them.'}
           </p>
@@ -245,7 +245,7 @@ function TeamBoard({
                 data-team-id={team.id}
                 data-mark={mark}
                 style={teamStyle(index)}
-                className="bg-card text-card-foreground border-border flex min-w-0 flex-col gap-3 rounded-xl border border-s-4 border-s-(--team) p-4"
+                className="bg-card text-card-foreground border-border flex min-w-0 flex-col gap-4 rounded-xl border border-s-4 border-s-(--team) p-4"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -413,11 +413,11 @@ function TeamScoreboard({ room, by = 'average', selfId, locale, labels, classNam
       aria-label={L.name ?? 'Team scores'}
       data-slot="team-scoreboard"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex flex-col gap-3', className)}
+      className={cn('flex flex-col gap-4', className)}
       {...props}
     >
       {rows.length ? (
-        <ol data-slot="team-scoreboard-list" className="flex list-none flex-col gap-3 p-0">
+        <ol data-slot="team-scoreboard-list" className="flex list-none flex-col gap-4 p-0">
           {rows.map((r) => {
             const value = by === 'total' ? r.total : r.average;
             return (
@@ -428,7 +428,7 @@ function TeamScoreboard({ room, by = 'average', selfId, locale, labels, classNam
                 data-rank={r.rank}
                 data-mine={r.id === mine ? '' : undefined}
                 style={teamStyle(r.index)}
-                className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2"
+                className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2"
               >
                 <span className="text-muted-foreground w-6 text-sm font-semibold tabular-nums">
                   {r.rank}
@@ -507,7 +507,7 @@ function TeamBadge({ room, selfId, labels, className, ...props }: TeamBadgeProps
       data-min-viewport={String(MIN_VIEWPORT)}
       style={team ? teamStyle(index) : undefined}
       className={cn(
-        'bg-card text-card-foreground border-border flex items-center gap-3 rounded-xl border border-s-4 p-4',
+        'bg-card text-card-foreground border-border flex items-center gap-4 rounded-xl border border-s-4 p-4',
         team ? 'border-s-(--team)' : 'border-dashed',
         className,
       )}

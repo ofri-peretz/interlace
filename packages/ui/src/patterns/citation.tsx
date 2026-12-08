@@ -152,7 +152,7 @@ function CitationSource({ source }: { source: CitationSourceData }) {
         {detail ? <span className="text-muted-foreground"> ({detail})</span> : null}
       </p>
       {source.quote ? (
-        <blockquote className="border-border text-muted-foreground border-s-2 ps-3 text-sm italic">
+        <blockquote className="border-border text-muted-foreground border-s-2 ps-4 text-sm italic">
           {source.quote}
         </blockquote>
       ) : null}
@@ -186,7 +186,7 @@ function Citation({
     <PopoverContent
       data-slot="citation-content"
       align="start"
-      className="max-h-96 w-80 max-w-[calc(100vw-2rem)] space-y-3 overflow-y-auto"
+      className="max-h-96 w-80 max-w-[calc(100vw-2rem)] space-y-4 overflow-y-auto"
     >
       {status ? (
         <Badge variant={status === 'short' ? 'warning' : 'success'}>
@@ -240,11 +240,11 @@ function Citation({
         ) : (
           <>
             {children}
-            <sup className="ms-1">
+            <sup className="ms-2">
               <PopoverTrigger
                 data-slot="citation-trigger"
                 aria-label={label}
-                className="text-primary hover:bg-accent relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm px-1 text-xs font-semibold tabular-nums after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+                className="text-primary hover:bg-accent relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm px-2 text-xs font-semibold tabular-nums after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
               >
                 [{number}]
               </PopoverTrigger>

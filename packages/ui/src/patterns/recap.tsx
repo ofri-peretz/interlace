@@ -99,7 +99,7 @@ function RecapSection({
 }) {
   const id = React.useId();
   return (
-    <section data-slot={slot} aria-labelledby={id} className="grid gap-3 border-t pt-6">
+    <section data-slot={slot} aria-labelledby={id} className="grid gap-4 border-t pt-6">
       <Heading id={id} className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
         {title}
       </Heading>
@@ -139,8 +139,8 @@ function Recap({
         <RecapSection slot="recap-covered" title={labels?.covered ?? 'What we covered'} as={section}>
           <ul className="grid gap-2">
             {covered.map((c, i) => (
-              <li key={i} className="flex items-start gap-3">
-                <Check aria-hidden="true" className="text-primary mt-1 size-4 shrink-0" />
+              <li key={i} className="flex items-start gap-4">
+                <Check aria-hidden="true" className="text-primary mt-2 size-4 shrink-0" />
                 <span className="text-pretty">{c}</span>
               </li>
             ))}
@@ -152,7 +152,7 @@ function Recap({
         <RecapSection slot="recap-stats" title={labels?.stats ?? 'Your session'} as={section}>
           <dl className="grid grid-cols-2 gap-4 @xl:grid-cols-4">
             {stats.map((s, i) => (
-              <div key={i} className="grid gap-1">
+              <div key={i} className="grid gap-2">
                 <dt className="text-muted-foreground text-sm">{s.label}</dt>
                 <dd className="font-heading text-2xl font-semibold tabular-nums">{s.value}</dd>
               </div>
@@ -171,7 +171,7 @@ function Recap({
         <RecapSection slot="recap-interests" title={labels?.interests ?? 'You asked for more on'} as={section}>
           <ul className="flex flex-wrap gap-2">
             {interests.map((t, i) => (
-              <li key={i} className="bg-muted rounded-full px-3 py-1 text-sm">
+              <li key={i} className="bg-muted rounded-full px-4 py-2 text-sm">
                 {t}
               </li>
             ))}
@@ -181,12 +181,12 @@ function Recap({
 
       {next?.length ? (
         <RecapSection slot="recap-next" title={labels?.next ?? 'Keep going'} as={section}>
-          <ul className="grid gap-3">
+          <ul className="grid gap-4">
             {next.map((l, i) => (
               <li key={i}>
                 <a
                   href={l.href}
-                  className="group focus-visible:outline-ring grid gap-1 rounded-sm outline-offset-4 focus-visible:outline-2"
+                  className="group focus-visible:outline-ring grid gap-2 rounded-sm outline-offset-4 focus-visible:outline-2"
                 >
                   <span className="text-primary inline-flex items-center gap-2 font-medium underline-offset-4 group-hover:underline group-focus-visible:underline">
                     {l.label}

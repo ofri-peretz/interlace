@@ -120,10 +120,10 @@ function ClaimCardSection({ title, meta, className, children, ...props }: ClaimC
   return (
     <details
       data-slot="claim-card-section"
-      className={cn('group border-border border-t pt-3', className)}
+      className={cn('group border-border border-t pt-4', className)}
       {...props}
     >
-      <summary className="hover:text-primary flex min-h-target cursor-pointer list-none items-center gap-2 rounded-sm py-1 font-medium [&::-webkit-details-marker]:hidden">
+      <summary className="hover:text-primary flex min-h-target cursor-pointer list-none items-center gap-2 rounded-sm py-2 font-medium [&::-webkit-details-marker]:hidden">
         <ChevronDown
           aria-hidden="true"
           className="text-muted-foreground size-4 shrink-0 -rotate-90 transition-transform group-open:rotate-0 motion-reduce:transition-none"
@@ -139,7 +139,7 @@ function ClaimCardSection({ title, meta, className, children, ...props }: ClaimC
           ) : null}
         </span>
       </summary>
-      <div data-slot="claim-card-section-body" className="space-y-3 pt-3 pb-1 ps-6 text-sm">
+      <div data-slot="claim-card-section-body" className="space-y-4 pt-4 pb-2 ps-6 text-sm">
         {children}
       </div>
     </details>
@@ -150,7 +150,7 @@ function ClaimCardFooter({ className, ...props }: React.ComponentProps<'footer'>
   return (
     <footer
       data-slot="claim-card-footer"
-      className={cn('text-muted-foreground border-border border-t pt-3 text-sm', className)}
+      className={cn('text-muted-foreground border-border border-t pt-4 text-sm', className)}
       {...props}
     />
   );

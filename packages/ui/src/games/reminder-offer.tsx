@@ -126,14 +126,14 @@ function ReminderOffer({
       data-state={added ? 'added' : 'offer'}
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
-        '@container border-border bg-card text-card-foreground grid gap-3 rounded-xl border p-5',
+        '@container border-border bg-card text-card-foreground grid gap-4 rounded-xl border p-6',
         className,
       )}
       {...props}
     >
-      <div className="flex items-start gap-3">
-        <BellRing aria-hidden className="text-primary mt-1 size-5 shrink-0" />
-        <div className="grid gap-1">
+      <div className="flex items-start gap-4">
+        <BellRing aria-hidden className="text-primary mt-2 size-5 shrink-0" />
+        <div className="grid gap-2">
           <h3 id={`${id}-title`} data-slot="reminder-offer-title" className="font-heading font-semibold">
             {labels?.title ?? 'A nudge each day?'}
           </h3>
@@ -145,7 +145,7 @@ function ReminderOffer({
       </div>
       {added ? null : (
         <div data-slot="reminder-offer-controls" className="grid gap-2 @sm:flex @sm:flex-wrap @sm:items-end">
-          <label className="grid gap-1 text-sm font-medium" htmlFor={`${id}-time`}>
+          <label className="grid gap-2 text-sm font-medium" htmlFor={`${id}-time`}>
             {labels?.time ?? 'Time'}
             <input
               id={`${id}-time`}
@@ -153,7 +153,7 @@ function ReminderOffer({
               data-slot="reminder-offer-time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="border-input bg-background focus-visible:outline-ring h-10 rounded-md border px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="border-input bg-background focus-visible:outline-ring h-10 rounded-md border px-4 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
             />
           </label>
           <Button type="button" data-slot="reminder-offer-add" onClick={add}>

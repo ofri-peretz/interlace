@@ -40,7 +40,7 @@
  * | R14  | Controlled + uncontrolled        | Inherited from `BaseAlertDialog.Root` — `open` + `onOpenChange` + `defaultOpen` |
  * | R17  | API parity with shadcn           | Part names mirror shadcn/ui AlertDialog                        |
  * | R18  | Tailwind only — no inline style  | Every visual class is Tailwind; zero `style={{}}`              |
- * | R19  | Tokens only — no raw hex/rgba    | `bg-foreground/60`, `bg-card`, `text-card-foreground`, `p-(--spacing-lg)`, `max-w-(--container-prose)`, `text-h4`, `text-body`, `text-muted-foreground` |
+ * | R19  | Tokens only — no raw hex/rgba    | `bg-foreground/60`, `bg-card`, `text-card-foreground`, `p-6`, `max-w-(--container-prose)`, `text-h4`, `text-body`, `text-muted-foreground` |
  * | R20  | AA contrast                      | `bg-card` + `text-card-foreground` token pair clears AA in light + dark |
  * | R23  | CLS=0                            | Backdrop + popup are `fixed`; never affect document flow       |
  * | R24  | Product-neutral vocabulary       | Structural names only (Title, Description, Close)             |
@@ -101,7 +101,7 @@ function AlertDialogPopup({
       data-slot="alert-dialog-popup"
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
-        'fixed top-1/2 left-1/2 z-modal grid w-full max-w-(--container-prose) -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl border bg-card p-(--spacing-lg) text-card-foreground shadow-xl outline-hidden data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95',
+        'fixed top-1/2 left-1/2 z-modal grid w-full max-w-(--container-prose) -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-card p-6 text-card-foreground shadow-xl outline-hidden data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95',
         className,
       )}
       {...props}

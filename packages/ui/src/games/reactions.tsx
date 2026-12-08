@@ -259,7 +259,7 @@ function ReactionStream({
     <div
       data-slot="reaction-stream"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('relative grid min-h-24 content-end gap-3', className)}
+      className={cn('relative grid min-h-24 content-end gap-4', className)}
       {...props}
     >
       <div
@@ -279,7 +279,7 @@ function ReactionStream({
               <li
                 key={kind}
                 data-kind={kind}
-                className="bg-card text-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium tabular-nums [&_svg]:size-4"
+                className="bg-card text-foreground inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium tabular-nums [&_svg]:size-4"
               >
                 <span aria-hidden className="text-primary inline-flex">
                   {k.icon}
@@ -402,10 +402,10 @@ function HandQueue({ hands, speaking = null, onCall, onLower, onDone, labels, cl
       aria-labelledby={titleId}
       data-slot="hand-queue"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-4">
         <h3 id={titleId} className="flex items-baseline gap-2 text-sm font-semibold">
           {labels?.title ?? 'Raised hands'}
           <span className="text-muted-foreground text-xs font-normal tabular-nums">{hands.length}</span>
@@ -418,7 +418,7 @@ function HandQueue({ hands, speaking = null, onCall, onLower, onDone, labels, cl
       {speaking ? (
         <div
           data-slot="hand-queue-speaking"
-          className="border-primary motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base) motion-safe:ease-enter flex items-center justify-between gap-3 rounded-md border p-3"
+          className="border-primary motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base) motion-safe:ease-enter flex items-center justify-between gap-4 rounded-md border p-4"
         >
           <p className="text-sm">
             <span className="text-primary me-2 text-xs font-semibold">{labels?.speaking ?? 'Speaking'}</span>
@@ -436,7 +436,7 @@ function HandQueue({ hands, speaking = null, onCall, onLower, onDone, labels, cl
           {hands.map((h, i) => (
             <li
               key={h.by}
-              className="motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base) motion-safe:ease-enter flex items-center gap-2 rounded-md border px-3 py-2"
+              className="motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base) motion-safe:ease-enter flex items-center gap-2 rounded-md border px-4 py-2"
             >
               <span className="text-muted-foreground w-5 text-xs tabular-nums">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate text-sm">{h.name}</span>

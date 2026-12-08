@@ -76,7 +76,7 @@ const toastVariants = cva(
     'pointer-events-auto relative flex w-full items-start gap-4 overflow-hidden',
     'border border-border bg-card text-card-foreground',
     'rounded-lg shadow-lg',
-    'p-6 ps-7',
+    'p-6 ps-8',
     'before:absolute before:start-0 before:top-0 before:h-full before:w-1',
     'before:content-[""]',
   ].join(' '),

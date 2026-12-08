@@ -421,7 +421,7 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
       data-slot="choropleth-map"
       data-min-viewport={String(MIN_VIEWPORT)}
       aria-labelledby={label ? labelId : undefined}
-      className={cn('m-0 flex w-full min-w-0 flex-col gap-3', TONE[tone], className)}
+      className={cn('m-0 flex w-full min-w-0 flex-col gap-4', TONE[tone], className)}
       {...props}
     >
       {label ? (
@@ -430,9 +430,9 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
         </figcaption>
       ) : null}
 
-      <div data-slot="choropleth-map-legend" className="flex flex-col gap-1">
+      <div data-slot="choropleth-map-legend" className="flex flex-col gap-2">
         {legendLabel ? <p className="text-muted-foreground m-0 text-caption">{legendLabel}</p> : null}
-        <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-ui-sm tabular-nums">
+        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-ui-sm tabular-nums">
           {Array.from({ length: classCount }, (_, b) => (
             <li key={b}>
               <button
@@ -446,7 +446,7 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
                 onBlur={() => setActiveBin(null)}
                 onClick={() => setPinnedBin((current) => (current === b ? null : b))}
                 className={cn(
-                  '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-1',
+                  '-mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-2',
                   'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
                   'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
                 )}
@@ -459,7 +459,7 @@ export const ChoroplethMap = React.forwardRef<HTMLElement, ChoroplethMapProps>(f
             </li>
           ))}
           {missing ? (
-            <li className="flex min-h-target items-center gap-2 py-1">
+            <li className="flex min-h-target items-center gap-2 py-2">
               <svg aria-hidden viewBox="0 0 12 12" className="size-3 shrink-0 overflow-visible">
                 <rect width="12" height="12" rx="2" strokeWidth={1} fill={hatch} className="stroke-border" />
               </svg>

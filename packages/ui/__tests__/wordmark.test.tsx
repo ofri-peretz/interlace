@@ -104,15 +104,15 @@ describe('Wordmark', () => {
     );
     const root = () => container.querySelector('[data-slot="wordmark"]')!;
     expect(root().getAttribute('data-size')).toBe('md');
-    expect(root().className).toContain('px-5');
+    expect(root().className).toContain('px-6');
     rerender(
       <Wordmark href="/" hint=", home" size="responsive">
         {lines}
       </Wordmark>,
     );
     expect(root().getAttribute('data-size')).toBe('responsive');
-    expect(root().className).toContain('px-3');
-    expect(root().className).toContain('md:px-5');
+    expect(root().className).toContain('px-4');
+    expect(root().className).toContain('md:px-6');
     const line = container.querySelector('[data-slot="wordmark-line"]')!;
     expect(line.className).toContain('max-md:group-data-[size=responsive]/wordmark:text-xs');
   });
@@ -124,7 +124,7 @@ describe('Wordmark', () => {
       </Wordmark>,
     );
     const root = container.querySelector('[data-slot="wordmark"]')!;
-    expect(root.className).not.toContain('px-3');
+    expect(root.className).not.toContain('px-4');
     expect(root.className).not.toContain('outline-2');
   });
 });

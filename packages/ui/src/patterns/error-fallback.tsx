@@ -193,7 +193,7 @@ function ErrorFallback({
       {onRetry !== undefined || onBack !== undefined ? (
         <div
           data-slot="error-fallback-actions"
-          className="flex flex-col gap-3 @xs:flex-row @xs:flex-wrap"
+          className="flex flex-col gap-4 @xs:flex-row @xs:flex-wrap"
         >
           {onRetry !== undefined ? (
             <Button variant="default" onClick={() => onRetry()} className="w-full @xs:w-auto">

@@ -44,7 +44,7 @@ const ALLOWED: Record<string, { classes: string[]; why: string }> = {
     why: 'the classes are the resolved screen edge and swipe; `direction="start" | "end"` maps to one from `DirectionProvider`, because the panel is portalled',
   },
   'patterns/timeline-map.tsx': {
-    classes: ['left-0', 'pr-3', 'left-40'],
+    classes: ['left-0', 'pr-4', 'left-40'],
     why: 'the time axis runs left to right, and its label column is pinned to it',
   },
   'effects/sheen.tsx': {
@@ -98,12 +98,12 @@ describe('inline direction is logical', () => {
   });
 
   it('catches the classes it exists for', () => {
-    expect(physical("cn('pl-8 pr-2', 'md:ml-auto', '-mr-1')")).toHaveLength(4);
+    expect(physical("cn('pl-8 pr-2', 'md:ml-auto', '-mr-2')")).toHaveLength(4);
     expect(physical("'border-l-4 border-l-primary border-r'")).toHaveLength(3);
-    expect(physical("'absolute right-2 top-3 data-[inset]:left-8'")).toHaveLength(2);
+    expect(physical("'absolute right-2 top-4 data-[inset]:left-8'")).toHaveLength(2);
     expect(physical("'[&_blockquote]:pl-6 rounded-l-lg rounded-tr-md'")).toHaveLength(3);
     expect(physical("'rounded-lg left-1/2 -translate-x-1/2 after:left-1/2'")).toHaveLength(0);
-    expect(physical("'ps-8 pe-2 ms-auto border-s-4 start-2 end-4 px-3 inset-x-0'")).toHaveLength(0);
+    expect(physical("'ps-8 pe-2 ms-auto border-s-4 start-2 end-4 px-4 inset-x-0'")).toHaveLength(0);
     expect(physical('// pl-8 in a comment is fine')).toHaveLength(0);
   });
 });

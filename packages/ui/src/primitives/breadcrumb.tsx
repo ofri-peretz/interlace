@@ -106,7 +106,7 @@ const BreadcrumbItem = React.forwardRef<HTMLLIElement, BreadcrumbItemProps>(
       <li
         ref={ref}
         data-slot="breadcrumb-item"
-        className={cn('inline-flex items-center gap-1', className)}
+        className={cn('inline-flex items-center gap-2', className)}
         {...props}
       />
     );

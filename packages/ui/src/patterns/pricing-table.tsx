@@ -139,7 +139,7 @@ function PricingTable({
                     )}
                   >
                     {tier.featured ? (
-                      <span className="bg-primary text-primary-foreground absolute -top-3 end-6 rounded-full px-4 py-2 text-xs font-semibold">
+                      <span className="bg-primary text-primary-foreground absolute -top-4 end-6 rounded-full px-4 py-2 text-xs font-semibold">
                         Most popular
                       </span>
                     ) : null}
@@ -165,7 +165,7 @@ function PricingTable({
                       <ul className="flex flex-col gap-2 text-sm">
                         {tier.features.map((feature, fi) => (
                           <li key={fi} className="flex items-start gap-2">
-                            <Check aria-hidden className="text-primary mt-1 size-4 shrink-0" />
+                            <Check aria-hidden className="text-primary mt-2 size-4 shrink-0" />
                             <span>{feature}</span>
                           </li>
                         ))}

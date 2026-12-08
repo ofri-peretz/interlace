@@ -108,7 +108,7 @@ function AppHeader({
           data-slot="app-header-bar"
           className="mx-auto grid min-h-14 max-w-(--container-content) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2"
         >
-          <div data-slot="app-header-start" className="flex min-w-0 items-center justify-start gap-1">
+          <div data-slot="app-header-start" className="flex min-w-0 items-center justify-start gap-2">
             {start}
           </div>
           {largeTitle ? (
@@ -128,7 +128,7 @@ function AppHeader({
               {title}
             </Title>
           )}
-          <div data-slot="app-header-end" className="flex min-w-0 items-center justify-end gap-1">
+          <div data-slot="app-header-end" className="flex min-w-0 items-center justify-end gap-2">
             {end}
           </div>
         </div>
@@ -140,7 +140,7 @@ function AppHeader({
         >
           <Title
             data-slot="app-header-large-title"
-            className="font-heading mx-auto max-w-(--container-content) px-4 pt-2 pb-3 text-3xl font-bold tracking-tight text-balance"
+            className="font-heading mx-auto max-w-(--container-content) px-4 pt-2 pb-4 text-3xl font-bold tracking-tight text-balance"
           >
             {title}
           </Title>
@@ -182,7 +182,7 @@ function AppHeaderBack({ href, label = 'Back', iconOnly = false, renderLink = de
     href,
     'data-slot': 'app-header-back',
     className: cn(
-      'text-primary hover:bg-muted -ms-1 inline-flex min-h-11 min-w-11 items-center gap-1 rounded-md pe-2 text-base font-medium',
+      'text-primary hover:bg-muted -ms-2 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-md pe-2 text-base font-medium',
       'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
       iconOnly && 'justify-center pe-0',
     ),

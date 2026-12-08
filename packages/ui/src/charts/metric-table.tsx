@@ -184,7 +184,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
             <tr>
               <th
                 scope="col"
-                className="border-b border-border px-3 py-2 text-start text-xs font-medium uppercase tracking-wide text-muted-foreground"
+                className="border-b border-border px-4 py-2 text-start text-xs font-medium uppercase tracking-wide text-muted-foreground"
               >
                 Metric
               </th>
@@ -195,12 +195,12 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                   dates meant the two columns the reader came for were the first
                   off-screen, showing a bare direction glyph and no numbers.
                   Individual dates are the least valuable cells in the row. */}
-              <th scope="col" className="border-b border-border px-3 py-2">
+              <th scope="col" className="border-b border-border px-4 py-2">
                 <span className="sr-only">Trend</span>
               </th>
               <th
                 scope="col"
-                className="whitespace-nowrap border-b border-border px-3 py-2 text-end text-xs font-medium text-muted-foreground"
+                className="whitespace-nowrap border-b border-border px-4 py-2 text-end text-xs font-medium text-muted-foreground"
               >
                 Change
               </th>
@@ -208,7 +208,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                 <th
                   key={column}
                   scope="col"
-                  className="whitespace-nowrap border-b border-border px-3 py-2 text-end text-xs font-medium text-muted-foreground tabular-nums"
+                  className="whitespace-nowrap border-b border-border px-4 py-2 text-end text-xs font-medium text-muted-foreground tabular-nums"
                 >
                   {column.slice(5)}
                 </th>
@@ -246,11 +246,11 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                 >
                   <th
                     scope="row"
-                    className="whitespace-nowrap px-3 py-2 text-start font-normal"
+                    className="whitespace-nowrap px-4 py-2 text-start font-normal"
                   >
                     {row.label}
                   </th>
-                  <td className="px-3 py-1">
+                  <td className="px-4 py-2">
                     {/* Decorative: the row already announces every value and the
                         change cell announces the direction. */}
                     <Sparkline points={row.points} polarity={row.polarity} decorative />
@@ -259,7 +259,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                       columns the space first and squeezes this one to a zero
                       content box, which clips the digits and leaves only the
                       direction glyph visible. The numbers ARE the column. */}
-                  <td className="whitespace-nowrap px-3 py-2 text-end">
+                  <td className="whitespace-nowrap px-4 py-2 text-end">
                     <Delta points={row.points} polarity={row.polarity} unit={row.unit} />
                   </td>
                   {columns.map((column) => {
@@ -268,7 +268,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                       <td
                         key={column}
                         className={cn(
-                          'px-3 py-2 text-end tabular-nums',
+                          'px-4 py-2 text-end tabular-nums',
                           value == null && 'text-muted-foreground',
                         )}
                       >

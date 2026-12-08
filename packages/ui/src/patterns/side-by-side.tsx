@@ -80,7 +80,7 @@ function SideBySideColumn({
       data-slot="side-by-side-column"
       aria-labelledby={id}
       className={cn(
-        'bg-card text-card-foreground border-border space-y-3 rounded-xl border border-t-4 p-5',
+        'bg-card text-card-foreground border-border space-y-4 rounded-xl border border-t-4 p-6',
         TONE_BORDER[tone],
         className,
       )}
@@ -89,7 +89,7 @@ function SideBySideColumn({
       <Heading id={id} className="text-lg font-semibold">
         {title}
       </Heading>
-      <div className="space-y-3 text-sm leading-relaxed">{children}</div>
+      <div className="space-y-4 text-sm leading-relaxed">{children}</div>
     </section>
   );
 }

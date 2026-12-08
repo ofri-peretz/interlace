@@ -77,10 +77,10 @@ describe('Textarea', () => {
 
   it('is a real <textarea> and takes a ref', () => {
     const ref = React.createRef<HTMLTextAreaElement>();
-    const { container } = render(<Textarea ref={ref} className="mt-1" />);
+    const { container } = render(<Textarea ref={ref} className="mt-2" />);
     expect(slot(container, 'textarea')!.tagName).toBe('TEXTAREA');
     expect(ref.current).not.toBeNull();
-    expect(slot(container, 'textarea')!.getAttribute('class')).toContain('mt-1');
+    expect(slot(container, 'textarea')!.getAttribute('class')).toContain('mt-2');
   });
 });
 

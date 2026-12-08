@@ -45,7 +45,7 @@ export const MIN_VIEWPORT = 320 as const;
 
 const kbdVariants = cva(
   cn(
-    'inline-flex items-center justify-center gap-1 whitespace-nowrap select-none',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap select-none',
     // text-foreground, not muted-foreground: a key is read at text-xs, and
     // muted-on-muted would miss the AAA bar the storybook gate holds.
     // border-b-2 is the key's depth, so it reads as a key, not a tag.
@@ -56,7 +56,7 @@ const kbdVariants = cva(
   {
     variants: {
       size: {
-        sm: 'h-5 min-w-5 px-1 text-xs',
+        sm: 'h-5 min-w-5 px-2 text-xs',
         md: 'h-6 min-w-6 px-2 text-sm',
       },
     },
@@ -82,7 +82,7 @@ function KbdGroup({ className, ...props }: React.ComponentProps<'kbd'>) {
     <kbd
       data-slot="kbd-group"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('inline-flex items-center gap-1 font-sans', className)}
+      className={cn('inline-flex items-center gap-2 font-sans', className)}
       {...props}
     />
   );

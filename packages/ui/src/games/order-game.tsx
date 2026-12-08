@@ -347,7 +347,7 @@ function OrderGame({
       data-slot="order-game"
       data-state={revealed ? 'revealed' : 'ordering'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <p id={questionId} data-slot="order-game-question" className="font-heading text-lg font-semibold text-balance">
@@ -415,10 +415,10 @@ function OrderGame({
                 </span>
               )}
 
-              <span className="min-w-0 flex-1 py-1">
+              <span className="min-w-0 flex-1 py-2">
                 <span className="block font-medium">{item.label}</span>
                 {revealed ? (
-                  <span className="text-muted-foreground flex flex-wrap gap-x-3 text-sm">
+                  <span className="text-muted-foreground flex flex-wrap gap-x-4 text-sm">
                     {item.value !== undefined ? <span className="text-foreground font-semibold tabular-nums">{item.value}</span> : null}
                     <span className={cn(right && 'text-success font-semibold')}>
                       {right ? (labels?.right ?? 'Right place') : words.had(had)}
@@ -428,7 +428,7 @@ function OrderGame({
               </span>
 
               {!revealed ? (
-                <span className="flex shrink-0 gap-1">
+                <span className="flex shrink-0 gap-2">
                   <Button
                     type="button"
                     variant="ghost"
@@ -470,7 +470,7 @@ function OrderGame({
         <form
           ref={formRef}
           data-slot="order-game-form"
-          className="flex justify-end pt-1"
+          className="flex justify-end pt-2"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -512,7 +512,7 @@ function OrderGame({
           )}
           inert={revealed ? undefined : true}
         >
-          <div id={explanationId} className="text-muted-foreground -m-1 min-h-0 overflow-hidden p-1 text-sm leading-relaxed">
+          <div id={explanationId} className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed">
             {explanation}
           </div>
         </div>

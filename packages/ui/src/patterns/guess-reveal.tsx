@@ -86,7 +86,7 @@ type GuessRevealProps = Omit<React.ComponentProps<"div">, "children"> & {
 };
 
 const OPTION =
-  "border-border bg-card text-card-foreground focus-visible:outline-ring relative flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-start text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
+  "border-border bg-card text-card-foreground focus-visible:outline-ring relative flex min-h-11 w-full items-center justify-between gap-4 rounded-lg border px-4 py-4 text-start text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
 
 function GuessReveal({
   question,
@@ -223,12 +223,12 @@ function GuessReveal({
             >
               <span>{option.label}</span>
               {result === "right" ? (
-                <span className="text-success inline-flex items-center gap-1 text-xs font-semibold">
+                <span className="text-success inline-flex items-center gap-2 text-xs font-semibold">
                   <span aria-hidden>✓</span>
                   {option.id === answer ? "Your answer" : "The answer"}
                 </span>
               ) : result === "wrong" ? (
-                <span className="text-destructive inline-flex items-center gap-1 text-xs font-semibold">
+                <span className="text-destructive inline-flex items-center gap-2 text-xs font-semibold">
                   <span aria-hidden>✗</span>
                   Your answer
                 </span>
@@ -259,7 +259,7 @@ function GuessReveal({
         >
           <div
             id={explanationId}
-            className="text-muted-foreground -m-1 min-h-0 overflow-hidden p-1 text-sm leading-relaxed"
+            className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed"
           >
             {explanation}
           </div>

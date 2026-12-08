@@ -110,7 +110,7 @@ export function SetupTask({
       data-next={next ? '' : undefined}
       aria-current={next ? 'step' : undefined}
       className={cn(
-        'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg px-3 py-2',
+        'grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg px-4 py-2',
         'data-[next]:bg-muted/60',
         className,
       )}
@@ -120,7 +120,7 @@ export function SetupTask({
         aria-hidden="true"
         data-slot="setup-task-mark"
         className={cn(
-          'mt-1 flex size-5 items-center justify-center rounded-full border',
+          'mt-2 flex size-5 items-center justify-center rounded-full border',
           done ? 'bg-primary border-primary text-primary-foreground' : 'border-input',
           next && 'border-primary border-2',
         )}
@@ -135,7 +135,7 @@ export function SetupTask({
           />
         ) : null}
       </span>
-      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4">
         <span data-slot="setup-task-title" className={cn('font-medium', done && 'text-muted-foreground font-normal')}>
           {title}
           {done ? <span className="sr-only">{`, ${doneLabel}`}</span> : null}
@@ -211,11 +211,11 @@ export function SetupChecklist({
       data-min-viewport={String(MIN_VIEWPORT)}
       data-complete={complete ? '' : undefined}
       aria-labelledby={`${id}-title`}
-      className={cn('bg-card text-card-foreground flex flex-col gap-4 rounded-xl border p-4 sm:p-5', className)}
+      className={cn('bg-card text-card-foreground flex flex-col gap-4 rounded-xl border p-4 sm:p-6', className)}
       {...props}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-2">
           <Heading id={`${id}-title`} data-slot="setup-checklist-title" className="text-lg font-semibold">
             {complete && completeTitle ? completeTitle : title}
           </Heading>
@@ -232,7 +232,7 @@ export function SetupChecklist({
         ) : null}
       </div>
 
-      <div data-slot="setup-checklist-progress" className="flex items-center gap-3">
+      <div data-slot="setup-checklist-progress" className="flex items-center gap-4">
         <div
           role="progressbar"
           aria-labelledby={`${id}-title`}
@@ -252,7 +252,7 @@ export function SetupChecklist({
         </p>
       </div>
 
-      <ol className="-mx-3 flex flex-col gap-1">
+      <ol className="-mx-4 flex flex-col gap-2">
         {tasks.map((task, index) => (
           <TaskContext.Provider key={task.key} value={{ next: index === nextIndex, expandAll: expand === 'all' }}>
             {task}

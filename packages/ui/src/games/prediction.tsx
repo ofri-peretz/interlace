@@ -227,7 +227,7 @@ function Prediction({
                 value={o.id}
                 data-slot="prediction-option"
                 className={cn(
-                  'bg-background text-foreground group flex min-h-12 items-center gap-3 rounded-lg border px-4 py-3 text-start text-base font-medium',
+                  'bg-background text-foreground group flex min-h-12 items-center gap-4 rounded-lg border px-4 py-4 text-start text-base font-medium',
                   'motion-safe:transition-colors motion-safe:duration-(--duration-fast) hover:bg-muted',
                   'data-[checked]:border-primary data-[checked]:bg-primary/10',
                   'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',

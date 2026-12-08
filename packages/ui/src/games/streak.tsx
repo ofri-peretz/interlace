@@ -202,7 +202,7 @@ function Streak({
         data-status={summary.status}
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
-          'border-border bg-card text-card-foreground inline-flex min-h-8 items-center gap-2 rounded-full border px-3 text-sm font-semibold tabular-nums',
+          'border-border bg-card text-card-foreground inline-flex min-h-8 items-center gap-2 rounded-full border px-4 text-sm font-semibold tabular-nums',
           className,
         )}
         {...props}
@@ -235,7 +235,7 @@ function Streak({
       data-variant="full"
       data-status={summary.status}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <p data-slot="streak-count" className="flex items-baseline gap-2">
@@ -257,7 +257,7 @@ function Streak({
             data-state={d.state}
             data-today={d.today ? '' : undefined}
             aria-current={d.today ? 'date' : undefined}
-            className="grid justify-items-center gap-1"
+            className="grid justify-items-center gap-2"
           >
             <span
               aria-hidden

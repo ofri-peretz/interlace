@@ -117,7 +117,7 @@ export function Hero({
           </Typography>
         ) : null}
         {actions ? (
-          <div className="flex flex-wrap items-center gap-3">{actions}</div>
+          <div className="flex flex-wrap items-center gap-4">{actions}</div>
         ) : null}
       </Stack>
       {media ? (

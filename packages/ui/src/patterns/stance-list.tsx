@@ -74,7 +74,7 @@ type StanceItemProps = React.ComponentProps<'li'> & {
 function StanceItem({ holder, stance, tone = 'neutral', className, children, ...props }: StanceItemProps) {
   return (
     <li data-slot="stance-item" className={cn('space-y-2 p-4', className)} {...props}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="font-medium">{holder}</p>
         <Badge variant={TONE_TO_VARIANT[tone]}>{stance}</Badge>
       </div>

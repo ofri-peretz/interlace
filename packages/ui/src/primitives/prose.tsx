@@ -119,7 +119,7 @@ const PROSE_CASCADE = [
   // Only a bare figure: a component's own (Figure, a chart, Testimonial)
   // carries a data-slot and keeps its caption.
   '[&_figure:not([data-slot])]:my-6 [&_figure:not([data-slot])>blockquote]:my-0',
-  '[&_figure:not([data-slot])>figcaption]:mt-2 [&_figure:not([data-slot])>figcaption]:ps-7 [&_figure:not([data-slot])>figcaption]:text-ui-sm [&_figure:not([data-slot])>figcaption]:text-muted-foreground',
+  '[&_figure:not([data-slot])>figcaption]:mt-2 [&_figure:not([data-slot])>figcaption]:ps-8 [&_figure:not([data-slot])>figcaption]:text-ui-sm [&_figure:not([data-slot])>figcaption]:text-muted-foreground',
 
   // Inline code — chip pill on muted surface. The vertical padding is the
   // one arbitrary value in this chain and stays arbitrary on purpose: an
@@ -145,9 +145,9 @@ const PROSE_CASCADE = [
   // table inside the column (R14), with the same keyboard-focus contract as
   // <pre>.
   '[&_table]:my-8 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:tabular-nums [&_table:focus-visible]:outline-hidden [&_table:focus-visible]:ring-2 [&_table:focus-visible]:ring-ring [&_table:focus-visible]:ring-offset-2',
-  '[&_caption]:mb-3 [&_caption]:text-start [&_caption]:text-ui [&_caption]:text-muted-foreground',
-  '[&_th]:border-b-2 [&_th]:border-foreground [&_th]:px-3 [&_th]:pt-0 [&_th]:pb-2 [&_th]:align-bottom [&_th]:text-ui [&_th]:font-semibold [&_th]:text-muted-foreground [&_th:not([align])]:text-start',
-  '[&_td]:border-b [&_td]:border-border [&_td]:px-3 [&_td]:py-4 [&_td]:align-top',
+  '[&_caption]:mb-4 [&_caption]:text-start [&_caption]:text-ui [&_caption]:text-muted-foreground',
+  '[&_th]:border-b-2 [&_th]:border-foreground [&_th]:px-4 [&_th]:pt-0 [&_th]:pb-2 [&_th]:align-bottom [&_th]:text-ui [&_th]:font-semibold [&_th]:text-muted-foreground [&_th:not([align])]:text-start',
+  '[&_td]:border-b [&_td]:border-border [&_td]:px-4 [&_td]:py-4 [&_td]:align-top',
   '[&_:is(th,td):first-child]:ps-0 [&_:is(th,td):last-child]:pe-0',
   // The first cell names the row, so it carries the weight a row header would.
   '[&_tbody_td:first-child]:font-medium',
@@ -155,7 +155,7 @@ const PROSE_CASCADE = [
   // Status in a cell — `<span data-status="success|warning|info|destructive|neutral">`
   // reads as a quiet pill with a coloured dot. The word carries the meaning;
   // the dot only repeats it, so colour is never the only signal (WCAG 1.4.1).
-  '[&_[data-status]]:inline-flex [&_[data-status]]:items-center [&_[data-status]]:gap-2 [&_[data-status]]:whitespace-nowrap [&_[data-status]]:rounded-full [&_[data-status]]:border [&_[data-status]]:border-border [&_[data-status]]:bg-background [&_[data-status]]:px-3 [&_[data-status]]:text-ui [&_[data-status]]:font-medium [&_[data-status]]:text-foreground',
+  '[&_[data-status]]:inline-flex [&_[data-status]]:items-center [&_[data-status]]:gap-2 [&_[data-status]]:whitespace-nowrap [&_[data-status]]:rounded-full [&_[data-status]]:border [&_[data-status]]:border-border [&_[data-status]]:bg-background [&_[data-status]]:px-4 [&_[data-status]]:text-ui [&_[data-status]]:font-medium [&_[data-status]]:text-foreground',
   '[&_[data-status]]:before:size-2 [&_[data-status]]:before:shrink-0 [&_[data-status]]:before:rounded-full [&_[data-status]]:before:bg-muted-foreground [&_[data-status]]:before:content-[""]',
   // Two attribute selectors, so a tone outranks the neutral dot above.
   '[&_[data-status][data-status=success]]:before:bg-success [&_[data-status][data-status=warning]]:before:bg-warning [&_[data-status][data-status=info]]:before:bg-info [&_[data-status][data-status=destructive]]:before:bg-destructive',
@@ -171,7 +171,7 @@ const PROSE_CASCADE = [
   'max-sm:[&_table:has(td[data-label])_thead]:sr-only',
   'max-sm:[&_table:has(td[data-label])_:is(tbody,tr,td)]:block',
   'max-sm:[&_tr:has(>td[data-label])]:border-b max-sm:[&_tr:has(>td[data-label])]:border-border max-sm:[&_tr:has(>td[data-label])]:py-4',
-  'max-sm:[&_td[data-label]]:border-0 max-sm:[&_td[data-label]]:px-0 max-sm:[&_td[data-label]]:py-1',
+  'max-sm:[&_td[data-label]]:border-0 max-sm:[&_td[data-label]]:px-0 max-sm:[&_td[data-label]]:py-2',
   'max-sm:[&_td[data-label]:not(:first-child)]:before:block max-sm:[&_td[data-label]:not(:first-child)]:before:text-ui max-sm:[&_td[data-label]:not(:first-child)]:before:font-semibold max-sm:[&_td[data-label]:not(:first-child)]:before:text-muted-foreground max-sm:[&_td[data-label]:not(:first-child)]:before:content-[attr(data-label)]',
   'max-sm:[&_td[data-label]:first-child]:pb-2 max-sm:[&_td[data-label]:first-child]:font-heading max-sm:[&_td[data-label]:first-child]:text-h5 max-sm:[&_td[data-label]:first-child]:font-semibold',
   'max-sm:[&_td[data-label]:empty]:hidden',

@@ -8,7 +8,7 @@
  *
  * ## Why it is not `StatGroup` with tighter padding
  *
- * `StatGroup` renders `StatCard`s: a card per metric, `p-5`, a heading-sized
+ * `StatGroup` renders `StatCard`s: a card per metric, `p-6`, a heading-sized
  * value, a border all the way round. That is a dashboard hero — three to five
  * numbers, each of which is the point of the page.
  *
@@ -292,7 +292,7 @@ export const StatStrip = React.forwardRef<HTMLElement, StatStripProps>(
           </div>
         ) : null}
 
-        <dl className={cn('grid gap-x-4 gap-y-5', STRIP_COLS[cols])}>
+        <dl className={cn('grid gap-x-4 gap-y-6', STRIP_COLS[cols])}>
           {items.map((item) => (
             <StatStripItem key={item.key} item={item} />
           ))}
@@ -347,14 +347,14 @@ function StatStripItem({ item }: { item: StatItem }) {
       // The rail is this element's inline-start border for exactly that
       // reason — see RAIL_CLASS.
       className={cn(
-        'flex min-w-0 flex-col gap-1 border-s-2 ps-2',
+        'flex min-w-0 flex-col gap-2 border-s-2 ps-2',
         RAIL_CLASS[emphasis],
       )}
     >
       <dt className="font-mono text-ui-sm uppercase leading-tight tracking-wide text-muted-foreground">
         {label}
       </dt>
-      <dd className="flex min-w-0 flex-col gap-1">
+      <dd className="flex min-w-0 flex-col gap-2">
         {unmeasured ? (
           <DataStateBadge
             state={resolved.state === 'idle' ? 'empty' : resolved.state}
@@ -375,7 +375,7 @@ function StatStripItem({ item }: { item: StatItem }) {
             >
               {typeof value === 'number' ? value.toLocaleString() : value}
               {unit ? (
-                <span className="ms-1 text-ui font-normal text-muted-foreground">
+                <span className="ms-2 text-ui font-normal text-muted-foreground">
                   {unit}
                 </span>
               ) : null}

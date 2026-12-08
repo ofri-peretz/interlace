@@ -60,10 +60,10 @@ function SoundCueToggle({ enabled, supported = true, onChange, caption = '', lab
       data-slot="sound-cue-toggle"
       data-state={!supported ? 'unsupported' : enabled ? 'on' : 'off'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-1', className)}
+      className={cn('grid gap-2', className)}
       {...props}
     >
-      <label data-slot="sound-cue-label" className="flex min-h-11 items-center gap-3 text-sm font-medium">
+      <label data-slot="sound-cue-label" className="flex min-h-11 items-center gap-4 text-sm font-medium">
         <Switch checked={enabled && supported} disabled={!supported} onCheckedChange={(on) => onChange(Boolean(on))} />
         <span>{labels?.name ?? 'Sound cues'}</span>
       </label>

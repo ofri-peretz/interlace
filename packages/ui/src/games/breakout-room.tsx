@@ -86,7 +86,7 @@ import {
 export const MIN_VIEWPORT = 320 as const;
 
 const SELECT =
-  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-1 text-sm focus-visible:outline-hidden focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'border-input bg-background text-foreground h-control-sm max-w-full min-w-0 rounded-lg border ps-2 pe-2 text-sm focus-visible:outline-hidden focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /** The minutes the host can choose from; 0 is no timer. */
 const MINUTES = [0, 2, 5, 10, 15, 20, 30] as const;
@@ -214,11 +214,11 @@ function BreakoutHost({
       data-slot="breakout-host"
       data-state={state ? state.status : 'none'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('@container flex flex-col gap-5', className)}
+      className={cn('@container flex flex-col gap-6', className)}
       {...props}
     >
       {state ? null : (
-        <div data-slot="breakout-host-setup" className="flex flex-wrap items-end gap-3">
+        <div data-slot="breakout-host-setup" className="flex flex-wrap items-end gap-4">
           <p className="text-muted-foreground basis-full text-sm">
             {L.empty ?? 'Split the room into groups. People move to their group on their phone.'}
           </p>
@@ -266,7 +266,7 @@ function BreakoutHost({
 
       {state?.status === 'open' ? (
         <>
-          <div data-slot="breakout-host-bar" className="flex flex-wrap items-center gap-3">
+          <div data-slot="breakout-host-bar" className="flex flex-wrap items-center gap-4">
             <RoomClock endsAt={state.endsAt} now={now} labels={L.clock} />
             <Button
               data-slot="breakout-host-extend"
@@ -314,7 +314,7 @@ function BreakoutHost({
       ) : null}
 
       {state?.status === 'recalled' ? (
-        <div data-slot="breakout-host-bar" className="flex flex-wrap items-center gap-3">
+        <div data-slot="breakout-host-bar" className="flex flex-wrap items-center gap-4">
           <p className="font-medium">{L.recalled ?? 'Everyone is back in the main room.'}</p>
           <Button
             data-slot="breakout-host-again"
@@ -482,11 +482,11 @@ function BreakoutCard({ room, selfId, now = Date.now, labels, className, ...prop
       data-slot="breakout-card"
       data-state={phase}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('bg-card text-card-foreground border-border flex flex-col gap-4 rounded-2xl border p-5', className)}
+      className={cn('bg-card text-card-foreground border-border flex flex-col gap-4 rounded-2xl border p-6', className)}
       {...props}
     >
       {phase === 'recalled' ? (
-        <div role="status" aria-live="assertive" data-slot="breakout-card-recalled" className="flex flex-col gap-1">
+        <div role="status" aria-live="assertive" data-slot="breakout-card-recalled" className="flex flex-col gap-2">
           <h2 className="text-xl font-semibold">{L.recalled ?? 'Back in the main room'}</h2>
           <p className="text-muted-foreground">{L.recalledHelp ?? 'The host has called everyone back. Look at the main screen.'}</p>
         </div>
@@ -503,13 +503,13 @@ function BreakoutCard({ room, selfId, now = Date.now, labels, className, ...prop
           <h2 data-slot="breakout-card-group" className="text-xl font-semibold break-words">
             {(L.in ?? ((g: string) => `You are in ${g}`))(mine.name)}
           </h2>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <RoomClock endsAt={state.endsAt} now={now} labels={{ done: L.timeUp ?? 'Time is up. Wait for the host.', ...L.clock }} />
           </div>
           <div ref={boxRef} role="status" data-slot="breakout-card-message" data-empty={message ? undefined : ''} className={cn(message && 'bg-muted text-foreground rounded-xl p-4')}>
             {message ? (
               <>
-                <p className="text-muted-foreground mb-1 text-xs font-semibold">{L.message ?? 'Message from the host'}</p>
+                <p className="text-muted-foreground mb-2 text-xs font-semibold">{L.message ?? 'Message from the host'}</p>
                 <p className="text-lg break-words whitespace-pre-line">{message.text}</p>
               </>
             ) : null}
@@ -523,7 +523,7 @@ function BreakoutCard({ room, selfId, now = Date.now, labels, className, ...prop
                   data-self={p.id === selfId ? '' : undefined}
                   data-away={p.connected ? undefined : ''}
                   className={cn(
-                    'bg-background inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1 text-sm',
+                    'bg-background inline-flex max-w-full items-center gap-2 rounded-full border px-4 py-2 text-sm',
                     p.id === selfId ? 'border-primary font-semibold' : 'border-border',
                     !p.connected && 'text-muted-foreground border-dashed',
                   )}

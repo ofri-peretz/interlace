@@ -42,7 +42,7 @@ describe('text alignment is logical', () => {
   });
 
   it('catches the classes it exists for', () => {
-    expect(physical("cn('px-3 text-left', 'xs:text-right')")).toHaveLength(2);
+    expect(physical("cn('px-4 text-left', 'xs:text-right')")).toHaveLength(2);
     expect(physical("'[&_th]:text-left'")).toHaveLength(1);
     expect(physical('// text-left in a comment is fine')).toHaveLength(0);
     expect(physical("'text-start text-end'")).toHaveLength(0);

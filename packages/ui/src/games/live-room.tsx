@@ -497,7 +497,7 @@ function LiveRoomLobby({
                     data-away={p.connected ? undefined : ''}
                     className={cn(
                       'bg-card text-card-foreground inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border py-2 ps-4 text-sm font-medium',
-                      onRemove ? 'pe-1' : 'pe-4',
+                      onRemove ? 'pe-2' : 'pe-4',
                       self ? 'border-primary' : 'border-border',
                       !p.connected && 'text-muted-foreground border-dashed',
                     )}
@@ -809,7 +809,7 @@ function LiveRoomHostControls({
       data-slot="room-host-controls"
       data-phase={room.phase}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex flex-wrap items-center gap-3', className)}
+      className={cn('flex flex-wrap items-center gap-4', className)}
       {...props}
     >
       <p

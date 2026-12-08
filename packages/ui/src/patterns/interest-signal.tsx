@@ -140,7 +140,7 @@ function InterestSignal({
       data-slot="interest-signal"
       data-state={pressed ? 'pressed' : 'idle'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}
+      className={cn('flex flex-wrap items-center gap-x-4 gap-y-2', className)}
       {...props}
     >
       <Button
@@ -277,14 +277,14 @@ function InterestBoard({
         </Heading>
       ) : null}
       {rows.length ? (
-        <ol ref={listRef} data-slot="interest-board-list" className="grid gap-3">
+        <ol ref={listRef} data-slot="interest-board-list" className="grid gap-4">
           {rows.map((r) => (
             <li
               key={r.id}
               data-slot="interest-board-row"
               data-rank={r.rank}
               data-mine={r.mine ? '' : undefined}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2"
+              className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2"
             >
               <span data-slot="interest-board-label" className="min-w-0 font-medium text-pretty">
                 {labelOf.get(r.id)}

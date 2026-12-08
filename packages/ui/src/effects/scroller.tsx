@@ -195,8 +195,8 @@ export function Scroller({
       <div
         data-slot="scroller-viewport"
         className={cn(
-          // -m-1 p-1 leaves rings room to show; self-stretch keeps the w-max track off the phone page.
-          '-m-1 min-w-0 flex-1 self-stretch p-1 sm:self-auto',
+          // -m-2 p-2 leaves rings room to show; self-stretch keeps the w-max track off the phone page.
+          '-m-2 min-w-0 flex-1 self-stretch p-2 sm:self-auto',
           moving ? 'overflow-hidden' : vertical ? 'overflow-y-auto' : 'overflow-x-auto',
           edges === 'fade' && FADE[axis],
           // Still, the track is an ordinary scroll box: keyboard users reach it to scroll it (WCAG 2.1.1).
@@ -227,7 +227,7 @@ export function Scroller({
           aria-pressed={paused}
           aria-label={paused ? playLabel : pauseLabel}
           onClick={() => setPaused((p) => !p)}
-          className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
+          className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
         >
           {paused ? <PlayIcon aria-hidden className="size-4" /> : <PauseIcon aria-hidden className="size-4" />}
           {paused ? playLabel : pauseLabel}

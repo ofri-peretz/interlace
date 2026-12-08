@@ -172,7 +172,7 @@ function CheckIn({
             value={m.id}
             data-slot="check-in-mood"
             className={cn(
-              'bg-background text-foreground grid min-h-16 place-items-center content-center gap-1 rounded-lg border p-2 text-sm font-semibold',
+              'bg-background text-foreground grid min-h-16 place-items-center content-center gap-2 rounded-lg border p-2 text-sm font-semibold',
               'motion-safe:transition-colors motion-safe:duration-(--duration-fast) hover:bg-muted',
               'data-[checked]:bg-primary data-[checked]:text-primary-foreground data-[checked]:border-primary',
               'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-70',

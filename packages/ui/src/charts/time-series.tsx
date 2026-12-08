@@ -730,7 +730,7 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(
         {drawn.length > 1 && (
           <ul
             data-slot="time-series-legend"
-            className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground"
+            className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 text-xs text-muted-foreground"
           >
             {drawn.map((series, index) => (
               <li

@@ -126,7 +126,7 @@ function PointsSplit({
       className={cn('grid min-w-0 gap-4', className)}
       {...props}
     >
-      <legend data-slot="points-split-question" className="font-heading mb-1 text-lg font-semibold text-balance">
+      <legend data-slot="points-split-question" className="font-heading mb-2 text-lg font-semibold text-balance">
         {question}
       </legend>
       <p
@@ -138,13 +138,13 @@ function PointsSplit({
           ? (labels?.sent ?? 'Sent. Thank you.')
           : (labels?.left ?? ((n: string) => `${n} points left`))(nf.format(left))}
       </p>
-      <ul className="grid gap-3">
+      <ul className="grid gap-4">
         {options.map((o) => {
           const n = split[o.id] ?? 0;
           const stepText = nf.format(step);
           return (
             <li key={o.id} data-slot="points-split-option" className="grid gap-2">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <span className="min-w-0 flex-1 text-sm font-medium">{o.label}</span>
                 <Button
                   size="icon-sm"
@@ -217,7 +217,7 @@ function PointsTotals({ totals, options, size = 'default', locale, labels, class
       render={<ol />}
       data-slot="points-totals"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       {totals.map((t) => {
@@ -225,11 +225,11 @@ function PointsTotals({ totals, options, size = 'default', locale, labels, class
         const points = nf.format(t.points);
         const share = pct.format(t.share);
         return (
-          <li key={t.id} data-flip-id={t.id} className="grid gap-1">
+          <li key={t.id} data-flip-id={t.id} className="grid gap-2">
             <span className="sr-only">
               {(labels?.row ?? ((r) => `${r.label}: ${r.points} points, ${r.share}`))({ label, points, share })}
             </span>
-            <div aria-hidden className={cn('flex items-baseline gap-3', stage ? 'text-lg' : 'text-sm')}>
+            <div aria-hidden className={cn('flex items-baseline gap-4', stage ? 'text-lg' : 'text-sm')}>
               <span className="min-w-0 flex-1 font-medium">{label}</span>
               <span className="font-semibold tabular-nums">{points}</span>
               <span className="text-muted-foreground w-12 text-end tabular-nums">{share}</span>

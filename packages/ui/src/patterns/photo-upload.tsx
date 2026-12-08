@@ -271,7 +271,7 @@ function DefaultItem({ item, index, total, labels, actions, message, altText }: 
       data-slot="photo-upload-item"
       data-status={item.status}
       data-id={item.id}
-      className="border-border bg-background grid grid-cols-[3.5rem_1fr] gap-x-3 gap-y-2 rounded-lg border p-3 motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base)"
+      className="border-border bg-background grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-2 rounded-lg border p-4 motion-safe:animate-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-base)"
     >
       {item.previewUrl ? (
         <img
@@ -285,7 +285,7 @@ function DefaultItem({ item, index, total, labels, actions, message, altText }: 
       ) : (
         <span data-slot="photo-upload-thumb" className="bg-muted aspect-square size-14 rounded-md" aria-hidden="true" />
       )}
-      <div className="grid min-w-0 gap-1">
+      <div className="grid min-w-0 gap-2">
         <div data-slot="photo-upload-meta" className="min-w-0 text-sm">
           <p className="truncate font-medium">{item.name}</p>
           <p className="text-muted-foreground">
@@ -746,7 +746,7 @@ function PhotoUpload({
       data-state={state}
       data-count={items.length}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('@container grid gap-3', className)}
+      className={cn('@container grid gap-4', className)}
       onPaste={(e) => {
         const pasted = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith('image/'));
         if (pasted.length > 0 && interactive) {

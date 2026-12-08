@@ -58,9 +58,9 @@ describe('close buttons are targets, not icons', () => {
     expect(shortfall('<B.Close className="absolute top-4 end-4 rounded-xs">')).toMatch(
       /size-11/,
     );
-    expect(shortfall('<B.Close className="absolute top-1 end-1 size-11">')).toBeNull();
+    expect(shortfall('<B.Close className="absolute top-2 end-2 size-11">')).toBeNull();
     expect(shortfall("<B.Close className={cn('ms-auto size-6', className)}>")).toBeNull();
-    expect(shortfall('<B.Close className="rounded-sm p-1">')).toMatch(/24px/);
+    expect(shortfall('<B.Close className="rounded-sm p-2">')).toMatch(/24px/);
     expect(closeTags('<B.Close data-slot="x" {...props} />')).toEqual([]);
   });
 

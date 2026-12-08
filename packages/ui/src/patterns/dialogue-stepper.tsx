@@ -230,7 +230,7 @@ function DialogueStepper({
   const ctx = React.useMemo<Ctx>(() => ({ mode, path, speakers, choose }), [mode, path, speakers, choose]);
 
   const control =
-    'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex min-h-control items-center rounded-full px-3 text-sm font-medium underline-offset-4 transition-[color,box-shadow] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50';
+    'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex min-h-control items-center rounded-full px-4 text-sm font-medium underline-offset-4 transition-[color,box-shadow] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50';
 
   return (
     <StepperContext.Provider value={ctx}>
@@ -243,7 +243,7 @@ function DialogueStepper({
         {...props}
       >
         {ordered}
-        <div data-slot="dialogue-stepper-controls" className="flex flex-wrap items-center gap-1 border-t pt-3">
+        <div data-slot="dialogue-stepper-controls" className="flex flex-wrap items-center gap-2 border-t pt-4">
           <button
             ref={backRef}
             type="button"
@@ -323,7 +323,7 @@ function DialogueStep({ id, choices, className, children, ...props }: DialogueSt
         data-step={id}
         data-state={state}
         className={cn(
-          'flex flex-col gap-3',
+          'flex flex-col gap-4',
           // A class, not the hidden attribute: the no-JS style must win.
           state === 'pending' && 'hidden',
           // A step the reader just revealed fades and rises in; never the first.

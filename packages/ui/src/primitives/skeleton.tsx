@@ -295,7 +295,7 @@ function CompositeBody({ variant }: { variant: SkeletonVariant }) {
               <div
                 key={align}
                 className={cn(
-                  'flex flex-col gap-1 rounded-xl border border-border p-6',
+                  'flex flex-col gap-2 rounded-xl border border-border p-6',
                   align,
                 )}
               >
@@ -473,7 +473,7 @@ function CompositeBody({ variant }: { variant: SkeletonVariant }) {
       // Label row (name left, value right) above the track — the exact
       // geometry Meter settles into, so the swap is CLS-neutral.
       return (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-4">
             <div className="bg-muted-foreground/10 h-3 w-1/3 rounded-sm" />
             <div className="bg-muted-foreground/10 h-3 w-10 rounded-sm" />
@@ -486,11 +486,11 @@ function CompositeBody({ variant }: { variant: SkeletonVariant }) {
       // the placeholder reflows at exactly the breakpoints the real strip does.
       return (
         <div className="@container w-full">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 @md:grid-cols-3 @4xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @4xl:grid-cols-4">
             {[0, 1, 2, 3].map((cell) => (
               <div
                 key={cell}
-                className="border-muted-foreground/10 flex min-w-0 flex-col gap-1 border-s-2 ps-2"
+                className="border-muted-foreground/10 flex min-w-0 flex-col gap-2 border-s-2 ps-2"
               >
                 <div className="bg-muted-foreground/10 h-3 w-3/4 rounded-sm" />
                 <div className="bg-muted-foreground/10 h-5 w-1/2 rounded-sm" />

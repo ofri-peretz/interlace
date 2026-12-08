@@ -191,7 +191,7 @@ function Spectrum({
       </p>
 
       {placed === null ? (
-        <div className="py-3">
+        <div className="py-4">
           <Slider
             value={draft}
             min={0}
@@ -212,8 +212,8 @@ function Spectrum({
           </Slider>
         </div>
       ) : shown ? (
-        <div ref={chartRef} aria-hidden data-slot="spectrum-chart" className="relative h-28 pt-5">
-          <div className="flex h-full items-end gap-1 border-b">
+        <div ref={chartRef} aria-hidden data-slot="spectrum-chart" className="relative h-28 pt-6">
+          <div className="flex h-full items-end gap-2 border-b">
             {room.bins.map((n, i) => (
               <span
                 // Bins are fixed positions on the line: the index is their identity.
@@ -235,7 +235,7 @@ function Spectrum({
               style={{ insetInlineStart: `${earlier.median}%` }}
             >
               <span className="text-xs leading-none whitespace-nowrap">{labels?.before ?? 'Before'}</span>
-              <span className="mt-1 w-0 flex-1 border-s border-dashed border-current" />
+              <span className="mt-2 w-0 flex-1 border-s border-dashed border-current" />
             </span>
           ) : null}
           {room.median !== null ? (
@@ -245,7 +245,7 @@ function Spectrum({
               style={{ insetInlineStart: `${room.median}%` }}
             >
               <span className="text-xs leading-none font-semibold whitespace-nowrap">{labels?.middle ?? 'Room'}</span>
-              <span className="mt-1 w-0.5 flex-1 rounded-full bg-current" />
+              <span className="mt-2 w-0.5 flex-1 rounded-full bg-current" />
             </span>
           ) : null}
         </div>

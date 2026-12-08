@@ -201,8 +201,8 @@ describe('Delta', () => {
   });
 
   it('keeps the caller className on both the populated and empty forms', () => {
-    const { container } = render(<Delta points={series(1)} className="ml-1" />);
-    expect(container.querySelector('[data-slot="delta-empty"]')?.getAttribute('class')).toContain('ml-1');
+    const { container } = render(<Delta points={series(1)} className="ml-2" />);
+    expect(container.querySelector('[data-slot="delta-empty"]')?.getAttribute('class')).toContain('ml-2');
   });
 
   it('forwards a ref', () => {
@@ -485,8 +485,8 @@ describe('TimeSeries', () => {
   });
 
   it('keeps the caller className on the loading placeholder', () => {
-    const { container } = render(<TimeSeries points={[]} loading className="mt-3" />);
-    expect(container.querySelector('[data-slot="time-series"]')?.getAttribute('class')).toContain('mt-3');
+    const { container } = render(<TimeSeries points={[]} loading className="mt-4" />);
+    expect(container.querySelector('[data-slot="time-series"]')?.getAttribute('class')).toContain('mt-4');
   });
 
   it('forwards a ref to the figure', () => {
@@ -1264,9 +1264,9 @@ describe('Distribution', () => {
   });
 
   it('reserves the chart box while loading instead of claiming there are no bins', () => {
-    const { container } = render(<Distribution bins={[]} loading className="mt-3" />);
+    const { container } = render(<Distribution bins={[]} loading className="mt-4" />);
     expect(container.querySelector('[data-slot="distribution"]')?.getAttribute('class')).toContain(
-      'mt-3',
+      'mt-4',
     );
     expect(screen.queryByText(/No bins to plot/)).toBeNull();
   });

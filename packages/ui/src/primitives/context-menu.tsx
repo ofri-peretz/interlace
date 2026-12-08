@@ -163,7 +163,7 @@ function ContextMenuContent({
         <BaseContextMenu.Popup
           data-slot="context-menu-content"
           className={cn(
-            'bg-popover text-popover-foreground data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 min-w-32 origin-(--transform-origin) overflow-hidden rounded-lg border p-1 shadow-md outline-hidden',
+            'bg-popover text-popover-foreground data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 min-w-32 origin-(--transform-origin) overflow-hidden rounded-lg border p-2 shadow-md outline-hidden',
             className,
           )}
           {...props}
@@ -275,7 +275,7 @@ function ContextMenuSeparator({
   return (
     <BaseContextMenu.Separator
       data-slot="context-menu-separator"
-      className={cn('bg-border -mx-1 my-1 h-px', className)}
+      className={cn('bg-border -mx-2 my-2 h-px', className)}
       {...props}
     />
   );

@@ -146,7 +146,7 @@ function FlipCard({
           "relative grid h-full transform-3d",
           "motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:ease-move",
           "motion-safe:group-data-flipped/flip:rotate-y-180",
-          "noscript:gap-3 noscript:transform-none",
+          "noscript:gap-4 noscript:transform-none",
         )}
       >
         <div

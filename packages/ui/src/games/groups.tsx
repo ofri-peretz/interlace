@@ -148,7 +148,7 @@ function GroupCard({
       data-slot="group-card"
       data-state={waiting ? 'waiting' : 'grouped'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('bg-card text-card-foreground grid gap-4 rounded-xl border p-5', className)}
+      className={cn('bg-card text-card-foreground grid gap-4 rounded-xl border p-6', className)}
       {...props}
     >
       <div className="flex items-start justify-between gap-4">
@@ -172,7 +172,7 @@ function GroupCard({
             <li
               key={name}
               data-slot="group-card-member"
-              className="bg-primary/10 text-foreground rounded-full px-3 py-1 text-sm font-medium"
+              className="bg-primary/10 text-foreground rounded-full px-4 py-2 text-sm font-medium"
             >
               {name}
             </li>
@@ -218,7 +218,7 @@ function GroupGrid({ groups, current, size = 'default', className, ...props }: G
       className={cn('@container', className)}
       {...props}
     >
-      <FlipGroup render={<ul />} className={cn('grid gap-3 @md:grid-cols-2 @4xl:grid-cols-3', stage && 'gap-4')}>
+      <FlipGroup render={<ul />} className={cn('grid gap-4 @md:grid-cols-2 @4xl:grid-cols-3', stage && 'gap-4')}>
         {groups.map((g) => (
           <li
             key={g.id}
@@ -235,7 +235,7 @@ function GroupGrid({ groups, current, size = 'default', className, ...props }: G
                 <li
                   key={m.id}
                   data-flip-id={m.id}
-                  className={cn('bg-muted rounded-full px-2 py-1', stage ? 'text-base' : 'text-sm')}
+                  className={cn('bg-muted rounded-full px-2 py-2', stage ? 'text-base' : 'text-sm')}
                 >
                   {m.name}
                 </li>

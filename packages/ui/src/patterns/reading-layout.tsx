@@ -106,7 +106,7 @@ function ReadingLayout({
           <div data-slot="reading-layout-rail" className="hidden @4xl/reading:block">
             <div
               data-toc-scroller=""
-              className="sticky top-[calc(var(--reading-offset,0px)+1.5rem)] max-h-[calc(100dvh-var(--reading-offset,0px)-3rem)] -m-1 overflow-y-auto overscroll-contain p-1"
+              className="sticky top-[calc(var(--reading-offset,0px)+1.5rem)] max-h-[calc(100dvh-var(--reading-offset,0px)-3rem)] -m-2 overflow-y-auto overscroll-contain p-2"
             >
               <Toc items={toc} label={tocLabel} title={triggerLabel ?? 'On this page'} />
             </div>

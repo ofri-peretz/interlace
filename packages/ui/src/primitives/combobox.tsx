@@ -185,7 +185,7 @@ function ComboboxInput({
       data-min-viewport={String(MIN_VIEWPORT)}
       data-size={size}
       className={cn(
-        'border-input placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground w-full min-w-0 rounded-lg border bg-background text-foreground px-3 py-1 text-base shadow-xs transition-[color,box-shadow] focus-visible:outline-hidden md:text-sm',
+        'border-input placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground w-full min-w-0 rounded-lg border bg-background text-foreground px-4 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:outline-hidden md:text-sm',
         'data-[size=default]:h-control data-[size=sm]:h-control-sm',
         'focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
@@ -199,7 +199,7 @@ function ComboboxInput({
 
 /**
  * Optional button that opens the popup without typing. Docked inside the
- * field, so the input reserves room for it with `pe-9` at the call site.
+ * field, so the input reserves room for it with `pe-10` at the call site.
  * 28px square — over the 24px floor of SC 2.5.8.
  */
 function ComboboxTrigger({
@@ -211,7 +211,7 @@ function ComboboxTrigger({
     <BaseCombobox.Trigger
       data-slot="combobox-trigger"
       className={cn(
-        'text-muted-foreground hover:text-foreground absolute end-1 flex size-7 items-center justify-center rounded-sm transition-colors focus-visible:outline-hidden',
+        'text-muted-foreground hover:text-foreground absolute end-2 flex size-7 items-center justify-center rounded-sm transition-colors focus-visible:outline-hidden',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         'disabled:pointer-events-none disabled:opacity-50',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -263,15 +263,15 @@ function ComboboxClear({
     <BaseCombobox.Clear
       data-slot="combobox-clear"
       className={cn(
-        'text-muted-foreground hover:text-foreground absolute end-1 flex size-7 items-center justify-center rounded-sm transition-colors focus-visible:outline-hidden',
+        'text-muted-foreground hover:text-foreground absolute end-2 flex size-7 items-center justify-center rounded-sm transition-colors focus-visible:outline-hidden',
         // Step aside when a trigger follows. Both affordances dock at
-        // `end-1`, so a call site that renders BOTH — which the
+        // `end-2`, so a call site that renders BOTH — which the
         // compositional API permits and `ComboboxCompose` happens never
         // to do — stacked them invisibly on top of each other. No error,
         // no console warning, just one button covering another.
         // `:has(~ …)` keeps the fix in CSS and out of the public API:
         // neither part needs to know whether the other was rendered.
-        '[&:has(~[data-slot=combobox-trigger])]:end-9',
+        '[&:has(~[data-slot=combobox-trigger])]:end-10',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         'disabled:pointer-events-none disabled:opacity-50',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -310,7 +310,7 @@ function ComboboxContent({
           data-slot="combobox-popup"
           data-min-viewport={String(MIN_VIEWPORT)}
           className={cn(
-            'border-border bg-popover text-popover-foreground max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto rounded-lg border p-1 shadow-lg',
+            'border-border bg-popover text-popover-foreground max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto rounded-lg border p-2 shadow-lg',
             'origin-(--transform-origin)',
             'data-starting-style:scale-95 data-starting-style:opacity-0',
             'data-ending-style:scale-95 data-ending-style:opacity-0',
@@ -349,7 +349,7 @@ function ComboboxItem({
       className={cn(
         // 36px tall (py-2 + text-sm line box) — over the 24px floor of
         // SC 2.5.8 at the 320px viewport.
-        'text-popover-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-xl py-2 pe-8 ps-3 text-sm transition-colors duration-(--duration-fast) outline-hidden select-none',
+        'text-popover-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-xl py-2 pe-8 ps-4 text-sm transition-colors duration-(--duration-fast) outline-hidden select-none',
         'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
         'data-selected:bg-primary data-selected:text-primary-foreground data-selected:font-medium',
         'data-disabled:pointer-events-none data-disabled:opacity-50',
@@ -389,7 +389,7 @@ function ComboboxGroupLabel({
     <BaseCombobox.GroupLabel
       data-slot="combobox-group-label"
       className={cn(
-        'text-muted-foreground px-3 py-2 text-xs font-medium',
+        'text-muted-foreground px-4 py-2 text-xs font-medium',
         className,
       )}
       {...props}
@@ -423,7 +423,7 @@ function ComboboxEmpty({
     <BaseCombobox.Empty
       data-slot="combobox-empty"
       className={cn(
-        'text-muted-foreground px-3 py-6 text-center text-sm empty:py-0',
+        'text-muted-foreground px-4 py-6 text-center text-sm empty:py-0',
         className,
       )}
       {...props}
@@ -443,7 +443,7 @@ function ComboboxStatus({
   return (
     <BaseCombobox.Status
       data-slot="combobox-status"
-      className={cn('text-muted-foreground px-3 py-2 text-xs', className)}
+      className={cn('text-muted-foreground px-4 py-2 text-xs', className)}
       {...props}
     />
   );
@@ -456,7 +456,7 @@ function ComboboxSeparator({
   return (
     <BaseCombobox.Separator
       data-slot="combobox-separator"
-      className={cn('bg-border pointer-events-none -mx-1 my-1 h-px', className)}
+      className={cn('bg-border pointer-events-none -mx-2 my-2 h-px', className)}
       {...props}
     />
   );
@@ -501,7 +501,7 @@ function ComboboxChip({
     <BaseCombobox.Chip
       data-slot="combobox-chip"
       className={cn(
-        'bg-secondary text-secondary-foreground flex h-7 items-center gap-1 rounded-lg pe-1 ps-2 text-sm focus-visible:outline-hidden',
+        'bg-secondary text-secondary-foreground flex h-7 items-center gap-2 rounded-lg pe-2 ps-2 text-sm focus-visible:outline-hidden',
         'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
         className,
       )}
@@ -631,7 +631,7 @@ function ComboboxCompose({
         <ComboboxInput
           placeholder={placeholder}
           aria-label={ariaLabel}
-          className={clearable ? 'pe-9' : undefined}
+          className={clearable ? 'pe-10' : undefined}
         />
         {clearable ? <ComboboxClear /> : null}
       </ComboboxControl>

@@ -472,7 +472,7 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(
         {hasReference && (
           <ul
             data-slot="distribution-legend"
-            className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground"
+            className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 text-xs text-muted-foreground"
           >
             <li className="flex items-center gap-2">
               {/* The swatch repeats the MARK, not only the hue: a filled block

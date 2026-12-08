@@ -113,13 +113,13 @@ function Milestones({
     <div
       data-slot="milestones"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <ol
         data-slot="milestones-list"
         aria-label={labels?.list ?? 'Milestones'}
-        className="flex flex-wrap gap-x-3 gap-y-2"
+        className="flex flex-wrap gap-x-4 gap-y-2"
       >
         {shown.map((s) => {
           const state: MilestoneState = s <= value ? 'reached' : s === next ? 'next' : 'ahead';
@@ -129,7 +129,7 @@ function Milestones({
               data-slot="milestone"
               data-state={state}
               aria-current={state === 'next' ? 'step' : undefined}
-              className="grid w-14 justify-items-center gap-1 text-center"
+              className="grid w-14 justify-items-center gap-2 text-center"
             >
               <span
                 aria-hidden

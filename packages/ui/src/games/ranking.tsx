@@ -172,7 +172,7 @@ function RankChoices({
         {order.map((id, i) => {
           const label = names.get(id) ?? id;
           return (
-            <li key={id} data-flip-id={id} className="bg-card flex items-center gap-2 rounded-lg border p-2 ps-3">
+            <li key={id} data-flip-id={id} className="bg-card flex items-center gap-2 rounded-lg border p-2 ps-4">
               <span aria-hidden className="text-muted-foreground w-5 text-sm font-semibold tabular-nums">
                 {i + 1}
               </span>
@@ -265,7 +265,7 @@ function RankResults({ items, options, size = 'default', locale, labels, classNa
       render={<ol />}
       data-slot="rank-results"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       {items.map((r, i) => {
@@ -273,7 +273,7 @@ function RankResults({ items, options, size = 'default', locale, labels, classNa
         const mean = r.meanPlace === null ? null : one.format(r.meanPlace);
         const firsts = nf.format(r.firsts);
         return (
-          <li key={r.id} data-flip-id={r.id} className="grid gap-1">
+          <li key={r.id} data-flip-id={r.id} className="grid gap-2">
             <span className="sr-only">
               {(
                 labels?.row ??
@@ -281,7 +281,7 @@ function RankResults({ items, options, size = 'default', locale, labels, classNa
                   `${x.label}: place ${x.place}${x.mean === null ? '' : `, average place ${x.mean}`}, first for ${x.firsts} ${x.firsts === '1' ? 'person' : 'people'}`)
               )({ place: i + 1, label, mean, firsts })}
             </span>
-            <div aria-hidden className={cn('flex items-baseline gap-3', stage ? 'text-lg' : 'text-sm')}>
+            <div aria-hidden className={cn('flex items-baseline gap-4', stage ? 'text-lg' : 'text-sm')}>
               <span className="text-muted-foreground w-5 font-semibold tabular-nums">{i + 1}</span>
               <span className="min-w-0 flex-1 font-medium">{label}</span>
               {mean === null ? null : (

@@ -246,7 +246,7 @@ function CloserGame({
         {nf.format(shown)}
       </output>
 
-      <div data-slot="closer-game-scale" className="relative py-3">
+      <div data-slot="closer-game-scale" className="relative py-4">
         <Slider
           value={isLog ? Math.round(toPosition(shown, range) * LOG_STEPS) : shown}
           min={isLog ? 0 : range.min}
@@ -292,7 +292,7 @@ function CloserGame({
               style={{ insetInlineStart: `${answerPos}%` }}
             >
               <span aria-hidden className="bg-success border-background block size-5 rotate-45 rounded-[3px] border-2" />
-              <span className="text-success absolute top-full mt-1 text-xs font-semibold whitespace-nowrap">
+              <span className="text-success absolute top-full mt-2 text-xs font-semibold whitespace-nowrap">
                 {labels?.answer ?? 'Answer'}
               </span>
             </span>
@@ -313,7 +313,7 @@ function CloserGame({
         <form
           ref={formRef}
           data-slot="closer-game-form"
-          className="flex flex-wrap items-end gap-3"
+          className="flex flex-wrap items-end gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             lockIn(commitTyped());
@@ -370,7 +370,7 @@ function CloserGame({
           )}
           inert={revealed ? undefined : true}
         >
-          <div id={explanationId} className="text-muted-foreground -m-1 min-h-0 overflow-hidden p-1 text-sm leading-relaxed">
+          <div id={explanationId} className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed">
             {explanation}
           </div>
         </div>

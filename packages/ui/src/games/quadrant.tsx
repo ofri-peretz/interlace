@@ -130,8 +130,8 @@ function Poles({ axes, stage }: { axes: QuadrantAxes; stage?: boolean }) {
   const text = cn('text-muted-foreground absolute font-medium', stage ? 'text-sm' : 'text-xs');
   return (
     <>
-      <span className={cn(text, 'start-1/2 top-1 -translate-x-1/2 rtl:translate-x-1/2')}>{axes.y[1]}</span>
-      <span className={cn(text, 'start-1/2 bottom-1 -translate-x-1/2 rtl:translate-x-1/2')}>{axes.y[0]}</span>
+      <span className={cn(text, 'start-1/2 top-2 -translate-x-1/2 rtl:translate-x-1/2')}>{axes.y[1]}</span>
+      <span className={cn(text, 'start-1/2 bottom-2 -translate-x-1/2 rtl:translate-x-1/2')}>{axes.y[0]}</span>
       <span className={cn(text, 'start-2 top-1/2 -translate-y-1/2')}>{axes.x[0]}</span>
       <span className={cn(text, 'end-2 top-1/2 -translate-y-1/2')}>{axes.x[1]}</span>
     </>
@@ -208,7 +208,7 @@ function QuadrantChart({ points, axes, mine, before, stage, arrive, locale, labe
               data-slot="quadrant-count"
               data-quarter={q}
               className={cn(
-                'text-foreground bg-card/80 absolute rounded-sm px-1 font-semibold tabular-nums',
+                'text-foreground bg-card/80 absolute rounded-sm px-2 font-semibold tabular-nums',
                 v === 'top' ? 'top-2' : 'bottom-2',
                 h === 'end' ? 'end-2' : 'start-2',
                 stage ? 'text-xl' : 'text-sm',
@@ -239,7 +239,7 @@ function QuadrantChart({ points, axes, mine, before, stage, arrive, locale, labe
           </span>
         ) : null}
       </div>
-      <div data-slot="quadrant-legend" className="flex flex-wrap gap-x-4 gap-y-1">
+      <div data-slot="quadrant-legend" className="flex flex-wrap gap-x-4 gap-y-2">
         {mine ? (
           <span className={key}>
             <span className="bg-primary size-2.5 rounded-full" />
@@ -498,7 +498,7 @@ function QuadrantMap({
     <div
       data-slot="quadrant-map"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', stage ? 'max-w-168' : 'max-w-112', className)}
+      className={cn('grid gap-4', stage ? 'max-w-168' : 'max-w-112', className)}
       {...props}
     >
       <QuadrantChart

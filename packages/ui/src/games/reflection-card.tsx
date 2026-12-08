@@ -163,7 +163,7 @@ function ReflectionCard({
       data-min-viewport={String(MIN_VIEWPORT)}
       noValidate
       onSubmit={submit}
-      className={cn('bg-card grid max-w-144 gap-3 rounded-xl border p-5', className)}
+      className={cn('bg-card grid max-w-144 gap-4 rounded-xl border p-6', className)}
       {...props}
     >
       {meta ? (
@@ -192,7 +192,7 @@ function ReflectionCard({
           if (status.kind !== 'writing') setStatus({ kind: 'writing' });
         }}
       />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p id={privacyId} data-slot="reflection-card-privacy" className="text-muted-foreground text-sm">
           {labels?.privacy ?? 'Only you see this.'}
         </p>
@@ -204,19 +204,19 @@ function ReflectionCard({
         </span>
       </div>
       {shareable ? (
-        <label data-slot="reflection-card-share" className="flex items-start gap-3 text-sm">
+        <label data-slot="reflection-card-share" className="flex items-start gap-4 text-sm">
           <Checkbox
             checked={share}
             onCheckedChange={(v) => {
               setShare(v === true);
               if (status.kind !== 'writing') setStatus({ kind: 'writing' });
             }}
-            className="mt-1"
+            className="mt-2"
           />
           <span>{labels?.share ?? 'Share it with the room, without my name'}</span>
         </label>
       ) : null}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <Button data-slot="reflection-card-save" type="submit">
           {labels?.save ?? 'Save'}
         </Button>
