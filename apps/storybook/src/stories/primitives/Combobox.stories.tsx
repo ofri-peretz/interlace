@@ -178,7 +178,7 @@ export const Default: Story = {
   ),
 };
 
-/** `ComboboxCompose` — the flat single-select case in one element. */
+/** `ComboboxCompose` — the flat single-select case in one element. The empty state echoes the query (ENG-17). */
 export const Compose: Story = {
   render: () => (
     <ComboboxCompose
@@ -186,7 +186,7 @@ export const Compose: Story = {
       items={PLUGINS}
       aria-label="Plugin"
       placeholder="Search plugins…"
-      emptyMessage="No plugin matches that name."
+      emptyMessage={(query) => `No plugin matches "${query}".`}
     />
   ),
 };
