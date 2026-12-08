@@ -396,7 +396,7 @@ function OrderGame({
                   onPointerCancel={endDrag}
                   onKeyDown={onHandleKey(id)}
                   className={cn(
-                    'text-muted-foreground hover:text-foreground grid size-11 shrink-0 touch-none place-items-center rounded-md',
+                    'motion-safe:active:scale-[0.97] text-muted-foreground hover:text-foreground grid size-11 shrink-0 touch-none place-items-center rounded-md',
                     'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',
                     dragging === id ? 'cursor-grabbing' : 'cursor-grab',
                   )}

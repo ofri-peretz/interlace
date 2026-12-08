@@ -268,7 +268,7 @@ function PullToRefresh({
             disabled={disabled || state === 'refreshing'}
             onClick={() => void refresh()}
             className={cn(
-              'sr-only focus-visible:not-sr-only pointer-fine:not-sr-only',
+              'motion-safe:active:scale-[0.97] sr-only focus-visible:not-sr-only pointer-fine:not-sr-only',
               'text-muted-foreground hover:text-foreground hover:bg-muted inline-flex min-h-9 items-center gap-2 rounded-md px-4 text-sm font-medium',
               'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
               'disabled:pointer-events-none disabled:opacity-60',

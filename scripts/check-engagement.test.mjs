@@ -253,6 +253,26 @@ test("J: slow hover or press feedback fails; base feedback or a slow non-pointer
   );
 });
 
+test("N: a button with no press state fails; an inline, constant or variant press style passes", () => {
+  const bad = run({
+    "packages/ui/src/close.tsx":
+      'export const C = () => <button type="button" className="rounded-md">x</button>;\n',
+  });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /close\.tsx \[N\]: <button> on line\(s\) 1 has no press state/);
+  for (const body of [
+    'export const C = () => <button className="motion-safe:active:scale-[0.97]" />;\n',
+    "const BASE = 'rounded active:scale-95';\nconst cls = cn(BASE, x);\nexport const C = () => <button className={cls} />;\n",
+    "export const C = () => <button className={buttonVariants({ size: 'sm' })} />;\n",
+    'export const C = ({ render = <button type="button" /> }) => render;\n',
+  ])
+    assert.equal(run({ "packages/ui/src/close.tsx": body }).ok, true, body);
+  assert.equal(
+    run({ "packages/ui/src/charts/xy-chart.tsx": 'export const C = () => <button className="x" />;\n' }).ok,
+    true,
+  );
+});
+
 test("K: a popup animating on data-open fails without the keyboard clamp in preflight", () => {
   const menu = {
     "packages/ui/src/menu.tsx": "const c = 'data-[open]:animate-in data-[closed]:animate-out';\n",

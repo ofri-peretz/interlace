@@ -212,7 +212,7 @@ function GuessReveal({
               onClick={() => pick(option)}
               className={cn(
                 OPTION,
-                !answered && "hover:bg-muted cursor-pointer",
+                !answered && "motion-safe:active:scale-[0.97] hover:bg-muted cursor-pointer",
                 answered && "cursor-default",
                 answered && result === "none" && "text-muted-foreground",
                 result === "right" &&

@@ -22,6 +22,13 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-16, pressed state**: every raw `<button>` in `packages/ui/src` shows it was pressed
+  (`motion-safe:active:scale-[0.97]`, the same press `buttonVariants` gives): 25 buttons in 21
+  files, among them chart legends, game handles and pins, the code-block copy button, the banner
+  dismiss and the reading-settings steppers. Locked by check-engagement rule N (a `<button` whose
+  tag, or a same-file constant it names, has no `active:` style fails); rule N exited 1 on the 21
+  unfixed files. Loading and disabled states under a throttled network stay with review.
+  `xy-chart.tsx` is out of scope while the npm redesign owns it. PR: `feat/eng-16-press-feedback`.
 - **G6** (ENG-2): Storybook's Welcome page renders `InstallCta` (`apps/storybook/src/install-cta.tsx`),
   one `data-cta="primary"` link to the registry. Rule G exits 1 with the component removed and the
   allowlist entry dropped. PR: `feat/eng-g6-storybook-cta`.

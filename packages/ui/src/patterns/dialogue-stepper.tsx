@@ -230,7 +230,7 @@ function DialogueStepper({
   const ctx = React.useMemo<Ctx>(() => ({ mode, path, speakers, choose }), [mode, path, speakers, choose]);
 
   const control =
-    'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex min-h-control items-center rounded-full px-4 text-sm font-medium underline-offset-4 transition-[color,box-shadow] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50';
+    'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex min-h-control items-center rounded-full px-4 text-sm font-medium underline-offset-4 transition-[color,box-shadow] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.97]';
 
   return (
     <StepperContext.Provider value={ctx}>
