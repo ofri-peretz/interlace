@@ -27,6 +27,7 @@ import {
   toggleKey,
   togglePageSelection,
   type DataTableSort,
+  sortStateLabel,
 } from '../src/patterns/data-table-model.js';
 
 describe('nextSort', () => {
@@ -67,6 +68,24 @@ describe('ariaSortOf', () => {
       'descending',
     );
     expect(ariaSortOf(null, 'name')).toBe('none');
+  });
+});
+
+describe('sortStateLabel', () => {
+  const name = (id: string) => id.toUpperCase();
+  it('states an active sort in either direction', () => {
+    expect(sortStateLabel({ columnId: 'a', direction: 'asc' }, name)).toBe(
+      'Sorted by A, ascending',
+    );
+    expect(sortStateLabel({ columnId: 'a', direction: 'desc' }, name, 'x')).toBe(
+      'Sorted by A, descending',
+    );
+  });
+  it('states the natural order only when the caller names it', () => {
+    expect(sortStateLabel(null, name, 'newest first')).toBe(
+      'Default order: newest first',
+    );
+    expect(sortStateLabel(null, name)).toBeNull();
   });
 });
 

@@ -13,6 +13,7 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 | G8  | ENG-39, ENG-42 | `apps/npm` at c3acbb6b                            | No share or copy-link of a comparison, no state in the URL (`searchParams` unused), no tracked activation. | After the redesign merges: comparison in the URL, copy-link CTA.                                                                                           |
 | G9  | ENG-12         | `apps/npm` at c3acbb6b                            | No empty, loading or no-results state found by name.                                                       | Empty and skeleton states from the kit.                                                                                                                    |
 | G10 | ENG-76         | `games/reactions.tsx`                             | A reaction floats for 1.6 s (`'slow' * 4`), past the 500 ms band. Allowlisted under rule Q.                | Decide whether a particle float is a UI transition or ambient; then fit the band or move to an ambient token.                                              |
+| G11 | ENG-28         | `apps/npm` at c3acbb6b                            | Filters are not chips mirrored in the URL, and there is no "clear all".                                    | After the redesign merges: filter chips from the URL, one "clear all".                                                                                     |
 
 ## Complies (evidence)
 
@@ -25,6 +26,13 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-28, Sort state is stated (the `packages/ui` half).** `DataTable` already marked the
+  sorted header with `aria-sort` and an arrow that changes shape, but nothing said the order
+  outright, and an unsorted table never said what its default was. The caption now ends with
+  "Sorted by Downloads, descending", or "Default order: newest first" when the caller passes
+  `naturalOrder`; with neither it says nothing rather than guess. Rule S fails a file that sets
+  `aria-sort` without a `sort-state` slot; it exited 1 on the unfixed `data-table.tsx`. Filter
+  chips and "clear all" are `apps/npm`'s half, open as G11. PR `feat/eng-28-sort-state`.
 - **ENG-76, Durations in the band.** Three one-shot entrances (`thread-steps` strand,
   `answer-pad` chip, `celebrate` ray) ran `'slow' * 1.5`, 600 ms, past the 100-500 ms band while
   still reading a token. Each now runs `'slow'`. Rule Q fails a non-ambient `motionDuration()`

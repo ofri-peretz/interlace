@@ -311,6 +311,14 @@ test("P: a raw easing fails; a token, linear or a comment passes", () => {
   );
 });
 
+test("S: aria-sort without a stated order fails; with a sort-state slot it passes", () => {
+  const head = '<th aria-sort={ariaSortOf(sort, id)}>x</th>\n';
+  const r = run({ "packages/ui/src/patterns/grid.tsx": head });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /grid\.tsx \[S\]: sets aria-sort but never states the order/);
+  assert.equal(run({ "packages/ui/src/patterns/grid.tsx": head + '<span data-slot="grid-sort-state" />\n' }).ok, true);
+});
+
 test("R: delight or playful copy on an error surface fails; plain error and delight elsewhere pass", () => {
   for (const [file, line] of [
     ["packages/ui/src/patterns/error-fallback.tsx", "import { Celebrate } from '../effects/celebrate.js';"],

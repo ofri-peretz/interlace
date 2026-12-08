@@ -95,6 +95,7 @@ import {
   pageWindow,
   selectionMessage,
   sortActionLabel,
+  sortStateLabel,
   toggleKey,
   togglePageSelection,
   type DataTableSort,
@@ -190,6 +191,12 @@ export interface DataTableProps<Row>
   /** Current sort, or `null` for the server's natural order. */
   sort?: DataTableSort | null;
   /**
+   * What the natural order IS ("newest first"), stated in the caption while
+   * `sort` is null. The caption always states an active sort; without this
+   * prop an unsorted table says nothing rather than guess.
+   */
+  naturalOrder?: string;
+  /**
    * Receives the next sort on header activation (asc → desc → null).
    * Omitting it leaves every header inert, whatever the columns declare.
    */
@@ -232,6 +239,7 @@ export function DataTable<Row>({
   captionHidden = false,
   rowLabel,
   sort = null,
+  naturalOrder,
   onSortChange,
   selected = EMPTY_SELECTION,
   onSelectionChange,
@@ -255,6 +263,14 @@ export function DataTable<Row>({
 
   const columnCount = columns.length + (selectable ? 1 : 0);
   const headState = pageSelectionState(pageKeys, selected);
+  const sortState = sortStateLabel(
+    sort,
+    (id) => {
+      const column = columns.find((c) => c.id === id);
+      return column ? columnName(column) : id;
+    },
+    naturalOrder,
+  );
   const cellPadding = dense ? 'px-4 py-2' : 'px-4 py-2';
 
   if (loading) {
@@ -334,6 +350,12 @@ export function DataTable<Row>({
             )}
           >
             {caption}
+            {sortState ? (
+              <span data-slot="data-table-sort-state">
+                {' · '}
+                {sortState}
+              </span>
+            ) : null}
           </caption>
           <thead>
             <tr data-slot="data-table-head-row">
@@ -630,6 +652,7 @@ export {
   pageWindow,
   selectionMessage,
   sortActionLabel,
+  sortStateLabel,
   sortRows,
   toggleKey,
   togglePageSelection,

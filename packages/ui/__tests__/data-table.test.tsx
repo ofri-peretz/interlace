@@ -70,17 +70,19 @@ const COLUMNS: DataTableColumn<Pkg>[] = [
   },
 ];
 
+const tableElement = (props: Partial<React.ComponentProps<typeof DataTable<Pkg>>> = {}) => (
+  <DataTable<Pkg>
+    columns={COLUMNS}
+    rows={ROWS}
+    rowKey={(row) => row.id}
+    rowLabel={(row) => row.name}
+    caption="Plugins by stars"
+    {...props}
+  />
+);
+
 const renderTable = (props: Partial<React.ComponentProps<typeof DataTable<Pkg>>> = {}) =>
-  render(
-    <DataTable<Pkg>
-      columns={COLUMNS}
-      rows={ROWS}
-      rowKey={(row) => row.id}
-      rowLabel={(row) => row.name}
-      caption="Plugins by stars"
-      {...props}
-    />,
-  );
+  render(tableElement(props));
 
 describe('table semantics', () => {
   it('is a real table with a caption and column headers', () => {
@@ -163,6 +165,22 @@ describe('sorting', () => {
     expect(
       screen.getByRole('button', { name: /Sort by Package, descending/i }),
     ).toBeTruthy();
+  });
+
+  it('states the active sort and the stated default in the caption (ENG-28)', () => {
+    const { container, rerender } = renderTable({
+      sort: { columnId: 'stars', direction: 'desc' },
+      naturalOrder: 'newest first',
+      onSortChange: vi.fn(),
+    });
+    const state = () =>
+      container.querySelector('[data-slot="data-table-sort-state"]')
+        ?.textContent;
+    expect(state()).toContain('Sorted by Stars, descending');
+    rerender(tableElement({ naturalOrder: 'newest first', onSortChange: vi.fn() }));
+    expect(state()).toContain('Default order: newest first');
+    rerender(tableElement({ onSortChange: vi.fn() }));
+    expect(state()).toBeUndefined();
   });
 
   it('renders inert headers when the caller wires no handler', () => {
