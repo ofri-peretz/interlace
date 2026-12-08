@@ -466,7 +466,7 @@ const buildAgentIndex = (items) => ({
     name: 'interlace-ui',
     title: 'Interlace Design System',
     homepage: HOMEPAGE,
-    license: 'MIT',
+    license: 'Big-Time-Public-License-2.0.2',
     shadcnRegistry: `${HOMEPAGE}/r/registry.json`,
     itemUrlTemplate: `${HOMEPAGE}/r/{name}.json`,
     docsUrlTemplate: `${HOMEPAGE}/c/{name}`,
@@ -614,7 +614,7 @@ const buildLlmsTxt = (items, agentIndex) => {
   );
   out.push('');
   out.push(
-    'Install copies source into the consumer tree; there is no runtime package to depend on. MIT. Built on Base UI and Tailwind CSS v4.',
+    'Install copies source into the consumer tree; there is no runtime package to depend on. Big Time Public License 2.0.2: free for personal use, non-profits and companies under $2M revenue. Built on Base UI and Tailwind CSS v4.',
   );
   out.push('');
 
@@ -1056,7 +1056,7 @@ const buildSkills = (items, agentIndex, craft) => {
     title: 'Interlace Design System',
     description: `A ${items.length}-item shadcn-protocol registry of React components that publish their own contract: RSC boundary, minimum viewport, keyboard path, state union and semver.`,
     homepage: HOMEPAGE,
-    license: 'MIT',
+    license: 'Big-Time-Public-License-2.0.2',
     llmsTxt: `${HOMEPAGE}/llms.txt`,
     index: `${HOMEPAGE}/data/agent-index.json`,
     registry: `${HOMEPAGE}/r/registry.json`,
