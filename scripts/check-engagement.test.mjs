@@ -327,6 +327,14 @@ test("T: a fixed-string emptyMessage default fails; a query-echo default passes"
   assert.equal(run({ "packages/ui/src/primitives/pick.tsx": ok }).ok, true);
 });
 
+test("U: an emptyMessage prop without a loading prop fails; with one it passes", () => {
+  const props = "interface P {\n  emptyMessage?: string;\n";
+  const r = run({ "packages/ui/src/primitives/pick.tsx": props + "}\n" });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /pick\.tsx \[U\]: has an emptyMessage but no loading prop/);
+  assert.equal(run({ "packages/ui/src/primitives/pick.tsx": props + "  loading?: boolean;\n}\n" }).ok, true);
+});
+
 test("R: delight or playful copy on an error surface fails; plain error and delight elsewhere pass", () => {
   for (const [file, line] of [
     ["packages/ui/src/patterns/error-fallback.tsx", "import { Celebrate } from '../effects/celebrate.js';"],

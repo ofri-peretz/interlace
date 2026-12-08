@@ -25,6 +25,11 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **G12 / ENG-13, Combobox no-results waits for the load.** `ComboboxCompose` showed "No results
+  found." while an async caller's items were still empty. It now takes `loading`: a polite status
+  says "Loading…", the input is `aria-busy`, and the empty text is held back. Check U fails any
+  component with an `emptyMessage` prop and no `loading` prop.
+
 - **G10 / ENG-76, Reaction floats get a named token.** A float is decoration that trails
   in-band feedback (the 250 ms pulse and the tally carry the information); it is `aria-hidden` and
   skipped under reduced motion. It now reads `--duration-trail` (1600 ms) instead of stretching

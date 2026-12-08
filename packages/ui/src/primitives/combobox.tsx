@@ -568,6 +568,14 @@ interface ComboboxComposeProps {
    * (ENG-17: a no-results state says what was searched).
    */
   emptyMessage?: React.ReactNode | ((query: string) => React.ReactNode);
+  /**
+   * The items are still arriving. The popup says `loadingMessage` in a polite
+   * status region and holds back `emptyMessage`, so "No results" never shows
+   * mid-load (ENG-13). @default false
+   */
+  loading?: boolean;
+  /** Shown while `loading`. @default 'Loading…' */
+  loadingMessage?: React.ReactNode;
   /** Accessible name for the input. Required — the field has no visible label. */
   'aria-label'?: string;
   /** Initially selected item. Uncontrolled. */
@@ -616,6 +624,8 @@ function ComboboxCompose({
   items,
   placeholder,
   emptyMessage = defaultEmptyMessage,
+  loading = false,
+  loadingMessage = 'Loading…',
   'aria-label': ariaLabel,
   defaultValue,
   value,
@@ -641,13 +651,23 @@ function ComboboxCompose({
         <ComboboxInput
           placeholder={placeholder}
           aria-label={ariaLabel}
+          aria-busy={loading || undefined}
           className={clearable ? 'pe-10' : undefined}
         />
         {clearable ? <ComboboxClear /> : null}
       </ComboboxControl>
       <ComboboxContent>
+        {/* Both live regions stay mounted (empty when idle), so each change
+            of text is announced rather than skipped. */}
+        <ComboboxStatus className="empty:p-0">
+          {loading ? loadingMessage : null}
+        </ComboboxStatus>
         <ComboboxEmpty>
-          {typeof emptyMessage === 'function' ? emptyMessage(query) : emptyMessage}
+          {loading
+            ? null
+            : typeof emptyMessage === 'function'
+              ? emptyMessage(query)
+              : emptyMessage}
         </ComboboxEmpty>
         {/* Function child, NOT `items.map(...)` — see the Filtering note in
             the file header. A mapped list renders every row forever. */}
