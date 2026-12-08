@@ -212,7 +212,7 @@ test("F: a raw duration fails; a token duration passes", () => {
   });
   assert.equal(waapi.ok, false);
   assert.match(waapi.out, /packages\/ui\/src\/pop\.tsx \[F\]: line 1/);
-  for (const cls of ["duration-150", "duration-[200ms]"])
+  for (const cls of ["duration-150", "duration-[200ms]", "{animation:vt-in 300ms ease}", "[transition-duration:200ms]"])
     assert.equal(
       run({
         "packages/ui/src/pop.tsx": `const c = 'transition-opacity ${cls}';\n`,
@@ -225,7 +225,8 @@ test("F: a raw duration fails; a token duration passes", () => {
       "packages/ui/src/pop.tsx":
         "const t = { duration: motionDuration(el, 'medium') };\n" +
         "const c = 'duration-(--duration-fast) data-[swiping]:duration-0';\n" +
-        "const css = 'animation-duration: 0.001ms';\n",
+        "const css = 'animation-duration: 0.001ms';\n" +
+        "const vt = '{animation:vt-in var(--duration-medium,250ms) ease}';\n",
     }).ok,
     true,
   );

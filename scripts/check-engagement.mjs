@@ -21,7 +21,8 @@
  *   F. Durations come from the tokens (ENG-83). No component in packages/ui/src writes a raw
  *      duration: not a Web Animations `duration: 200` (use `motionDuration(el, 'medium')`), not a
  *      Tailwind `duration-150` or `duration-[200ms]` (use `duration-(--duration-base)`), so a brand
- *      that retunes `--duration-*` retimes every component. Keyed by file, like E.
+ *      that retunes `--duration-*` retimes every component. Also no CSS string with a raw time
+ *      (`animation:x 180ms`, `transition-duration:200ms`); use `var(--duration-*)`. Keyed by file, like E.
  *   J. Pointer feedback is fast (ENG-84). In packages/ui/src, a `duration-(--duration-medium|slow|
  *      ambient)` within two lines of a `hover:` or `active:` variant fails: feedback a reader
  *      triggers many times a session runs on `--duration-base` (150 ms) or faster.
@@ -149,7 +150,8 @@ for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
 }
 
 // F. Durations come from the motion tokens.
-const RAW_DURATION = /(?<![-\w])duration:\s*\d|\bduration-(?:\[\d|[1-9]\d*\b)/;
+const RAW_DURATION =
+  /(?<![-\w])duration:\s*\d|\bduration-(?:\[\d|[1-9]\d*\b)|\b(?:animation|transition):\s*[a-z][-\w]*\s+[1-9]\d*m?s\b|\b(?:animation|transition)-duration:\s*[1-9]\d*m?s\b/;
 for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const lines = readFileSync(file, "utf8").split("\n");
   const i = lines.findIndex((line) => RAW_DURATION.test(line));

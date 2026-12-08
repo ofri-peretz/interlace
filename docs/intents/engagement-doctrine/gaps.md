@@ -22,6 +22,9 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-83, Raw durations in CSS strings.** `view-transition` wrote 180ms/300ms into its page
+  transition CSS, which rule F missed. It now uses `var(--duration-base)` and `var(--duration-medium)`,
+  and rule F also catches a raw time in an `animation:`/`transition:` shorthand or `*-duration:`.
 - **ENG-18, Retry on a failed chart.** Five charts (distribution, metric-table, network-graph,
   radial-weave, time-series) rendered an error panel with no way out; each now takes `onRetry`
   and shows a Retry button, as `DataTable` already did. Rule O in `scripts/check-engagement.mjs`
