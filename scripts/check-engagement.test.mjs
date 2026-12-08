@@ -231,6 +231,28 @@ test("F: a raw duration fails; a token duration passes", () => {
   );
 });
 
+test("J: slow hover or press feedback fails; base feedback or a slow non-pointer transition passes", () => {
+  for (const v of [
+    "hover:border-primary",
+    "motion-safe:group-hover:scale-105",
+    "active:scale-95",
+  ]) {
+    const r = run({
+      "packages/ui/src/card.tsx": `const c = 'transition-transform duration-(--duration-slow) ${v}';\n`,
+    });
+    assert.equal(r.ok, false, v);
+    assert.match(r.out, /card\.tsx \[J\]: line 1/);
+  }
+  assert.equal(
+    run({
+      "packages/ui/src/card.tsx":
+        "const c = 'transition-colors duration-(--duration-base) hover:bg-muted';\n" +
+        "\n\n\nconst d = 'transition-opacity duration-(--duration-medium) data-[active]:opacity-100';\n",
+    }).ok,
+    true,
+  );
+});
+
 test("allowlist: a listed gap passes; a stale entry fails", () => {
   const allow = (o) => ({
     "scripts/check-engagement.allow.json": JSON.stringify(o),

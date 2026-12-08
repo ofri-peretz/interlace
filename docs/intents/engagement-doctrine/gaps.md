@@ -24,6 +24,7 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-84**: hover and press feedback runs on `--duration-base` (150 ms). `article-card` border and image zoom (250/400 ms) and `underline-link` (400 ms) were slower. Locked by check-engagement rule J (a medium, slow or ambient duration within two lines of a `hover:` or `active:` variant in `packages/ui/src`); rule J exited 1 on the unfixed files. Toggles stay with review. PR: `feat/eng-84-fast-feedback`.
 - **G5** (ENG-83): every file in `packages/ui/src` takes its duration from the motion tokens; ambient drift reads `--duration-ambient`. Locked by rule F, no allowlist entries.
 - **G6, part** (ENG-2): registry marks the install command and landing the ecosystem grid with `data-cta="primary"`. Locked by rule G: an app with an ENGAGEMENT.md marks at least one, no file marks two.
 - **G4** (ENG-89, ENG-78): `--animate-strand-loop` runs 2.5 passes (4 s) and rests woven; it was `infinite`. Locked by check-engagement rule D (no `infinite` CSS animation in `packages/ui/styles` or `apps/*`) and by `motion-contract-lock`'s "ends every loop within 5 s". Rule D exited 1 on the unfixed `motion.css:63`. PR: `feat/ui-strand-loop-stops`.

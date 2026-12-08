@@ -91,7 +91,7 @@ export function UnderlineLink({ rest = 'thin', tone = 'inherit', render, classNa
       'data-tone': tone,
       className: cn(
         'rounded-[0.125rem] bg-no-repeat no-underline [background-image:linear-gradient(currentColor,currentColor)] [background-size:var(--underline-rest)] bg-[position:0_100%] rtl:bg-[position:100%_100%] [box-decoration-break:slice]',
-        'transition-[background-size] duration-(--duration-slow) ease-(--ease-move)',
+        'transition-[background-size] duration-(--duration-base) ease-(--ease-move)',
         'hover:[background-size:100%_0.08em] focus-visible:[background-size:100%_0.08em]',
         'focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2',
         'forced-colors:underline',
