@@ -51,15 +51,34 @@ export function evidenceRows(body) {
     );
 }
 
-/** For each viewport: the first media URL in a row that names it, or null. */
+const mediaUrl = (c) => {
+  const m = c?.match(MEDIA_LINK);
+  return m ? m[1] || m[2] || m[3] : null;
+};
+
+/**
+ * For each viewport: the first media URL in a row that names it (`| 390 | ![](…) |`), else in
+ * the column under a header cell that names it (`| 390 px | 1440 px |` over a row of images).
+ * Both layouts are common; #528 linked both shots in columns and the check called it missing.
+ */
 export function evidenceLinks(body) {
   const rows = evidenceRows(body);
+  const names = (cell, c) => cell.test(c) && !MEDIA_LINK.test(c);
   return VIEWPORTS.map(({ name, cell }) => {
     for (const cells of rows) {
-      if (!cells.some((c) => cell.test(c) && !MEDIA_LINK.test(c))) continue;
+      if (!cells.some((c) => names(cell, c))) continue;
       for (const c of cells) {
-        const m = c.match(MEDIA_LINK);
-        if (m) return { name, url: m[1] || m[2] || m[3] };
+        const url = mediaUrl(c);
+        if (url) return { name, url };
+      }
+    }
+    for (const [i, cells] of rows.entries()) {
+      for (const [col, c] of cells.entries()) {
+        if (!names(cell, c)) continue;
+        for (const below of rows.slice(i + 1)) {
+          const url = mediaUrl(below[col]);
+          if (url) return { name, url };
+        }
       }
     }
     return { name, url: null };
@@ -154,7 +173,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (problems.length) {
     console.error(
       `visual-evidence: this PR changes what a reader sees. Add a "## Visual evidence" table to the\n` +
-        `PR body with a 390 px row and a desktop row, each linking a screenshot (template:\n` +
+        `PR body with a 390 px and a desktop row (or column), each linking a screenshot (template:\n` +
         `.github/PULL_REQUEST_TEMPLATE.md; capture: npx playwright screenshot --viewport-size=390,844\n` +
         `<url> 390.png). Editing the body re-runs this check.\n` +
         problems.map((p) => `  - ${p}`).join("\n"),

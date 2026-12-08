@@ -133,3 +133,15 @@ test("a nested or unclosed comment hides what follows it", () => {
   assert.equal(evidenceRows(`<!-- open\n${table}`).length, 0);
   assert.equal(evidenceRows(`<!-- ok -->\n${table}`).length, 1);
 });
+
+test("viewports named in the header, shots in the row below, count (the #528 layout)", () => {
+  const cols = (cells) =>
+    `## Visual evidence\n\n| 390 px | 1440 px |\n| --- | --- |\n${cells}\n`;
+  const [m, d] = evidenceLinks(
+    cols(`| <img src="${IMG}" width="300"> | <img src="${IMG}?d" width="600"> |`),
+  );
+  assert.equal(m.url, IMG);
+  assert.equal(d.url, `${IMG}?d`);
+  const [, none] = evidenceLinks(cols(`| ![m](${IMG}) | ./local.png |`));
+  assert.equal(none.url, null);
+});
