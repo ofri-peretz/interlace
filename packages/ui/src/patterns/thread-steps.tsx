@@ -139,7 +139,7 @@ function ThreadStep({ title, state, className, children, ...props }: ThreadStepP
       () => {
         strand.style.clipPath = '';
         strand.animate([{ clipPath: HIDDEN }, { clipPath: SHOWN }], {
-          duration: motionDuration(strand, 'slow') * 1.5,
+          duration: motionDuration(strand, 'slow'),
           easing: motionEase(strand, 'enter'),
           fill: 'backwards',
         });

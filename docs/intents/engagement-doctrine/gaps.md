@@ -12,6 +12,7 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 | G7  | ENG-8          | `apps/landing`, `apps/registry`, `apps/storybook` | Activation events declared, not emitted.                                                                   | Emit through a zero-dependency hook once an intent picks a sink.                                                                                           |
 | G8  | ENG-39, ENG-42 | `apps/npm` at c3acbb6b                            | No share or copy-link of a comparison, no state in the URL (`searchParams` unused), no tracked activation. | After the redesign merges: comparison in the URL, copy-link CTA.                                                                                           |
 | G9  | ENG-12         | `apps/npm` at c3acbb6b                            | No empty, loading or no-results state found by name.                                                       | Empty and skeleton states from the kit.                                                                                                                    |
+| G10 | ENG-76         | `games/reactions.tsx`                             | A reaction floats for 1.6 s (`'slow' * 4`), past the 500 ms band. Allowlisted under rule Q.                | Decide whether a particle float is a UI transition or ambient; then fit the band or move to an ambient token.                                              |
 
 ## Complies (evidence)
 
@@ -22,6 +23,11 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-76, Durations in the band.** Three one-shot entrances (`thread-steps` strand,
+  `answer-pad` chip, `celebrate` ray) ran `'slow' * 1.5`, 600 ms, past the 100-500 ms band while
+  still reading a token. Each now runs `'slow'`. Rule Q fails a non-ambient `motionDuration()`
+  multiplied above 1 and any fast/base/medium/slow token outside 100-500 ms; it exited 1 on the
+  four unfixed files. `reactions` stays allowlisted as G10. Enter-longer-than-exit stays review.
 - **ENG-77, Easing only from tokens.** Fourteen files typed their own curve: three charts held a
   private `cubic-bezier`, four ambient loops and four one-shot fades passed `'ease-in-out'` or
   `'ease-out'` to Web Animations, and four used Tailwind's `ease-out` class. Each now reads

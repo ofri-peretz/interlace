@@ -39,6 +39,10 @@
  *      Tailwind `ease-in`/`ease-out`/`ease-in-out` class; use motionEase() or `ease-enter`,
  *      `ease-exit`, `ease-move`. `linear` stays: a constant-speed loop has no token. Comment lines
  *      are skipped. Keyed by file.
+ *   Q. Durations stay in the band (ENG-76). The fast, base, medium and slow tokens in
+ *      packages/ui/styles/structure/motion.css sit in 100-500 ms, and no file in packages/ui/src
+ *      multiplies a non-ambient motionDuration() by a factor above 1, which would leave the band
+ *      while still reading a token. Ambient loops are exempt. Keyed by file.
  *   K. Keyboard opens are instant (ENG-85). When a component in packages/ui/src animates on
  *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
  *      drops those animations while a keyboard-focused element is on the page
@@ -232,6 +236,28 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(
       `${rel(file)} [O]`,
       "error panel has no Retry; accept onRetry and render a Retry button (ENG-18)",
+    );
+}
+
+// Q. Durations stay in the 100-500 ms band (ENG-76).
+const motionCss = path.join(ROOT, "packages/ui/styles/structure/motion.css");
+if (existsSync(motionCss))
+  for (const [, name, ms] of readFileSync(motionCss, "utf8").matchAll(
+    /--duration-(fast|base|medium|slow):\s*(\d+)ms/g,
+  ))
+    if (+ms < 100 || +ms > 500)
+      failures.set(`${rel(motionCss)} [Q] ${name}`, `--duration-${name} is ${ms}ms, outside 100-500 ms (ENG-76)`);
+const SCALED = /motionDuration\([^)]*'(fast|base|medium|slow)'\)\s*\*\s*([\d.]+)/;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex((line) => {
+    const m = SCALED.exec(line);
+    return m && +m[2] > 1;
+  });
+  if (i > -1)
+    failures.set(
+      `${rel(file)} [Q]`,
+      `line ${i + 1} stretches a motion token past the 100-500 ms band; use 'slow' at most (ENG-76)`,
     );
 }
 

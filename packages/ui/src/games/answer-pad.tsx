@@ -206,7 +206,7 @@ function AnswerPad({
           { transform: 'translateY(-4px) scale(1.08)', offset: 0.6 },
           { transform: 'translateY(0) scale(1)' },
         ],
-        { duration: motionDuration(chip, 'slow') * 1.5, delay: 160, easing: motionEase(chip, 'enter'), fill: 'backwards' },
+        { duration: motionDuration(chip, 'slow'), delay: 160, easing: motionEase(chip, 'enter'), fill: 'backwards' },
       );
     const miss = value !== null && value !== correct ? tiles.current.get(value) : undefined;
     if (miss && typeof miss.animate === 'function')
