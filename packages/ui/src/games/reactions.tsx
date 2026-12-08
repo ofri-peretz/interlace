@@ -184,7 +184,7 @@ function FloatIcon({ float, icon, onDone }: { float: Float; icon: React.ReactNod
         { transform: `translate(${drift * 0.3}px, -20%) scale(1.1)`, opacity: 1, offset: 0.15 },
         { transform: `translate(${drift}px, -420%) scale(1)`, opacity: 0 },
       ],
-      { duration: motionDuration(el, 'slow') * 4, easing: motionEase(el, 'enter'), fill: 'forwards' },
+      { duration: motionDuration(el, 'trail'), easing: motionEase(el, 'enter'), fill: 'forwards' },
     );
     let live = true;
     anim.finished.then(

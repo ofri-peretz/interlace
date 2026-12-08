@@ -12,7 +12,6 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 | G7  | ENG-8          | `apps/landing`, `apps/registry`, `apps/storybook` | Activation events declared, not emitted.                                                                   | Emit through a zero-dependency hook once an intent picks a sink.                                                                                           |
 | G8  | ENG-39, ENG-42 | `apps/npm` at c3acbb6b                            | No share or copy-link of a comparison, no state in the URL (`searchParams` unused), no tracked activation. | After the redesign merges: comparison in the URL, copy-link CTA.                                                                                           |
 | G9  | ENG-12         | `apps/npm` at c3acbb6b                            | No empty, loading or no-results state found by name.                                                       | Empty and skeleton states from the kit.                                                                                                                    |
-| G10 | ENG-76         | `games/reactions.tsx`                             | A reaction floats for 1.6 s (`'slow' * 4`), past the 500 ms band. Allowlisted under rule Q.                | Decide whether a particle float is a UI transition or ambient; then fit the band or move to an ambient token.                                              |
 | G11 | ENG-28         | `apps/npm` at c3acbb6b                            | Filters are not chips mirrored in the URL, and there is no "clear all".                                    | After the redesign merges: filter chips from the URL, one "clear all".                                                                                     |
 
 ## Complies (evidence)
@@ -25,6 +24,12 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 - ENG-81: 75 primitives; 165 story files carry a `play:` interaction test.
 
 ## Fixed
+
+- **G10 / ENG-76, Reaction floats get a named token.** A float is decoration that trails
+  in-band feedback (the 250 ms pulse and the tally carry the information); it is `aria-hidden` and
+  skipped under reduced motion. It now reads `--duration-trail` (1600 ms) instead of stretching
+  `'slow' * 4`, and the rule Q allowlist entry is gone. Rule Q also fails a file that plays a trail
+  without reading `useReducedMotion`; with the entry removed, Q exited 1 on the unfixed file.
 
 - **ENG-17, No-results echoes the query (ComboboxCompose).** The default empty state said
   "No results found." whatever was typed. It now reads `No results for "<query>".`, and

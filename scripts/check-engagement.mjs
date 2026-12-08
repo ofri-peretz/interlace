@@ -42,7 +42,9 @@
  *   Q. Durations stay in the band (ENG-76). The fast, base, medium and slow tokens in
  *      packages/ui/styles/structure/motion.css sit in 100-500 ms, and no file in packages/ui/src
  *      multiplies a non-ambient motionDuration() by a factor above 1, which would leave the band
- *      while still reading a token. Ambient loops are exempt. Keyed by file.
+ *      while still reading a token. Ambient loops are exempt. A `trail` (decoration that follows
+ *      in-band feedback, e.g. a reaction float) is exempt too, but a file that reads it must also
+ *      read useReducedMotion, so a trail never plays with motion off (G10). Keyed by file.
  *   S. Sort state is stated (ENG-28). A file in packages/ui/src that sets `aria-sort` on a
  *      header also renders a `*-sort-state` slot, the caption line that says "Sorted by X,
  *      descending" or "Default order: …", so the order is readable without hunting headers.
@@ -297,6 +299,9 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
       `${rel(file)} [Q]`,
       `line ${i + 1} stretches a motion token past the 100-500 ms band; use 'slow' at most (ENG-76)`,
     );
+  const src = lines.join("\n");
+  if (/motionDuration\([^)]*'trail'\)|--duration-trail\)/.test(src) && !/useReducedMotion/.test(src))
+    failures.set(`${rel(file)} [Q] trail`, "plays a trail without reading useReducedMotion (ENG-76, G10)");
 }
 
 // P. Easing comes from the tokens (ENG-77).
