@@ -296,6 +296,13 @@ The hard bans. Not "discouraged" — forbidden, enforced in review.
   `<Section tone>` own it.
 - **Decoration that affects layout.** Gradient blobs, beams, glows —
   always `absolute`, never `relative` or `block`.
+- **An overlay shadow off the elevation ladder.** Depth says what a
+  surface is: floating surfaces anchored to a trigger (popover,
+  hover-card, menus, select, combobox, toast, tooltip) sit on
+  `shadow-lg`; modal surfaces that take over the page (dialog,
+  alert-dialog, sheet, drawer) sit one step higher on `shadow-xl`.
+  Radix ships the same split (popover `shadow-5`, dialog `shadow-6`).
+  Locked by `packages/ui/__tests__/elevation-lock.test.ts`.
 
 ---
 
