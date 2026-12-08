@@ -10,5 +10,5 @@ glossary links to it.
 
 # Gotchas
 
-- Lint runs our own ESLint plugins beside oxlint (turbo `--affected`): a failure can mean the rule
+- Lint runs our own plugins as oxlint jsPlugins (turbo `--affected`): a failure can mean the rule
   changed, not the code. Check which linter spoke.
