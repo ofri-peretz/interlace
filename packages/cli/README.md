@@ -126,4 +126,4 @@ whatever version your project would have used anyway.
 
 ## License
 
-MIT
+[Big Time Public License 2.0.2](./LICENSE): free for personal use, non-profits, and companies under $2M revenue. Bigger companies: [request a commercial license](https://github.com/ofri-peretz/interlace/issues/new?title=Commercial%20license).

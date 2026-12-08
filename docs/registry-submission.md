@@ -49,7 +49,7 @@ chars, description ~114 chars.
 
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
-| R1 | Open source + publicly accessible | ✅ | `ofri-peretz/interlace` public, MIT, `ds.interlace.tools` serves 200 |
+| R1 | Open source + publicly accessible | ❌ since the Big Time relicense | public, but Big Time Public License 2.0.2 is source-available, not open source; `ds.interlace.tools` serves 200 |
 | R2 | Valid JSON per registry-item schema | ✅ | 122 items validated against `ui.shadcn.com/schema/registry-item.json`: 0 unknown keys, all `type` values in enum, all carry `title`/`description`/`target`/`content`, unique kebab-case names |
 | R3 | Flat registry, `/registry.json` at root | ✅ **this branch** | was a live 404 — **G1** |
 | R4 | Root index `files` has no `content` | ✅ | the index carries no `files` at all |

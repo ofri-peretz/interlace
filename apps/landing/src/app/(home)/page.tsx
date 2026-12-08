@@ -56,7 +56,10 @@ const JSON_LD = {
       name: product.name,
       url: `https://${product.site}`,
       codeRepository: product.github,
-      license: "https://opensource.org/licenses/MIT",
+      license:
+        product.name === "Interlace UI"
+          ? "https://bigtimelicense.com/versions/2.0.2"
+          : "https://opensource.org/licenses/MIT",
       programmingLanguage: "TypeScript",
       author: { "@id": "https://ofriperetz.dev/#person" },
       publisher: { "@id": "https://interlace.tools/#org" },
@@ -117,7 +120,7 @@ export default async function HomePage() {
             <h2 className="text-3xl font-bold">Pick your tool</h2>
             <p className="mt-3 hidden text-fd-muted-foreground md:block">
               Each one answers one question about AI-written code. All free and
-              MIT-licensed.
+              MIT-licensed, except Interlace UI: free under $2M revenue.
             </p>
           </div>
 

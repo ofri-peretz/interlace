@@ -103,4 +103,12 @@ CI gates on every PR:
 
 ## License
 
-[MIT](./LICENSE) — drop the primitives into proprietary or open codebases alike. Brand fork by editing only the `--interlace-*` token layer.
+[Big Time Public License 2.0.2](./LICENSE), with an extra free grant on top. Free for:
+
+- personal use, side projects, non-profits, schools and government;
+- any company that earned **under $2M revenue** in its last tax year (on your word; nothing is checked);
+- any company that also meets Big Time's small-business terms (under 20 people and under $1M revenue).
+
+Bigger companies need a commercial license: [request one here](https://github.com/ofri-peretz/interlace/issues/new?title=Commercial%20license). A company that outgrows the free tier has 128 days to get one. Versions published before the switch stay MIT.
+
+Brand fork by editing only the `--interlace-*` token layer. Keep the `LICENSE` text (or its URL) and its `Required Notice:` lines with any copy you share.

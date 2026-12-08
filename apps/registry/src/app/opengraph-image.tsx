@@ -66,7 +66,7 @@ export default function OpengraphImage() {
           color: 'rgba(250, 250, 249, 0.72)',
         }}
       >
-        Tested in dark mode and right-to-left · MIT · part of interlace.tools
+        Tested in dark mode and right-to-left · free under $2M revenue · part of interlace.tools
       </div>
     </div>,
     { ...size },
