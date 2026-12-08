@@ -121,8 +121,12 @@ export function DrawOn({
   // Before paint: hide the lines, so they can draw instead of flashing.
   React.useLayoutEffect(() => {
     const root = ref.current;
-    if (!root || reduced || typeof root.animate !== 'function') return;
-    if (!canObserveIntersection()) return;
+    if (!root) return;
+    // ENG-88: no motion, same end state.
+    if (reduced || typeof root.animate !== 'function' || !canObserveIntersection()) {
+      root.dataset.drawn = 'true';
+      return;
+    }
     // Once drawn, a prop change (or a Fast Refresh) never draws it again.
     if (root.dataset.drawn) return;
 

@@ -295,6 +295,8 @@ export const InTopbar: Story = {
   decorators: [(Story) => <Story />],
   render: (args) => <InTopbarFlow labels={args.labels} />,
   play: async ({ canvasElement, step }) => {
+    // Measure after the web font settles, or the first width is the fallback font's.
+    await document.fonts.ready;
     const canvas = within(canvasElement);
     const lefts: number[] = [];
     const widths: number[] = [];

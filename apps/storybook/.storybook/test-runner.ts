@@ -94,10 +94,14 @@ const MIN_THEMES = 2;
 
 const config: TestRunnerConfig = {
   async preVisit(page) {
+    // ENG-88: the reduced-motion pass re-runs every play() with motion off; the
+    // same assertions must reach the same end state. Axe already ran in the main pass.
+    if (process.env.SB_REDUCED_MOTION) return page.emulateMedia({ reducedMotion: 'reduce' });
     await injectAxe(page);
   },
 
   async postVisit(page, context) {
+    if (process.env.SB_REDUCED_MOTION) return;
 
     /**
      * A padded story's root must FILL the canvas.
