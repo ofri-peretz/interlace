@@ -60,11 +60,11 @@ export function ChartTooltip({
       style={{ left: `${x}%`, ...style }}
       {...props}
     >
-      <div className="mb-1.5 font-medium">{title}</div>
+      <div className="mb-2 font-medium">{title}</div>
       <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
         {rows.map((row) => (
           <React.Fragment key={row.key}>
-            <dt className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+            <dt className="flex min-w-0 items-center gap-2 text-muted-foreground">
               {row.swatch ? (
                 <span
                   className={cn("size-2 shrink-0 rounded-full", row.swatch)}

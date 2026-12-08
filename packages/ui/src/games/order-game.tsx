@@ -378,7 +378,7 @@ function OrderGame({
               data-dragging={dragging === id ? '' : undefined}
               data-place={revealed ? (right ? 'right' : 'wrong') : undefined}
               className={cn(
-                'bg-card text-card-foreground relative flex min-h-12 items-center gap-2 rounded-lg border py-1.5 ps-1.5 pe-1.5',
+                'bg-card text-card-foreground relative flex min-h-12 items-center gap-2 rounded-lg border py-2 ps-2 pe-2',
                 dragging === id && 'border-primary z-raised shadow-lg',
                 revealed && (right ? 'border-success' : 'border-border'),
               )}

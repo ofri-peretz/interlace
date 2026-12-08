@@ -211,7 +211,7 @@ function ReflectionCard({
               setShare(v === true);
               if (status.kind !== 'writing') setStatus({ kind: 'writing' });
             }}
-            className="mt-0.5"
+            className="mt-1"
           />
           <span>{labels?.share ?? 'Share it with the room, without my name'}</span>
         </label>

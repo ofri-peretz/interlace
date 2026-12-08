@@ -178,7 +178,7 @@ function DailyPuzzle({
 
       {rounds && rounds > 1 ? (
         <div data-slot="daily-puzzle-progress" className="flex flex-wrap items-center gap-3">
-          <ol aria-hidden className="flex gap-1.5">
+          <ol aria-hidden className="flex gap-2">
             {Array.from({ length: rounds }, (_, i) => {
               const state = done || i + 1 < current ? 'done' : i + 1 === current ? 'current' : 'next';
               return (

@@ -338,7 +338,7 @@ function AnswerPad({
                 <span
                   aria-hidden
                   data-slot="answer-pad-points"
-                  className="bg-success text-success-foreground pointer-events-none absolute -top-3 end-3 rounded-full px-2.5 py-0.5 text-sm font-bold tabular-nums shadow-sm"
+                  className="bg-success text-success-foreground pointer-events-none absolute -top-3 end-3 rounded-full px-2 py-1 text-sm font-bold tabular-nums shadow-sm"
                 >
                   +{points.toLocaleString(locale)}
                 </span>

@@ -57,7 +57,7 @@ const kbdVariants = cva(
     variants: {
       size: {
         sm: 'h-5 min-w-5 px-1 text-xs',
-        md: 'h-6 min-w-6 px-1.5 text-sm',
+        md: 'h-6 min-w-6 px-2 text-sm',
       },
     },
     defaultVariants: { size: 'sm' },

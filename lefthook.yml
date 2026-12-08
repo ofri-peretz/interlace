@@ -46,6 +46,9 @@ pre-push:
     # ENG rule is sourced (docs/philosophies/ENGAGEMENT_PHILOSOPHY.md). Same as the CI step.
     engagement:
       run: npm run check:engagement
+    # Spacing sits on the 8px grid, 4px half step (LAYOUT_PHILOSOPHY §3). Same as the CI step.
+    spacing:
+      run: npm run check:spacing
 
 # Rebuild the registry output from the merged sources, so the local site, e2e and tests see them.
 # A feature branch does not commit that output (the `registry (no generated output in PRs)` gate

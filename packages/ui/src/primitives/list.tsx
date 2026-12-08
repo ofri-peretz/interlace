@@ -69,7 +69,7 @@ const MARKER = {
 } as const satisfies Record<ListMarker, string>;
 
 const DENSITY = {
-  compact: 'space-y-1.5',
+  compact: 'space-y-2',
   default: 'space-y-3',
   relaxed: 'space-y-5',
 } as const;

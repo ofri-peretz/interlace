@@ -84,7 +84,7 @@ function TextSizeControl({
       data-slot="text-size-control"
       data-text-size-value={textSize}
       className={cn(
-        'inline-flex w-fit items-center gap-0.5 rounded-lg border border-input bg-background p-0.5',
+        'inline-flex w-fit items-center gap-1 rounded-lg border border-input bg-background p-1',
         className,
       )}
       {...props}

@@ -174,7 +174,7 @@ function SelectGroupLabel({
   return (
     <BaseSelect.GroupLabel
       data-slot="select-group-label"
-      className={cn('px-2 py-1.5 text-xs text-muted-foreground', className)}
+      className={cn('px-2 py-2 text-xs text-muted-foreground', className)}
       {...props}
     />
   );
@@ -189,7 +189,7 @@ function SelectItem({
     <BaseSelect.Item
       data-slot="select-item"
       className={cn(
-        'relative flex w-full cursor-pointer items-center gap-2 rounded-xl py-2.5 pe-8 ps-3 text-sm outline-hidden select-none transition-[color,background-color] duration-(--duration-fast)',
+        'relative flex w-full cursor-pointer items-center gap-2 rounded-xl py-2 pe-8 ps-3 text-sm outline-hidden select-none transition-[color,background-color] duration-(--duration-fast)',
         'text-popover-foreground',
         'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
         'data-selected:bg-primary data-selected:text-primary-foreground data-selected:font-medium',

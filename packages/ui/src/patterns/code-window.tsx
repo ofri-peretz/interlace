@@ -115,7 +115,7 @@ function CodeWindowTitleBar({
       <span
         aria-hidden
         data-slot="code-window-traffic-lights"
-        className="flex items-center gap-1.5"
+        className="flex items-center gap-2"
       >
         <span className="size-3 rounded-full bg-window-control-close" />
         <span className="size-3 rounded-full bg-window-control-minimize" />
@@ -127,7 +127,7 @@ function CodeWindowTitleBar({
         </span>
       )}
       {actions && (
-        <span className="ms-auto flex shrink-0 items-center gap-1.5">
+        <span className="ms-auto flex shrink-0 items-center gap-2">
           {actions}
         </span>
       )}

@@ -34,7 +34,7 @@ export function EditOnGitHub({
       rel="noopener noreferrer"
       data-slot="edit-on-github"
       className={cn(
-        'text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs transition-colors',
+        'text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-xs transition-colors',
         className,
       )}
     >

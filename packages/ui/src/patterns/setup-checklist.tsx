@@ -110,7 +110,7 @@ export function SetupTask({
       data-next={next ? '' : undefined}
       aria-current={next ? 'step' : undefined}
       className={cn(
-        'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg px-3 py-2.5',
+        'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg px-3 py-2',
         'data-[next]:bg-muted/60',
         className,
       )}
@@ -120,7 +120,7 @@ export function SetupTask({
         aria-hidden="true"
         data-slot="setup-task-mark"
         className={cn(
-          'mt-0.5 flex size-5 items-center justify-center rounded-full border',
+          'mt-1 flex size-5 items-center justify-center rounded-full border',
           done ? 'bg-primary border-primary text-primary-foreground' : 'border-input',
           next && 'border-primary border-2',
         )}

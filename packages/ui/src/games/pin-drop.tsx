@@ -445,12 +445,12 @@ function PinDrop({
           data-slot="pin-drop-legend"
           className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs"
         >
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2">
             <span className="bg-primary size-3 rounded-full" />
             {labels?.you ?? 'You'}
           </span>
           {target ? (
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <span className="bg-success grid size-3 place-items-center rounded-full">
                 <span className="bg-background size-1 rounded-full" />
               </span>
@@ -458,7 +458,7 @@ function PinDrop({
             </span>
           ) : null}
           {target || !answer ? (
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <span className="bg-background ring-foreground/70 size-2 rounded-full ring-1" />
               {labels?.room ?? 'The room'}
             </span>

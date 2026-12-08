@@ -67,7 +67,7 @@ describe('List', () => {
       </List>,
     );
     const list = screen.getByRole('list', { name: 'Tight' });
-    expect(list.className).toContain('space-y-1.5');
+    expect(list.className).toContain('space-y-2');
     expect(list.className).toContain('mt-4');
   });
 

@@ -144,10 +144,10 @@
 
 /* Popover TOC item indentation by depth. */
 [data-toc-popover-content] a {
-  padding-inline-start: 14px !important;
+  padding-inline-start: 16px !important;
 }
 [data-toc-popover-content] a[data-depth='3'] {
-  padding-inline-start: 26px !important;
+  padding-inline-start: 28px !important;
 }
 [data-toc-popover-content] a[data-depth='4'],
 [data-toc-popover-content] a[data-depth='5'],
@@ -198,7 +198,7 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   margin-bottom: 0.5rem;
 }
 

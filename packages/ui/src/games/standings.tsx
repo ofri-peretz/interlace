@@ -213,7 +213,7 @@ function Standings({
               data-current={current ? '' : undefined}
               data-moved={moved > 0 ? 'up' : moved < 0 ? 'down' : undefined}
               className={cn(
-                'border-border bg-card text-card-foreground flex items-center gap-3 rounded-lg border px-3 py-2.5',
+                'border-border bg-card text-card-foreground flex items-center gap-3 rounded-lg border px-3 py-2',
                 current && 'border-primary bg-primary/8',
               )}
             >
@@ -226,7 +226,7 @@ function Standings({
               >
                 {tied ? `=${rank}` : rank}
               </span>
-              <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="grid min-w-0 flex-1 gap-1">
                 <span data-slot="standings-name" className="flex min-w-0 items-center gap-2">
                   <span data-slot="standings-name-text" className={cn('min-w-0 wrap-anywhere', current && 'font-semibold')}>
                     {final.name}

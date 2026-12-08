@@ -128,7 +128,7 @@ function TallyBars({
               data-mine={row.mine ? '' : undefined}
               data-leading={row.leading ? '' : undefined}
               data-mark={mark}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1.5"
+              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2"
             >
               <span data-slot="tally-bars-label" className={cn('min-w-0 text-sm', row.mine && 'font-semibold')}>
                 {optionLabels[row.id] ?? row.id}

@@ -96,7 +96,7 @@ type RoundSummaryProps = Omit<React.ComponentProps<'section'>, 'title'> & {
   children?: React.ReactNode;
 };
 
-const STAT = 'grid content-start justify-items-start gap-1.5 rounded-xl border border-border bg-card p-4';
+const STAT = 'grid content-start justify-items-start gap-2 rounded-xl border border-border bg-card p-4';
 
 function RoundSummary({
   title,
@@ -134,7 +134,7 @@ function RoundSummary({
       className={cn('@container grid gap-5', className)}
       {...props}
     >
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Heading
           ref={headingRef}
           id={`${id}-title`}
@@ -178,7 +178,7 @@ function RoundSummary({
                   locale={locale}
                   labels={{ name: labels?.goal ?? 'Daily goal' }}
                 />
-                <span className="grid gap-0.5">
+                <span className="grid gap-1">
                   <span className="text-muted-foreground text-sm" aria-hidden>
                     {labels?.goal ?? 'Daily goal'}
                   </span>

@@ -59,7 +59,7 @@ function StatusPills({ className, ...props }: StatusPillsProps) {
     <ul
       data-slot="status-pills"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex list-none flex-wrap items-center gap-2.5 ps-0', className)}
+      className={cn('flex list-none flex-wrap items-center gap-2 ps-0', className)}
       {...props}
     />
   );
@@ -80,7 +80,7 @@ function StatusPill({ tone = 'default', className, children, ...props }: StatusP
     <li
       data-slot="status-pill"
       data-tone={tone}
-      className={cn('inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm leading-none', TONE[tone], className)}
+      className={cn('inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm leading-none', TONE[tone], className)}
       {...props}
     >
       {tone === 'ok' ? (

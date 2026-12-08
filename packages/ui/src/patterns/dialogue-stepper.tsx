@@ -359,7 +359,7 @@ type DialogueChoiceProps = Omit<React.ComponentProps<'button'>, 'type'> & {
 };
 
 const CHOICE =
-  'border-primary text-primary hover:bg-primary/10 focus-visible:ring-ring inline-flex min-h-control items-center rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition-[background-color,box-shadow,scale] duration-(--duration-fast) ease-enter focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.97]';
+  'border-primary text-primary hover:bg-primary/10 focus-visible:ring-ring inline-flex min-h-control items-center rounded-full border-2 px-4 py-2 text-sm font-semibold transition-[background-color,box-shadow,scale] duration-(--duration-fast) ease-enter focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.97]';
 
 function DialogueChoice({ next, className, onClick, ...props }: DialogueChoiceProps) {
   const { choose } = useStepper('DialogueChoice');

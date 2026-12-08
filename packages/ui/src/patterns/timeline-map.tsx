@@ -597,7 +597,7 @@ function TimelineMapFilter({ className, ...rest }: TimelineMapFilterProps) {
       data-testid={`${testId}-filter`}
       role="group"
       aria-label="Filter by category"
-      className={cn('mb-3 flex flex-wrap gap-1.5', className)}
+      className={cn('mb-3 flex flex-wrap gap-2', className)}
       {...rest}
     >
       {/* The pill styling lives on Toggle's `pill` variant, not here —

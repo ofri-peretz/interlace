@@ -91,6 +91,6 @@ describe('the styling has one home', () => {
     expect(source).toContain('variant="pill"');
     // The literal pill recipe must not survive in the pattern — that is
     // the fork this extraction removed.
-    expect(source).not.toContain('rounded-full border px-2.5');
+    expect(source).not.toContain('rounded-full border px-2');
   });
 });

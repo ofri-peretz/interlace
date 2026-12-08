@@ -262,7 +262,7 @@ function CommitmentPicker({
                 type="button"
                 variant="outline"
                 size="lg"
-                className="h-auto min-h-11 justify-start py-2.5 text-start whitespace-normal"
+                className="h-auto min-h-11 justify-start py-2 text-start whitespace-normal"
                 onClick={() => commit({ id: o.id, text: textOf(o) })}
               >
                 {o.label}
@@ -273,7 +273,7 @@ function CommitmentPicker({
                 type="button"
                 variant="ghost"
                 size="lg"
-                className="h-auto min-h-11 justify-start py-2.5 text-start whitespace-normal"
+                className="h-auto min-h-11 justify-start py-2 text-start whitespace-normal"
                 onClick={() => setWriting(true)}
               >
                 {labels?.own ?? 'Something else'}

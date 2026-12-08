@@ -312,7 +312,7 @@ function DefaultItem({ item, index, total, labels, actions, message, altText }: 
         <p
           data-slot="photo-upload-message"
           role={item.status === 'error' ? 'alert' : undefined}
-          className={cn('flex items-center gap-1.5 text-sm', item.status === 'error' ? 'text-destructive' : 'text-muted-foreground')}
+          className={cn('flex items-center gap-2 text-sm', item.status === 'error' ? 'text-destructive' : 'text-muted-foreground')}
         >
           {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0" /> : null}
           {item.status === 'processing' || item.status === 'uploading' || item.status === 'reading' ? (

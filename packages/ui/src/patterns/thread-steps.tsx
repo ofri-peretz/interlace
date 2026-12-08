@@ -165,7 +165,7 @@ function ThreadStep({ title, state, className, children, ...props }: ThreadStepP
       )}
       {...props}
     >
-      <span aria-hidden className="flex justify-center pt-1.5">
+      <span aria-hidden className="flex justify-center pt-2">
         <span
           data-slot="thread-step-knot"
           className={cn('size-3 rounded-full border-2', KNOT[state ?? 'none'])}
