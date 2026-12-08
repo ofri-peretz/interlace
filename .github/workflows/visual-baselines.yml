@@ -81,7 +81,7 @@ jobs:
           fi
       - name: Commit the new PNGs to the branch
         run: |
-          git add apps/storybook/visual/baselines 'apps/storybook/visual/*-snapshots'
+          git add apps/storybook/visual/baselines
           if git diff --cached --quiet; then
             echo "No baseline was missing or changed."
             exit 0

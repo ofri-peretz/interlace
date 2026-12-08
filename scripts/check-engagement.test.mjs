@@ -182,6 +182,29 @@ test("E: a layout transition fails; a transform transition passes", () => {
   );
 });
 
+test("I: an exit on the enter curve, or slower than its enter, fails", () => {
+  const sameCurve = run({
+    "packages/ui/src/pop.tsx":
+      "const c = 'duration-(--duration-base) ease-enter data-ending-style:opacity-0';\n",
+  });
+  assert.equal(sameCurve.ok, false);
+  assert.match(sameCurve.out, /packages\/ui\/src\/pop\.tsx \[I\]/);
+  const slowExit = run({
+    "packages/ui/src/pop.tsx":
+      "const c = 'duration-(--duration-fast) ease-enter data-[closed]:ease-exit " +
+      "data-[closed]:duration-(--duration-slow)';\n",
+  });
+  assert.match(slowExit.out, /\[I2\]/);
+  assert.equal(
+    run({
+      "packages/ui/src/pop.tsx":
+        "const c = 'duration-(--duration-base) ease-enter data-ending-style:ease-exit " +
+        "data-ending-style:duration-(--duration-fast) data-ending-style:opacity-0';\n",
+    }).ok,
+    true,
+  );
+});
+
 test("F: a raw duration fails; a token duration passes", () => {
   const waapi = run({
     "packages/ui/src/pop.tsx":
