@@ -71,6 +71,31 @@ export interface MetricRow {
   unit?: string;
 }
 
+/** Every fixed word in MetricTable. Pass only the ones to change. */
+export interface MetricTableLabels {
+  /** The first column's header. */
+  metric: string;
+  /** The sparkline column's header, read by screen readers only. */
+  trend: string;
+  /** The delta column's header. */
+  change: string;
+  /** Spoken in a date cell that has no value; the cell shows a dash. */
+  noData: string;
+  /** Read after the caption when rows can be selected. */
+  selectHint: string;
+  /** Shown after the error sentence. */
+  errorDetail: string;
+}
+
+const LABELS: MetricTableLabels = {
+  metric: 'Metric',
+  trend: 'Trend',
+  change: 'Change',
+  noData: 'No data',
+  selectHint: '. Each row can be selected to plot it; press Enter or Space on a focused row.',
+  errorDetail: 'The rows are unknown, not absent — this is not a table with nothing in it.',
+};
+
 export interface MetricTableProps extends Omit<React.ComponentProps<'div'>, 'onSelect'> {
   rows: readonly MetricRow[];
   caption: string;
@@ -100,6 +125,8 @@ export interface MetricTableProps extends Omit<React.ComponentProps<'div'>, 'onS
   error?: unknown;
   /** Context for the absence sentences — noun, coverage, reason. */
   announce?: AnnouncementOptions;
+  /** Every fixed word, for a page in another language. English by default. */
+  labels?: Partial<MetricTableLabels>;
 }
 
 export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
@@ -113,6 +140,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
       loading = false,
       error,
       announce,
+      labels: labelsProp,
       className,
       ...props
     },
@@ -127,6 +155,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
     }, [rows, maxColumns]);
 
     const selectable = Boolean(onSelect);
+    const labels = { ...LABELS, ...labelsProp };
 
     // After the memo above, so hook order never depends on the prop.
     const absence = resolveDataState({ loading, error }, announce);
@@ -156,8 +185,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
           {...props}
         >
           <p role="alert" className="text-sm text-destructive">
-            {announceDataState('error', announce)} The rows are unknown, not
-            absent — this is not a table with nothing in it.
+            {announceDataState('error', announce)} {labels.errorDetail}
           </p>
         </div>
       );
@@ -175,9 +203,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
           <caption className="mb-2 text-start text-xs text-muted-foreground">
             {caption}
             {selectable && (
-              <span className="sr-only">
-                . Each row can be selected to plot it; press Enter or Space on a focused row.
-              </span>
+              <span className="sr-only">{labels.selectHint}</span>
             )}
           </caption>
           <thead>
@@ -186,7 +212,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                 scope="col"
                 className="border-b border-border px-4 py-2 text-start text-xs font-medium uppercase tracking-wide text-muted-foreground"
               >
-                Metric
+                {labels.metric}
               </th>
               {/* Trend and Change sit BEFORE the dates, immediately after the
                   row's identity. A dense table overflows and scrolls — that is
@@ -196,13 +222,13 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                   off-screen, showing a bare direction glyph and no numbers.
                   Individual dates are the least valuable cells in the row. */}
               <th scope="col" className="border-b border-border px-4 py-2">
-                <span className="sr-only">Trend</span>
+                <span className="sr-only">{labels.trend}</span>
               </th>
               <th
                 scope="col"
                 className="whitespace-nowrap border-b border-border px-4 py-2 text-end text-xs font-medium text-muted-foreground"
               >
-                Change
+                {labels.change}
               </th>
               {columns.map((column) => (
                 <th
@@ -275,7 +301,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                         {value == null ? (
                           <>
                             <span aria-hidden>—</span>
-                            <span className="sr-only">No data</span>
+                            <span className="sr-only">{labels.noData}</span>
                           </>
                         ) : (
                           compact(value)
