@@ -302,7 +302,9 @@ export const InTopbar: Story = {
     // first, then wait for every running animation, then one frame for layout.
     const settled = async () => {
       canvasElement.getBoundingClientRect();
-      await Promise.all(document.getAnimations().map((a) => a.finished));
+      // Finite ones only: an infinite one (a skeleton pulse) never finishes and hangs the run.
+      const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+      await Promise.all(finite.map((a) => a.finished));
       await new Promise(requestAnimationFrame);
     };
     const canvas = within(canvasElement);
