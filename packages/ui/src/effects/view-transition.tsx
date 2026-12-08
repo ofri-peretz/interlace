@@ -28,8 +28,8 @@
  *
  * ## Motion
  *
- * The page itself: the old view fades out (180ms) and the new one rises in
- * by half a rem (300ms, `--ease-enter`); a named element moves and scales
+ * The page itself: the old view fades out (`--duration-base`) and the new one rises in
+ * by half a rem (`--duration-medium`, `--ease-enter`); a named element moves and scales
  * between its two boxes (`--duration-slow`). Opacity and transform only.
  * Under `prefers-reduced-motion: reduce` there is no transition at all: the
  * update runs straight away, and `PageTransitions` turns cross-document
@@ -154,11 +154,11 @@ export interface PageTransitionsProps {
 
 const PAGE: Record<NonNullable<PageTransitionsProps['page']>, string> = {
   rise:
-    '::view-transition-old(root){animation:ilx-vt-out 180ms var(--ease-exit,ease-in) both}' +
-    '::view-transition-new(root){animation:ilx-vt-in 300ms var(--ease-enter,ease-out) both}',
+    '::view-transition-old(root){animation:ilx-vt-out var(--duration-base,150ms) var(--ease-exit,ease-in) both}' +
+    '::view-transition-new(root){animation:ilx-vt-in var(--duration-medium,250ms) var(--ease-enter,ease-out) both}',
   fade:
-    '::view-transition-old(root){animation:ilx-vt-fade-out 180ms var(--ease-exit,ease-in) both}' +
-    '::view-transition-new(root){animation:ilx-vt-fade-in 300ms var(--ease-enter,ease-out) both}',
+    '::view-transition-old(root){animation:ilx-vt-fade-out var(--duration-base,150ms) var(--ease-exit,ease-in) both}' +
+    '::view-transition-new(root){animation:ilx-vt-fade-in var(--duration-medium,250ms) var(--ease-enter,ease-out) both}',
   none: '::view-transition-old(root),::view-transition-new(root){animation:none}',
 };
 

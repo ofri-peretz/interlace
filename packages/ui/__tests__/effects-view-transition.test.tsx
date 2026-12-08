@@ -181,7 +181,7 @@ describe('PageTransitions', () => {
 
   it('can stay in one document, fade, or leave the page still', () => {
     expect(pageTransitionsCss({ crossDocument: false })).not.toContain('@view-transition');
-    expect(pageTransitionsCss({ page: 'fade' })).toContain('ilx-vt-fade-in 300ms');
+    expect(pageTransitionsCss({ page: 'fade' })).toContain('ilx-vt-fade-in var(--duration-medium,250ms)');
     expect(pageTransitionsCss({ page: 'none' })).toContain('::view-transition-new(root){animation:none}');
     // Only opacity and transform move.
     const keyframes = pageTransitionsCss().match(/@keyframes[^}]+\{[^}]+\}\}/g) ?? [];
