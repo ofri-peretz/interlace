@@ -297,7 +297,20 @@ export const InTopbar: Story = {
   play: async ({ canvasElement, step }) => {
     // Measure after the web font settles, or the first width is the fallback font's.
     await document.fonts.ready;
+    // A previous story's reader size (TextSize150) can still be transitioning out. Under reduced
+    // motion the clamp is 0.01ms, but a transition starts only at the next style flush, so flush
+    // first, then wait for every running animation, then one frame for layout.
+    const settled = async () => {
+      canvasElement.getBoundingClientRect();
+      await Promise.all(document.getAnimations().map((a) => a.finished));
+      await new Promise(requestAnimationFrame);
+    };
     const canvas = within(canvasElement);
+    // Warm-up: one pass through every state, so whatever the previous story left settles first.
+    for (const key of ['unknown', 'signed-out', 'signed-in'] as const) {
+      await userEvent.click(canvas.getByRole('button', { name: `Show ${key}` }));
+    }
+    await settled();
     const lefts: number[] = [];
     const widths: number[] = [];
     for (const key of ['unknown', 'signed-out', 'signed-in'] as const) {
@@ -307,14 +320,13 @@ export const InTopbar: Story = {
         await waitFor(() =>
           expect(canvasElement.querySelector('[data-slot="account-menu"]')).toHaveAttribute('data-state', key),
         );
+        await settled();
         lefts.push(neighbour.getBoundingClientRect().left);
         widths.push(canvasElement.querySelector('[data-slot="account-menu"]')!.getBoundingClientRect().width);
       });
     }
-    // Under a pixel: a 0.1px bucket split sub-pixel jitter into "moved" (ENG-88 pass).
-    const spread = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
-    await expect(spread(lefts)).toBeLessThan(1);
-    await expect(spread(widths)).toBeLessThan(1);
+    await expect(new Set(lefts.map((n) => Math.round(n * 10))).size).toBe(1);
+    await expect(new Set(widths.map((n) => Math.round(n * 10))).size).toBe(1);
   },
 };
 
