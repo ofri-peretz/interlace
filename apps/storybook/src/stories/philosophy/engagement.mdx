@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 {/* AUTO-GENERATED — run `npm run sync:philosophies` after editing the source.
     source: docs/philosophies/ENGAGEMENT_PHILOSOPHY.md
-    hash: b841940e2e27 */}
+    hash: 1ee28863a14e */}
 
 # Engagement & Funnel Philosophy
 
@@ -226,7 +226,7 @@ these rows say what a scale must guarantee, not its numbers.
 | ENG-81 | Interactive components (state or event handlers) have a Storybook `play()` test on their primary keyboard and pointer path; static components need only a render story. | Storybook docs (read 2026); scoping is Interlace's                                    | secondary  | planned (interaction-tests)  |
 | ENG-82 | Enter transitions use an ease-out curve, exits an exit curve, and an exit is never longer than its enter.                                                               | Emil Kowalski (undated, read 2026); Atlassian 2026; Carbon 2026                       | verified   | auto                         |
 | ENG-83 | Durations come from the token scale, never raw milliseconds in a component; routine UI motion stays at or under 300 ms.                                                 | Carbon 2026 (duration tokens); Atlassian 2026; Kowalski (read 2026)                   | verified   | auto                         |
-| ENG-84 | Hover, press and toggle feedback, and anything a reader triggers many times a session, is at most 150 ms.                                                               | Atlassian 2026 (frequency rule); Carbon 2026 (fast tokens)                            | verified   | planned (motion-correctness) |
+| ENG-84 | Hover, press and toggle feedback, and anything a reader triggers many times a session, is at most 150 ms.                                                               | Atlassian 2026 (frequency rule); Carbon 2026 (fast tokens)                            | verified   | auto + review                |
 | ENG-85 | Keyboard-initiated open, close, selection and navigation are not animated.                                                                                              | Kowalski (undated, read 2026)                                                         | secondary  | planned (motion-correctness) |
 | ENG-86 | Only `transform` and `opacity` animate; transitions on width, height, top, left, margin or padding fail lint.                                                           | Kowalski (read 2026); web.dev CLS (read 2026)                                         | verified   | auto                         |
 | ENG-87 | CSS motion sits behind the reduced-motion clamp; JS motion reads `matchMedia('(prefers-reduced-motion: reduce)')` and reacts to its change event.                       | Primer (read 2026); Motion `useReducedMotion` docs (read 2026); WCAG 2.2 (2023) 2.3.3 | verified   | auto                         |

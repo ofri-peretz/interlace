@@ -302,7 +302,7 @@ function CardShell({
       {/* `py-0 gap-0` overrides Card's default `py-6 gap-6`. */}
       <Card
         className={cn(
-          'flex h-full flex-col overflow-hidden gap-0 py-0 transition-[border-color,box-shadow] duration-(--duration-medium) ease-enter',
+          'flex h-full flex-col overflow-hidden gap-0 py-0 transition-[border-color,box-shadow] duration-(--duration-base) ease-enter',
           'hover:border-primary/50 hover:shadow-primary/5 hover:shadow-xl',
           'group-focus-visible:border-primary/50',
           surfaceClassName,
@@ -576,7 +576,7 @@ function CoverImage({
         // `motion-safe:` on the SCALE, not on the transition. The transition
         // is inert once nothing transforms, and gating the transform is what
         // survives the à-la-carte import path — see the file header.
-        'h-full w-full object-cover object-center transition-transform duration-(--duration-slow) ease-move motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105',
+        'h-full w-full object-cover object-center transition-transform duration-(--duration-base) ease-move motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105',
         className,
       ),
     };

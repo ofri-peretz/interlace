@@ -22,6 +22,9 @@
  *      duration: not a Web Animations `duration: 200` (use `motionDuration(el, 'medium')`), not a
  *      Tailwind `duration-150` or `duration-[200ms]` (use `duration-(--duration-base)`), so a brand
  *      that retunes `--duration-*` retimes every component. Keyed by file, like E.
+ *   J. Pointer feedback is fast (ENG-84). In packages/ui/src, a `duration-(--duration-medium|slow|
+ *      ambient)` within two lines of a `hover:` or `active:` variant fails: feedback a reader
+ *      triggers many times a session runs on `--duration-base` (150 ms) or faster.
  *   G. The primary CTA is marked (ENG-2). Each app with an ENGAGEMENT.md puts
  *      `data-cta="primary"` on the action its "Primary CTA:" line names, and no file marks two.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
@@ -136,6 +139,24 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(
       `${rel(file)} [F]`,
       `line ${i + 1} writes a raw duration; use motionDuration() or duration-(--duration-*) (ENG-83)`,
+    );
+}
+
+// J. Hover and press feedback is at most --duration-base (ENG-84).
+// ponytail: a ±2-line window, not a class-string parse; toggles are left to review.
+const SLOW_DURATION = /duration-\(--duration-(?:medium|slow|ambient)\)/;
+const POINTER_VARIANT = /(?:^|[\s"'`:])(?:group-|peer-)?(?:hover|active):/;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex(
+    (line, n) =>
+      SLOW_DURATION.test(line) &&
+      POINTER_VARIANT.test(lines.slice(Math.max(0, n - 2), n + 3).join("\n")),
+  );
+  if (i > -1)
+    failures.set(
+      `${rel(file)} [J]`,
+      `line ${i + 1} gives hover/press feedback a duration over 150 ms; use duration-(--duration-base) (ENG-84)`,
     );
 }
 
