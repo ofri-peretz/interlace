@@ -49,6 +49,9 @@ pre-push:
     # Spacing sits on the 8px grid, 4px half step (LAYOUT_PHILOSOPHY §3). Same as the CI step.
     spacing:
       run: npm run check:spacing
+    # Every CSS variable packages/ui reads without a fallback is defined (COLOR_PHILOSOPHY). Same as CI.
+    tokens:
+      run: npm run check:tokens
 
 # Rebuild the registry output from the merged sources, so the local site, e2e and tests see them.
 # A feature branch does not commit that output (the `registry (no generated output in PRs)` gate
