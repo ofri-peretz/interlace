@@ -1000,6 +1000,39 @@ describe('MetricTable', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  it('speaks and writes every fixed word in the language the page passes', () => {
+    const he = {
+      metric: 'מדד',
+      trend: 'מגמה',
+      change: 'שינוי',
+      noData: 'אין נתונים',
+      selectHint: '. אפשר לבחור שורה.',
+      errorDetail: 'השורות לא ידועות.',
+    };
+    const gap = [{ key: 'a', label: 'A', points: series(1, null, 3) }];
+    const { container, unmount } = render(
+      <MetricTable rows={gap} caption="c" onSelect={() => {}} labels={he} />,
+    );
+    for (const name of [he.metric, he.trend, he.change]) {
+      expect(screen.getByRole('columnheader', { name })).toBeTruthy();
+    }
+    expect(screen.getByText(he.noData)).toBeTruthy();
+    expect(screen.getByText(he.selectHint)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/Metric|Trend|Change|No data|Enter or Space/);
+    unmount();
+
+    render(<MetricTable rows={[]} caption="c" error={new Error('x')} labels={he} />);
+    expect(screen.getByRole('alert').textContent).toContain(he.errorDetail);
+    expect(screen.getByRole('alert').textContent).not.toContain('The rows are unknown');
+  });
+
+  it('keeps the English words for any label it is not given', () => {
+    render(<MetricTable rows={rows} caption="c" labels={{ change: 'Δ' }} />);
+    expect(screen.getByRole('columnheader', { name: 'Δ' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Metric' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Trend' })).toBeTruthy();
+  });
+
   it('forwards a ref and merges className', () => {
     const ref = { current: null as HTMLDivElement | null };
     render(<MetricTable ref={ref} className="mt-8" rows={rows} caption="c" />);
