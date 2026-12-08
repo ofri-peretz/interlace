@@ -25,6 +25,10 @@
  *   J. Pointer feedback is fast (ENG-84). In packages/ui/src, a `duration-(--duration-medium|slow|
  *      ambient)` within two lines of a `hover:` or `active:` variant fails: feedback a reader
  *      triggers many times a session runs on `--duration-base` (150 ms) or faster.
+ *   K. Keyboard opens are instant (ENG-85). When a component in packages/ui/src animates on
+ *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
+ *      drops those animations while a keyboard-focused element is on the page
+ *      (`:root:has(:focus-visible)`).
  *   G. The primary CTA is marked (ENG-2). Each app with an ENGAGEMENT.md puts
  *      `data-cta="primary"` on the action its "Primary CTA:" line names, and no file marks two.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
@@ -141,6 +145,19 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
       `line ${i + 1} writes a raw duration; use motionDuration() or duration-(--duration-*) (ENG-83)`,
     );
 }
+
+// K. A popup opened or closed from the keyboard does not animate (ENG-85).
+const POPUP_ANIMATION = /data-(?:\[open\]|open|\[closed\]|closed):animate-/;
+const KEYBOARD_CLAMP = /:root:has\(:focus-visible\)\s*:is\(\[data-open\],\s*\[data-closed\]\)\s*\{[^}]*animation:\s*none/;
+const preflight = path.join(ROOT, "packages/ui/styles/page/preflight.css");
+const animated = walk(path.join(ROOT, "packages/ui/src")).find((file) =>
+  POPUP_ANIMATION.test(readFileSync(file, "utf8")),
+);
+if (animated && !(existsSync(preflight) && KEYBOARD_CLAMP.test(readFileSync(preflight, "utf8"))))
+  failures.set(
+    "packages/ui/styles/page/preflight.css [K]",
+    `${rel(animated)} animates popups on open/close, and preflight has no :root:has(:focus-visible) clamp (ENG-85)`,
+  );
 
 // J. Hover and press feedback is at most --duration-base (ENG-84).
 // ponytail: a ±2-line window, not a class-string parse; toggles are left to review.

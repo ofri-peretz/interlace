@@ -253,6 +253,23 @@ test("J: slow hover or press feedback fails; base feedback or a slow non-pointer
   );
 });
 
+test("K: a popup animating on data-open fails without the keyboard clamp in preflight", () => {
+  const menu = {
+    "packages/ui/src/menu.tsx": "const c = 'data-[open]:animate-in data-[closed]:animate-out';\n",
+  };
+  const r = run(menu);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /preflight\.css \[K\]: packages\/ui\/src\/menu\.tsx/);
+  assert.equal(
+    run({
+      ...menu,
+      "packages/ui/styles/page/preflight.css":
+        ":root:has(:focus-visible) :is([data-open], [data-closed]) {\n  animation: none !important;\n}\n",
+    }).ok,
+    true,
+  );
+});
+
 test("allowlist: a listed gap passes; a stale entry fails", () => {
   const allow = (o) => ({
     "scripts/check-engagement.allow.json": JSON.stringify(o),

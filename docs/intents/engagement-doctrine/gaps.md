@@ -24,6 +24,7 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-85**: a menu, dialog, popover, sheet, tooltip or accordion opened or closed from the keyboard skips its enter and exit animation. One rule in `packages/ui/styles/page/preflight.css`: `:root:has(:focus-visible) :is([data-open], [data-closed]) { animation: none }`, keyed on the browser's own keyboard-modality signal, no JS. Locked by check-engagement rule K (a component animating on `data-open`/`data-closed` needs that clamp); rule K exited 1 before the clamp. Selection and in-popup navigation are not animated today; they stay with review. PR: `feat/eng-85-keyboard-open`.
 - **ENG-84**: hover and press feedback runs on `--duration-base` (150 ms). `article-card` border and image zoom (250/400 ms) and `underline-link` (400 ms) were slower. Locked by check-engagement rule J (a medium, slow or ambient duration within two lines of a `hover:` or `active:` variant in `packages/ui/src`); rule J exited 1 on the unfixed files. Toggles stay with review. PR: `feat/eng-84-fast-feedback`.
 - **G5** (ENG-83): every file in `packages/ui/src` takes its duration from the motion tokens; ambient drift reads `--duration-ambient`. Locked by rule F, no allowlist entries.
 - **G6, part** (ENG-2): registry marks the install command and landing the ecosystem grid with `data-cta="primary"`. Locked by rule G: an app with an ENGAGEMENT.md marks at least one, no file marks two.
