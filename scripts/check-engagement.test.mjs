@@ -358,6 +358,14 @@ test("Q: a token stretched past the band fails; ambient and the band pass", () =
   assert.equal(run({ "packages/ui/styles/structure/motion.css": "  --duration-fast: 100ms;\n  --duration-ambient: 6000ms;\n" }).ok, true);
 });
 
+test("Q: a trail without a reduced-motion read fails; with it, it passes", () => {
+  const line = "el.animate(k, { duration: motionDuration(el, 'trail') });\n";
+  const r = run({ "packages/ui/src/fx.tsx": line });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /fx\.tsx \[Q\] trail: plays a trail without reading useReducedMotion/);
+  assert.equal(run({ "packages/ui/src/fx.tsx": "const reduced = useReducedMotion();\n" + line }).ok, true);
+});
+
 test("K: a popup animating on data-open fails without the keyboard clamp in preflight", () => {
   const menu = {
     "packages/ui/src/menu.tsx": "const c = 'data-[open]:animate-in data-[closed]:animate-out';\n",

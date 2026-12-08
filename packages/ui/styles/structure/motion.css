@@ -27,6 +27,8 @@
   --duration-slow: 400ms;
   /* Ambient drift (GridField, ThreadLines): one loop of a background effect, never UI feedback. */
   --duration-ambient: 6000ms;
+  /* Trail (Reactions floats): decoration after in-band feedback; aria-hidden, skipped under reduce. */
+  --duration-trail: 1600ms;
 }
 
 @theme inline {

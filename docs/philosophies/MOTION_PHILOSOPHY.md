@@ -224,6 +224,7 @@ GIF/video for genuinely hand-authored animation), per-frame
 | `--duration-medium`  | 250ms                            | Sheets, larger surfaces                                 |
 | `--duration-slow`    | 400ms                            | Continuity between views                                |
 | `--duration-ambient` | 6000ms                           | One loop of a background drift (GridField, ThreadLines) |
+| `--duration-trail`   | 1600ms                           | Decoration after in-band feedback (Reactions floats)    |
 | `--ease-enter`       | `cubic-bezier(0.16, 1, 0.3, 1)`  | Anything appearing (utility `ease-enter`)               |
 | `--ease-exit`        | `cubic-bezier(0.5, 0, 0.75, 0)`  | Anything leaving (utility `ease-exit`)                  |
 | `--ease-move`        | `cubic-bezier(0.65, 0, 0.35, 1)` | Moving between two resting places (utility `ease-move`) |

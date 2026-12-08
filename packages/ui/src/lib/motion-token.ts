@@ -15,7 +15,7 @@ const EASE = {
   move: 'cubic-bezier(0.65, 0, 0.35, 1)',
 } as const;
 
-const DURATION = { fast: 100, base: 150, medium: 250, slow: 400, ambient: 6000 } as const;
+const DURATION = { fast: 100, base: 150, medium: 250, slow: 400, trail: 1600, ambient: 6000 } as const;
 
 export type MotionEase = keyof typeof EASE;
 export type MotionDuration = keyof typeof DURATION;
