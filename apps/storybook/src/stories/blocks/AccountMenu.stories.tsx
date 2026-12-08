@@ -302,13 +302,13 @@ export const InTopbar: Story = {
     // first, then wait for every running animation, then one frame for layout.
     const settled = async () => {
       canvasElement.getBoundingClientRect();
-      // Running, finite ones only, and capped at 1s: an infinite or paused one never finishes, and
-      // CI aborted the run waiting on one.
+      // Running, finite ones only, and capped at 1s: an infinite or paused one never finishes. A
+      // cancelled one rejects `finished` with AbortError ("The user aborted a request"), so catch it.
       const running = document
         .getAnimations()
         .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
       await Promise.race([
-        Promise.all(running.map((a) => a.finished)),
+        Promise.all(running.map((a) => a.finished.catch(() => {}))),
         new Promise((resolve) => setTimeout(resolve, 1000)),
       ]);
       await new Promise(requestAnimationFrame);
