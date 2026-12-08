@@ -37,6 +37,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 
 export interface SheenTextProps extends React.ComponentPropsWithoutRef<'span'> {
   /** First colour. Must be text-grade on the surface behind it. @default 'var(--primary)' */
@@ -67,7 +68,7 @@ export function SheenText({
     if (!el || !moving || typeof el.animate !== 'function') return;
     const animation = el.animate(
       [{ backgroundPosition: '0% 50%' }, { backgroundPosition: '100% 50%' }],
-      { duration: duration * 1000, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' },
+      { duration: duration * 1000, iterations: Infinity, direction: 'alternate', easing: motionEase(el, 'move') },
     );
     const stopIo = observeIntersection(
       el,

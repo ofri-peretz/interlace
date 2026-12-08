@@ -123,7 +123,7 @@ function RoomGoal({
     }
     const end = root?.querySelector<HTMLElement>('[data-slot="room-goal-fill"]');
     if (finished && end && typeof end.animate === 'function') {
-      end.animate([{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: motionDuration(end, 'slow'), easing: 'ease-in-out' });
+      end.animate([{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: motionDuration(end, 'slow'), easing: motionEase(end, 'move') });
     }
     // Runs on each new total.
     // eslint-disable-next-line react-hooks/exhaustive-deps

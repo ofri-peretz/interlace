@@ -287,6 +287,30 @@ test("O: an error panel with no Retry fails; one wired to onRetry or an inline g
     assert.equal(run({ "packages/ui/src/chart.tsx": body }).ok, true, body);
 });
 
+test("P: a raw easing fails; a token, linear or a comment passes", () => {
+  for (const line of [
+    "const E = 'cubic-bezier(0.2, 0, 0, 1)';",
+    "el.animate(k, { easing: 'ease-out' });",
+    'const c = "transition-opacity ease-in-out";',
+  ]) {
+    const r = run({ "packages/ui/src/fx.tsx": line + "\n" });
+    assert.equal(r.ok, false, line);
+    assert.match(r.out, /fx\.tsx \[P\]: line 1 types a raw easing/);
+  }
+  for (const line of [
+    "el.animate(k, { easing: motionEase(el, 'enter') });",
+    "el.animate(k, { easing: 'linear' });",
+    'const c = "transition-opacity ease-enter";',
+    "const v = 'var(--ease-exit,ease-in)';",
+    " * - Hover: strands draw over 500ms (ease-out).",
+  ])
+    assert.equal(run({ "packages/ui/src/fx.tsx": line + "\n" }).ok, true, line);
+  assert.equal(
+    run({ "packages/ui/src/lib/motion-token.ts": "const E = 'cubic-bezier(0.16, 1, 0.3, 1)';\n" }).ok,
+    true,
+  );
+});
+
 test("K: a popup animating on data-open fails without the keyboard clamp in preflight", () => {
   const menu = {
     "packages/ui/src/menu.tsx": "const c = 'data-[open]:animate-in data-[closed]:animate-out';\n",

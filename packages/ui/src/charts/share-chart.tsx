@@ -100,6 +100,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { canObserveIntersection, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 import { Skeleton } from '../primitives/skeleton.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -335,7 +336,6 @@ export function describeShareRow(
 
 const GROW_MS = 400;
 const SPREAD_MS = 150;
-const EASE_ENTER = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /** A bar's height, in px. A tall segmented bar never passes 28. */
 const BAR_HEIGHT = 24;
@@ -460,7 +460,7 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
               { transform: 'scaleX(0)', opacity: 0 },
               { transform: 'scaleX(1)', opacity: 1 },
             ],
-            { duration: GROW_MS, delay: (i / last) * SPREAD_MS, easing: EASE_ENTER, fill: 'backwards' },
+            { duration: GROW_MS, delay: (i / last) * SPREAD_MS, easing: motionEase(bar, 'enter'), fill: 'backwards' },
           );
         });
       },

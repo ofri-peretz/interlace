@@ -46,6 +46,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 
 export interface SheenProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'aria-hidden' | 'children'> {
   /** Colour of the band. @default 'var(--primary-foreground)' */
@@ -81,7 +82,7 @@ export function Sheen({
         { transform: 'translateX(250%) skewX(-20deg)', offset: crossing / total },
         { transform: 'translateX(250%) skewX(-20deg)', offset: 1 },
       ],
-      { duration: total, iterations: Infinity, easing: 'ease-in-out' },
+      { duration: total, iterations: Infinity, easing: motionEase(band, 'move') },
     );
     // The band moves past the edges; the layer it sits in never does.
     const stopIo = observeIntersection(

@@ -69,6 +69,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { canObserveIntersection, observeResize, onceInView } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 import { Skeleton } from '../primitives/skeleton.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -224,7 +225,6 @@ export function describeDotRow(
 
 const GROW_MS = 400;
 const SPREAD_MS = 150;
-const EASE_ENTER = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const ROW_HEIGHT = 24;
 const R = 6;
 
@@ -357,14 +357,14 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
             part.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
               duration: GROW_MS,
               delay,
-              easing: EASE_ENTER,
+              easing: motionEase(part, 'enter'),
               fill: 'backwards',
             });
           } else {
             part.animate([{ opacity: 0 }, { opacity: 1 }], {
               duration: GROW_MS / 2,
               delay: delay + GROW_MS / 2,
-              easing: EASE_ENTER,
+              easing: motionEase(part, 'enter'),
               fill: 'backwards',
             });
           }

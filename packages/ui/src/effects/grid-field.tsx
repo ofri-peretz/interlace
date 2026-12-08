@@ -58,7 +58,7 @@ import { cn } from '../lib/cn.js';
 import { observeIntersection } from '../lib/observe.js';
 import { listen } from '../lib/events.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
-import { motionDuration } from '../lib/motion-token.js';
+import { motionDuration, motionEase } from '../lib/motion-token.js';
 
 const FADE = {
   none: '',
@@ -164,7 +164,7 @@ export function GridField({
         duration: (ambient * (2 + 2 * next())) / 3,
         delay: (-ambient * 4 * next()) / 3,
         iterations: Infinity,
-        easing: 'ease-in-out',
+        easing: motionEase(rect, 'move'),
       }),
     );
     const stopIo = observeIntersection(
@@ -245,7 +245,7 @@ export function GridField({
             height={cell - 1}
             fill={litColor}
             style={{ opacity: 0 }}
-            className={reduced ? undefined : 'transition-opacity duration-(--duration-medium) ease-out'}
+            className={reduced ? undefined : 'transition-opacity duration-(--duration-medium) ease-enter'}
           />
         ) : null}
       </svg>

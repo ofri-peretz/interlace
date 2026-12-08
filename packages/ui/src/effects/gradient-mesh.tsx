@@ -39,6 +39,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn.js';
 import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 
 const DEFAULT_COLORS = [
   'var(--primary)',
@@ -97,7 +98,7 @@ export function GradientMesh({
           { transform: `translate(-50%, -50%) translate(${-dy / 2}%, ${dx / 2}%)` },
           { transform: 'translate(-50%, -50%) translate(0, 0)' },
         ],
-        { duration: path.seconds * 1000, iterations: Infinity, easing: 'ease-in-out' },
+        { duration: path.seconds * 1000, iterations: Infinity, easing: motionEase(glow, 'move') },
       );
     });
 
