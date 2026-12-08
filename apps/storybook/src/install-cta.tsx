@@ -1,4 +1,4 @@
-import { buttonVariants } from '@interlace/ui/button-variants';
+import { buttonVariants } from "@interlace/ui/button-variants";
 
 /**
  * The Storybook's one primary CTA (ENG-2, apps/storybook/ENGAGEMENT.md): leave the
@@ -10,7 +10,7 @@ export function InstallCta() {
     <a
       href="https://ds.interlace.tools"
       data-cta="primary"
-      className={buttonVariants({ variant: 'default', size: 'lg' })}
+      className={buttonVariants({ variant: "default", size: "lg" })}
     >
       Install from the registry
     </a>
