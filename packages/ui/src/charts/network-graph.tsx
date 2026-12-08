@@ -269,7 +269,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
             {announceDataState('error', announce)} {labels.unknown}
           </p>
           {onRetry ? (
-            <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
               Retry
             </Button>
           ) : null}

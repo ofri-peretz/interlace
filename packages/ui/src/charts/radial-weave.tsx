@@ -179,7 +179,7 @@ export const RadialWeave = React.forwardRef<HTMLElement, RadialWeaveProps>(funct
           absent — this is not an empty series.
         </p>
         {onRetry ? (
-          <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+          <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
             Retry
           </Button>
         ) : null}

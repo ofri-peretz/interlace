@@ -192,7 +192,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
             {announceDataState('error', announce)} {labels.errorDetail}
           </p>
           {onRetry ? (
-            <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
               Retry
             </Button>
           ) : null}

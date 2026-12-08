@@ -380,7 +380,7 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(
             distribution is unknown, not flat.
           </p>
           {onRetry ? (
-            <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
               Retry
             </Button>
           ) : null}
