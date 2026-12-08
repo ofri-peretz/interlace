@@ -51,19 +51,45 @@ export function evidenceRows(body) {
     );
 }
 
-/** For each viewport: the first media URL in a row that names it, or null. */
+const mediaUrl = (c) => {
+  const m = c?.match(MEDIA_LINK);
+  return m ? m[1] || m[2] || m[3] : null;
+};
+
+const names = (cell, c) => cell.test(c) && !MEDIA_LINK.test(c);
+
+/** A row that names the viewport, and a media link in that row. */
+function rowLink(rows, cell) {
+  for (const cells of rows) {
+    if (!cells.some((c) => names(cell, c))) continue;
+    const url = cells.map(mediaUrl).find(Boolean);
+    if (url) return url;
+  }
+  return null;
+}
+
+/** A cell that names the viewport, and a media link below it in the same column. */
+function columnLink(rows, cell) {
+  for (const [i, cells] of rows.entries()) {
+    const col = cells.findIndex((c) => names(cell, c));
+    if (col === -1) continue;
+    const url = rows.slice(i + 1).map((r) => mediaUrl(r[col])).find(Boolean);
+    if (url) return url;
+  }
+  return null;
+}
+
+/**
+ * For each viewport: the first media URL in a row that names it (`| 390 | ![](…) |`), else in
+ * the column under a header cell that names it (`| 390 px | 1440 px |` over a row of images).
+ * Both layouts are common; #528 linked both shots in columns and the check called it missing.
+ */
 export function evidenceLinks(body) {
   const rows = evidenceRows(body);
-  return VIEWPORTS.map(({ name, cell }) => {
-    for (const cells of rows) {
-      if (!cells.some((c) => cell.test(c) && !MEDIA_LINK.test(c))) continue;
-      for (const c of cells) {
-        const m = c.match(MEDIA_LINK);
-        if (m) return { name, url: m[1] || m[2] || m[3] };
-      }
-    }
-    return { name, url: null };
-  });
+  return VIEWPORTS.map(({ name, cell }) => ({
+    name,
+    url: rowLink(rows, cell) ?? columnLink(rows, cell),
+  }));
 }
 
 /** Does the URL answer 200 with an image or video? Redirects are followed. */
@@ -154,7 +180,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (problems.length) {
     console.error(
       `visual-evidence: this PR changes what a reader sees. Add a "## Visual evidence" table to the\n` +
-        `PR body with a 390 px row and a desktop row, each linking a screenshot (template:\n` +
+        `PR body with a 390 px and a desktop row (or column), each linking a screenshot (template:\n` +
         `.github/PULL_REQUEST_TEMPLATE.md; capture: npx playwright screenshot --viewport-size=390,844\n` +
         `<url> 390.png). Editing the body re-runs this check.\n` +
         problems.map((p) => `  - ${p}`).join("\n"),
