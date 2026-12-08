@@ -104,8 +104,12 @@ export function Marker({
   // Before paint: take the stroke away, so it can be drawn instead of flashing.
   React.useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduced || typeof el.animate !== 'function') return;
-    if (!canObserveIntersection()) return;
+    if (!el) return;
+    // ENG-88: no motion, same end state.
+    if (reduced || typeof el.animate !== 'function' || !canObserveIntersection()) {
+      el.dataset.marked = 'true';
+      return;
+    }
     if (el.dataset.marked) return;
 
     // The resolved height of the stroke, e.g. "100% 8px" → "8px".

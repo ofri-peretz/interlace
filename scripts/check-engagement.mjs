@@ -29,6 +29,9 @@
  *      `data-open` or `data-closed`, packages/ui/styles/page/preflight.css carries the clamp that
  *      drops those animations while a keyboard-focused element is on the page
  *      (`:root:has(:focus-visible)`).
+ *   L. Every play() passes under reduced motion (ENG-88). When Storybook has a test-runner, it
+ *      emulates `prefers-reduced-motion: reduce` under SB_REDUCED_MOTION, and ci.yml runs that
+ *      pass over every story with a play function (`--includeTags play-fn`).
  *   G. The primary CTA is marked (ENG-2). Each app with an ENGAGEMENT.md puts
  *      `data-cta="primary"` on the action its "Primary CTA:" line names, and no file marks two.
  *   C. Every rule is sourced. Each `| ENG-n |` row names a source year, or says plainly that it is
@@ -158,6 +161,17 @@ if (animated && !(existsSync(preflight) && KEYBOARD_CLAMP.test(readFileSync(pref
     "packages/ui/styles/page/preflight.css [K]",
     `${rel(animated)} animates popups on open/close, and preflight has no :root:has(:focus-visible) clamp (ENG-85)`,
   );
+
+// L. Every play() also passes under reduced motion (ENG-88).
+const runner = path.join(ROOT, "apps/storybook/.storybook/test-runner.ts");
+if (existsSync(runner)) {
+  const ci = path.join(ROOT, ".github/workflows/ci.yml");
+  const ciText = existsSync(ci) ? readFileSync(ci, "utf8") : "";
+  if (!/reducedMotion:\s*'reduce'/.test(readFileSync(runner, "utf8")))
+    failures.set(`${rel(runner)} [L]`, "no reduced-motion mode: emulateMedia({ reducedMotion: 'reduce' }) (ENG-88)");
+  if (!/SB_REDUCED_MOTION[\s\S]*?test-storybook[^\n]*--includeTags play-fn/.test(ciText))
+    failures.set(".github/workflows/ci.yml [L]", "no SB_REDUCED_MOTION test-storybook pass over play-fn stories (ENG-88)");
+}
 
 // J. Hover and press feedback is at most --duration-base (ENG-84).
 // ponytail: a ±2-line window, not a class-string parse; toggles are left to review.
