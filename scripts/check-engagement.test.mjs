@@ -273,6 +273,19 @@ test("N: a button with no press state fails; an inline, constant or variant pres
   );
 });
 
+test("O: an error panel with no Retry fails; one wired to onRetry or an inline glyph passes", () => {
+  const panel = (extra) =>
+    `export const C = ({ onRetry }) => <div data-state="error"><p role="alert">x</p>${extra}</div>;\n`;
+  const bad = run({ "packages/ui/src/chart.tsx": panel("") });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /chart\.tsx \[O\]: error panel has no Retry/);
+  for (const body of [
+    panel('<button className="active:scale-95" onClick={onRetry}>Retry</button>'),
+    'export const C = () => <span data-state="error"><Badge /></span>;\n',
+  ])
+    assert.equal(run({ "packages/ui/src/chart.tsx": body }).ok, true, body);
+});
+
 test("K: a popup animating on data-open fails without the keyboard clamp in preflight", () => {
   const menu = {
     "packages/ui/src/menu.tsx": "const c = 'data-[open]:animate-in data-[closed]:animate-out';\n",

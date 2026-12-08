@@ -55,6 +55,7 @@ import {
   resolveDataState,
   type AnnouncementOptions,
 } from '../primitives/data-state.js';
+import { Button } from '../primitives/button.js';
 import { Skeleton } from '../primitives/skeleton.js';
 import { Delta, type Polarity } from './delta.js';
 import { Sparkline } from './sparkline.js';
@@ -123,6 +124,8 @@ export interface MetricTableProps extends Omit<React.ComponentProps<'div'>, 'onS
    * request. Ranked directly under `loading`, per `DATA_STATES`.
    */
   error?: unknown;
+  /** Renders a Retry button in the error panel; omit it and the panel only explains. */
+  onRetry?: () => void;
   /** Context for the absence sentences — noun, coverage, reason. */
   announce?: AnnouncementOptions;
   /** Every fixed word, for a page in another language. English by default. */
@@ -139,6 +142,7 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
       maxColumns = 6,
       loading = false,
       error,
+      onRetry,
       announce,
       labels: labelsProp,
       className,
@@ -187,6 +191,11 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
           <p role="alert" className="text-sm text-destructive">
             {announceDataState('error', announce)} {labels.errorDetail}
           </p>
+          {onRetry ? (
+            <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+              Retry
+            </Button>
+          ) : null}
         </div>
       );
     }

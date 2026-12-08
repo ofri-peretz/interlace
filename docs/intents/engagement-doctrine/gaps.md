@@ -22,6 +22,12 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **ENG-18, Retry on a failed chart.** Five charts (distribution, metric-table, network-graph,
+  radial-weave, time-series) rendered an error panel with no way out; each now takes `onRetry`
+  and shows a Retry button, as `DataTable` already did. Rule O in `scripts/check-engagement.mjs`
+  exited 1 on the five unfixed files. Sparkline's inline glyph is exempt: its table carries the
+  retry. Bare-code copy and "suggest a fix" stay review. PR `feat/eng-18-chart-retry`.
+
 - **ENG-16, pressed state**: every raw `<button>` in `packages/ui/src` shows it was pressed
   (`motion-safe:active:scale-[0.97]`, the same press `buttonVariants` gives): 25 buttons in 21
   files, among them chart legends, game handles and pins, the code-block copy button, the banner
