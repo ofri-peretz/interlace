@@ -139,6 +139,33 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     );
 }
 
+// I. A component with an exit state leaves on the exit curve, never slower than it enters (ENG-82).
+// ponytail: per file, not per element; split the class string if a file mixes unrelated surfaces.
+const EXIT_STATE = /data-(?:ending-style|\[ending-style\]|\[closed\])/;
+const RANK = { fast: 1, base: 2, medium: 3, slow: 4, ambient: 5 };
+const DUR = /(\S*?)duration-\(--duration-(\w+)\)/g;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const src = readFileSync(file, "utf8");
+  if (!EXIT_STATE.test(src) || !/\bease-enter\b/.test(src)) continue;
+  if (!/\bease-exit\b/.test(src))
+    failures.set(
+      `${rel(file)} [I]`,
+      "has an exit state but leaves on ease-enter; add an ease-exit for the exit (ENG-82)",
+    );
+  let enter = 0,
+    exit = 0;
+  for (const [, prefix, name] of src.matchAll(DUR)) {
+    const r = RANK[name] ?? 0;
+    if (EXIT_STATE.test(prefix)) exit = Math.max(exit, r);
+    else enter = Math.max(enter, r);
+  }
+  if (exit > enter)
+    failures.set(
+      `${rel(file)} [I2]`,
+      "exits slower than it enters; an exit duration is never longer than the enter (ENG-82)",
+    );
+}
+
 // D. No infinite CSS animation.
 const INFINITE =
   /(?:^|[\s;{])(?:animation|--animate-[\w-]+)\s*:[^;]*\binfinite\b/;

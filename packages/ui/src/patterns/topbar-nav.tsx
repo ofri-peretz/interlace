@@ -182,7 +182,7 @@ export function TopbarNav({
                     "p-2",
                     // Moving between groups, the old panel slides out the way the
                     // pointer went and the new one slides in after it.
-                    "motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-medium) motion-safe:ease-enter",
+                    "motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-medium) motion-safe:ease-enter motion-safe:data-ending-style:ease-exit motion-safe:data-ending-style:duration-(--duration-base)",
                     "data-starting-style:opacity-0 data-ending-style:opacity-0",
                     "motion-safe:data-starting-style:data-[activation-direction=left]:-translate-x-1/4 motion-safe:data-starting-style:data-[activation-direction=right]:translate-x-1/4",
                     "motion-safe:data-ending-style:data-[activation-direction=left]:translate-x-1/4 motion-safe:data-ending-style:data-[activation-direction=right]:-translate-x-1/4",
@@ -213,7 +213,7 @@ export function TopbarNav({
             data-slot="topbar-nav-popup"
             className={cn(
               "bg-popover text-popover-foreground border-border relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden rounded-xl border shadow-lg",
-              "motion-safe:transition-[opacity,scale,width,height] motion-safe:duration-(--duration-base) motion-safe:ease-enter",
+              "motion-safe:transition-[opacity,scale,width,height] motion-safe:duration-(--duration-base) motion-safe:ease-enter motion-safe:data-ending-style:ease-exit motion-safe:data-ending-style:duration-(--duration-fast)",
               "data-starting-style:opacity-0 data-ending-style:opacity-0 motion-safe:data-starting-style:scale-95 motion-safe:data-ending-style:scale-95",
             )}
           >
