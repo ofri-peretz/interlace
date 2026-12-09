@@ -85,7 +85,7 @@ function AudioPlayer({
       />
       {transcript ? (
         <details data-slot="audio-player-transcript" className="text-sm">
-          <summary className="hover:text-primary cursor-pointer rounded-sm font-medium">
+          <summary className="motion-safe:transition-colors duration-(--duration-fast) hover:text-primary cursor-pointer rounded-sm font-medium">
             {transcriptLabel}
           </summary>
           <div className="text-muted-foreground space-y-2 pt-2 leading-relaxed">{transcript}</div>

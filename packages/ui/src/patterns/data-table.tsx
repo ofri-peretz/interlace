@@ -487,7 +487,7 @@ export function DataTable<Row>({
                     data-selected={isSelected || undefined}
                     aria-selected={selectable ? isSelected : undefined}
                     className={cn(
-                      'border-b border-border last:border-b-0',
+                      'border-b border-border last:border-b-0 motion-safe:transition-colors duration-(--duration-fast)',
                       isSelected
                         ? 'bg-accent text-accent-foreground'
                         : 'hover:bg-muted',

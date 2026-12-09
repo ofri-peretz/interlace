@@ -25,6 +25,11 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **G17 / ENG-84, A hover color fades, it does not snap.** Nine files changed a background, text or
+  border color on `hover:` with no color transition, so the hover blinked on. Each now transitions
+  color on `--duration-fast`. Check AA fails any `packages/ui/src` element whose classes paint a
+  `hover:` color without a color transition; it failed on those nine files.
+
 - **G16 / ENG-23, A pinned legend entry looks pinned, not hovered.** The legends of `DotPlot`,
   `SeatChart`, `ChoroplethMap` and `ShareChart` showed a pinned entry with `bg-muted` only, the same
   color as hover, so pinning had no non-color feedback. A pinned entry now also underlines its

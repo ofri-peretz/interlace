@@ -286,6 +286,16 @@ test("Z: a press scale with no scale transition fails; one that transitions scal
   assert.equal(run({ "packages/ui/src/press.tsx": viaConst }).ok, true);
 });
 
+test("AA: a hover color with no color transition fails; one that transitions color passes", () => {
+  for (const cls of ["hover:bg-muted", "transition-transform hover:text-primary", "transition-[scale] hover:border-ring"]) {
+    const r = run({ "packages/ui/src/hover.tsx": `export const C = () => <a className="${cls}" />;\n` });
+    assert.equal(r.ok, false, cls);
+    assert.match(r.out, /hover\.tsx \[AA\]: hover color on line\(s\) 1 snaps/);
+  }
+  for (const cls of ["motion-safe:transition-colors hover:bg-muted", "transition hover:text-primary", "transition-[color,scale] hover:text-primary", "group-hover:bg-muted"])
+    assert.equal(run({ "packages/ui/src/hover.tsx": `export const C = () => <a className="${cls}" />;\n` }).ok, true, cls);
+});
+
 test("O: an error panel with no Retry fails; one wired to onRetry or an inline glyph passes", () => {
   const panel = (extra) =>
     `export const C = ({ onRetry }) => <div data-state="error"><p role="alert">x</p>${extra}</div>;\n`;

@@ -793,7 +793,7 @@ function PhotoUpload({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <label
             data-slot="photo-upload-pick"
-            className="has-[:focus-visible]:ring-ring relative border-input bg-background hover:bg-accent inline-flex h-control cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium has-[:focus-visible]:ring-2 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50"
+            className="has-[:focus-visible]:ring-ring relative border-input bg-background motion-safe:transition-colors duration-(--duration-fast) hover:bg-accent inline-flex h-control cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium has-[:focus-visible]:ring-2 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50"
           >
             <ImagePlusIcon aria-hidden="true" className="size-4" />
             {words.choose}
@@ -811,7 +811,7 @@ function PhotoUpload({
           {capture && touch ? (
             <label
               data-slot="photo-upload-camera"
-              className="has-[:focus-visible]:ring-ring relative border-input bg-background hover:bg-accent inline-flex h-control cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium has-[:focus-visible]:ring-2 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50"
+              className="has-[:focus-visible]:ring-ring relative border-input bg-background motion-safe:transition-colors duration-(--duration-fast) hover:bg-accent inline-flex h-control cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium has-[:focus-visible]:ring-2 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50"
             >
               <CameraIcon aria-hidden="true" className="size-4" />
               {words.camera}

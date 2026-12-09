@@ -426,6 +426,10 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
 const PRESS_SCALE = /active:scale-/;
 // Tailwind 4 compiles `scale-*` to the `scale` property, so `transition-[...,transform]` misses it.
 const EASES_SCALE = /\btransition(?:-transform\b|-all\b|-\[[^\]]*\bscale\b[^\]]*\]|(?=[\s"'`]))/;
+// AA. A hover color eases too (ENG-84): an element that changes bg, text or border color on its own
+// `hover:` transitions color, on the fast token, instead of snapping. Same element scan as Z.
+const HOVER_COLOR = /(?<![\w-])hover:(?:bg|text|border)-/;
+const EASES_COLOR = /\btransition(?:-colors\b|-all\b|-\[[^\]]*\b(?:color|background-color|border-color)\b[^\]]*\]|(?=[\s"'`]))/;
 function classesOf(text, src, depth = 2) {
   let out = text;
   for (const [id] of text.matchAll(/\b[A-Za-z_]\w*\b/g)) {
@@ -439,6 +443,7 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const src = readFileSync(file, "utf8");
   const lines = src.split("\n");
   const bad = [];
+  const snaps = [];
   for (const m of src.matchAll(/<[A-Za-z][\w.]*(?=\s)/g)) {
     const lineNo = src.slice(0, m.index).split("\n").length;
     if (/^\s*(\*|\/\/)/.test(lines[lineNo - 1])) continue;
@@ -451,11 +456,17 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     }
     const classes = classesOf(src.slice(m.index, end + 1), src);
     if (PRESS_SCALE.test(classes) && !EASES_SCALE.test(classes)) bad.push(lineNo);
+    if (HOVER_COLOR.test(classes) && !EASES_COLOR.test(classes)) snaps.push(lineNo);
   }
   if (bad.length)
     failures.set(
       `${rel(file)} [Z]`,
       `press scale on line(s) ${bad.join(", ")} snaps; transition scale (e.g. transition-[background-color,scale] duration-(--duration-fast)) (ENG-84)`,
+    );
+  if (snaps.length)
+    failures.set(
+      `${rel(file)} [AA]`,
+      `hover color on line(s) ${snaps.join(", ")} snaps; add transition-colors duration-(--duration-fast) (ENG-84)`,
     );
 }
 

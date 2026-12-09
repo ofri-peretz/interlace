@@ -624,7 +624,7 @@ export function TocPopover({
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
           'inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-ui-sm',
-          'text-foreground hover:bg-accent hover:text-accent-foreground',
+          'text-foreground motion-safe:transition-colors duration-(--duration-fast) hover:bg-accent hover:text-accent-foreground',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           triggerClassName,
         )}

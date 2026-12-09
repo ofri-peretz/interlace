@@ -275,6 +275,8 @@ export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
                   className={cn(
                     'border-t border-border',
                     selectable &&
+                      'motion-safe:transition-colors duration-(--duration-fast)',
+                    selectable &&
                       'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-muted',
                     isSelected && 'bg-accent text-accent-foreground',
                   )}
