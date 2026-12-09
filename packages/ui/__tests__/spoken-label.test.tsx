@@ -209,6 +209,6 @@ describe('attribute words (audit row 19)', () => {
     expect(field.getAttribute('placeholder')).toBe('name@example.com');
     cleanup();
     render(<NewsletterForm />);
-    expect(screen.getByLabelText('Email').getAttribute('placeholder')).toBe('you@interlace.tools');
+    expect(screen.getByLabelText('Email').getAttribute('placeholder')).toBe('you@example.com');
   });
 });
