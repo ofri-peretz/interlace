@@ -602,3 +602,16 @@ test("AH: a streak or variable reward fails; a meteor streak passes", () => {
   assert.doesNotMatch(run({ "packages/ui/src/games/streak.tsx": "export const s = ({ streakDays }) => streakDays;\n" }).out, /\[AH\]/);
   assert.doesNotMatch(run({ [src]: "export const C = ({ streakColor }) => <i style={{ color: streakColor }} />;\n" }).out, /\[AH\]/);
 });
+
+test("AI: a product boast in copy fails; the same word in a comment passes", () => {
+  const src = "packages/ui/src/patterns/hero.tsx";
+  for (const body of [
+    "export const H = () => <h1>Blazing fast comparisons</h1>;\n",
+    "export const t = 'The world-class way to pick a package';\n",
+  ]) {
+    const r = run({ [src]: body });
+    assert.equal(r.ok, false, body);
+    assert.match(r.out, /\[AI\]/, body);
+  }
+  assert.doesNotMatch(run({ [src]: "// no blazing fast claims here\nexport const H = () => <h1>You picked the lighter one</h1>;\n" }).out, /\[AI\]/);
+});
