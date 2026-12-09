@@ -139,7 +139,7 @@ function TooltipTrigger(
 function TooltipContent({
   className,
   side,
-  sideOffset = 0,
+  sideOffset = 4,
   children,
   ...props
 }: React.ComponentProps<typeof BaseTooltip.Popup> & {
@@ -162,7 +162,11 @@ function TooltipContent({
           {...props}
         >
           {children}
-          <BaseTooltip.Arrow className="bg-primary fill-primary z-raised size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px]" />
+          {/* Base UI sets the arrow's cross-axis offset; its edge follows data-side, half outside the bubble so it never covers the label. */}
+          <BaseTooltip.Arrow
+            data-slot="tooltip-arrow"
+            className="bg-primary fill-primary size-2.5 rotate-45 rounded-[2px] data-[side=top]:bottom-0 data-[side=top]:translate-y-1/2 data-[side=bottom]:top-0 data-[side=bottom]:-translate-y-1/2 data-[side=left]:right-0 data-[side=left]:translate-x-1/2 data-[side=right]:left-0 data-[side=right]:-translate-x-1/2 data-[side=inline-start]:end-0 data-[side=inline-start]:translate-x-1/2 rtl:data-[side=inline-start]:-translate-x-1/2 data-[side=inline-end]:start-0 data-[side=inline-end]:-translate-x-1/2 rtl:data-[side=inline-end]:translate-x-1/2"
+          />
         </BaseTooltip.Popup>
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
