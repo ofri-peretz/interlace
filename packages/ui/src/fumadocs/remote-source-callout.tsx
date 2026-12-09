@@ -77,7 +77,7 @@ export function RemoteSourceCallout({
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-primary underline underline-offset-2"
+          className="motion-safe:transition-colors duration-(--duration-fast) hover:text-primary underline underline-offset-2"
         >
           {label}
         </a>

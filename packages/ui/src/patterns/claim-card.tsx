@@ -123,7 +123,7 @@ function ClaimCardSection({ title, meta, className, children, ...props }: ClaimC
       className={cn('group border-border border-t pt-4', className)}
       {...props}
     >
-      <summary className="hover:text-primary flex min-h-target cursor-pointer list-none items-center gap-2 rounded-sm py-2 font-medium [&::-webkit-details-marker]:hidden">
+      <summary className="motion-safe:transition-colors duration-(--duration-fast) hover:text-primary flex min-h-target cursor-pointer list-none items-center gap-2 rounded-sm py-2 font-medium [&::-webkit-details-marker]:hidden">
         <ChevronDown
           aria-hidden="true"
           className="text-muted-foreground size-4 shrink-0 -rotate-90 transition-transform group-open:rotate-0 motion-reduce:transition-none"
