@@ -176,6 +176,9 @@ interface AlertDialogComposeProps {
   className?: string;
 }
 
+const ACTION =
+  'rounded-lg px-6 py-2 font-medium motion-safe:transition-[background-color,transform] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
 function AlertDialogCompose({
   trigger,
   open,
@@ -199,15 +202,19 @@ function AlertDialogCompose({
             <AlertDialogDescription>{description}</AlertDialogDescription>
           ) : null}
           <div className="mt-6 flex justify-end gap-4">
-            <AlertDialogClose>{cancelLabel}</AlertDialogClose>
+            {/* ENG-54: the way out matches the way in — same size class,
+                weight and full-contrast text, told apart only by fill. */}
+            <AlertDialogClose className={`${ACTION} border border-border text-foreground hover:bg-muted`}>
+              {cancelLabel}
+            </AlertDialogClose>
             <AlertDialogClose
               onClick={onConfirm}
               data-tone={confirmTone}
-              className={
+              className={`${ACTION} border border-transparent ${
                 confirmTone === 'destructive'
-                  ? 'bg-destructive text-destructive-foreground rounded-lg px-6 py-2 font-medium'
-                  : 'bg-primary text-primary-foreground rounded-lg px-6 py-2 font-medium'
-              }
+                  ? 'bg-destructive text-destructive-foreground'
+                  : 'bg-primary text-primary-foreground'
+              }`}
             >
               {confirmLabel}
             </AlertDialogClose>
