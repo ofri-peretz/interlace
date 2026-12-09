@@ -107,6 +107,11 @@
  *      "revolutionary", "cutting-edge", "game-changing", "next-gen", "industry-leading",
  *      "unparalleled", "supercharge". Comments may name the words (this one does).
  *
+ *   AJ. No bare error codes in UI copy (ENG-3). A JSX text node, or a title/description/message/
+ *      label/children string attribute, in packages/ui/src never shows a raw code (ENOENT,
+ *      EACCES, ECONNREFUSED, ETIMEDOUT, ERR_*, "Error 500", "error code 42") to the reader. Say what
+ *      happened in ecosystem words; keep the code in logs or a details disclosure.
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -415,6 +420,16 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const i = lines.findIndex((l) => !/^\s*(?:\*|\/\/|\/\*)/.test(l) && BOAST.test(l));
   if (i >= 0)
     failures.set(`${rel(file)} [AI]`, `line ${i + 1} boasts (\`${BOAST.exec(lines[i])[0]}\`); copy credits the reader's competence, not the product (ENG-31)`);
+}
+
+// AJ. No bare error codes in UI copy (ENG-3).
+const BARE_CODE = /\b(?:E(?:NOENT|ACCES|PERM|EXIST|CONNREFUSED|CONNRESET|TIMEDOUT|NOTFOUND|AI_AGAIN)|ERR_[A-Z0-9_]+)\b|\b[Ee]rror(?: code)?:? ?\d{2,}\b/;
+const COPY_SLOT = new RegExp(`(?<![=-])>[^<>{}]*(?:${BARE_CODE.source})[^<>{}]*<|\\b(?:title|description|message|label|children)=["'][^"']*(?:${BARE_CODE.source})`);
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex((l) => !/^\s*(?:\*|\/\/|\/\*)/.test(l) && COPY_SLOT.test(l));
+  if (i >= 0)
+    failures.set(`${rel(file)} [AJ]`, `line ${i + 1} shows a bare error code (\`${BARE_CODE.exec(lines[i])[0]}\`); say what happened in ecosystem words (ENG-3)`);
 }
 
 // S. Sort state is stated (ENG-28).
