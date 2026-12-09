@@ -55,13 +55,15 @@ body {
 /* Headings get text-wrap: balance for two-line + better visual rhythm.
  * Browsers without support (older Safari/Firefox) gracefully fall back to
  * normal wrapping. */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  text-wrap: balance;
+@supports (text-wrap: balance) {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
 }
 
 /* Prose paragraphs get text-wrap: pretty (avoids orphan-word last lines).
@@ -205,6 +207,20 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Keyboard opens are instant (ENG-85). A menu, dialog, popover or accordion
+ * opened or closed from the keyboard skips its enter/exit animation: the
+ * reader asked for it by key and is already reading. `:focus-visible` is the
+ * browser's own keyboard-modality signal, so no JS tracks the input.
+ * ponytail: a focused text field also matches :focus-visible, so a popup
+ * opened by mouse while a field keeps focus (a combobox) skips its fade too;
+ * add a modality attribute if that ever reads wrong. Browsers without
+ * :has() keep the animation. */
+@supports selector(:has(*)) {
+  :root:has(:focus-visible) :is([data-open], [data-closed]) {
+    animation: none !important;
   }
 }
 

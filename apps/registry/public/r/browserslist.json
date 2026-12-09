@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "browserslist",
+  "type": "registry:item",
+  "title": "Browserslist",
+  "description": "@interlace/ui — the browser floor (Safari 16.4, Chrome 111, Firefox 128) as a project-root .browserslistrc.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/config/browserslistrc",
+      "target": "~/.browserslistrc",
+      "type": "registry:file",
+      "content": "# The browser floor: matches Tailwind v4's own lightningcss floor, so CSS we ship never needs more than it does.\nsafari >= 16.4\nios_saf >= 16.4\nchrome >= 111\nedge >= 111\nfirefox >= 128\nsamsung >= 22\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "2.4.2"
+  }
+}

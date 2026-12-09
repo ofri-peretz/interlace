@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "frame",
+  "type": "registry:lib",
+  "title": "Animation-frame scheduler",
+  "description": "@interlace/ui — `nextFrame` and `frameLoop`: requestAnimationFrame with its own cancel, a no-op on the server.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/frame.ts",
+      "target": "lib/frame.ts",
+      "type": "registry:lib",
+      "content": "const hasFrames = () => typeof requestAnimationFrame === 'function';\n\n/**\n * Runs `fn` once on the next animation frame. Returns a cancel.\n *\n * @example\n * ```ts\n * useEffect(() => nextFrame(() => el.classList.add('in')), []);\n * ```\n */\nexport function nextFrame(fn: FrameRequestCallback): () => void {\n  if (!hasFrames()) return () => {};\n  const id = requestAnimationFrame(fn);\n  return () => cancelAnimationFrame(id);\n}\n\n/**\n * Calls `fn` on every animation frame until `fn` returns `false` or the returned\n * stop is called. `fn` receives the frame timestamp.\n *\n * @example\n * ```ts\n * useEffect(() => frameLoop((t) => { draw(t); return t - start < 600; }), []);\n * ```\n */\nexport function frameLoop(fn: (time: number) => boolean | void): () => void {\n  if (!hasFrames()) return () => {};\n  let id: number;\n  const tick = (time: number) => {\n    if (fn(time) === false) return;\n    id = requestAnimationFrame(tick);\n  };\n  id = requestAnimationFrame(tick);\n  return () => cancelAnimationFrame(id);\n}\n\n/**\n * @interlace/ui — frame\n *\n * The animation-frame scheduler every component builds on. Plain functions that\n * return their own cancel, so an effect's cleanup is one call, and a no-op on the\n * server or in a runtime without `requestAnimationFrame`.\n *\n * No stylesheet reset reaches a frame loop: a loop that animates must check\n * `useReducedMotion` (prefers-reduced-motion) itself and settle on its end state.\n */\n\n// @interlace/frame v1.0.1 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/frame\n// What changed since: https://ds.interlace.tools/c/frame#history\n// Generated banner — keep it, the upgrade diff reads this version.\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.1",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/frame\n\nInstalled to `lib/frame.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/frame';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/frame"
+}

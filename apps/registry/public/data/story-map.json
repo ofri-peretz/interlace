@@ -282,6 +282,16 @@
     "previewDark": "primitives-avatar--dark",
     "skeleton": "primitives-avatar--loading"
   },
+  "avatar-upload": {
+    "title": "Blocks/AvatarUpload",
+    "storyIds": [
+      "blocks-avatarupload--default",
+      "blocks-avatarupload--large"
+    ],
+    "preview": "blocks-avatarupload--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "badge": {
     "title": "Primitives/Badge",
     "storyIds": [
@@ -305,7 +315,8 @@
       "blocks-banner--warning",
       "blocks-banner--highlight",
       "blocks-banner--dark",
-      "blocks-banner--rtl"
+      "blocks-banner--rtl",
+      "blocks-banner--dismissing"
     ],
     "preview": "blocks-banner--default",
     "previewDark": "blocks-banner--dark",
@@ -357,8 +368,8 @@
       "primitives-breadcrumb--loading",
       "primitives-breadcrumb--dark",
       "primitives-breadcrumb--rtl",
-      "primitives-breadcrumb--on-ab-rand-band",
-      "primitives-breadcrumb--on-ab-rand-band-dark",
+      "primitives-breadcrumb--on-a-brand-band",
+      "primitives-breadcrumb--on-a-brand-band-dark",
       "primitives-breadcrumb--below-min-viewport"
     ],
     "preview": "primitives-breadcrumb--variants",
@@ -429,7 +440,7 @@
       "primitives-callout--default",
       "primitives-callout--variants",
       "primitives-callout--kicker",
-      "primitives-callout--on-ab-rand-band",
+      "primitives-callout--on-a-brand-band",
       "primitives-callout--dark",
       "primitives-callout--rtl",
       "primitives-callout--below-min-viewport"
@@ -605,7 +616,8 @@
       "primitives-codeblock--notation",
       "primitives-codeblock--dark",
       "primitives-codeblock--rtl",
-      "primitives-codeblock--below-min-viewport"
+      "primitives-codeblock--below-min-viewport",
+      "primitives-codeblock--copying"
     ],
     "preview": "primitives-codeblock--default",
     "previewDark": "primitives-codeblock--dark",
@@ -678,6 +690,7 @@
     "storyIds": [
       "primitives-combobox--default",
       "primitives-combobox--compose",
+      "primitives-combobox--compose-loading",
       "primitives-combobox--with-trigger",
       "primitives-combobox--grouped",
       "primitives-combobox--multiple",
@@ -688,7 +701,8 @@
       "primitives-combobox--dark",
       "primitives-combobox--rtl",
       "primitives-combobox--reduced-motion",
-      "primitives-combobox--loading"
+      "primitives-combobox--loading",
+      "primitives-combobox--empty"
     ],
     "preview": "primitives-combobox--default",
     "previewDark": "primitives-combobox--dark",
@@ -769,7 +783,7 @@
       "effects-countup--compact",
       "effects-countup--percent",
       "effects-countup--currency",
-      "effects-countup--in-as-entence"
+      "effects-countup--in-a-sentence"
     ],
     "preview": "effects-countup--default",
     "previewDark": null,
@@ -969,6 +983,7 @@
       "charts-distribution--no-reference",
       "charts-distribution--no-bins",
       "charts-distribution--loading",
+      "charts-distribution--empty",
       "charts-distribution--fetch-failed",
       "charts-distribution--fetch-failed-dark",
       "charts-distribution--min-viewport",
@@ -1205,6 +1220,18 @@
     ],
     "preview": "blocks-figure--default",
     "previewDark": "blocks-figure--dark",
+    "skeleton": null
+  },
+  "file-drop": {
+    "title": "Primitives/FileDrop",
+    "storyIds": [
+      "primitives-filedrop--default",
+      "primitives-filedrop--remove-file",
+      "primitives-filedrop--single",
+      "primitives-filedrop--disabled"
+    ],
+    "preview": "primitives-filedrop--default",
+    "previewDark": null,
     "skeleton": null
   },
   "flip-card": {
@@ -1476,9 +1503,9 @@
   "interlace-weave": {
     "title": "Effects/InterlaceWeave",
     "storyIds": [
-      "effects-interlaceweave--on-ac-ard"
+      "effects-interlaceweave--on-a-card"
     ],
-    "preview": "effects-interlaceweave--on-ac-ard",
+    "preview": "effects-interlaceweave--on-a-card",
     "previewDark": null,
     "skeleton": null
   },
@@ -1563,7 +1590,7 @@
     "title": "Games/LevelMeter",
     "storyIds": [
       "games-levelmeter--default",
-      "games-levelmeter--after-ag-ain",
+      "games-levelmeter--after-a-gain",
       "games-levelmeter--level-up",
       "games-levelmeter--right-to-left"
     ],
@@ -1687,6 +1714,7 @@
       "charts-metrictable--error-state-dark",
       "charts-metrictable--dark",
       "charts-metrictable--rtl",
+      "charts-metrictable--translated",
       "charts-metrictable--fetch-failed",
       "charts-metrictable--fetch-failed-dark"
     ],
@@ -1773,7 +1801,8 @@
       "games-noteboard--read-only",
       "games-noteboard--live",
       "games-noteboard--stage",
-      "games-noteboard--right-to-left"
+      "games-noteboard--right-to-left",
+      "games-noteboard--adding"
     ],
     "preview": "games-noteboard--default",
     "previewDark": null,
@@ -1958,7 +1987,7 @@
     "storyIds": [
       "games-poll--default",
       "games-poll--voted",
-      "games-poll--cast-av-ote",
+      "games-poll--cast-a-vote",
       "games-poll--held-back",
       "games-poll--right-to-left"
     ],
@@ -2147,6 +2176,7 @@
       "charts-radialweave--flat-series",
       "charts-radialweave--not-enough-data",
       "charts-radialweave--loading",
+      "charts-radialweave--empty",
       "charts-radialweave--fetch-failed",
       "charts-radialweave--visible-table"
     ],
@@ -2460,7 +2490,7 @@
       "primitives-scrollarea--default",
       "primitives-scrollarea--keyboard-flow",
       "primitives-scrollarea--no-overflow",
-      "primitives-scrollarea--on-at-inted-card",
+      "primitives-scrollarea--on-a-tinted-card",
       "primitives-scrollarea--without-fades",
       "primitives-scrollarea--dark",
       "primitives-scrollarea--rtl"
@@ -2497,7 +2527,8 @@
       "effects-scroller--default",
       "effects-scroller--right",
       "effects-scroller--links",
-      "effects-scroller--vertical"
+      "effects-scroller--vertical",
+      "effects-scroller--pausing"
     ],
     "preview": "effects-scroller--default",
     "previewDark": null,
@@ -2577,7 +2608,7 @@
     "title": "Primitives/SectionIndex",
     "storyIds": [
       "primitives-sectionindex--default",
-      "primitives-sectionindex--in-as-ection-header",
+      "primitives-sectionindex--in-a-section-header",
       "primitives-sectionindex--with-decode-gesture"
     ],
     "preview": "primitives-sectionindex--default",
@@ -2653,6 +2684,16 @@
     "previewDark": "templates-settingstemplate--dark",
     "skeleton": "templates-settingstemplate--page-skeleton"
   },
+  "setup-checklist": {
+    "title": "Blocks/SetupChecklist",
+    "storyIds": [
+      "blocks-setupchecklist--default",
+      "blocks-setupchecklist--finishing"
+    ],
+    "preview": "blocks-setupchecklist--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "share-buttons": {
     "title": "Blocks/ShareButtons",
     "storyIds": [
@@ -2660,7 +2701,8 @@
       "blocks-sharebuttons--variants",
       "blocks-sharebuttons--dark",
       "blocks-sharebuttons--rtl",
-      "blocks-sharebuttons--below-min-viewport"
+      "blocks-sharebuttons--below-min-viewport",
+      "blocks-sharebuttons--copying"
     ],
     "preview": "blocks-sharebuttons--variants",
     "previewDark": "blocks-sharebuttons--dark",
@@ -2712,10 +2754,10 @@
   "sheen": {
     "title": "Effects/Sheen",
     "storyIds": [
-      "effects-sheen--on-ap-rimary-button",
+      "effects-sheen--on-a-primary-button",
       "effects-sheen--on-highlight"
     ],
-    "preview": "effects-sheen--on-ap-rimary-button",
+    "preview": "effects-sheen--on-a-primary-button",
     "previewDark": null,
     "skeleton": null
   },
@@ -2896,6 +2938,7 @@
       "charts-sparkline--not-enough-data",
       "charts-sparkline--decorative",
       "charts-sparkline--loading",
+      "charts-sparkline--empty",
       "charts-sparkline--in-context",
       "charts-sparkline--dark",
       "charts-sparkline--rtl",
@@ -2979,7 +3022,7 @@
     "title": "Games/Standings",
     "storyIds": [
       "games-standings--default",
-      "games-standings--on-ap-hone",
+      "games-standings--on-a-phone",
       "games-standings--still",
       "games-standings--replay",
       "games-standings--right-to-left"
@@ -3064,7 +3107,7 @@
     "title": "Blocks/StatusPills",
     "storyIds": [
       "blocks-statuspills--default",
-      "blocks-statuspills--on-ab-rand-band"
+      "blocks-statuspills--on-a-brand-band"
     ],
     "preview": "blocks-statuspills--default",
     "previewDark": null,
@@ -3379,8 +3422,8 @@
     "title": "Blocks/Timeline",
     "storyIds": [
       "blocks-timeline--default",
-      "blocks-timeline--in-ac-ontent-column",
-      "blocks-timeline--in-an-arrow-column"
+      "blocks-timeline--in-a-content-column",
+      "blocks-timeline--in-a-narrow-column"
     ],
     "preview": "blocks-timeline--default",
     "previewDark": null,
@@ -3500,7 +3543,9 @@
       "blocks-topbar--link-groups-dark",
       "blocks-topbar--clear-until-scroll",
       "blocks-topbar--full-screen-menu",
-      "blocks-topbar--hide-on-scroll"
+      "blocks-topbar--hide-on-scroll",
+      "blocks-topbar--phone-row-signed-out",
+      "blocks-topbar--phone-row-signed-in"
     ],
     "preview": "blocks-topbar--default",
     "previewDark": "blocks-topbar--dark",
@@ -3669,7 +3714,7 @@
       "blocks-wordmark--default",
       "blocks-wordmark--several-scripts",
       "blocks-wordmark--label-that-does-not-match",
-      "blocks-wordmark--on-ab-rand-band",
+      "blocks-wordmark--on-a-brand-band",
       "blocks-wordmark--sizes",
       "blocks-wordmark--in-the-topbar"
     ],

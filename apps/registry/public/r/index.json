@@ -17,7 +17,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "4.15.0",
+        "version": "4.17.0",
         "since": "2.0.0"
       }
     },
@@ -53,7 +53,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "3.3.0",
+        "version": "3.6.0",
         "since": "2.0.0"
       }
     },
@@ -71,7 +71,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.1",
+        "version": "5.11.0",
         "since": "1.0.0"
       }
     },
@@ -89,7 +89,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.1",
+        "version": "5.11.0",
         "since": "1.0.0"
       }
     },
@@ -107,8 +107,26 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "5.8.1",
+        "version": "5.11.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "browserslist",
+      "type": "registry:item",
+      "title": "Browserslist",
+      "description": "@interlace/ui — the browser floor (Safari 16.4, Chrome 111, Firefox 128) as a project-root .browserslistrc.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "2.4.2"
       }
     },
     {
@@ -143,8 +161,170 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "3.0.0",
+        "version": "3.1.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "frame",
+      "type": "registry:lib",
+      "title": "Animation-frame scheduler",
+      "description": "@interlace/ui — `nextFrame` and `frameLoop`: requestAnimationFrame with its own cancel, a no-op on the server.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "observe",
+      "type": "registry:lib",
+      "title": "Intersection and resize observers",
+      "description": "@interlace/ui — `observeIntersection`, `onceInView` and `observeResize`: observers that return their own disconnect and no-op where unsupported.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "events",
+      "type": "registry:lib",
+      "title": "Event listener helper",
+      "description": "@interlace/ui — `listen(target, type, handler)`: addEventListener that returns its matching remove.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "timers",
+      "type": "registry:lib",
+      "title": "Timers and useTimeout",
+      "description": "@interlace/ui — `after`, `every` and `useTimeout`: timers with their own cancel, cleared on unmount.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "media-query",
+      "type": "registry:lib",
+      "title": "Media queries and useMediaQuery",
+      "description": "@interlace/ui — `matchesMedia`, `onMediaChange` and `useMediaQuery`: matchMedia read during the first client render, `false` on the server.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "scroll",
+      "type": "registry:lib",
+      "title": "Scroll into view",
+      "description": "@interlace/ui — `scrollIntoView` that turns smooth scrolling instant for readers who prefer reduced motion.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "storage",
+      "type": "registry:lib",
+      "title": "Safe Web Storage",
+      "description": "@interlace/ui — `readStorage` and `writeStorage`: localStorage and sessionStorage that never throw.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "clipboard",
+      "type": "registry:lib",
+      "title": "Clipboard and share",
+      "description": "@interlace/ui — `copyText`, `canShare` and `share`: promises that resolve to what happened and never reject.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "page",
+      "type": "registry:lib",
+      "title": "Page and device",
+      "description": "@interlace/ui — `isPageHidden`, `onPageVisibility`, `isOnline`, `hasTouch`, `isApplePlatform`, `userAgent` and `vibrate`, each safe on the server.",
+      "categories": [
+        "foundation",
+        "util"
+      ],
+      "meta": {
+        "tier": "util",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "3.0.0"
       }
     },
     {
@@ -161,7 +341,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.2.0",
         "since": "2.0.0"
       }
     },
@@ -377,7 +557,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.3.1",
         "since": "1.0.0"
       }
     },
@@ -395,7 +575,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.2",
         "since": "1.0.0"
       }
     },
@@ -449,7 +629,7 @@
         "client": false,
         "minViewport": null,
         "loading": true,
-        "version": "1.6.0",
+        "version": "1.6.2",
         "since": "1.0.0"
       }
     },
@@ -485,7 +665,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.1.2",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -503,7 +683,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "3.5.1",
+        "version": "3.5.3",
         "since": "1.0.0"
       }
     },
@@ -521,7 +701,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.6.1",
+        "version": "3.6.3",
         "since": "1.0.0"
       }
     },
@@ -557,7 +737,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.2",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -575,7 +755,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.3",
+        "version": "2.1.4",
         "since": "1.0.0"
       }
     },
@@ -611,7 +791,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.1.2",
         "since": "1.0.0"
       }
     },
@@ -629,7 +809,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -637,7 +817,7 @@
       "name": "code-block",
       "type": "registry:ui",
       "title": "Code Block",
-      "description": "Fenced code block with a title bar (title left, language tag + copy button right). The copy action shells out to `navigator.clipboard.writeText` and flips an inline \"Copied!\" affordance for 1.5s — the only piece of state this primitive owns. Everything…",
+      "description": "Fenced code block with a title bar (title left, language tag + copy button right). The copy action shells out to `navigator.clipboard.writeText` and flips an inline \"Copied\" affordance for 1.5s — the only piece of state this primitive owns. Everything else…",
       "categories": [
         "blog",
         "primitive"
@@ -647,7 +827,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.2",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -683,7 +863,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -700,8 +880,8 @@
         "tier": "primitive",
         "client": true,
         "minViewport": 320,
-        "loading": false,
-        "version": "3.3.1",
+        "loading": true,
+        "version": "3.7.0",
         "since": "1.1.0"
       }
     },
@@ -719,7 +899,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.1.1",
+        "version": "3.1.4",
         "since": "1.1.0"
       }
     },
@@ -755,7 +935,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -791,7 +971,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "1.0.0"
       }
     },
@@ -809,7 +989,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.0",
+        "version": "2.6.0",
         "since": "1.0.0"
       }
     },
@@ -845,7 +1025,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.4.0",
         "since": "2.0.0"
       }
     },
@@ -863,7 +1043,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.2",
         "since": "1.0.0"
       }
     },
@@ -883,6 +1063,42 @@
         "loading": false,
         "version": "1.0.1",
         "since": "2.0.0"
+      }
+    },
+    {
+      "name": "file-drop",
+      "type": "registry:ui",
+      "title": "File Drop",
+      "description": "A place to hand over files: drop them on it or press it to pick, see what was chosen, take one back out. For a document with a request, photos for a gallery, a sheet to import.",
+      "categories": [
+        "form",
+        "primitive"
+      ],
+      "meta": {
+        "tier": "primitive",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "3.0.0"
+      }
+    },
+    {
+      "name": "file-model",
+      "type": "registry:ui",
+      "title": "File Model",
+      "description": "The rules a file picker applies before anything is uploaded: does the file match what the field accepts, is it small enough, and is there room for another. Pure, so a server can apply the same rules to the same files and a reader is never told \"yes\" in the…",
+      "categories": [
+        "form",
+        "primitive"
+      ],
+      "meta": {
+        "tier": "primitive",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.0.0"
       }
     },
     {
@@ -917,7 +1133,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "1.0.0"
       }
     },
@@ -971,7 +1187,7 @@
         "client": true,
         "minViewport": 768,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.0.2",
         "since": "1.0.0"
       }
     },
@@ -989,7 +1205,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.1",
+        "version": "2.2.2",
         "since": "1.0.0"
       }
     },
@@ -1007,7 +1223,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -1025,7 +1241,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "1.0.0"
       }
     },
@@ -1043,7 +1259,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -1079,7 +1295,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "1.1.0"
       }
     },
@@ -1097,7 +1313,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.1",
+        "version": "2.2.2",
         "since": "1.0.0"
       }
     },
@@ -1115,7 +1331,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.2",
+        "version": "1.1.3",
         "since": "2.0.0"
       }
     },
@@ -1133,7 +1349,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.2.2",
         "since": "1.0.0"
       }
     },
@@ -1151,7 +1367,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -1169,7 +1385,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "1.0.0"
       }
     },
@@ -1187,7 +1403,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.1",
+        "version": "3.6.4",
         "since": "1.0.0"
       }
     },
@@ -1223,7 +1439,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.1",
+        "version": "1.3.2",
         "since": "1.0.0"
       }
     },
@@ -1241,7 +1457,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -1259,7 +1475,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "1.2.0"
       }
     },
@@ -1277,7 +1493,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.0",
+        "version": "1.2.1",
         "since": "1.0.0"
       }
     },
@@ -1331,7 +1547,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.1",
         "since": "1.2.0"
       }
     },
@@ -1367,7 +1583,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.1",
+        "version": "2.5.0",
         "since": "1.0.0"
       }
     },
@@ -1403,7 +1619,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.3.0",
+        "version": "2.5.0",
         "since": "1.0.0"
       }
     },
@@ -1439,7 +1655,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.2",
+        "version": "2.1.3",
         "since": "1.0.0"
       }
     },
@@ -1529,7 +1745,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.1.1",
+        "version": "2.1.3",
         "since": "1.1.0"
       }
     },
@@ -1565,7 +1781,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.1",
+        "version": "2.4.3",
         "since": "1.0.0"
       }
     },
@@ -1583,7 +1799,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "1.4.1",
+        "version": "1.4.3",
         "since": "1.0.0"
       }
     },
@@ -1619,7 +1835,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.1.2",
         "since": "1.0.0"
       }
     },
@@ -1637,7 +1853,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -1655,7 +1871,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.1",
+        "version": "2.4.0",
         "since": "1.0.0"
       }
     },
@@ -1673,7 +1889,7 @@
         "client": true,
         "minViewport": 480,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -1691,7 +1907,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.1",
+        "version": "2.2.3",
         "since": "1.0.0"
       }
     },
@@ -1709,7 +1925,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.1",
+        "version": "3.6.3",
         "since": "2.0.0"
       }
     },
@@ -1727,7 +1943,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.3",
         "since": "1.0.0"
       }
     },
@@ -1781,7 +1997,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.2.0",
         "since": "2.0.0"
       }
     },
@@ -1799,7 +2015,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -1817,7 +2033,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "3.0.0",
+        "version": "3.1.0",
         "since": "2.0.0"
       }
     },
@@ -1835,7 +2051,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -1853,7 +2069,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -1889,7 +2105,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "2.0.0"
       }
     },
@@ -1907,7 +2123,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.3.0",
         "since": "2.0.0"
       }
     },
@@ -1943,7 +2159,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "3.0.0",
+        "version": "3.2.0",
         "since": "2.0.0"
       }
     },
@@ -1979,7 +2195,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -1997,7 +2213,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -2033,7 +2249,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -2051,7 +2267,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.1.0",
         "since": "2.0.0"
       }
     },
@@ -2087,7 +2303,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -2105,7 +2321,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -2123,7 +2339,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.2.0",
         "since": "2.0.0"
       }
     },
@@ -2141,7 +2357,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "2.0.0"
       }
     },
@@ -2159,7 +2375,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -2177,7 +2393,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -2195,7 +2411,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "2.0.0"
       }
     },
@@ -2213,7 +2429,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -2231,7 +2447,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -2249,7 +2465,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -2285,7 +2501,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.2",
+        "version": "1.0.4",
         "since": "2.3.0"
       }
     },
@@ -2303,7 +2519,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -2321,7 +2537,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -2357,7 +2573,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.4.1",
+        "version": "3.6.0",
         "since": "1.0.0"
       }
     },
@@ -2393,7 +2609,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -2411,8 +2627,26 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "avatar-upload",
+      "type": "registry:ui",
+      "title": "Avatar Upload",
+      "description": "A profile photo the reader can set, change or take away: the round photo as it will appear, a Choose photo button, and Remove once there is a photo. Dropping an image on the photo works too.",
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.1",
+        "since": "3.0.0"
       }
     },
     {
@@ -2429,7 +2663,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -2447,7 +2681,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "1.0.0"
       }
     },
@@ -2465,7 +2699,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.3",
         "since": "2.0.0"
       }
     },
@@ -2483,7 +2717,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.4.0",
         "since": "2.0.0"
       }
     },
@@ -2501,7 +2735,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.3.0",
         "since": "2.0.0"
       }
     },
@@ -2519,7 +2753,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "3.1.1",
+        "version": "3.1.3",
         "since": "1.0.0"
       }
     },
@@ -2537,7 +2771,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -2573,7 +2807,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.4.0",
         "since": "1.1.0"
       }
     },
@@ -2591,7 +2825,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.2.1",
         "since": "2.0.0"
       }
     },
@@ -2609,7 +2843,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.4.1",
+        "version": "1.5.1",
         "since": "2.0.0"
       }
     },
@@ -2645,7 +2879,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.3.0"
       }
     },
@@ -2717,7 +2951,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -2735,7 +2969,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.1",
+        "version": "1.3.2",
         "since": "2.0.0"
       }
     },
@@ -2753,7 +2987,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.3.1",
+        "version": "2.3.2",
         "since": "1.0.0"
       }
     },
@@ -2771,7 +3005,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.2",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -2807,7 +3041,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -2825,7 +3059,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -2843,7 +3077,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -2861,7 +3095,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.0.3",
         "since": "1.2.0"
       }
     },
@@ -2879,7 +3113,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.3",
+        "version": "2.3.1",
         "since": "2.0.0"
       }
     },
@@ -2897,7 +3131,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.1.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -2915,7 +3149,7 @@
         "client": false,
         "minViewport": 480,
         "loading": true,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "1.0.0"
       }
     },
@@ -2933,7 +3167,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.1.0"
       }
     },
@@ -2951,7 +3185,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.0",
         "since": "2.1.0"
       }
     },
@@ -2969,7 +3203,7 @@
         "client": false,
         "minViewport": 480,
         "loading": true,
-        "version": "2.1.3",
+        "version": "2.1.4",
         "since": "1.0.0"
       }
     },
@@ -2987,7 +3221,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.2",
+        "version": "2.2.3",
         "since": "1.0.0"
       }
     },
@@ -3005,7 +3239,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -3023,7 +3257,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -3041,7 +3275,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.3",
         "since": "2.0.0"
       }
     },
@@ -3113,7 +3347,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.2",
         "since": "1.0.0"
       }
     },
@@ -3131,8 +3365,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.1",
         "since": "2.0.0"
+      }
+    },
+    {
+      "name": "setup-checklist",
+      "type": "registry:ui",
+      "title": "Setup Checklist",
+      "description": "The few things a new member does to get going (add a photo, pick topics, try a first game), in a card that shows how far they are and what to do next. Tasks can be done in any order; the first one not yet done is the next, and it is the one the card puts…",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "3.0.0"
       }
     },
     {
@@ -3149,7 +3401,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.2.0",
         "since": "1.0.0"
       }
     },
@@ -3185,7 +3437,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -3239,7 +3491,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "2.0.0"
       }
     },
@@ -3257,7 +3509,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -3275,7 +3527,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "3.2.0",
+        "version": "3.2.1",
         "since": "1.0.0"
       }
     },
@@ -3311,7 +3563,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -3329,7 +3581,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -3365,7 +3617,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.3.0",
         "since": "2.0.0"
       }
     },
@@ -3383,7 +3635,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.2",
+        "version": "1.3.2",
         "since": "2.0.0"
       }
     },
@@ -3401,7 +3653,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.2.0",
         "since": "1.2.0"
       }
     },
@@ -3419,7 +3671,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -3437,7 +3689,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.3.0",
+        "version": "2.4.0",
         "since": "2.0.0"
       }
     },
@@ -3455,7 +3707,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.0",
         "since": "2.0.0"
       }
     },
@@ -3473,7 +3725,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -3491,7 +3743,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.8.0",
+        "version": "2.9.2",
         "since": "1.0.0"
       }
     },
@@ -3509,7 +3761,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -3527,7 +3779,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.1",
+        "version": "1.3.3",
         "since": "2.0.0"
       }
     },
@@ -3545,8 +3797,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.3",
         "since": "2.0.0"
+      }
+    },
+    {
+      "name": "chart-tooltip",
+      "type": "registry:ui",
+      "title": "Chart Tooltip",
+      "description": "The floating readout over a plot: a title (the slot, usually a date) and one row per series, each with its colour swatch. It is `aria-hidden` because it follows a pointer; the chart that owns it says the same words in a live region, so a keyboard or…",
+      "categories": [
+        "data",
+        "chart"
+      ],
+      "meta": {
+        "tier": "chart",
+        "client": false,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.2",
+        "since": "3.0.0"
       }
     },
     {
@@ -3563,7 +3833,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.1.1",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -3581,7 +3851,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.4.0",
+        "version": "1.5.1",
         "since": "1.0.0"
       }
     },
@@ -3599,7 +3869,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.0",
+        "version": "2.4.0",
         "since": "1.1.0"
       }
     },
@@ -3617,7 +3887,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.1",
+        "version": "1.5.1",
         "since": "2.0.0"
       }
     },
@@ -3635,7 +3905,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.3.0",
+        "version": "2.7.0",
         "since": "1.0.0"
       }
     },
@@ -3653,7 +3923,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.1.0",
+        "version": "2.3.1",
         "since": "1.0.0"
       }
     },
@@ -3671,7 +3941,7 @@
         "client": false,
         "minViewport": null,
         "loading": true,
-        "version": "2.2.0",
+        "version": "2.4.0",
         "since": "1.2.0"
       }
     },
@@ -3689,7 +3959,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.2.1",
+        "version": "1.5.1",
         "since": "2.0.0"
       }
     },
@@ -3707,7 +3977,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.0",
+        "version": "1.6.2",
         "since": "1.0.0"
       }
     },
@@ -3725,7 +3995,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.1.1",
+        "version": "1.4.1",
         "since": "2.0.0"
       }
     },
@@ -3743,7 +4013,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "1.4.0",
+        "version": "1.5.0",
         "since": "1.0.0"
       }
     },
@@ -3761,7 +4031,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.0",
+        "version": "2.6.0",
         "since": "1.0.0"
       }
     },
@@ -3779,8 +4049,26 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
+      }
+    },
+    {
+      "name": "xy-chart",
+      "type": "registry:ui",
+      "title": "Xy Chart",
+      "description": "The two shapes a dashboard reaches for first, sharing one frame: HTML axis labels (they never shrink with the plot or clip at 320px), a crosshair and floating `ChartTooltip` on hover, the same readout on the keyboard (←/→, Home/End, Escape) through a live…",
+      "categories": [
+        "data",
+        "chart"
+      ],
+      "meta": {
+        "tier": "chart",
+        "client": true,
+        "minViewport": 320,
+        "loading": true,
+        "version": "1.7.0",
+        "since": "3.0.0"
       }
     },
     {
@@ -3797,7 +4085,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -3815,7 +4103,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -3833,7 +4121,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.1",
+        "version": "1.6.2",
         "since": "2.0.0"
       }
     },
@@ -3851,7 +4139,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.15",
         "since": "2.2.0"
       }
     },
@@ -3869,7 +4157,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.3",
         "since": "2.0.0"
       }
     },
@@ -3887,7 +4175,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.2",
+        "version": "1.2.5",
         "since": "2.0.0"
       }
     },
@@ -3905,7 +4193,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.14",
         "since": "2.2.0"
       }
     },
@@ -3923,7 +4211,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -3941,7 +4229,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.4",
         "since": "2.0.0"
       }
     },
@@ -3959,7 +4247,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.6.11",
         "since": "2.2.0"
       }
     },
@@ -3995,7 +4283,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -4013,7 +4301,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.0",
+        "version": "1.5.8",
         "since": "2.0.0"
       }
     },
@@ -4031,7 +4319,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.3",
         "since": "2.0.0"
       }
     },
@@ -4049,7 +4337,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -4067,7 +4355,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.0",
+        "version": "1.7.2",
         "since": "2.0.0"
       }
     },
@@ -4085,7 +4373,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4103,7 +4391,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4121,7 +4409,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -4139,7 +4427,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.1",
+        "version": "1.6.2",
         "since": "2.0.0"
       }
     },
@@ -4157,7 +4445,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4175,7 +4463,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -4193,7 +4481,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -4211,7 +4499,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -4229,7 +4517,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.0.0"
       }
     },
@@ -4247,7 +4535,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -4283,7 +4571,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -4301,7 +4589,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -4319,7 +4607,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.4",
         "since": "2.0.0"
       }
     },
@@ -4337,7 +4625,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.1",
         "since": "2.0.0"
       }
     },
@@ -4355,7 +4643,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -4373,7 +4661,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.2.0",
         "since": "2.0.0"
       }
     },
@@ -4391,7 +4679,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4409,7 +4697,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.3",
         "since": "2.0.0"
       }
     },
@@ -4427,7 +4715,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.3",
         "since": "2.0.0"
       }
     },
@@ -4463,7 +4751,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.2.0",
         "since": "2.0.0"
       }
     },
@@ -4481,7 +4769,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.3",
         "since": "2.0.0"
       }
     },
@@ -4499,7 +4787,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.3.0",
         "since": "2.0.0"
       }
     },
@@ -4517,7 +4805,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "2.2.0"
       }
     },
@@ -4535,7 +4823,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4553,7 +4841,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -4571,7 +4859,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -4589,7 +4877,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.3",
         "since": "2.0.0"
       }
     },
@@ -4607,7 +4895,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.5.1",
+        "version": "1.5.11",
         "since": "2.0.0"
       }
     },
@@ -4625,7 +4913,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4643,7 +4931,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -4661,7 +4949,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -4679,7 +4967,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.3",
         "since": "2.0.0"
       }
     },
@@ -4769,7 +5057,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.0.2",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -4787,7 +5075,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -4877,7 +5165,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },

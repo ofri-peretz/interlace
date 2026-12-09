@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "media-query",
+  "type": "registry:lib",
+  "title": "Media queries and useMediaQuery",
+  "description": "@interlace/ui — `matchesMedia`, `onMediaChange` and `useMediaQuery`: matchMedia read during the first client render, `false` on the server.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/media-query.ts",
+      "target": "lib/media-query.ts",
+      "type": "registry:lib",
+      "content": "'use client';\n\nimport { useCallback, useSyncExternalStore } from 'react';\n\n// @interlace/media-query v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/media-query\n// What changed since: https://ds.interlace.tools/c/media-query#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — media-query\n *\n * `matchMedia` read and subscribed safely: `false` on the server and in any\n * runtime without it, and a hook that reads during the first client render\n * (see `useReducedMotion` for why that frame matters).\n */\n\nconst hasMatchMedia = () =>\n  typeof window !== 'undefined' && typeof window.matchMedia === 'function';\n\n/**\n * Whether `query` matches now. `false` where `matchMedia` does not exist.\n *\n * @example\n * ```ts\n * if (matchesMedia('(pointer: coarse)')) showTouchHint();\n * ```\n */\nexport function matchesMedia(query: string): boolean {\n  return hasMatchMedia() ? window.matchMedia(query).matches : false;\n}\n\n/**\n * Calls `fn` with the new value each time `query` flips. Returns an unsubscribe.\n *\n * @example\n * ```ts\n * useEffect(() => onMediaChange('(prefers-color-scheme: dark)', setDark), []);\n * ```\n */\nexport function onMediaChange(query: string, fn: (matches: boolean) => void): () => void {\n  if (!hasMatchMedia()) return () => {};\n  const mql = window.matchMedia(query);\n  const handler = (e: MediaQueryListEvent) => fn(e.matches);\n  mql.addEventListener?.('change', handler);\n  return () => mql.removeEventListener?.('change', handler);\n}\n\n/**\n * Whether `query` matches, re-rendering when it flips. The server snapshot is\n * `serverValue` (default `false`), since the server cannot know.\n *\n * @example\n * ```tsx\n * const wide = useMediaQuery('(min-width: 48rem)');\n * ```\n */\nexport function useMediaQuery(query: string, serverValue = false): boolean {\n  const subscribe = useCallback((fn: () => void) => onMediaChange(query, fn), [query]);\n  const get = useCallback(() => matchesMedia(query), [query]);\n  return useSyncExternalStore(subscribe, get, () => serverValue);\n}\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": true,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/media-query\n\nInstalled to `lib/media-query.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/media-query';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/media-query"
+}

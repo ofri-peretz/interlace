@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "observe",
+  "type": "registry:lib",
+  "title": "Intersection and resize observers",
+  "description": "@interlace/ui — `observeIntersection`, `onceInView` and `observeResize`: observers that return their own disconnect and no-op where unsupported.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/observe.ts",
+      "target": "lib/observe.ts",
+      "type": "registry:lib",
+      "content": "export function canObserveIntersection(): boolean {\n  return typeof IntersectionObserver !== 'undefined';\n}\n\n/**\n * Calls `fn` with each intersection entry for `el`. Returns a disconnect.\n *\n * @example\n * ```ts\n * useEffect(() => observeIntersection(el, (e) => (e.isIntersecting ? play() : pause())), [el]);\n * ```\n */\nexport function observeIntersection(\n  el: Element | null | undefined,\n  fn: (entry: IntersectionObserverEntry) => void,\n  options?: IntersectionObserverInit,\n): () => void {\n  if (!el || !canObserveIntersection()) return () => {};\n  const io = new IntersectionObserver((entries) => entries.forEach(fn), options);\n  io.observe(el);\n  return () => io.disconnect();\n}\n\n/**\n * Calls `fn` once, the first time any of `els` intersects, then disconnects.\n * Returns a cancel.\n *\n * @example\n * ```ts\n * useEffect(() => onceInView(el, () => setSeen(true), { threshold: 0.75 }), [el]);\n * ```\n */\nexport function onceInView(\n  els: Element | readonly Element[] | null | undefined,\n  fn: () => void,\n  options?: IntersectionObserverInit,\n): () => void {\n  const list = (Array.isArray(els) ? els : els ? [els] : []) as Element[];\n  if (!list.length || !canObserveIntersection()) return () => {};\n  const io = new IntersectionObserver((entries) => {\n    if (!entries.some((e) => e.isIntersecting)) return;\n    io.disconnect();\n    fn();\n  }, options);\n  list.forEach((el) => io.observe(el));\n  return () => io.disconnect();\n}\n\n/**\n * Calls `fn` with each resize entry for `el` (and once on observe, as the\n * browser does). Returns a disconnect.\n *\n * @example\n * ```ts\n * useEffect(() => observeResize(el, (e) => setWidth(e.contentRect.width)), [el]);\n * ```\n */\nexport function observeResize(\n  el: Element | null | undefined,\n  fn: (entry: ResizeObserverEntry) => void,\n  options?: ResizeObserverOptions,\n): () => void {\n  if (!el || typeof ResizeObserver === 'undefined') return () => {};\n  const ro = new ResizeObserver((entries) => entries.forEach(fn));\n  ro.observe(el, options);\n  return () => ro.disconnect();\n}\n\n/**\n * @interlace/ui — observe\n *\n * Intersection and resize observation as plain functions that return their own\n * disconnect. Each is a no-op where the observer does not exist (the server,\n * old engines, test runners without a shim), so callers never guard.\n *\n * ponytail: one observer per call, not one shared per options key. Callers\n * observe one element each and the browser already batches callbacks; a shared\n * observer would dispatch by `entry.target`, which every test double here omits.\n * Share per key if a page ever mounts hundreds of observed elements.\n */\n\n/**\n * Whether this runtime has `IntersectionObserver`. For components whose\n * fallback without one is \"show it now\" rather than \"never animate\".\n *\n * @example\n * ```ts\n * if (!canObserveIntersection()) { reveal(); return; }\n * ```\n */\n\n// @interlace/observe v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/observe\n// What changed since: https://ds.interlace.tools/c/observe#history\n// Generated banner — keep it, the upgrade diff reads this version.\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/observe\n\nInstalled to `lib/observe.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/observe';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/observe"
+}
