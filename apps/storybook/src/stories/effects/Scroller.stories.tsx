@@ -62,6 +62,11 @@ export const Vertical: Story = {
 export const Pausing: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    // Reduced motion: nothing moves, so there is no pause control; the track scrolls by hand instead.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      await expect(canvas.queryByRole('button', { name: 'Pause' })).toBeNull();
+      return;
+    }
     await userEvent.click(canvas.getByRole('button', { name: 'Pause' }));
     await expect(canvas.getByRole('button', { name: 'Play' })).toHaveAttribute('aria-pressed', 'true');
   },
