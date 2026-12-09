@@ -131,7 +131,7 @@ export function ShareButtons({
       {networks.map((network) => {
         if (network === 'copy') {
           const CopyIcon = copied ? Check : Copy;
-          const label = copied ? 'Copied!' : 'Copy link';
+          const label = copied ? 'Copied' : 'Copy link';
           return (
             <Button
               key="copy"

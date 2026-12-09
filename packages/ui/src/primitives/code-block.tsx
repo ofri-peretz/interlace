@@ -5,7 +5,7 @@
  *
  * Fenced code block with a title bar (title left, language tag + copy button
  * right). The copy action shells out to `navigator.clipboard.writeText` and
- * flips an inline "Copied!" affordance for 1.5s — the only piece of state
+ * flips an inline "Copied" affordance for 1.5s — the only piece of state
  * this primitive owns. Everything else is structural: a `<figure>` wrapping
  * a `<pre><code class="language-{lang}">`, ready for any downstream syntax
  * highlighter (Shiki, Prism, hand-rolled — we don't care).
@@ -21,7 +21,7 @@
  *     ├─ figcaption                    (header bar; always rendered)
  *     │   ├─ {title}                   (left)
  *     │   ├─ {language tag}            (right)
- *     │   └─ <button> "Copy" / "Copied!" (right; client-only)
+ *     │   └─ <button> "Copy" / "Copied" (right; client-only)
  *     └─ <pre>
  *         └─ <code class="language-{lang}">{children}</code>
  *
@@ -174,7 +174,7 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
         typeof children === 'string' ? children : copyableText(codeRef.current);
 
       // No clipboard API, or it rejected (insecure context, sandboxed iframe):
-      // do NOT flip "Copied!". An affordance that claims success without a
+      // do NOT flip "Copied". An affordance that claims success without a
       // write happening is a lie — the snippet stays selectable and manual
       // copy still works. `copyText` resolves false rather than throwing.
       if (!(await copyText(text))) return;
@@ -238,7 +238,7 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
               type="button"
               data-slot="code-block-copy"
               onClick={handleCopy}
-              aria-label={copied ? 'Copied to clipboard' : 'Copy code to clipboard'}
+              aria-label={copied ? 'Copied' : 'Copy code to clipboard'}
               className={cn(
                 'motion-safe:active:scale-[0.97] inline-flex items-center gap-2 rounded-lg px-2 py-2',
                 'text-ui-sm text-muted-foreground hover:text-foreground',
@@ -251,7 +251,7 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
               ) : (
                 <Copy aria-hidden className="size-4" />
               )}
-              <span aria-live="polite">{copied ? 'Copied!' : 'Copy'}</span>
+              <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
         </figcaption>

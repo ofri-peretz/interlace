@@ -15,7 +15,7 @@ const meta = {
       description: {
         component:
           'Compact share cluster: prefilled intent links for Twitter, Bluesky and ' +
-          'LinkedIn plus a copy-link button that flips to a 1.5s "Copied!" ' +
+          'LinkedIn plus a copy-link button that flips to a 1.5s "Copied" ' +
           'confirmation. Client component — `navigator.clipboard.writeText` + ' +
           '`useState`. Pick the networks per surface with `networks`; there is no ' +
           'share-count, no SDK and no third-party script, so it stays safe to render ' +
