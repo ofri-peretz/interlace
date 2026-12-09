@@ -83,6 +83,12 @@
  *      docs/philosophies/MOTION_PHILOSOPHY.md, the table whose header names `Pausable` and
  *      `Reduced motion`, with both cells filled.
  *
+ *   AF. Expressive motion stays out of productive surfaces (ENG-93). A packages/ui/src file whose
+ *      name says table, menu, select, combobox, command, input, field, form, checkbox, radio,
+ *      switch, slider, textarea, choice, otp or toggle uses no `animate-bounce`, no spring, no
+ *      overshooting `cubic-bezier` (a y control point outside 0..1) and no large scale: `scale-`,
+ *      `zoom-in-` or `zoom-out-` below 90 or above 104. Press feedback at 95..99 is productive.
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -323,6 +329,30 @@ if (existsSync(MOTION_CSS) && existsSync(MOTION_DOC)) {
         `packages/ui/styles/structure/motion.css ${token} [AE]`,
         "has no MOTION_PHILOSOPHY.md token row with its Pausable and Reduced motion cells filled (ENG-92)",
       );
+}
+
+// AF. Expressive motion (bounce, spring, overshoot, large scale) stays out of tables, menus and forms (ENG-93).
+const PRODUCTIVE =
+  /(^|-)(table|menu|select|combobox|command|input|field|form|checkbox|radio|switch|slider|textarea|choice|otp|toggle)s?(-|\.)/;
+const EXPRESSIVE = [
+  [/\banimate-bounce\b/, "animate-bounce"],
+  [/\bspring\b/i, "a spring"],
+  [/(?<![\w-])(?:scale|zoom-in|zoom-out)-(\d+)\b/g, "a large scale", (n) => n < 90 || n > 104],
+  [/cubic-bezier\(\s*[\d.]+\s*,\s*(-?[\d.]+)\s*,\s*[\d.]+\s*,\s*(-?[\d.]+)\s*\)/g, "an overshooting cubic-bezier", (a, b) => a < 0 || a > 1 || b < 0 || b > 1],
+];
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!PRODUCTIVE.test(path.basename(file))) continue;
+  const text = readFileSync(file, "utf8");
+  for (const [re, what, bad] of EXPRESSIVE) {
+    const hit = bad
+      ? [...text.matchAll(re)].find((m) => bad(...m.slice(1).map(Number)))
+      : re.exec(text);
+    if (hit)
+      failures.set(
+        `${rel(file)} [AF]`,
+        `uses ${what} (\`${hit[0]}\`); tables, menus and form states use productive motion only (ENG-93)`,
+      );
+  }
 }
 
 // S. Sort state is stated (ENG-28).
