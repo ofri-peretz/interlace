@@ -1,6 +1,6 @@
 ---
 name: harness-audit
-description: Measure what a repo's agent harness costs before any work starts (instruction bytes, emphasis words, per-call hooks, loaded skills and agents, pre-push vs CI wall time, delegation mandates) and write each breach as a draft intent. Use when a repo feels slow or over-instructed, after a hookset bump, or quarterly per repo.
+description: Measure a repo's pre-work harness cost (instruction bytes, emphasis words, per-call hooks, skills, pre-push vs CI) and write each breach as a draft intent. Use after a hookset bump or when a repo feels slow.
 disable-model-invocation: true
 argument-hint: [repo path, default .]
 ---
