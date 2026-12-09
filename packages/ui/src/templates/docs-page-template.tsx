@@ -34,6 +34,10 @@ interface DocsPageTemplateProps extends React.ComponentProps<'div'> {
   body: React.ReactNode;
   /** Optional footer at the bottom. */
   footer?: React.ComponentProps<typeof Footer>;
+  /** Accessible name of the left sidebar landmark. @default "Section navigation" */
+  sidebarLabel?: string;
+  /** Accessible name of the right rail landmark. @default "Table of contents" */
+  tocLabel?: string;
 }
 
 function DocsPageTemplate({
@@ -42,6 +46,8 @@ function DocsPageTemplate({
   toc,
   body,
   footer,
+  sidebarLabel = 'Section navigation',
+  tocLabel = 'Table of contents',
   className,
   ...props
 }: DocsPageTemplateProps) {
@@ -61,7 +67,7 @@ function DocsPageTemplate({
         {sidebar ? (
           <aside
             className="border-border bg-card hidden w-64 shrink-0 border-e md:block"
-            aria-label="Section navigation"
+            aria-label={sidebarLabel}
           >
             <SectionBoundary name="docs-sidebar" skeletonVariant="card">
               {sidebar}
@@ -80,7 +86,7 @@ function DocsPageTemplate({
         {toc ? (
           <aside
             className="hidden w-64 shrink-0 px-6 py-16 xl:block"
-            aria-label="Table of contents"
+            aria-label={tocLabel}
           >
             <SectionBoundary name="docs-toc" skeletonVariant="text">
               {toc}

@@ -154,6 +154,8 @@ export const RTL: Story = {
     title: 'اشترك في النشرة الإخبارية',
     description: 'بريد إلكتروني واحد كل أسبوع. يمكنك إلغاء الاشتراك في أي وقت.',
     submitLabel: 'اشترك',
+    emailLabel: 'البريد الإلكتروني',
+    emailPlaceholder: 'name@example.com',
     consentLabel: 'أوافق على تلقي رسائل بريد إلكتروني عرضية.',
   },
   decorators: [withRtl],
