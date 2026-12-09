@@ -25,6 +25,19 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **G15 / ENG-74, Animated text keeps one accessible text.** `DecodeText` rewrote its only text
+  node with glyph noise for 600 ms, so a screen reader reading mid-decode heard noise. It now
+  renders an sr-only final text, an invisible copy that reserves the width, and an aria-hidden
+  layer that the decode rewrites, the same structure as `CountUp`. Check X fails any
+  `packages/ui/src` file whose frame loop rewrites `textContent` without an sr-only text and an
+  aria-hidden layer; it failed on `decode-text.tsx`.
+
+- **G14 / ENG-30, One word confirms a copy.** The library said "Copied!" (share buttons, code
+  block), "Copied." (game share card) and "Copied to clipboard" (code block's label). Every copy
+  confirmation now says "Copied". Check W fails any string in `packages/ui/src` or `apps/*/src`
+  that starts with "Copied" and says more; it failed on those three files. The "one primary per
+  region" half of ENG-30 stays with review.
+
 - **G13 / ENG-29, Destructive buttons ask first, and a test says so.** `SignInMethods` already
   turns "Disconnect" into "Yes, disconnect" / "Cancel" before it calls `onDisconnect`. Nothing kept
   the next destructive control honest. Check V fails any `packages/ui` component that renders a

@@ -118,7 +118,7 @@ Evidence tags: **verified** means the principle or number was read from a primar
 | ENG-27 | Values are readable without hover: axis labels with units, tooltips supplementary.                                                                                 | Nielsen 1994/2020 H6; WCAG 2.2 (2023) 1.4.13 | verified   | planned (chart-a11y)         |
 | ENG-28 | Sortable columns show sort state and a stated default; filters appear as chips mirrored in the URL; "clear all" exists.                                            | Nielsen 1994/2020 H1, H6, H7                 | verified   | planned (interaction-tests)  |
 | ENG-29 | Destructive or irreversible actions offer undo or confirmation (one story per destructive control).                                                                | Nielsen 1994/2020 H3                         | verified   | auto + review                |
-| ENG-30 | One primary button per view region; the same verb names the same action everywhere (copy dictionary check).                                                        | Nielsen 1994/2020 H4                         | verified   | planned (interaction-tests)  |
+| ENG-30 | One primary button per view region; the same verb names the same action everywhere (copy dictionary check).                                                        | Nielsen 1994/2020 H4                         | verified   | auto + review                |
 | ENG-31 | Copy frames user competence ("you compared like a pro"), not product boasts.                                                                                       | Norman 2004; Sierra 2015                     | secondary  | review                       |
 
 ### Retention and return
@@ -187,7 +187,7 @@ Evidence tags: **verified** means the principle or number was read from a primar
 | ENG-71 | Resting-state series colors and marks meet 3:1 against the background; chart text meets 4.5:1 (1.4.3, not fetched in this research).                                      | WCAG 2.2 (2023) 1.4.11 (W3C 2023)          | verified   | planned (chart-a11y)          |
 | ENG-72 | Color is never the only differentiator; patterns, direct labels or markers are present, and the palette passes a color-blind simulation.                                  | Laubheimer 2017; Datawrapper               | secondary  | planned (chart-a11y) + review |
 | ENG-73 | The Chartability 14-test shortlist is run and logged before each release.                                                                                                 | Elavsky et al. 2022                        | verified   | review                        |
-| ENG-74 | A count-up's DOM text (or `aria-label`) holds the final value from first render; the tween updates a visual layer only; tabular numerals or reserved width prevent shift. | inference; web.dev CLS (read 2026)         | hypothesis | planned (motion-correctness)  |
+| ENG-74 | A count-up's DOM text (or `aria-label`) holds the final value from first render; the tween updates a visual layer only; tabular numerals or reserved width prevent shift. | inference; web.dev CLS (read 2026)         | hypothesis | auto                          |
 
 ### Guardrails: motion
 

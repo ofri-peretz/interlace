@@ -41,7 +41,7 @@ describe('diff copy — post-diff state only', () => {
       container.querySelector('[data-slot="code-block-copy"]') as HTMLElement,
     );
 
-    await findByText('Copied!');
+    await findByText('Copied');
     const copied =
       'function validate(input) {\n  return schema.parse(input);\n}\n';
     expect(writeText).toHaveBeenCalledWith(copied);
@@ -68,7 +68,7 @@ describe('diff copy — post-diff state only', () => {
       container.querySelector('[data-slot="code-block-copy"]') as HTMLElement,
     );
 
-    await findByText('Copied!');
+    await findByText('Copied');
     expect(writeText).toHaveBeenCalledWith('keep();\nalsoKeep();\n');
   });
 
@@ -86,7 +86,7 @@ describe('diff copy — post-diff state only', () => {
       container.querySelector('[data-slot="code-block-copy"]') as HTMLElement,
     );
 
-    await findByText('Copied!');
+    await findByText('Copied');
     expect(writeText).toHaveBeenCalledWith('const a = 1;\n');
   });
 });

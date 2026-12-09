@@ -17,7 +17,7 @@
  *     ├─ p                         (data-slot="share-card-note": one line of news, with `note`)
  *     ├─ p                         (data-slot="share-card-score")
  *     ├─ div                       (data-slot="share-card-actions": Share, Copy)
- *     └─ p aria-live="polite"      (data-slot="share-card-status": "Copied.")
+ *     └─ p aria-live="polite"      (data-slot="share-card-status": "Copied")
  *
  * ## Marks and assistive tech
  *
@@ -132,7 +132,7 @@ function ShareCard({
   const copy = async () => {
     if (await copyText(text)) {
       setManual(false);
-      announce(labels?.copied ?? 'Copied.');
+      announce(labels?.copied ?? 'Copied');
       onShare?.('copy');
     } else {
       setManual(true);
