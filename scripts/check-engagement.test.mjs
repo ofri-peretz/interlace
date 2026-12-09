@@ -615,3 +615,20 @@ test("AI: a product boast in copy fails; the same word in a comment passes", () 
   }
   assert.doesNotMatch(run({ [src]: "// no blazing fast claims here\nexport const H = () => <h1>You picked the lighter one</h1>;\n" }).out, /\[AI\]/);
 });
+
+test("AJ: a bare error code in copy fails; the code in logic or a comment passes", () => {
+  const src = "packages/ui/src/patterns/fetch-error.tsx";
+  for (const body of [
+    "export const E = () => <p>Failed: ECONNREFUSED</p>;\n",
+    "export const E = () => <Alert title=\"Error 500\" />;\n",
+    "export const E = () => <p>ERR_INVALID_PACKAGE_NAME</p>;\n",
+  ]) {
+    const r = run({ [src]: body });
+    assert.equal(r.ok, false, body);
+    assert.match(r.out, /\[AJ\]/, body);
+  }
+  assert.doesNotMatch(
+    run({ [src]: "// ENOENT means the registry had no such package\nexport const E = ({ code }) => code === 'ENOENT' ? <p>That package isn't on npm</p> : null;\n" }).out,
+    /\[AJ\]/,
+  );
+});
