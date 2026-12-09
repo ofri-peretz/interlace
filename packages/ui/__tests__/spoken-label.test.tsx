@@ -110,3 +110,105 @@ describe('topbar', () => {
     );
   });
 });
+
+describe('attribute words (audit row 19)', () => {
+  const topbar = { logo: <a href="/">Home</a>, links: [], mobileNav: 'wrap' as const };
+
+  it('templates name their landmarks from props, English by default', async () => {
+    const { DocsPageTemplate } = await import('../src/templates/docs-page-template.js');
+    const { DashboardTemplate } = await import('../src/templates/dashboard-template.js');
+    const { SettingsTemplate } = await import('../src/templates/settings-template.js');
+    render(
+      <DocsPageTemplate
+        topbar={topbar}
+        sidebar="s"
+        toc="t"
+        body="b"
+        sidebarLabel="ניווט"
+        tocLabel="תוכן העניינים"
+      />,
+    );
+    expect(screen.getByRole('complementary', { name: 'ניווט' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'תוכן העניינים' })).toBeTruthy();
+    cleanup();
+    render(<DocsPageTemplate topbar={topbar} sidebar="s" toc="t" body="b" />);
+    expect(screen.getByRole('complementary', { name: 'Section navigation' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Table of contents' })).toBeTruthy();
+    cleanup();
+    render(
+      <DashboardTemplate topbar={topbar} sidebar="s" sidebarLabel="القائمة">
+        x
+      </DashboardTemplate>,
+    );
+    expect(screen.getByRole('complementary', { name: 'القائمة' })).toBeTruthy();
+    cleanup();
+    render(
+      <DashboardTemplate topbar={topbar} sidebar="s">
+        x
+      </DashboardTemplate>,
+    );
+    expect(screen.getByRole('complementary', { name: 'Primary navigation' })).toBeTruthy();
+    cleanup();
+    const sections = [{ id: 'a', label: 'A', href: '#a' }];
+    render(
+      <SettingsTemplate topbar={topbar} sections={sections} activeSection="a" navLabel="הגדרות">
+        x
+      </SettingsTemplate>,
+    );
+    expect(screen.getByRole('navigation', { name: 'הגדרות' })).toBeTruthy();
+    cleanup();
+    render(
+      <SettingsTemplate topbar={topbar} sections={sections} activeSection="a">
+        x
+      </SettingsTemplate>,
+    );
+    expect(screen.getByRole('navigation', { name: 'Settings sections' })).toBeTruthy();
+  });
+
+  it('timeline map names each lane through laneLabel', async () => {
+    const { TimelineMap } = await import('../src/patterns/timeline-map.js');
+    const items = [{ id: 'a', href: '/a', label: 'A', category: 'Guides', date: '2026-01-10' }];
+    render(
+      <TimelineMap items={items} data-testid="map">
+        <TimelineMap.Chart laneLabel={(lane) => `פריטים: ${lane}`} />
+      </TimelineMap>,
+    );
+    expect(screen.getByRole('group', { name: 'פריטים: Guides' })).toBeTruthy();
+    cleanup();
+    render(
+      <TimelineMap items={items} data-testid="map">
+        <TimelineMap.Chart />
+      </TimelineMap>,
+    );
+    expect(screen.getByRole('group', { name: 'Guides items' })).toBeTruthy();
+  });
+
+  it('article card meta chips take their words from metaLabels', async () => {
+    const { ArticleCard } = await import('../src/patterns/article-card.js');
+    const meta = { reactions: 1, comments: 2, readingTimeMinutes: 5, views: 9 };
+    const { container } = render(
+      <ArticleCard
+        href="/a"
+        title="T"
+        meta={meta}
+        metaLabels={{ views: 'צפיות', minutes: (n) => `${n} דק׳` }}
+        data-testid="card"
+      />,
+    );
+    const chip = (part: string) =>
+      container.querySelector(`[data-slot="article-card-meta-${part}"]`)!;
+    expect(chip('views').getAttribute('title')).toBe('צפיות');
+    expect(chip('reading-time').textContent).toBe('5 דק׳');
+    expect(chip('comments').getAttribute('title')).toBe('Comments');
+  });
+
+  it('newsletter form labels its email field from props', async () => {
+    const { NewsletterForm } = await import('../src/patterns/newsletter-form.js');
+    render(<NewsletterForm emailLabel="דוא״ל" emailPlaceholder="name@example.com" />);
+    const field = screen.getByLabelText('דוא״ל');
+    expect(field.getAttribute('placeholder')).toBe('name@example.com');
+    cleanup();
+    render(<NewsletterForm />);
+    expect(screen.getByLabelText('Email').getAttribute('placeholder')).toBe('you@interlace.tools');
+  });
+});

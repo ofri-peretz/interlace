@@ -39,6 +39,8 @@ interface SettingsTemplateProps extends Omit<React.ComponentProps<'div'>, 'title
   activeSection: string;
   /** Main content (the active section's form / settings). */
   children: React.ReactNode;
+  /** Accessible name of the section rail's `<nav>`. @default "Settings sections" */
+  navLabel?: string;
 }
 
 function SettingsTemplate({
@@ -47,6 +49,7 @@ function SettingsTemplate({
   sections,
   activeSection,
   children,
+  navLabel = 'Settings sections',
   className,
   ...props
 }: SettingsTemplateProps) {
@@ -71,7 +74,7 @@ function SettingsTemplate({
 
             <div className="flex flex-col gap-10 md:flex-row">
               <nav
-                aria-label="Settings sections"
+                aria-label={navLabel}
                 className="md:w-56 md:shrink-0"
               >
                 <ul className="-m-2 flex gap-2 overflow-x-auto p-2 md:flex-col md:gap-2">

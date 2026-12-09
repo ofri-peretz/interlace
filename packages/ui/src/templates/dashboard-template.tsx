@@ -29,6 +29,8 @@ interface DashboardTemplateProps extends React.ComponentProps<'div'> {
   header?: React.ReactNode;
   /** Main content area. */
   children: React.ReactNode;
+  /** Accessible name of the sidebar landmark. @default "Primary navigation" */
+  sidebarLabel?: string;
 }
 
 function DashboardTemplate({
@@ -36,6 +38,7 @@ function DashboardTemplate({
   sidebar,
   header,
   children,
+  sidebarLabel = 'Primary navigation',
   className,
   ...props
 }: DashboardTemplateProps) {
@@ -54,7 +57,7 @@ function DashboardTemplate({
       <div className="flex flex-1">
         <aside
           className="border-border bg-card hidden w-60 shrink-0 border-e md:block"
-          aria-label="Primary navigation"
+          aria-label={sidebarLabel}
         >
           <SectionBoundary name="dashboard-sidebar" skeletonVariant="card">
             {sidebar}

@@ -629,9 +629,21 @@ function TimelineMapFilter({ className, ...rest }: TimelineMapFilterProps) {
 
 /** The chart: sticky lane labels, shared time axis, dot strips. */
 export interface TimelineMapChartProps
-  extends React.ComponentPropsWithoutRef<'div'> {}
+  extends React.ComponentPropsWithoutRef<'div'> {
+  /**
+   * Accessible name of one lane's group of dots, from the lane's name.
+   * @default (lane) => `${lane} items`
+   */
+  laneLabel?: (lane: string) => string;
+}
 
-function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
+const LANE_LABEL = (lane: string): string => `${lane} items`;
+
+function TimelineMapChart({
+  className,
+  laneLabel = LANE_LABEL,
+  ...rest
+}: TimelineMapChartProps) {
   const {
     layout,
     stripWidth,
@@ -800,7 +812,7 @@ function TimelineMapChart({ className, ...rest }: TimelineMapChartProps) {
               width={stripWidth}
               height={LANE_H}
               role="group"
-              aria-label={`${lane.name} items`}
+              aria-label={laneLabel(lane.name)}
               className={cn(
                 // overflow-visible: the hit circles on top/bottom-row
                 // dots extend 3px past the lane box, and the UA's
