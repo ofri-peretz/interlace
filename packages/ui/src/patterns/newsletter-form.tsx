@@ -65,7 +65,7 @@ type NewsletterFormProps = React.ComponentProps<'form'> & {
   submitLabel?: React.ReactNode;
   /** Label of the email field. Defaults to "Email". */
   emailLabel?: React.ReactNode;
-  /** Placeholder of the email field. Defaults to "you@interlace.tools". */
+  /** Placeholder of the email field. Defaults to "you@example.com". */
   emailPlaceholder?: string;
   /** Consent text rendered next to the consent checkbox. */
   consentLabel?: React.ReactNode;
@@ -85,7 +85,7 @@ export function NewsletterForm({
   description,
   submitLabel = 'Subscribe',
   emailLabel = 'Email',
-  emailPlaceholder = 'you@interlace.tools',
+  emailPlaceholder = 'you@example.com',
   consentLabel = 'I agree to receive occasional emails. Unsubscribe any time.',
   footer,
   loading,
