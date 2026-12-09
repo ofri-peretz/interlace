@@ -52,6 +52,19 @@ for (const theme of THEMES) {
       // toHaveScreenshot's own stabilization (it polls until two
       // consecutive frames match) — no hard wait needed (review).
       await page.evaluate(() => document.fonts.ready);
+      // The theme decorator adds `.dark` to <html> in an effect, after the
+      // story mounts. On a slow runner the first full-page frame is still
+      // light, the next is dark (96% of pixels), and stabilization times
+      // out (readingstrand @ dark, run 48190539263). Wait for the story's
+      // play function to finish and the class to match the theme.
+      await page.waitForFunction((dark) => {
+        const phase = (window as { __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } } })
+          .__STORYBOOK_PREVIEW__?.currentRender?.phase;
+        return (
+          (phase === 'finished' || phase === 'errored') &&
+          document.documentElement.classList.contains('dark') === dark
+        );
+      }, theme === 'dark');
       await expect(page).toHaveScreenshot(`${id}--${theme}.png`, {
         animations: 'disabled',
         fullPage: true,
