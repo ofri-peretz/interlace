@@ -63,7 +63,7 @@ describe("SignInMethods", () => {
     expect(screen.getByRole("button", { name: "Connect Apple" })).toBeTruthy();
   });
 
-  it("asks once more before disconnecting, then calls onDisconnect", async () => {
+  it("asks once more before disconnecting, then calls onDisconnect (ENG-29)", async () => {
     const onDisconnect = vi.fn();
     render(<SignInMethods methods={methods} onDisconnect={onDisconnect} />);
     fireEvent.click(screen.getByRole("button", { name: "Disconnect Google" }));

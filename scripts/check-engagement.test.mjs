@@ -335,6 +335,17 @@ test("U: an emptyMessage prop without a loading prop fails; with one it passes",
   assert.equal(run({ "packages/ui/src/primitives/pick.tsx": props + "  loading?: boolean;\n}\n" }).ok, true);
 });
 
+test("V: a destructive button without an ENG-29 test fails; one with it passes", () => {
+  const ui = { "packages/ui/src/patterns/wipe.tsx": '<Button variant="destructive" onClick={onWipe}>Wipe</Button>\n' };
+  const r = run(ui);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /wipe\.tsx \[V\]: renders a destructive button that no ENG-29 test covers/);
+  const covered = { ...ui, "packages/ui/__tests__/wipe.test.tsx": "// ENG-29: confirm first\nimport { Wipe } from '../src/patterns/wipe.js';\n" };
+  assert.equal(run(covered).ok, true);
+  // A destructive button in a doc comment is an example, not a control.
+  assert.equal(run({ "packages/ui/src/patterns/wipe.tsx": ' *   trigger={<Button variant="destructive">Delete</Button>}\n' }).ok, true);
+});
+
 test("R: delight or playful copy on an error surface fails; plain error and delight elsewhere pass", () => {
   for (const [file, line] of [
     ["packages/ui/src/patterns/error-fallback.tsx", "import { Celebrate } from '../effects/celebrate.js';"],
