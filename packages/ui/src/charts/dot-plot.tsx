@@ -460,7 +460,7 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
               onClick={() => setPinned((current) => (current === i ? null : i))}
               className={cn(
                 'motion-safe:active:scale-[0.97] -mx-2 flex min-h-target items-center gap-2 rounded-md px-2 py-2',
-                'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted',
+                'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted aria-pressed:underline underline-offset-4',
                 'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
               )}
             >

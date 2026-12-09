@@ -309,6 +309,17 @@ for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
   }
 }
 
+// Y. A pressed toggle shows its state without color (ENG-23): a class string that paints
+// `aria-pressed:bg-*` also adds a non-color `aria-pressed:` cue (underline, weight, ring, border).
+// ponytail: line-level; a cue on a separate class line reads as missing.
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    if (/aria-pressed:bg-/.test(line) && !/aria-pressed:(underline|font-|ring|border|outline)/.test(line))
+      failures.set(`${rel(file)}:${i + 1} [Y]`, "pressed state shown by background color only (ENG-23)");
+  });
+}
+
 // X. Animated text keeps a stable accessible text (ENG-74): a frame loop that rewrites
 // textContent writes an aria-hidden layer, and an sr-only copy holds the final text.
 // ponytail: file-level heuristic; per-element analysis when a file animates two texts.

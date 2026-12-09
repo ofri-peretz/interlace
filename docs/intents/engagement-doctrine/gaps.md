@@ -25,6 +25,12 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **G16 / ENG-23, A pinned legend entry looks pinned, not hovered.** The legends of `DotPlot`,
+  `SeatChart`, `ChoroplethMap` and `ShareChart` showed a pinned entry with `bg-muted` only, the same
+  color as hover, so pinning had no non-color feedback. A pinned entry now also underlines its
+  label. Check Y fails any `packages/ui/src` class line that paints `aria-pressed:bg-*` without a
+  non-color `aria-pressed:` cue; it failed on those four files. Other triggers stay with review.
+
 - **G15 / ENG-74, Animated text keeps one accessible text.** `DecodeText` rewrote its only text
   node with glyph noise for 600 ms, so a screen reader reading mid-decode heard noise. It now
   renders an sr-only final text, an invisible copy that reserves the width, and an aria-hidden
