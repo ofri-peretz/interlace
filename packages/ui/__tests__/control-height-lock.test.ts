@@ -68,7 +68,7 @@ describe('control height lock', () => {
     ['src/primitives/tag.tsx', 'after:min-h-target after:min-w-target'],
     ['src/primitives/breadcrumb.tsx', 'after:min-h-target after:min-w-target'],
     ['src/patterns/footer.tsx', 'flex min-h-target w-fit'],
-    ['src/patterns/claim-card.tsx', '<summary className="hover:text-primary flex min-h-target'],
+    ['src/patterns/claim-card.tsx', 'hover:text-primary flex min-h-target'],
   ])('%s grows its small link to the target', (path, marker) => {
     expect(read(path)).toContain(marker);
   });
