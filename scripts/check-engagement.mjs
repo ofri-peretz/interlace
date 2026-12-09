@@ -294,6 +294,21 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(`${rel(file)} [V]`, "renders a destructive button that no ENG-29 test covers; confirm or undo, and test it (ENG-29)");
 }
 
+// W. One word confirms a copy everywhere: "Copied" (ENG-30 copy dictionary).
+// ponytail: one dictionary entry; add verbs here when a second drifts.
+for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
+  for (const file of walk(path.join(ROOT, base))) {
+    for (const line of readFileSync(file, "utf8").split("\n")) {
+      if (/^\s*(\*|\/\/)/.test(line)) continue;
+      const said = line.match(/(['"`])(Copied[^'"`]+)\1/);
+      if (said) {
+        failures.set(`${rel(file)} [W]`, `says "${said[2]}" after a copy; say "Copied" (ENG-30)`);
+        break;
+      }
+    }
+  }
+}
+
 // R. Serious surfaces stay plain (ENG-21).
 const SERIOUS = /(^|[/-])(error|alert|advisory|deprecation|billing|not-found)[^/]*\.tsx$/;
 const DELIGHT = /from ['"][^'"]*effects\/(celebrate|sheen|sheen-text|starfield|decode-text|split-text|rotating-text|scroll-text|light-beam|edge-glow|gradient-mesh|sky-backdrop)(\.js)?['"]/;

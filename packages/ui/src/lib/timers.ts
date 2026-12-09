@@ -4,7 +4,7 @@
  * @interlace/ui — timers
  *
  * `setTimeout` and `setInterval` that hand back their own cancel, plus the one
- * hook every "Copied!"-style flag needs: a timeout that is cleared on unmount, so
+ * hook every "Copied"-style flag needs: a timeout that is cleared on unmount, so
  * a component never sets state after it is gone.
  *
  * An `every` that steps visible motion must check `useReducedMotion`

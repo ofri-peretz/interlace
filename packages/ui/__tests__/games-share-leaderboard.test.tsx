@@ -46,7 +46,7 @@ describe('ShareCard', () => {
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy result' })));
     expect(writeText).toHaveBeenCalledWith('Game No. 42\n🟩🟨🎯 240/300\n🔥 6');
-    expect(await screen.findByText('Copied.')).toBeTruthy();
+    expect(await screen.findByText('Copied')).toBeTruthy();
     expect(onShare).toHaveBeenCalledWith('copy');
   });
 
@@ -58,12 +58,12 @@ describe('ShareCard', () => {
     const watch = new MutationObserver(() => seen.push(status.textContent ?? ''));
     watch.observe(status, { childList: true, characterData: true, subtree: true });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy result' })));
-    await screen.findByText('Copied.');
+    await screen.findByText('Copied');
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy result' })));
-    await vi.waitFor(() => expect(seen.filter((t) => t === 'Copied.')).toHaveLength(2));
+    await vi.waitFor(() => expect(seen.filter((t) => t === 'Copied')).toHaveLength(2));
     watch.disconnect();
     // The region empties between the two, which is what makes it speak again.
-    expect(seen.slice(seen.indexOf('Copied.') + 1)).toContain('');
+    expect(seen.slice(seen.indexOf('Copied') + 1)).toContain('');
   });
 
   it('falls back to a selected field when the clipboard is refused', async () => {
@@ -85,7 +85,7 @@ describe('ShareCard', () => {
     expect(container.querySelector('[data-slot="share-card-text"]')).not.toBeNull();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy result' })));
     expect(container.querySelector('[data-slot="share-card-text"]')).toBeNull();
-    expect(await screen.findByText('Copied.')).toBeTruthy();
+    expect(await screen.findByText('Copied')).toBeTruthy();
   });
 
   it('opens the share sheet where there is one, and copies if it fails', async () => {

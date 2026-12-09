@@ -1,6 +1,6 @@
 /**
  * CodeBlock copy locks — the seam fires only on a REAL clipboard write,
- * with the exact copied text, and the "Copied!" affordance never claims
+ * with the exact copied text, and the "Copied" affordance never claims
  * a success that didn't happen.
  */
 import { act, fireEvent, render } from '@testing-library/react';
@@ -31,7 +31,7 @@ describe('onCopied — the measurement seam', () => {
     );
     fireEvent.click(copyButton(container));
 
-    await findByText('Copied!');
+    await findByText('Copied');
     expect(writeText).toHaveBeenCalledWith('const a = 1;');
     expect(onCopied).toHaveBeenCalledWith('const a = 1;');
   });
@@ -48,12 +48,12 @@ describe('onCopied — the measurement seam', () => {
     );
     fireEvent.click(copyButton(container));
 
-    await findByText('Copied!');
+    await findByText('Copied');
     expect(onCopied).toHaveBeenCalledWith('const b');
   });
 });
 
-describe('honesty — no clipboard, no "Copied!"', () => {
+describe('honesty — no clipboard, no "Copied" (ENG-30 says one word)', () => {
   it('without a clipboard API the affordance stays quiet and the seam never fires', async () => {
     vi.stubGlobal('navigator', {});
     const onCopied = vi.fn();
@@ -70,7 +70,7 @@ describe('honesty — no clipboard, no "Copied!"', () => {
       fireEvent.click(copyButton(container));
     });
 
-    expect(queryByText('Copied!')).toBeNull();
+    expect(queryByText('Copied')).toBeNull();
     expect(onCopied).not.toHaveBeenCalled();
   });
 
@@ -88,7 +88,7 @@ describe('honesty — no clipboard, no "Copied!"', () => {
       fireEvent.click(copyButton(container));
     });
 
-    expect(queryByText('Copied!')).toBeNull();
+    expect(queryByText('Copied')).toBeNull();
     expect(onCopied).not.toHaveBeenCalled();
   });
 });

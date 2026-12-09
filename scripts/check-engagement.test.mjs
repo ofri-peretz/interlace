@@ -346,6 +346,15 @@ test("V: a destructive button without an ENG-29 test fails; one with it passes",
   assert.equal(run({ "packages/ui/src/patterns/wipe.tsx": ' *   trigger={<Button variant="destructive">Delete</Button>}\n' }).ok, true);
 });
 
+test("W: a copy confirmation other than plain 'Copied' fails; 'Copied' and comments pass", () => {
+  for (const said of ["'Copied!'", '"Copied."', "'Copied to clipboard'"]) {
+    const r = run({ "packages/ui/src/primitives/snip.tsx": `const label = copied ? ${said} : 'Copy';\n` });
+    assert.equal(r.ok, false, said);
+    assert.match(r.out, /snip\.tsx \[W\]: says .* after a copy; say "Copied"/);
+  }
+  assert.equal(run({ "packages/ui/src/primitives/snip.tsx": "// flips \"Copied!\"\nconst label = copied ? 'Copied' : 'Copy';\n" }).ok, true);
+});
+
 test("R: delight or playful copy on an error surface fails; plain error and delight elsewhere pass", () => {
   for (const [file, line] of [
     ["packages/ui/src/patterns/error-fallback.tsx", "import { Celebrate } from '../effects/celebrate.js';"],
