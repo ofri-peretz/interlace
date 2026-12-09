@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import {
   MIN_VIEWPORT,
@@ -132,4 +133,14 @@ export const BelowMinViewport: Story = {
       </div>
     ),
   ],
+};
+
+/** Copying the link flips the button to a "Copied" confirmation. */
+export const Copying: Story = {
+  play: async ({ canvasElement }) => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: fn().mockResolvedValue(undefined) }, configurable: true });
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Copy link' }));
+    await expect(await canvas.findByRole('button', { name: 'Copied' })).toBeVisible();
+  },
 };

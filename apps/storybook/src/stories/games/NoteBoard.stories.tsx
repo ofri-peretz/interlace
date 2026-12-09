@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import type { BoardMove, BoardNote } from '@interlace/ui/games/note-board-model';
 import { NoteBoard } from '@interlace/ui/games/note-board';
 import { withRtl } from '@/decorators';
@@ -82,4 +83,14 @@ export const Stage: Story = { args: { size: 'stage' } };
 export const RightToLeft: Story = {
   decorators: [withRtl],
   args: { onMove: () => {} },
+};
+
+/** Adding a note: type it, press Enter, and it lands in its column. */
+export const Adding: Story = {
+  ...Live,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getAllByRole('textbox', { name: /^Add a note to/ })[0], 'Shorter standups{Enter}');
+    await expect(await canvas.findByText('Shorter standups')).toBeVisible();
+  },
 };

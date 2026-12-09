@@ -1,5 +1,6 @@
 import { Scroller } from '@interlace/ui/effects/scroller';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 
 const NAMES = ['Northwind', 'Contoso', 'Fabrikam', 'Tailspin', 'Woodgrove', 'Litware', 'Proseware', 'Adatum'];
 
@@ -55,4 +56,13 @@ export const Vertical: Story = {
       <Scroller {...args} className="h-full" />
     </div>
   ),
+};
+
+/** Pausing: the control stops the motion and says so. */
+export const Pausing: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Pause' }));
+    await expect(canvas.getByRole('button', { name: 'Play' })).toHaveAttribute('aria-pressed', 'true');
+  },
 };

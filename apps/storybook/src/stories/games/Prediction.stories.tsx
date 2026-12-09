@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { Prediction } from '@interlace/ui/games/prediction';
 import { withRtl } from '@/decorators';
 
@@ -67,7 +68,14 @@ export const Live: Story = {
 };
 
 /** Choosing, before anything is locked in. */
-export const Choosing: Story = {};
+export const Choosing: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getAllByRole('radio')[0]);
+    await userEvent.click(canvas.getByRole('button', { name: 'Lock it in' }));
+    await expect(canvasElement.querySelector('[data-slot="prediction"]')).toHaveAttribute('data-state', 'locked');
+  },
+};
 
 /** Locked in, waiting for the result. */
 export const Locked: Story = { args: { defaultValue: 'blue' } };

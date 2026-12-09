@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { DotVote } from '@interlace/ui/games/dot-vote';
 import { withRtl } from '@/decorators';
 
@@ -56,7 +57,14 @@ export const Default: Story = {
 };
 
 /** Voting, before anything is placed. */
-export const Voting: Story = {};
+export const Voting: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getAllByRole('button', { name: /^Add a dot to/ })[0]);
+    await userEvent.click(canvas.getByRole('button', { name: 'Send my dots' }));
+    await expect(canvasElement.querySelector('[data-slot="dot-vote"]')).toHaveAttribute('data-state', 'sent');
+  },
+};
 
 /** The room keeps voting after this viewer sent: ideas glide to their new rank. */
 export const Live: Story = {

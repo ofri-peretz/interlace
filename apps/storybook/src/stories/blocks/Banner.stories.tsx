@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { InfoIcon } from 'lucide-react';
 import { Banner } from '@interlace/ui/patterns/banner';
 import { withRtl } from '@/decorators';
@@ -49,3 +50,12 @@ export const Warning: Story = { args: { tone: 'warning', children: 'Planned main
 export const Highlight: Story = { args: { tone: 'highlight', children: 'New: answers now show every source.' } };
 export const Dark: Story = { ...WithLinkAndDismiss, globals: { theme: 'dark' } };
 export const RTL: Story = { ...WithLinkAndDismiss, decorators: [withRtl] };
+
+/** Dismissing: the banner leaves when its dismiss control is pressed. */
+export const Dismissing: Story = {
+  ...WithLinkAndDismiss,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Dismiss' }));
+    await expect(canvasElement.querySelector('[data-slot="banner"]')).toBeNull();
+  },
+};
