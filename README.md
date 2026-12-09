@@ -101,6 +101,17 @@ CI gates on every PR:
 
 ---
 
+## Sponsors
+
+Interlace is built in the open and funded by its users. [Sponsor on GitHub](https://github.com/sponsors/ofri-peretz)
+to put your logo here and in the docs: Bronze from $250/mo, Gold adds changelog credit and
+priority triage. Tiers and promises: [SPONSORS.md](./SPONSORS.md).
+
+<!-- sponsors-start -->
+<!-- sponsors-end -->
+
+---
+
 ## License
 
 [Big Time Public License 2.0.2](./LICENSE), with an extra free grant on top. Free for:
