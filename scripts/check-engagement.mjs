@@ -95,6 +95,13 @@
  *      A packages/ui/src string that pairs a repeating `animate-pulse|ping|bounce` with a
  *      destructive or red color fails: no saturated red flash.
  *
+ *   AH. Return is earned by utility, not habit hooks (ENG-33). No packages/ui source carries a
+ *      streak, a visit-frequency badge or a variable reward: `currentStreak`/`streakDays`-style
+ *      identifiers, or copy such as "day streak", "days in a row", "daily bonus", "login reward",
+ *      "mystery reward". A meteor `streak` in the starfield is not a habit hook and passes.
+ *      packages/ui/src/games/ is out of scope: a daily game's Streak (rest days, shields) is
+ *      the game itself, opted into by the player, not a return lever on a utility surface.
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -385,6 +392,15 @@ for (const file of [...walk(path.join(ROOT, "packages/ui/src")), ...walkCss(path
     }
   const red = RED_FLASH.exec(text);
   if (red) failures.set(`${rel(file)} [AG] red`, `pairs a repeating animation with a red or destructive color (\`${red[0]}\`); no saturated red flash (ENG-90)`);
+}
+
+// AH. No streaks, visit-frequency badges or variable rewards (ENG-33).
+const HABIT_HOOK = /\b(?:current|login|visit|daily|day|longest)Streak\b|\bstreak(?:Days|Count|Freeze|Length)\b|\bdays?[- ]streak\b|\byour streak\b|\bdays? in a row\b|\b(?:daily|login|check-?in) (?:bonus|reward|streak)\b|\b(?:mystery|surprise|random) (?:reward|prize|bonus)\b|\bvisits?[- ]badge\b/i;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (rel(file).startsWith("packages/ui/src/games/")) continue;
+  const hit = HABIT_HOOK.exec(readFileSync(file, "utf8"));
+  if (hit)
+    failures.set(`${rel(file)} [AH]`, `carries a habit hook (\`${hit[0]}\`); return is earned by saved work, badges and opt-in alerts, never streaks or variable rewards (ENG-33)`);
 }
 
 // S. Sort state is stated (ENG-28).
