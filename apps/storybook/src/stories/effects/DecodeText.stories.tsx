@@ -68,9 +68,11 @@ export const Eyebrow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const el = canvas.getByTestId('decode-eyebrow');
-    // SSR-honesty: whatever the animation is doing, the element resolves
-    // to the real text — and it began life carrying it in static markup.
-    await waitFor(() => expect(el.textContent).toBe('SECURITY — CWE-798'), {
+    // SSR-honesty: whatever the animation is doing, the glyph layer resolves
+    // to the real text, and the accessible text never changes (ENG-74).
+    const glyphs = el.querySelector('[data-slot="decode-text-glyphs"]');
+    expect(el.querySelector('.sr-only')?.textContent).toBe('SECURITY — CWE-798');
+    await waitFor(() => expect(glyphs?.textContent).toBe('SECURITY — CWE-798'), {
       timeout: 2000,
     });
   },
