@@ -89,6 +89,12 @@
  *      overshooting `cubic-bezier` (a y control point outside 0..1) and no large scale: `scale-`,
  *      `zoom-in-` or `zoom-out-` below 90 or above 104. Press feedback at 95..99 is productive.
  *
+ *   AG. Nothing flashes (ENG-90). An animation in packages/ui (a CSS `animation:` or `--animate-*`
+ *      declaration, or an arbitrary `animate-[…]` / `[animation:…]` class) that repeats (`infinite`
+ *      or a count above 1) has a cycle of at least 333ms, so no more than 3 flashes per second.
+ *      A packages/ui/src string that pairs a repeating `animate-pulse|ping|bounce` with a
+ *      destructive or red color fails: no saturated red flash.
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -353,6 +359,32 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
         `uses ${what} (\`${hit[0]}\`); tables, menus and form states use productive motion only (ENG-93)`,
       );
   }
+}
+
+// AG. Nothing flashes more than 3 times per second; no saturated red flash (ENG-90).
+const ms = (t) => parseFloat(t) * (t.endsWith("ms") ? 1 : 1000);
+function flashes(value) {
+  const v = value.replace(/_/g, " ");
+  const count = /\binfinite\b/.test(v) ? Infinity : Math.max(1, ...[...v.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)(?![\w.%])/g)].map((m) => +m[1]));
+  const cycle = /(\d*\.?\d+)(ms|s)\b/.exec(v);
+  return count > 1 && cycle && ms(cycle[1] + cycle[2]) < 333 ? cycle[0] : null;
+}
+const ANIMATION_VALUE = [
+  /(?:^|[;{\s])(?:animation|--animate-[\w-]+)\s*:\s*([^;}]+)/g,
+  /\banimate-\[([^\]]+)\]/g,
+  /\[animation:([^\]]+)\]/g,
+];
+const RED_FLASH = /\banimate-(?:pulse|ping|bounce)\b[^'"`]*\b(?:bg|text|border|fill|stroke|ring)-(?:destructive|red-\d+)|\b(?:bg|text|border|fill|stroke|ring)-(?:destructive|red-\d+)[^'"`]*\banimate-(?:pulse|ping|bounce)\b/;
+for (const file of [...walk(path.join(ROOT, "packages/ui/src")), ...walkCss(path.join(ROOT, "packages/ui/styles"))]) {
+  const text = readFileSync(file, "utf8");
+  for (const re of ANIMATION_VALUE)
+    for (const m of text.matchAll(re)) {
+      const fast = flashes(m[1]);
+      if (fast)
+        failures.set(`${rel(file)} [AG]`, `repeats an animation every ${fast} (\`${m[1].trim()}\`); a cycle under 333ms flashes more than 3 times per second (ENG-90)`);
+    }
+  const red = RED_FLASH.exec(text);
+  if (red) failures.set(`${rel(file)} [AG] red`, `pairs a repeating animation with a red or destructive color (\`${red[0]}\`); no saturated red flash (ENG-90)`);
 }
 
 // S. Sort state is stated (ENG-28).
