@@ -1,86 +1,93 @@
-# Spec — `ofri-peretz/skills`
+# Design — `ofri-peretz/skills`
 
-Implements [intent.md](./intent.md). Not accepted until the `spec-accepted` label is on this PR.
+Intent: [`intent.md`](./intent.md). **Status:** draft. Not accepted until the `spec-accepted`
+label is on this PR.
+
+---
+
+## Requirements
+
+- **R1** The repo `ofri-peretz/skills` exists, is public and MIT-licensed, and is a Claude Code
+  plugin marketplace named `ofri-skills`.
+- **R2** Each skill's frontmatter has `metadata.version` (semver), and a `CHANGELOG.md` sits
+  beside it. A changed skill must bump both. Plugin versions come from changesets and match
+  `package.json`.
+- **R3** Static gates, from mattpocock's checks plus the harness-audit lessons:
+  - the YAML is valid;
+  - `name` matches the folder;
+  - the description is ≤ 250 characters, because every description loads into every session;
+  - the body has no emphasis words (`IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS` in capitals);
+  - no mandate lines ("always use agent X", "before every reply").
+- **R4** Each skill has `evals/<skill>.json` with trigger cases (should it load or not) and task
+  cases (deterministic checks on the transcript). `npm run eval -- <skill>` writes
+  `evals/<skill>.result.json`. That file holds the pass rate, the pass rate with no skill loaded,
+  the median tokens, and the hash of the `SKILL.md` it scored.
+- **R5** The eval result is a **Ratchet**. CI fails when the stored hash does not match the
+  current `SKILL.md`, or when the score is lower than `main`'s.
+- **R6** Adoption: an outside skill enters as a PR whose eval result beats the incumbent for the
+  same job (or beats no skill at all), with its license recorded in `NOTICE`.
+- **R7** One **Watch** per top-five source, on a schedule, files `watch:<source>` issues.
+- **R8** Interlace's 6 `docs/ai-sdlc/skills` and its `plan` skill move to the `ai-sdlc` plugin.
+  `ai-sdlc:install` installs from the marketplace, and interlace deletes its copies.
 
 ## Design
 
-One public MIT repo, `ofri-peretz/skills`, that is a Claude Code plugin marketplace. Layout copied
-from `mattpocock/skills` (which is MIT): `plugins/<plugin>/skills/<skill>/SKILL.md`,
-`.claude-plugin/marketplace.json`, changesets for releases. Added on top: a version per skill, and a
-**Skill eval** per skill whose score is a **Ratchet**.
+Start from mattpocock's layout, since that repo is MIT: `plugins/<plugin>/skills/<skill>/SKILL.md`,
+`.claude-plugin/marketplace.json`, changesets, and `scripts/check-*.mjs` on Node with no
+dependencies.
 
-- **Skill version.** Each skill's frontmatter has `metadata.version` (semver) and a
-  `CHANGELOG.md` beside it. A plugin's version comes from changesets, as in mattpocock's repo.
-- **Skill eval.** This is superpowers' transcript grading, run as a gate. `evals/<skill>.json`
-  lists cases of two kinds. _Trigger_ cases give a prompt and say whether the skill should load,
-  as skill-creator does. _Task_ cases give a prompt and deterministic checks on the transcript
-  (a file exists, a command ran, a phrase is absent). `npm run eval -- <skill>` runs each case
-  through `claude -p` three times with the plugin loaded and once without it. It writes
-  `evals/<skill>.result.json`: pass rate, the no-skill pass rate, median tokens and the
-  `SKILL.md` hash it scored.
-- **Why the result is committed.** CI cannot run Claude without an API key, and keys and billing
-  are Ofri's call. So the eval runs at pre-push on our own Claude Code, and CI only checks the
-  stored result: its hash matches the current `SKILL.md` and its score is not lower than `main`'s.
-  The eval delta is then part of the PR diff for the reviewer to see.
-- **Watches and the Scout.** One scheduled task per source, built like `anthropic-watch` and the
-  `oss-adoption-scout` task: read what changed since the last run (commits, releases, posts), and
-  file an issue labelled `watch:<source>` for each change one of our skills should take. The
-  existing Scout picks the issue up and opens a PR. That PR passes the same gates as any other.
+**Evals.** These follow superpowers' transcript grading. Each case runs through `claude -p` three
+times with the plugin loaded and once without it. They run at pre-push on our own Claude Code, and
+the result is committed. CI does not run Claude: it only checks the stored result (R5), so the
+eval delta shows in the PR diff. Grading uses deterministic checks only for now. A model grader
+comes later, if the deterministic cases plateau.
+
+**Plugins at the start:**
+
+- `ai-sdlc`: the moved interlace skills (R8), plus `grilling`, `grill-me` and `domain-modeling`
+  vendored from mattpocock with their MIT notice.
+- `craft`: candidates taken under R6, each one entering only with a winning eval. The first
+  candidates are superpowers' `test-driven-development`, `systematic-debugging` and
+  `verification-before-completion`, and Anthropic's `skill-creator` for writing evals.
+
+**Watches.** Each Watch works like `anthropic-watch`: `scripts/watch.mjs <source>` reads what
+changed since `watch-state/<source>.json` and files an issue for each change. The existing
+**Scout** opens the PR.
+
+**Order of work:**
+
+1. Create the repo (NEW_REPO.md).
+2. Static gates and their fixtures (R2, R3).
+3. Move the `ai-sdlc` plugin (R8).
+4. The eval runner and seed evals (R4).
+5. The ratchet (R5).
+6. Adopt the `craft` candidates (R6).
+7. The Watches (R7).
+8. Repoint hookset's vendoring.
+9. Cut `v0.1.0` through a `chore(release)` PR, which Ofri merges.
+
+## Verification
+
+`fixtures/` holds one broken skill per gate (R2, R3, R5). `npm test` asserts that `npm run check`
+exits 1 on each fixture and 0 on the repo. Each gate is seen red on its fixture before it is
+trusted (`verify-the-instrument`).
+
+**Check:** `gh repo view ofri-peretz/skills --json licenseInfo --jq '.licenseInfo.key' | grep -qx mit && npm --prefix ../skills run check && npm --prefix ../skills test && claude plugin install ai-sdlc@ofri-skills && test -z "$(git ls-files docs/ai-sdlc/skills .claude/skills/plan)"`
 
 ## Rejected alternatives
 
-- Per-plugin versions only, as mattpocock does. A plugin bump does not tell you which skill
-  changed, and the ratchet is kept per skill.
-- Running evals in CI on an API key. It costs money each run and needs a secret.
+- **Per-plugin versions only, as mattpocock does.** A plugin version bump does not say which skill
+  changed, and the ratchet is per skill.
+- **Running evals in CI on an API key.** It costs money on every run, needs a secret, and both
+  are Ofri's call.
+- **Keeping skills in interlace.** Interlace is a UI library. Its skill count would grow with
+  every unrelated skill (PRINCIPLES: one repo per family).
+- **Copying a best-in-class skill without an eval.** That is the "audit that only rewards adding"
+  hobble the harness review found.
 
-## Steps
+## Out of scope
 
-Each step's proof command fails before the step is done.
-
-1. **Create the repo** per [NEW_REPO.md](../../ai-sdlc/NEW_REPO.md): public, MIT `LICENSE`,
-   hookset hooks, the shared CI workflows.
-   Proof: `gh repo view ofri-peretz/skills --json licenseInfo --jq .licenseInfo.key` prints `mit`.
-2. **Static gates.** `scripts/check-frontmatter.mjs` (mattpocock's checks, plus: `name` matches
-   the folder, the description is under 1024 characters, and `metadata.version` is semver),
-   `scripts/check-versions.mjs` (a changed skill bumps its version and its changelog; manifest
-   versions match `package.json`), and `npm run check` running both.
-   Proof: `npm run check` exits 1 on `fixtures/bad-skill/` and 0 on the repo.
-3. **Seed set.** Move the five `docs/ai-sdlc/skills` from interlace (`ai-sdlc-loop`,
-   `morning-briefing`, `pr-review`, `docs-drift`, `anthropic-watch`), plus `plan` and `verify`,
-   into a plugin named `ai-sdlc`. Vendor `grilling` and `domain-modeling` from mattpocock/skills
-   with MIT attribution in `NOTICE`. Point `npm run ai-sdlc:install` in interlace at the
-   marketplace.
-   Proof: `claude plugin install ai-sdlc@ofri-skills` and then `claude plugin list` shows it.
-4. **Skill eval runner.** `scripts/eval.mjs`, plus `evals/<skill>.json` with at least three
-   trigger cases and two task cases for each seed skill.
-   Proof: `npm run eval -- plan` writes `evals/plan.result.json` with a pass rate above the
-   no-skill pass rate.
-5. **Eval gates.** `scripts/check-evals.mjs`, added to `npm run check` and to pre-push: the stored
-   hash matches `SKILL.md`, and the score is at least `main`'s.
-   Proof: lowering a case's expected pass makes `npm run check` exit 1.
-6. **Watches.** Five scheduled tasks, one per row of `RESOURCES.md`, each filing
-   `watch:<source>` issues on `ofri-peretz/skills`. Each one dedupes by keeping its last-seen
-   cursor in `watch-state/<source>.json` in the repo.
-   Proof: `node scripts/watch.mjs mattpocock --dry-run` lists changes since the stored cursor and
-   exits 0. With an empty cursor it lists more than zero.
-7. **Release.** Changesets opens a `chore(release)` PR. Ofri merges it, and a tag publishes the
-   marketplace.
-   Proof: `gh release list -R ofri-peretz/skills` shows `v0.1.0`.
-
-## Checks
-
-- `fixtures/bad-skill/` (missing `name`, version not bumped, stale eval hash) proves each static
-  and eval gate red. It runs in `npm test`.
-- The eval ratchet is proven red in step 5 before it is trusted (`verify-the-instrument`).
-
-## Open decisions (default in brackets)
-
-1. Repo name: [`ofri-peretz/skills`, marketplace `ofri-skills`].
-2. How the evals are graded: [deterministic checks only for now]. A model grader like
-   superpowers' comes later, once the deterministic cases plateau.
-3. Watch cadence: [weekly for all five; Anthropic Engineering daily, since anthropic-watch
-   already runs daily].
-4. Do Scout PRs auto-merge? [yes when every gate is green and no skill's score drops, which makes
-   them two-door; a release still needs Ofri].
-5. Making the repo public is a one-door step under Ofri's name. Accepting this spec counts as the
-   approval for step 1.
+- The ~230 `agents/skills` (a later intent, one plugin per PR).
+- Codex, Gemini and Cursor manifests.
+- Interlace's `verify`, `interlace-craft` and the registry's `.well-known/agent-skills`.
+- Auto-publishing. A release stays a `chore(release)` PR that Ofri merges.
