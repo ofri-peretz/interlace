@@ -71,7 +71,7 @@
  */
 
 import * as React from 'react';
-import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from 'lucide-react';
+import { ArrowUpIcon, ChevronsUpDownIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
 import { Button } from '../primitives/button.js';
@@ -415,8 +415,11 @@ export function DataTable<Row>({
                       <button
                         type="button"
                         data-slot="data-table-sort"
+                        data-sorted={
+                          sort?.columnId === column.id ? '' : undefined
+                        }
                         className={cn(
-                          'motion-safe:active:scale-[0.97] flex w-full items-center gap-2 rounded-sm text-xs font-medium uppercase tracking-wide hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                          'motion-safe:active:scale-[0.97] data-[sorted]:text-foreground flex w-full items-center gap-2 rounded-sm text-xs font-medium uppercase tracking-wide hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                           cellPadding,
                           column.align === 'end' && 'justify-end',
                         )}
@@ -553,19 +556,19 @@ export function DataTable<Row>({
 
 function SortGlyph({ direction }: { direction: 'asc' | 'desc' | null }) {
   // Direction is never colour-only: the glyph changes shape, and `aria-sort`
-  // carries it for anyone not looking.
-  const Icon =
-    direction === 'asc'
-      ? ArrowUpIcon
-      : direction === 'desc'
-        ? ArrowDownIcon
-        : ChevronsUpDownIcon;
+  // carries it for anyone not looking. A sorted column keeps ONE arrow and
+  // turns it, so flipping direction is seen to happen, not swapped in.
+  const Icon = direction === null ? ChevronsUpDownIcon : ArrowUpIcon;
   return (
     <Icon
       aria-hidden
       data-slot="data-table-sort-glyph"
       data-direction={direction ?? 'none'}
-      className={cn('size-3.5 shrink-0', direction === null && 'opacity-50')}
+      className={cn(
+        'size-3.5 shrink-0 motion-safe:transition-transform duration-(--duration-fast) ease-(--ease-move)',
+        direction === null && 'opacity-50',
+        direction === 'desc' && 'rotate-180',
+      )}
     />
   );
 }
