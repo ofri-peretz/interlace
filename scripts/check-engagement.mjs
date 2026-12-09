@@ -116,6 +116,11 @@
  *      data-slot names a legend and that takes onClick is a <button type="button"> with
  *      aria-pressed, so Enter and Space work and the pinned state is announced, not only drawn.
  *
+ *   AL. Tooltips stay hoverable (ENG-68, WCAG 1.4.13). No file in packages/ui/src passes
+ *      `disableHoverablePopup`, and no `role="tooltip"` element or `*.Popup` with a tooltip
+ *      data-slot carries `pointer-events-none`: a reader must be able to move onto the bubble
+ *      without it vanishing. A pointer-following readout that is aria-hidden is not a tooltip.
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -461,6 +466,19 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   );
   if (bad)
     failures.set(`${rel(file)} [AK]`, `line ${src.slice(0, bad.at).split("\n").length}: a clickable legend entry is <${bad.name}> without type="button" and aria-pressed; make it a toggle button (ENG-70)`);
+}
+
+// AL. Tooltips stay hoverable (ENG-68, WCAG 1.4.13).
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  const bad = openingTags(src).find(
+    (t) => /\bdisableHoverablePopup\b/.test(t.attrs) ||
+      ((/\brole=["']tooltip["']/.test(t.attrs) || /data-slot=["'][^"']*tooltip-content/.test(t.attrs)) &&
+        /\bpointer-events-none\b/.test(t.attrs)),
+  );
+  if (bad)
+    failures.set(`${rel(file)} [AL]`, `line ${src.slice(0, bad.at).split("\n").length}: a tooltip a reader cannot hover onto; drop disableHoverablePopup / pointer-events-none (ENG-68)`);
 }
 
 // S. Sort state is stated (ENG-28).
