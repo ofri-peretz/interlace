@@ -62,13 +62,14 @@ export function summarize(s, merged) {
   };
 }
 
-async function scan(days) {
+export async function scan(days, root = join(homedir(), '.claude', 'projects')) {
   const since = Date.now() - days * 864e5;
-  const root = join(homedir(), '.claude', 'projects');
   const stats = Object.fromEntries(REPOS.map((r) => [r, emptyStats()]));
   const seen = new Set();
   const started = new Set();
-  for (const dir of readdirSync(root)) {
+  for (const ent of readdirSync(root, { withFileTypes: true })) {
+    if (!ent.isDirectory()) continue; // stray files (vc.bak) sit beside the project dirs
+    const dir = ent.name;
     for (const f of readdirSync(join(root, dir), { recursive: true })) {
       const path = join(root, dir, f);
       if (!f.endsWith('.jsonl') || statSync(path).mtimeMs < since) continue;
