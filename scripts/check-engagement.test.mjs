@@ -586,3 +586,19 @@ test("AG: a repeating animation faster than 3 per second, or a red pulse, fails"
   ])
     assert.doesNotMatch(run({ [f]: body }).out, /\[AG\]/, body);
 });
+
+test("AH: a streak or variable reward fails; a meteor streak passes", () => {
+  const src = "packages/ui/src/patterns/return-card.tsx";
+  for (const body of [
+    "export const C = ({ currentStreak }) => currentStreak;\n",
+    "export const C = () => <p>7 day streak, keep it going</p>;\n",
+    "export const C = () => <p>Claim your daily bonus</p>;\n",
+    "export const C = () => <p>Open for a mystery reward</p>;\n",
+  ]) {
+    const r = run({ [src]: body });
+    assert.equal(r.ok, false, body);
+    assert.match(r.out, /\[AH\]/, body);
+  }
+  assert.doesNotMatch(run({ "packages/ui/src/games/streak.tsx": "export const s = ({ streakDays }) => streakDays;\n" }).out, /\[AH\]/);
+  assert.doesNotMatch(run({ [src]: "export const C = ({ streakColor }) => <i style={{ color: streakColor }} />;\n" }).out, /\[AH\]/);
+});
