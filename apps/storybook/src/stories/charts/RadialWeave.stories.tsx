@@ -129,6 +129,11 @@ export const Loading: Story = {
   args: { points: [], loading: true },
 };
 
+/** Fewer than two readings: the dial is not drawn, and the note says why (ENG-12). */
+export const Empty: Story = {
+  args: { points: [], label: 'Downloads' },
+};
+
 export const FetchFailed: Story = {
   args: { points: [], error: new Error('upstream 500'), label: 'Downloads' },
 };

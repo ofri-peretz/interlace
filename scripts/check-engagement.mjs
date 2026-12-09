@@ -258,6 +258,27 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     );
 }
 
+// AC. A data component shows every state in Storybook (ENG-12): a component with a `loading`
+// prop that renders an `-empty` slot has Loading and Empty stories, and Error (or FetchFailed) when it takes `error`.
+// ponytail: matches export names, not what the story renders; review reads the story.
+const allStories = walkAll(path.join(ROOT, "apps/storybook/src/stories")).filter((f) => f.endsWith(".stories.tsx"));
+const STATE_STORIES = { Loading: /Loading/, Empty: /Empty/, Error: /Error|Fail/ };
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx") || file.endsWith("xy-chart.tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  if (!/^\s+loading\??:/m.test(src) || !/data-slot="[\w-]+-empty"/.test(src)) continue;
+  const name = path.basename(file, ".tsx").replace(/(?:^|-)(\w)/g, (_, c) => c.toUpperCase());
+  const story = allStories.find((f) => path.basename(f) === `${name}.stories.tsx`);
+  const exports = story ? [...readFileSync(story, "utf8").matchAll(/export const (\w+)/g)].map((m) => m[1]) : [];
+  const states = Object.keys(STATE_STORIES).filter((k) => k !== "Error" || /^\s+error\??:/m.test(src));
+  const missing = states.filter((k) => !exports.some((e) => STATE_STORIES[k].test(e)));
+  if (missing.length)
+    failures.set(
+      `${rel(file)} [AC]`,
+      `renders loading and empty states but ${story ? rel(story) : "has no story file and"} has no ${missing.join(", ")} story (ENG-12)`,
+    );
+}
+
 // S. Sort state is stated (ENG-28).
 for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   if (!file.endsWith(".tsx")) continue;

@@ -632,3 +632,35 @@ export const Loading: Story = {
     </div>
   ),
 };
+
+/** No item matches the query: `ComboboxEmpty` says so inside the open popup (ENG-12). */
+export const Empty: Story = {
+  render: () => (
+    <div className="w-72 max-w-full">
+      <Combobox items={PLUGINS}>
+        <ComboboxControl>
+          <ComboboxInput aria-label="Plugin" placeholder="Search plugins…" className="pr-9" />
+          <ComboboxClear />
+        </ComboboxControl>
+        <ComboboxContent>
+          <ComboboxEmpty>No plugin matches that name.</ComboboxEmpty>
+          <ComboboxList>
+            {(item: Plugin) => (
+              <ComboboxItem key={item.value} value={item}>
+                {item.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox', { name: /plugin/i });
+    await userEvent.click(input);
+    await userEvent.keyboard('zzz');
+    await waitFor(() =>
+      expect(within(document.body).getByText('No plugin matches that name.')).toBeTruthy(),
+    );
+  },
+};

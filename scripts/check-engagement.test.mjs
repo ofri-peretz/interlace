@@ -296,6 +296,27 @@ test("AA: a hover color with no color transition fails; one that transitions col
     assert.equal(run({ "packages/ui/src/hover.tsx": `export const C = () => <a className="${cls}" />;\n` }).ok, true, cls);
 });
 
+test("AC: a data component without Empty or Error stories fails; all three states pass", () => {
+  const comp = (error) =>
+    `type P = {\n  loading?: boolean;\n${error ? "  error?: unknown;\n" : ""}};\nexport const Spark = () => <span data-slot="spark-empty" />;\n`;
+  const story = (names) => names.map((n) => `export const ${n} = {};`).join("\n") + "\n";
+  const file = "packages/ui/src/charts/spark.tsx";
+  const stories = "apps/storybook/src/stories/charts/Spark.stories.tsx";
+  const app = {
+    "apps/storybook/ENGAGEMENT.md": APP,
+    "apps/storybook/src/page.tsx": 'export const y = <a data-cta="primary" />;\n',
+  };
+  const bad = run({ ...app, [file]: comp(true), [stories]: story(["Default", "Loading"]) });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /spark\.tsx \[AC\]: .*no Empty, Error story/);
+  assert.match(run({ [file]: comp(false) }).out, /spark\.tsx \[AC\]: .*has no story file/);
+  for (const files of [
+    { ...app, [file]: comp(true), [stories]: story(["Default", "Loading", "Empty", "FetchFailed"]) },
+    { ...app, [file]: comp(false), [stories]: story(["Loading", "EmptyDark"]) },
+  ])
+    { const r = run(files); assert.equal(r.ok, true, r.out); }
+});
+
 test("O: an error panel with no Retry fails; one wired to onRetry or an inline glyph passes", () => {
   const panel = (extra) =>
     `export const C = ({ onRetry }) => <div data-state="error"><p role="alert">x</p>${extra}</div>;\n`;
