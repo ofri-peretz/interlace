@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "storage",
+  "type": "registry:lib",
+  "title": "Safe Web Storage",
+  "description": "@interlace/ui — `readStorage` and `writeStorage`: localStorage and sessionStorage that never throw.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/storage.ts",
+      "target": "lib/storage.ts",
+      "type": "registry:lib",
+      "content": "export type StorageArea = 'local' | 'session';\n\n// Reaching either area can throw (no window, storage blocked); the callers' try reads that as\n// \"unavailable\".\nconst area = (which: StorageArea): Storage =>\n  which === 'local' ? window.localStorage : window.sessionStorage;\n\n/**\n * The stored string for `key`, or `null` when missing or unreadable.\n *\n * @example\n * ```ts\n * const saved = readStorage('theme') ?? 'system';\n * ```\n */\nexport function readStorage(key: string, which: StorageArea = 'local'): string | null {\n  try {\n    return area(which).getItem(key);\n  } catch {\n    return null;\n  }\n}\n\n/**\n * Stores `value` under `key`; `null` removes it. Returns whether it stuck.\n *\n * @example\n * ```ts\n * writeStorage('theme', 'dark');\n * writeStorage('theme', null); // forget\n * ```\n */\nexport function writeStorage(\n  key: string,\n  value: string | null,\n  which: StorageArea = 'local',\n): boolean {\n  try {\n    const s = area(which);\n    if (value === null) s.removeItem(key);\n    else s.setItem(key, value);\n    return true;\n  } catch {\n    return false;\n  }\n}\n\n/**\n * @interlace/ui — storage\n *\n * `localStorage` / `sessionStorage` that never throws: absent on the server,\n * blocked by privacy settings, full, or disabled in a sandboxed frame all read\n * as `null` and write as a no-op.\n */\n\n/** Which Web Storage area to use. */\n\n// @interlace/storage v1.0.1 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/storage\n// What changed since: https://ds.interlace.tools/c/storage#history\n// Generated banner — keep it, the upgrade diff reads this version.\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.1",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/storage\n\nInstalled to `lib/storage.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/storage';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/storage"
+}

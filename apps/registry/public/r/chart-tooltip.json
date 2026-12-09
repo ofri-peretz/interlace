@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-tooltip",
+  "type": "registry:ui",
+  "title": "Chart Tooltip",
+  "description": "The floating readout over a plot: a title (the slot, usually a date) and one row per series, each with its colour swatch. It is `aria-hidden` because it follows a pointer; the chart that owns it says the same words in a live region, so a keyboard or…",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "data",
+    "chart"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ds.interlace.tools/r/interlace-base.json",
+    "https://ds.interlace.tools/r/cn.json"
+  ],
+  "files": [
+    {
+      "path": "registry/interlace-ui/charts/chart-tooltip.tsx",
+      "target": "components/ui/charts/chart-tooltip.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from \"react\";\n\n// @interlace/chart-tooltip v1.0.2 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/chart-tooltip\n// What changed since: https://ds.interlace.tools/c/chart-tooltip#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — ChartTooltip\n *\n * The floating readout over a plot: a title (the slot, usually a date) and one\n * row per series, each with its colour swatch. It is `aria-hidden` because it\n * follows a pointer; the chart that owns it says the same words in a live\n * region, so a keyboard or screen-reader reader gets them too.\n *\n * `x` is a percentage of the plot's width. Past the middle the box flips to\n * the left of the crosshair, so it never runs off the plot's edge.\n *\n * | Rule | Concept           | Where in this file                         |\n * | ---- | ----------------- | ------------------------------------------ |\n * | R6   | data-slot         | `data-slot=\"chart-tooltip\"`                |\n * | R7   | className + rest  | `cn(...)` + `{...props}`                   |\n * | R19  | Tokens only       | `bg-popover`, `text-popover-foreground`    |\n * | R26  | A11y              | `aria-hidden`; the owner announces         |\n */\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ChartTooltipRow {\n  key: string;\n  label: React.ReactNode;\n  value: React.ReactNode;\n  /** A `bg-*` class for the series swatch. */\n  swatch?: string;\n}\n\nexport interface ChartTooltipProps extends Omit<\n  React.ComponentProps<\"div\">,\n  \"title\"\n> {\n  /** Horizontal position, in percent of the plot width. */\n  x: number;\n  title: React.ReactNode;\n  rows: readonly ChartTooltipRow[];\n}\n\nexport function ChartTooltip({\n  x,\n  title,\n  rows,\n  className,\n  style,\n  ...props\n}: ChartTooltipProps) {\n  return (\n    <div\n      data-slot=\"chart-tooltip\"\n      aria-hidden\n      className={cn(\n        \"pointer-events-none absolute top-2 min-w-36 max-w-64 rounded-lg border bg-popover px-4 py-2 text-xs text-popover-foreground shadow-lg\",\n        x > 50 ? \"-translate-x-[calc(100%+0.75rem)]\" : \"translate-x-3\",\n        className,\n      )}\n      // ponytail: physical `left`, because the plot's x axis is physical in every direction.\n      style={{ left: `${x}%`, ...style }}\n      {...props}\n    >\n      <div className=\"mb-2 font-medium\">{title}</div>\n      <dl className=\"grid grid-cols-[1fr_auto] gap-x-4 gap-y-2\">\n        {rows.map((row) => (\n          <React.Fragment key={row.key}>\n            <dt className=\"flex min-w-0 items-center gap-2 text-muted-foreground\">\n              {row.swatch ? (\n                <span\n                  className={cn(\"size-2 shrink-0 rounded-full\", row.swatch)}\n                />\n              ) : null}\n              <span className=\"truncate\">{row.label}</span>\n            </dt>\n            <dd className=\"text-end font-medium tabular-nums\">{row.value}</dd>\n          </React.Fragment>\n        ))}\n      </dl>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "tier": "chart",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.2",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/chart-tooltip\n\nInstalled to `components/ui/charts/chart-tooltip.tsx`.\n\n```tsx\nimport { /* … */ } from '@/components/ui/charts/chart-tooltip';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/chart-tooltip\n\nRequires the `@interlace/interlace-base` CSS baseline (installed automatically as a registry dependency). For the Interlace look, also add `@interlace/theme`."
+}

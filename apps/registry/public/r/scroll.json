@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll",
+  "type": "registry:lib",
+  "title": "Scroll into view",
+  "description": "@interlace/ui — `scrollIntoView` that turns smooth scrolling instant for readers who prefer reduced motion.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ds.interlace.tools/r/media-query.json"
+  ],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/scroll.ts",
+      "target": "lib/scroll.ts",
+      "type": "registry:lib",
+      "content": "import { matchesMedia } from '@/lib/media-query';\n\n// @interlace/scroll v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/scroll\n// What changed since: https://ds.interlace.tools/c/scroll#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — scroll\n *\n * Scrolling an element into view without forcing motion on a reader who turned\n * it off: `smooth` becomes `instant` under `prefers-reduced-motion: reduce`.\n */\n\n/**\n * `el.scrollIntoView(options)`, with `behavior: 'smooth'` downgraded to\n * `'instant'` when the reader prefers reduced motion. A no-op where the element\n * or the method is missing (jsdom, a detached ref).\n *\n * @example\n * ```ts\n * scrollIntoView(heading, { block: 'nearest' });\n * scrollIntoView(target, { behavior: 'smooth', block: 'start' });\n * ```\n */\nexport function scrollIntoView(\n  el: Element | null | undefined,\n  options?: ScrollIntoViewOptions,\n): void {\n  if (!el || typeof el.scrollIntoView !== 'function') return;\n  const reduce =\n    options?.behavior === 'smooth' && matchesMedia('(prefers-reduced-motion: reduce)');\n  el.scrollIntoView(reduce ? { ...options, behavior: 'instant' } : options);\n}\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/scroll\n\nInstalled to `lib/scroll.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/scroll';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/scroll"
+}
