@@ -112,6 +112,10 @@
  *      EACCES, ECONNREFUSED, ETIMEDOUT, ERR_*, "Error 500", "error code 42") to the reader. Say what
  *      happened in ecosystem words; keep the code in logs or a details disclosure.
  *
+ *   AK. Legend toggles are real toggle buttons (ENG-70). An element in packages/ui/src whose
+ *      data-slot names a legend and that takes onClick is a <button type="button"> with
+ *      aria-pressed, so Enter and Space work and the pinned state is announced, not only drawn.
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -430,6 +434,33 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const i = lines.findIndex((l) => !/^\s*(?:\*|\/\/|\/\*)/.test(l) && COPY_SLOT.test(l));
   if (i >= 0)
     failures.set(`${rel(file)} [AJ]`, `line ${i + 1} shows a bare error code (\`${BARE_CODE.exec(lines[i])[0]}\`); say what happened in ecosystem words (ENG-3)`);
+}
+
+// AK. Legend toggles are real toggle buttons (ENG-70).
+// Reads each JSX opening tag whole, braces included, so `onClick={() => …}` doesn't end it early.
+function openingTags(src) {
+  const tags = [];
+  for (const m of src.matchAll(/<([A-Za-z][\w.]*)/g)) {
+    let depth = 0, j = m.index + m[0].length;
+    for (; j < src.length; j++) {
+      const c = src[j];
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && depth === 0) break;
+    }
+    tags.push({ name: m[1], attrs: src.slice(m.index + m[0].length, j), at: m.index });
+  }
+  return tags;
+}
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  const bad = openingTags(src).find(
+    (t) => /data-slot=["'][^"']*legend/.test(t.attrs) && /\bonClick=/.test(t.attrs) &&
+      !(t.name === "button" && /\baria-pressed=/.test(t.attrs) && /\btype=["']button["']/.test(t.attrs)),
+  );
+  if (bad)
+    failures.set(`${rel(file)} [AK]`, `line ${src.slice(0, bad.at).split("\n").length}: a clickable legend entry is <${bad.name}> without type="button" and aria-pressed; make it a toggle button (ENG-70)`);
 }
 
 // S. Sort state is stated (ENG-28).
