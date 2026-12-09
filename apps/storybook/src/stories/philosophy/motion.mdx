@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 {/* AUTO-GENERATED — run `npm run sync:philosophies` after editing the source.
     source: docs/philosophies/MOTION_PHILOSOPHY.md
-    hash: d6e9ab44269c */}
+    hash: a936aeb51a4e */}
 
 # Motion & Animation Philosophy
 
@@ -222,20 +222,27 @@ GIF/video for genuinely hand-authored animation), per-frame
 
 ## Duration & easing budget
 
-**The durations below are budget bands, and four of them ship as tokens.**
+**The durations below are budget bands; the tokens in this table ship.**
 `packages/ui/styles/structure/motion.css` declares:
 
-| Token                | Value                            | Use                                                     |
-| -------------------- | -------------------------------- | ------------------------------------------------------- |
-| `--duration-fast`    | 100ms                            | Hover, focus and press feedback                         |
-| `--duration-base`    | 150ms                            | Small state changes; overlay enter                      |
-| `--duration-medium`  | 250ms                            | Sheets, larger surfaces                                 |
-| `--duration-slow`    | 400ms                            | Continuity between views                                |
-| `--duration-ambient` | 6000ms                           | One loop of a background drift (GridField, ThreadLines) |
-| `--duration-trail`   | 1600ms                           | Decoration after in-band feedback (Reactions floats)    |
-| `--ease-enter`       | `cubic-bezier(0.16, 1, 0.3, 1)`  | Anything appearing (utility `ease-enter`)               |
-| `--ease-exit`        | `cubic-bezier(0.5, 0, 0.75, 0)`  | Anything leaving (utility `ease-exit`)                  |
-| `--ease-move`        | `cubic-bezier(0.65, 0, 0.35, 1)` | Moving between two resting places (utility `ease-move`) |
+Every token states whether a reader can pause what it drives and what it does under
+`prefers-reduced-motion: reduce` (ENG-92; `check:engagement` rule AE fails on a declared token
+without both cells).
+
+| Token                    | Value                                       | Use                                                     | Pausable                                            | Reduced motion                                        |
+| ------------------------ | ------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------- |
+| `--duration-fast`        | 100ms                                       | Hover, focus and press feedback                         | Not needed: ends in 100ms                           | Clamped to 0.01ms by the preflight wildcard           |
+| `--duration-base`        | 150ms                                       | Small state changes; overlay enter                      | Not needed: ends in 150ms                           | Clamped to 0.01ms by the preflight wildcard           |
+| `--duration-medium`      | 250ms                                       | Sheets, larger surfaces                                 | Not needed: ends in 250ms                           | Clamped to 0.01ms by the preflight wildcard           |
+| `--duration-slow`        | 400ms                                       | Continuity between views                                | Not needed: ends in 400ms                           | Clamped to 0.01ms by the preflight wildcard           |
+| `--duration-ambient`     | 6000ms                                      | One loop of a background drift (GridField, ThreadLines) | Pauses off screen; decorative and `aria-hidden`     | Never started: cells hold a still glow, threads rest  |
+| `--duration-trail`       | 1600ms                                      | Decoration after in-band feedback (Reactions floats)    | Not needed: one pass, `aria-hidden`, ends under 5 s | Never started: nothing floats, the tally still counts |
+| `--ease-enter`           | `cubic-bezier(0.16, 1, 0.3, 1)`             | Anything appearing (utility `ease-enter`)               | Follows the duration it shapes                      | Follows the duration it shapes                        |
+| `--ease-exit`            | `cubic-bezier(0.5, 0, 0.75, 0)`             | Anything leaving (utility `ease-exit`)                  | Follows the duration it shapes                      | Follows the duration it shapes                        |
+| `--ease-move`            | `cubic-bezier(0.65, 0, 0.35, 1)`            | Moving between two resting places (utility `ease-move`) | Follows the duration it shapes                      | Follows the duration it shapes                        |
+| `--animate-strand-draw`  | `strand-draw 600ms ease-out forwards`       | The draw verb: a strand drawn, never faded              | Not needed: one pass, ends in 600ms                 | Completes in 0.01ms: the strand rests fully drawn     |
+| `--animate-weave-reveal` | `weave-reveal 600ms ease-out`               | Draw verb for dashed series (TimeSeries clip reveal)    | Not needed: one pass, ends in 600ms                 | `animation: none`: rests fully revealed               |
+| `--animate-strand-loop`  | `strand-loop 1.6s ease-in-out 2.5 forwards` | Draw verb as loading (ThreadMark `drawing`)             | Not needed: stops after 4 s, under WCAG 2.2.2's 5 s | `animation: none`: the pair rests fully woven         |
 
 Write a duration as `duration-(--duration-fast)` and an easing as `ease-enter`, so a brand can retune
 the whole system on `:root`. Keyframe animations in `structure/motion.css` still carry a literal in
