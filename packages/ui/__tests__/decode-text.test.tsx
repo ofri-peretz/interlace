@@ -39,3 +39,11 @@ describe('DecodeText static markup', () => {
     expect(src).toMatch(/reduceMotion\) return/);
   });
 });
+
+describe('DecodeText accessible text (ENG-74)', () => {
+  it('keeps the final text in an sr-only node; glyph noise only reaches an aria-hidden layer', () => {
+    const html = renderToStaticMarkup(<DecodeText data-testid="d">WEB</DecodeText>);
+    expect(html).toContain('<span class="sr-only">WEB</span>');
+    expect(html).toMatch(/<span aria-hidden="true" data-slot="decode-text-glyphs"[^>]*>WEB<\/span>/);
+  });
+});
