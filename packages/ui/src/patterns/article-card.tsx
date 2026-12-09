@@ -142,6 +142,28 @@ export interface ArticleCardMeta {
   views?: number;
 }
 
+/** The words on the meta chips. Pass only the ones to change. */
+export interface ArticleCardMetaLabels {
+  /** Hover name of the reactions chip. */
+  reactions: string;
+  /** Hover name of the comments chip. */
+  comments: string;
+  /** Hover name of the reading-time chip. */
+  readingTime: string;
+  /** Hover name of the views chip. */
+  views: string;
+  /** The reading time as shown, from the minutes. */
+  minutes: (minutes: number) => string;
+}
+
+const META_LABELS: ArticleCardMetaLabels = {
+  reactions: 'Reactions',
+  comments: 'Comments',
+  readingTime: 'Reading time',
+  views: 'Views',
+  minutes: (minutes) => `${minutes} min`,
+};
+
 /**
  * @deprecated The layout is no longer a prop — it is the component you pick.
  * Use `<ArticleCard>` for the stacked grid tile and `<FeaturedArticleCard>`
@@ -195,6 +217,8 @@ export interface ArticleCardBaseProps {
   publishedAt?: string | number | Date;
   /** Reactions / comments / reading-time chips on the footer. */
   meta?: ArticleCardMeta;
+  /** The meta chips' words, English by default. */
+  metaLabels?: Partial<ArticleCardMetaLabels>;
   /** Small uppercase label shown over the cover (e.g., source attribution like "Dev.to"). */
   sourceLabel?: string;
   /** Open in a new tab. @default true */
@@ -611,13 +635,16 @@ function CoverImage({
  */
 function MetaChips({
   meta,
+  labels: labelsProp,
   tone,
   testId,
 }: {
   meta: ArticleCardMeta;
+  labels?: Partial<ArticleCardMetaLabels>;
   tone: 'muted' | 'scrim';
   testId: string;
 }) {
+  const labels = { ...META_LABELS, ...labelsProp };
   const baseChip = 'flex items-center gap-2 text-caption tabular-nums';
   const onScrim = tone === 'scrim';
   const colorClass = onScrim
@@ -632,7 +659,7 @@ function MetaChips({
           data-slot="article-card-meta-reactions"
           data-testid={`${testId}-meta-reactions`}
           className={cn(baseChip, colorClass)}
-          title="Reactions"
+          title={labels.reactions}
         >
           <Heart className="h-3.5 w-3.5" aria-hidden />
           {meta.reactions}
@@ -643,7 +670,7 @@ function MetaChips({
           data-slot="article-card-meta-comments"
           data-testid={`${testId}-meta-comments`}
           className={cn(baseChip, colorClass)}
-          title="Comments"
+          title={labels.comments}
         >
           <MessageCircle className="h-3.5 w-3.5" aria-hidden />
           {meta.comments}
@@ -654,10 +681,10 @@ function MetaChips({
           data-slot="article-card-meta-reading-time"
           data-testid={`${testId}-meta-reading-time`}
           className={cn(baseChip, colorClass)}
-          title="Reading time"
+          title={labels.readingTime}
         >
           <Clock className="h-3.5 w-3.5" aria-hidden />
-          {meta.readingTimeMinutes} min
+          {labels.minutes(meta.readingTimeMinutes)}
         </span>
       ) : null}
       {meta.views !== undefined ? (
@@ -665,7 +692,7 @@ function MetaChips({
           data-slot="article-card-meta-views"
           data-testid={`${testId}-meta-views`}
           className={cn(baseChip, 'font-medium', accentClass)}
-          title="Views"
+          title={labels.views}
         >
           <Eye className="h-3.5 w-3.5" aria-hidden />
           {formatViews(meta.views)}
@@ -684,6 +711,7 @@ function StackBody({
   author,
   publishedAt,
   meta,
+  metaLabels,
   sourceLabel,
   priority = false,
   renderImage,
@@ -794,7 +822,12 @@ function StackBody({
           data-slot="article-card-meta"
           className="text-muted-foreground mt-2 gap-4 border-t border-border pt-4"
         >
-          <MetaChips meta={meta} tone="muted" testId={testId} />
+          <MetaChips
+            meta={meta}
+            labels={metaLabels}
+            tone="muted"
+            testId={testId}
+          />
           <span className="ms-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <ExternalLink className="text-primary h-4 w-4" aria-hidden />
           </span>
@@ -813,6 +846,7 @@ function OverlayBody({
   author,
   publishedAt,
   meta,
+  metaLabels,
   sourceLabel,
   priority = false,
   renderImage,
@@ -935,7 +969,12 @@ function OverlayBody({
             <>
               <span aria-hidden className="hidden xs:inline text-scrim-foreground/40">•</span>
               <div className="hidden xs:flex items-center gap-4 md:gap-4">
-                <MetaChips meta={meta} tone="scrim" testId={testId} />
+                <MetaChips
+                  meta={meta}
+                  labels={metaLabels}
+                  tone="scrim"
+                  testId={testId}
+                />
               </div>
             </>
           ) : null}
