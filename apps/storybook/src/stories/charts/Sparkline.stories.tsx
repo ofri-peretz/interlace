@@ -154,6 +154,11 @@ export const Loading: Story = {
   args: { points: [], loading: true },
 };
 
+/** Fewer than two readings: an `aria-hidden` box the size of the line, so the column keeps its width (ENG-12). */
+export const Empty: Story = {
+  args: { points: [] },
+};
+
 export const InContext: Story = {
   // The registry's thumbnail for this component — see the preview policy in
   // apps/registry/scripts/build-story-map.mjs. Default renders too small to

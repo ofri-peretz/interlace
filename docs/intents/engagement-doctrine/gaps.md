@@ -25,6 +25,12 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **G18 / ENG-12, Every data state has a story.** `RadialWeave`, `Sparkline`, `Distribution` and
+  `Combobox` render an empty state that no story showed, so nobody reviewed it. Each now has an
+  `Empty` story. Check AC fails any `packages/ui/src` component with a `loading` prop and an
+  `-empty` slot whose story file lacks a Loading or Empty story, or an Error/FetchFailed story when
+  it takes `error`; it failed on those four files.
+
 - **G17 / ENG-84, A hover color fades, it does not snap.** Nine files changed a background, text or
   border color on `hover:` with no color transition, so the hover blinked on. Each now transitions
   color on `--duration-fast`. Check AA fails any `packages/ui/src` element whose classes paint a

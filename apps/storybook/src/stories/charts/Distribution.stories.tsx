@@ -289,6 +289,11 @@ export const Loading: Story = {
   args: { bins: [], label: 'Share of reading', loading: true },
 };
 
+/** No bins at all: no axis to draw, and the note says so. Not the same as bins that were never measured (ENG-12). */
+export const Empty: Story = {
+  args: { bins: [], label: 'Share of reading' },
+};
+
 export const FetchFailed: Story = {
   parameters: {
     docs: {
