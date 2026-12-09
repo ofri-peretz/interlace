@@ -565,3 +565,24 @@ test("AF: expressive motion in a menu or form control fails; milestones and pres
   assert.doesNotMatch(run({ [menu]: calm }).out, /\[AF\]/);
   assert.doesNotMatch(run({ "packages/ui/src/games/streak.tsx": "const c = 'starting:scale-50';\n" }).out, /\[AF\]/);
 });
+
+test("AG: a repeating animation faster than 3 per second, or a red pulse, fails", () => {
+  const css = "packages/ui/styles/structure/blink.css";
+  const src = "packages/ui/src/primitives/badge.tsx";
+  for (const [f, body] of [
+    [css, ".x { animation: blink 200ms steps(2) infinite; }\n"],
+    [css, ":root { --animate-blink: blink 0.1s linear 6; }\n"],
+    [src, "const c = 'animate-[blink_250ms_infinite]';\n"],
+    [src, "const c = 'motion-safe:animate-pulse bg-destructive';\n"],
+  ]) {
+    const r = run({ [f]: body });
+    assert.equal(r.ok, false, body);
+    assert.match(r.out, /\[AG\]/, body);
+  }
+  for (const [f, body] of [
+    [css, ".x { animation: strand-loop 1.6s ease-in-out 2.5 forwards; }\n"],
+    [css, ".x { animation: pop 150ms ease-out; }\n"],
+    [src, "const c = 'animate-pulse bg-muted'; const d = 'text-destructive';\n"],
+  ])
+    assert.doesNotMatch(run({ [f]: body }).out, /\[AG\]/, body);
+});
