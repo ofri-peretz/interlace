@@ -119,7 +119,7 @@ Evidence tags: **verified** means the principle or number was read from a primar
 | ENG-28 | Sortable columns show sort state and a stated default; filters appear as chips mirrored in the URL; "clear all" exists.                                            | Nielsen 1994/2020 H1, H6, H7                 | verified   | planned (interaction-tests)  |
 | ENG-29 | Destructive or irreversible actions offer undo or confirmation (one story per destructive control).                                                                | Nielsen 1994/2020 H3                         | verified   | auto + review                |
 | ENG-30 | One primary button per view region; the same verb names the same action everywhere (copy dictionary check).                                                        | Nielsen 1994/2020 H4                         | verified   | auto + review                |
-| ENG-31 | Copy frames user competence ("you compared like a pro"), not product boasts.                                                                                       | Norman 2004; Sierra 2015                     | secondary  | review                       |
+| ENG-31 | Copy frames user competence ("you compared like a pro"), not product boasts.                                                                                       | Norman 2004; Sierra 2015                     | secondary  | auto                         |
 
 ### Retention and return
 

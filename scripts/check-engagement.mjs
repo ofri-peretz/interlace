@@ -102,6 +102,11 @@
  *      packages/ui/src/games/ is out of scope: a daily game's Streak (rest days, shields) is
  *      the game itself, opted into by the player, not a return lever on a utility surface.
  *
+ *   AI. Copy credits the reader, not the product (ENG-31). No packages/ui source line outside a
+ *      comment carries a product boast: "blazing fast", "world-class", "best-in-class",
+ *      "revolutionary", "cutting-edge", "game-changing", "next-gen", "industry-leading",
+ *      "unparalleled", "supercharge". Comments may name the words (this one does).
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -401,6 +406,15 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const hit = HABIT_HOOK.exec(readFileSync(file, "utf8"));
   if (hit)
     failures.set(`${rel(file)} [AH]`, `carries a habit hook (\`${hit[0]}\`); return is earned by saved work, badges and opt-in alerts, never streaks or variable rewards (ENG-33)`);
+}
+
+// AI. No product boasts in UI copy (ENG-31).
+const BOAST = /\b(?:blazing(?:ly)?[- ]fast|world[- ]class|best[- ]in[- ]class|revolutionary|cutting[- ]edge|game[- ]chang(?:er|ing)|next[- ]gen(?:eration)?|industry[- ]leading|unparalleled|supercharg(?:e|ed|es))\b/i;
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const i = lines.findIndex((l) => !/^\s*(?:\*|\/\/|\/\*)/.test(l) && BOAST.test(l));
+  if (i >= 0)
+    failures.set(`${rel(file)} [AI]`, `line ${i + 1} boasts (\`${BOAST.exec(lines[i])[0]}\`); copy credits the reader's competence, not the product (ENG-31)`);
 }
 
 // S. Sort state is stated (ENG-28).
