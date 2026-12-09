@@ -60,6 +60,16 @@ _Avoid_: CQ, continuous quality, nightly (when you mean the concept rather than 
 The agent that picks up open **Post-submit** issues and opens a PR to fix each one.
 _Avoid_: Bot, fixer
 
+**Watch**:
+A scheduled task that reads one outside source (a top-five source in `RESOURCES.md`) and files an issue
+for each change worth taking. A **Scout** then turns the issue into a PR.
+_Avoid_: Scout (for the part that reads the source), crawler
+
+**Skill eval**:
+A fixed set of prompts run against a skill: trigger cases (should it load?) and task cases (deterministic
+checks on the transcript). Its pass rate is a **Ratchet**, so a change to the skill may not lower it.
+_Avoid_: Benchmark (when you mean pass/fail cases), vibe check
+
 **Station**:
 A point in the workflow where **Hooks** run: pre-commit, commit-msg, pre-push, a Claude Code event, CI.
 hookset ships a **Preset** per station.

@@ -142,6 +142,41 @@ describe('sorting', () => {
     ]);
   });
 
+  it('lifts the sorted head out of the muted row and turns one arrow (ENG-28)', () => {
+    const { container, rerender } = renderTable({
+      sort: { columnId: 'stars', direction: 'asc' },
+      onSortChange: vi.fn(),
+    });
+    const buttons = [
+      ...container.querySelectorAll('[data-slot="data-table-sort"]'),
+    ];
+    // The sorted head reads as current at a glance, not only via its glyph.
+    expect(buttons.map((b) => b.hasAttribute('data-sorted'))).toEqual([
+      false,
+      true,
+    ]);
+    expect(buttons[1]!.className).toContain('data-[sorted]:text-foreground');
+    const glyph = () =>
+      container.querySelector(
+        '[data-column="stars"] [data-slot="data-table-sort-glyph"]',
+      )!;
+    const asc = glyph();
+    expect(asc.getAttribute('class')).not.toContain('rotate-180');
+    // Flipping direction rotates the SAME arrow, so the change is seen to
+    // happen instead of one icon swapping for another.
+    rerender(
+      tableElement({
+        sort: { columnId: 'stars', direction: 'desc' },
+        onSortChange: vi.fn(),
+      }),
+    );
+    expect(glyph()).toBe(asc);
+    expect(glyph().getAttribute('class')).toContain('rotate-180');
+    expect(glyph().getAttribute('class')).toContain(
+      'motion-safe:transition-transform',
+    );
+  });
+
   it('is a real button, reachable and operable from the keyboard', async () => {
     const onSortChange = vi.fn();
     renderTable({ onSortChange });

@@ -47,6 +47,10 @@ const ALLOWED: Record<string, { classes: string[]; why: string }> = {
     classes: ['left-0', 'pr-4', 'left-40'],
     why: 'the time axis runs left to right, and its label column is pinned to it',
   },
+  'primitives/tooltip.tsx': {
+    classes: ['data-[side=left]:right-0', 'data-[side=right]:left-0'],
+    why: 'Base UI reports the resolved physical side in `data-side`; the arrow sits on the opposite screen edge (logical sides use `data-[side=inline-*]`)',
+  },
   'effects/sheen.tsx': {
     classes: ['left-0'],
     why: 'a decorative sweep that starts off-screen with `-translate-x-full`',

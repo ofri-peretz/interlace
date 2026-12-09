@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate, loadedLines, claudeMdPath, CONTEXT_BUDGET_LINES, slug, REPOS } from './audit.mjs';
-import { repoOf, emptyStats, add, summarize } from './scorecard.mjs';
+import { repoOf, emptyStats, add, summarize, scan } from './scorecard.mjs';
 
 const ready = {
   paths: new Set(['AGENTS.md', 'REVIEW.md', '.sdlc/checklist.yaml', '.github/workflows/claude-code-review.yml']),
@@ -204,4 +204,19 @@ test('--check fails on the synthetic over-budget fixture', () => {
   assert.equal(res.status, 1);
   assert.match(res.stderr, /OVER BUDGET synthetic-over-budget: p90 7m30s/);
   assert.doesNotMatch(res.stderr, /synthetic-on-target/);
+});
+
+test('scan skips a stray file in the projects dir (vc.bak crashed it with ENOTDIR)', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'scorecard-'));
+  writeFileSync(join(root, 'vc.bak'), '');
+  await assert.doesNotReject(scan(1, root));
+});
+
+test('a CLAUDE.md that shouts its rules fails the emphasis check', () => {
+  assert.equal(evaluate(ready).checks['no emphasis words'], true);
+  const shouty = '# Rules\n- IMPORTANT: never use --no-verify.\n- You MUST run the tests.\n';
+  assert.equal(evaluate({ ...ready, claudeMd: shouty }).checks['no emphasis words'], false);
 });

@@ -9,7 +9,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const SKILLS = ['ai-sdlc-loop', 'morning-briefing', 'pr-review', 'docs-drift'];
+export const SKILLS = ['ai-sdlc-loop', 'morning-briefing', 'pr-review', 'docs-drift', 'harness-audit'];
 // Kept out of .claude/skills: there they would load into every interlace session a second time,
 // over the always-loaded context ceiling (hookset context). The user copy is the one that loads.
 const SRC = fileURLToPath(new URL('../../docs/ai-sdlc/skills/', import.meta.url));
