@@ -355,6 +355,15 @@ test("W: a copy confirmation other than plain 'Copied' fails; 'Copied' and comme
   assert.equal(run({ "packages/ui/src/primitives/snip.tsx": "// flips \"Copied!\"\nconst label = copied ? 'Copied' : 'Copy';\n" }).ok, true);
 });
 
+test("Y: a pressed toggle painted only by aria-pressed:bg fails; adding a non-color cue passes", () => {
+  const f = "packages/ui/src/charts/legend.tsx";
+  const r = run({ [f]: "className='hover:bg-muted aria-pressed:bg-muted'\n" });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /legend\.tsx:1 \[Y\]: pressed state shown by background color only/);
+  assert.equal(run({ [f]: "className='aria-pressed:bg-muted aria-pressed:underline'\n" }).ok, true);
+  assert.equal(run({ [f]: "className='hover:bg-muted'\n" }).ok, true);
+});
+
 test("X: a frame loop rewriting textContent needs an sr-only final text and an aria-hidden layer", () => {
   const anim = "nextFrame(step);\nel.textContent = out;\n";
   const r = run({ "packages/ui/src/effects/scramble.tsx": anim + "return <span>{children}</span>;\n" });
