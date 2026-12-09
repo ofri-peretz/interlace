@@ -279,6 +279,20 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(`${rel(file)} [U]`, "has an emptyMessage but no loading prop; no-results would show mid-load (ENG-13)");
 }
 
+// V. A destructive button asks first or can be undone, and a test says so (ENG-29).
+// ponytail: checks an ENG-29 test imports the file, not what it asserts; review reads the test.
+const eng29Tests = walkAll(path.join(ROOT, "packages/ui/__tests__"))
+  .map((f) => readFileSync(f, "utf8"))
+  .filter((src) => /ENG-29/.test(src));
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx")) continue;
+  const lines = readFileSync(file, "utf8").split("\n").filter((l) => !/^\s*(\*|\/\/)/.test(l));
+  if (!lines.some((l) => /variant="destructive"/.test(l))) continue;
+  const base = path.basename(file, ".tsx");
+  if (!eng29Tests.some((src) => new RegExp(`from ['"][^'"]*/${base}(\\.js)?['"]`).test(src)))
+    failures.set(`${rel(file)} [V]`, "renders a destructive button that no ENG-29 test covers; confirm or undo, and test it (ENG-29)");
+}
+
 // R. Serious surfaces stay plain (ENG-21).
 const SERIOUS = /(^|[/-])(error|alert|advisory|deprecation|billing|not-found)[^/]*\.tsx$/;
 const DELIGHT = /from ['"][^'"]*effects\/(celebrate|sheen|sheen-text|starfield|decode-text|split-text|rotating-text|scroll-text|light-beam|edge-glow|gradient-mesh|sky-backdrop)(\.js)?['"]/;

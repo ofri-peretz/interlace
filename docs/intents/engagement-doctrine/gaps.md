@@ -25,6 +25,12 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **G13 / ENG-29, Destructive buttons ask first, and a test says so.** `SignInMethods` already
+  turns "Disconnect" into "Yes, disconnect" / "Cancel" before it calls `onDisconnect`. Nothing kept
+  the next destructive control honest. Check V fails any `packages/ui` component that renders a
+  `variant="destructive"` button unless an ENG-29 test imports it. It failed on `SignInMethods`
+  until its confirm test named ENG-29. Review still reads what the test asserts.
+
 - **G12 / ENG-13, Combobox no-results waits for the load.** `ComboboxCompose` showed "No results
   found." while an async caller's items were still empty. It now takes `loading`: a polite status
   says "Loading…", the input is `aria-busy`, and the empty text is held back. Check U fails any
