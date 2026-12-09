@@ -262,8 +262,8 @@ test("N: a button with no press state fails; an inline, constant or variant pres
   assert.equal(bad.ok, false);
   assert.match(bad.out, /close\.tsx \[N\]: <button> on line\(s\) 1 has no press state/);
   for (const body of [
-    'export const C = () => <button className="motion-safe:active:scale-[0.97]" />;\n',
-    "const BASE = 'rounded active:scale-95';\nconst cls = cn(BASE, x);\nexport const C = () => <button className={cls} />;\n",
+    'export const C = () => <button className="transition-transform motion-safe:active:scale-[0.97]" />;\n',
+    "const BASE = 'rounded transition-transform active:scale-95';\nconst cls = cn(BASE, x);\nexport const C = () => <button className={cls} />;\n",
     "export const C = () => <button className={buttonVariants({ size: 'sm' })} />;\n",
     'export const C = ({ render = <button type="button" /> }) => render;\n',
   ])
@@ -274,6 +274,18 @@ test("N: a button with no press state fails; an inline, constant or variant pres
   );
 });
 
+test("Z: a press scale with no scale transition fails; one that transitions scale passes", () => {
+  for (const cls of ["active:scale-95", "transition-colors active:scale-95", "transition-[background-color,transform] active:scale-95"]) {
+    const r = run({ "packages/ui/src/press.tsx": `export const C = () => <a className="${cls}" />;\n` });
+    assert.equal(r.ok, false, cls);
+    assert.match(r.out, /press\.tsx \[Z\]: press scale on line\(s\) 1 snaps/);
+  }
+  for (const cls of ["transition active:scale-95", "transition-transform active:scale-95", "transition-[color,scale] active:scale-95"])
+    assert.equal(run({ "packages/ui/src/press.tsx": `export const C = () => <a className="${cls}" />;\n` }).ok, true, cls);
+  const viaConst = "const BASE = 'transition-[scale] active:scale-95';\nexport const C = () => <a className={cn(BASE)} />;\n";
+  assert.equal(run({ "packages/ui/src/press.tsx": viaConst }).ok, true);
+});
+
 test("O: an error panel with no Retry fails; one wired to onRetry or an inline glyph passes", () => {
   const panel = (extra) =>
     `export const C = ({ onRetry }) => <div data-state="error"><p role="alert">x</p>${extra}</div>;\n`;
@@ -281,7 +293,7 @@ test("O: an error panel with no Retry fails; one wired to onRetry or an inline g
   assert.equal(bad.ok, false);
   assert.match(bad.out, /chart\.tsx \[O\]: error panel has no Retry/);
   for (const body of [
-    panel('<button className="active:scale-95" onClick={onRetry}>Retry</button>'),
+    panel('<button className="transition-transform active:scale-95" onClick={onRetry}>Retry</button>'),
     'export const C = () => <span data-state="error"><Badge /></span>;\n',
   ])
     assert.equal(run({ "packages/ui/src/chart.tsx": body }).ok, true, body);

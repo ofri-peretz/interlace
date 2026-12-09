@@ -291,7 +291,7 @@ function AnswerPad({
                 display === 'keys' ? 'min-h-24 justify-center' : 'min-h-16',
                 'bg-card text-card-foreground border-border',
                 'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',
-                'motion-safe:transition-[transform,background-color,border-color,opacity] motion-safe:duration-(--duration-fast)',
+                'motion-safe:transition-[transform,background-color,border-color,opacity,scale] motion-safe:duration-(--duration-fast)',
                 open && 'hover:bg-accent hover:border-primary cursor-pointer motion-safe:active:scale-[0.97]',
                 !open && 'cursor-default',
                 mark === 'picked' && 'border-primary bg-primary/10 motion-safe:-translate-y-0.5',

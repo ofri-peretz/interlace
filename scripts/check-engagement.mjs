@@ -30,6 +30,9 @@
  *      an `active:` style in its tag, or `buttonVariants(`, or names a constant defined in the same
  *      file whose value has one (directly or through one more constant). xy-chart.tsx is out of
  *      scope while the redesign owns it. Keyed by file.
+ *   Z. A press eases (ENG-16, ENG-84). An element in packages/ui/src whose classes (its tag plus
+ *      same-file constants it names) scale on `active:` also transitions `scale` (Tailwind 4 compiles
+ *      `scale-*` to the `scale` property, not `transform`), so the press reads as motion, not a snap. xy-chart.tsx is out of scope. Keyed by file.
  *   O. A failed load can be retried (ENG-18). A file in packages/ui/src whose error branch is a
  *      panel (`data-state="error"` with `role="alert"`) renders `onClick={onRetry}`. Inline glyph
  *      errors (a sparkline cell) carry no alert and leave the retry to their container. Keyed by
@@ -413,6 +416,46 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     failures.set(
       `${rel(file)} [N]`,
       `<button> on line(s) ${bad.join(", ")} has no press state; add motion-safe:active:scale-[0.97] (ENG-16)`,
+    );
+}
+
+// Z. A press eases (ENG-16, ENG-84): an element whose classes scale on `active:` also transitions
+// `scale`, so the press reads as motion, not a snap. Classes are read from the opening tag and
+// the same-file constants it names (two levels), like N.
+// ponytail: same-file only; a class built in another file needs the transition inline.
+const PRESS_SCALE = /active:scale-/;
+// Tailwind 4 compiles `scale-*` to the `scale` property, so `transition-[...,transform]` misses it.
+const EASES_SCALE = /\btransition(?:-transform\b|-all\b|-\[[^\]]*\bscale\b[^\]]*\]|(?=[\s"'`]))/;
+function classesOf(text, src, depth = 2) {
+  let out = text;
+  for (const [id] of text.matchAll(/\b[A-Za-z_]\w*\b/g)) {
+    const def = src.match(new RegExp(`\\b(?:const|let)\\s+${id}\\s*=([^;]*);`, "s"));
+    if (def) out += " " + (depth > 0 ? classesOf(def[1], src, depth - 1) : def[1]);
+  }
+  return out;
+}
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx") || file.endsWith("xy-chart.tsx")) continue;
+  const src = readFileSync(file, "utf8");
+  const lines = src.split("\n");
+  const bad = [];
+  for (const m of src.matchAll(/<[A-Za-z][\w.]*(?=\s)/g)) {
+    const lineNo = src.slice(0, m.index).split("\n").length;
+    if (/^\s*(\*|\/\/)/.test(lines[lineNo - 1])) continue;
+    let depth = 0;
+    let end = m.index;
+    for (; end < src.length; end++) {
+      if (src[end] === "{") depth++;
+      else if (src[end] === "}") depth--;
+      else if (src[end] === ">" && depth === 0 && src[end - 1] !== "=") break;
+    }
+    const classes = classesOf(src.slice(m.index, end + 1), src);
+    if (PRESS_SCALE.test(classes) && !EASES_SCALE.test(classes)) bad.push(lineNo);
+  }
+  if (bad.length)
+    failures.set(
+      `${rel(file)} [Z]`,
+      `press scale on line(s) ${bad.join(", ")} snaps; transition scale (e.g. transition-[background-color,scale] duration-(--duration-fast)) (ENG-84)`,
     );
 }
 
