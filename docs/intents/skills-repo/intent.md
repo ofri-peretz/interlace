@@ -3,7 +3,13 @@
 **Status:** draft · written 2026-12-08. Not accepted: a human accepts at Design→Build (the
 `spec-accepted` label). The design is in [spec.md](./spec.md).
 
-## Problem
+## What is wanted
+
+One public, MIT-licensed repo that holds our skills as versioned Claude Code plugins. Every change
+to a skill must show, through its eval, that it did not make the skill worse. A Watch on each of
+our top five sources keeps the skills improving.
+
+## Why now
 
 Our skills have no home and no measure.
 
@@ -19,7 +25,7 @@ Our skills have no home and no measure.
 - Nothing reads the top five for us. `anthropic-watch` covers source 1 only, and what we take from
   the other four is copied by hand when someone notices.
 
-## Outcome
+## Success criteria
 
 When this is done, these commands pass:
 
@@ -32,6 +38,11 @@ When this is done, these commands pass:
    stored on `main` (a **Ratchet**); the stored eval result is older than the skill it scores.
 4. Each of the five sources in `RESOURCES.md` has a **Watch** on a schedule. Each run files one
    issue per change worth taking, and a **Scout** opens a PR for it that carries the eval delta.
+
+## Constraints
+
+- MIT license. Anything vendored from another repo keeps its attribution in `NOTICE`.
+- No runtime dependencies (PRINCIPLES.md). The repo ships packages, not a service.
 
 ## Out of scope
 

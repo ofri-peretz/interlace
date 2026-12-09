@@ -27,9 +27,11 @@ from `mattpocock/skills` (which is MIT): `plugins/<plugin>/skills/<skill>/SKILL.
   file an issue labelled `watch:<source>` for each change one of our skills should take. The
   existing Scout picks the issue up and opens a PR. That PR passes the same gates as any other.
 
-Rejected: per-plugin versions only, as mattpocock does. A plugin bump does not tell you which
-skill changed, and the ratchet is kept per skill.
-Rejected: running evals in CI on an API key. It costs money each run and needs a secret.
+## Rejected alternatives
+
+- Per-plugin versions only, as mattpocock does. A plugin bump does not tell you which skill
+  changed, and the ratchet is kept per skill.
+- Running evals in CI on an API key. It costs money each run and needs a secret.
 
 ## Steps
 
