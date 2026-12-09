@@ -419,7 +419,7 @@ export function DataTable<Row>({
                           sort?.columnId === column.id ? '' : undefined
                         }
                         className={cn(
-                          'motion-safe:active:scale-[0.97] data-[sorted]:text-foreground flex w-full items-center gap-2 rounded-sm text-xs font-medium uppercase tracking-wide hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                          'motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] data-[sorted]:text-foreground flex w-full items-center gap-2 rounded-sm text-xs font-medium uppercase tracking-wide hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                           cellPadding,
                           column.align === 'end' && 'justify-end',
                         )}

@@ -110,7 +110,7 @@ const DEFAULT_RATINGS: readonly RecallCardRating[] = [
 ];
 
 const CHOICE =
-  'border-border bg-card text-card-foreground focus-visible:outline-ring flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors duration-(--duration-fast) ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:active:scale-[0.97]';
+  'border-border bg-card text-card-foreground focus-visible:outline-ring flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:active:scale-[0.97]';
 
 function RecallCard({
   prompt,

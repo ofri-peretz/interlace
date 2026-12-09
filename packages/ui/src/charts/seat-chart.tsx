@@ -716,7 +716,7 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
         onBlur={() => setHovered(null)}
         onClick={() => setPinned((current) => (current === g.index ? null : g.index))}
         className={cn(
-          'motion-safe:active:scale-[0.97] -mx-2 flex min-h-target w-[calc(100%+0.75rem)] min-w-0 items-baseline gap-2 rounded-md px-2 py-2 text-start',
+          'motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] -mx-2 flex min-h-target w-[calc(100%+0.75rem)] min-w-0 items-baseline gap-2 rounded-md px-2 py-2 text-start',
           'hover:bg-muted data-[active]:bg-muted aria-pressed:bg-muted aria-pressed:underline underline-offset-4',
           'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
         )}

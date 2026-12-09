@@ -22,7 +22,8 @@ describe("Banner dismiss parity (ENG-54)", () => {
 
   it("answers hover and press with a timed motion token", () => {
     expect(cls).toMatch(/hover:bg-/);
-    expect(cls).toMatch(/motion-safe:transition-\[background-color,transform\]/);
+    // Tailwind 4 compiles scale-* to the `scale` property; transitioning `transform` misses it.
+    expect(cls).toMatch(/motion-safe:transition-\[[^\]]*\bscale\b/);
     expect(cls).toMatch(/duration-\(--duration-fast\)/);
   });
 });

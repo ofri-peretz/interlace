@@ -423,7 +423,7 @@ function Quadrant({
             }}
             className={cn(
               MARK,
-              'motion-safe:active:scale-[0.97] bg-primary ring-card focus-visible:outline-ring size-6 rounded-full shadow-sm ring-2 outline-offset-2 focus-visible:outline-2',
+              'motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] bg-primary ring-card focus-visible:outline-ring size-6 rounded-full shadow-sm ring-2 outline-offset-2 focus-visible:outline-2',
             )}
             style={at(draft)}
           />

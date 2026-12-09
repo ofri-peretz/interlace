@@ -177,7 +177,7 @@ interface AlertDialogComposeProps {
 }
 
 const ACTION =
-  'rounded-lg px-6 py-2 font-medium motion-safe:transition-[background-color,transform] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'rounded-lg px-6 py-2 font-medium motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 function AlertDialogCompose({
   trigger,

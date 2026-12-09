@@ -185,7 +185,7 @@ function RankChoices({
                   ((l: string, p: number, t: number) => `${l}, ${p} of ${t}. Use the arrow keys to move it.`)
                 )(label, i + 1, total)}
                 onKeyDown={(e) => onKey(e, i)}
-                className="motion-safe:active:scale-[0.97] text-muted-foreground focus-visible:outline-ring grid size-8 place-items-center rounded-md outline-offset-2 focus-visible:outline-2 disabled:opacity-50"
+                className="motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] text-muted-foreground focus-visible:outline-ring grid size-8 place-items-center rounded-md outline-offset-2 focus-visible:outline-2 disabled:opacity-50"
               >
                 <ChevronsUpDown aria-hidden className="size-4" />
               </button>

@@ -81,7 +81,7 @@ const FACE =
   "bg-card text-card-foreground border-border relative col-start-1 row-start-1 flex flex-col rounded-xl border p-6 backface-hidden";
 
 const TOGGLE =
-  "text-primary focus-visible:outline-ring mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 noscript:hidden motion-safe:active:scale-[0.97]";
+  "text-primary focus-visible:outline-ring mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 noscript:hidden motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97]";
 
 function FlipCard({
   front,

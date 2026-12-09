@@ -318,7 +318,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
                   aria-pressed={limit === option}
                   onClick={() => setLimit(option)}
                   className={cn(
-                    'motion-safe:active:scale-[0.97] rounded border px-2 py-2',
+                    'motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] rounded border px-2 py-2',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                     limit === option
                       ? 'border-primary bg-primary text-primary-foreground'

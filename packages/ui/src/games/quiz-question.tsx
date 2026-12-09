@@ -327,7 +327,7 @@ function QuizQuestion({
                 'group/choice relative flex min-h-16 items-center gap-4 rounded-lg border-2 px-4 py-4 text-start text-base font-medium',
                 'bg-card text-card-foreground border-border',
                 'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',
-                'motion-safe:transition-[transform,background-color,border-color,opacity] motion-safe:duration-(--duration-fast)',
+                'motion-safe:transition-[transform,background-color,border-color,opacity,scale] motion-safe:duration-(--duration-fast)',
                 !revealed && 'hover:bg-accent hover:border-primary cursor-pointer motion-safe:active:scale-[0.98]',
                 mark === 'correct' && 'border-success bg-success/10',
                 mark === 'wrong' && 'border-destructive bg-destructive/10',
