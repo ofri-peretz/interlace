@@ -649,3 +649,19 @@ test("AK: a clickable legend entry must be a toggle button", () => {
   );
   assert.doesNotMatch(run({ [src]: "export const L = () => <ul data-slot=\"bar-legend\"><li>A</li></ul>;\n" }).out, /\[AK\]/);
 });
+
+test("AL: a tooltip a reader cannot hover onto fails", () => {
+  const src = "packages/ui/src/primitives/hint.tsx";
+  for (const body of [
+    "export const H = () => <Tooltip.Root disableHoverablePopup><p /></Tooltip.Root>;\n",
+    "export const H = () => <Tooltip.Popup\n  role=\"tooltip\"\n  className=\"pointer-events-none bg-primary\"\n>Hi</Tooltip.Popup>;\n",
+  ]) {
+    const r = run({ [src]: body });
+    assert.equal(r.ok, false, body);
+    assert.match(r.out, /\[AL\]/, body);
+  }
+  assert.doesNotMatch(
+    run({ [src]: "export const H = () => <div data-slot=\"chart-tooltip\" aria-hidden className=\"pointer-events-none\" />;\n" }).out,
+    /\[AL\]/,
+  );
+});
