@@ -92,5 +92,8 @@ export const Adding: Story = {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getAllByRole('textbox', { name: /^Add a note to/ })[0], 'Shorter standups{Enter}');
     await expect(await canvas.findByText('Shorter standups')).toBeVisible();
+    // Let the entrance fade finish, or axe measures the half-faded text's contrast.
+    const finite = canvasElement.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(finite.map((a) => a.finished));
   },
 };
