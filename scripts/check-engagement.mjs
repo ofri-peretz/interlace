@@ -78,6 +78,11 @@
  *      an unsourced inference (`| inference | hypothesis |`), and
  *      the IDs run 1..N with no gap or repeat.
  *
+ *   AE. Every motion token is documented (ENG-92). Each `--ease-*`, `--duration-*` and `--animate-*`
+ *      token declared in packages/ui/styles/structure/motion.css has a row in the token table of
+ *      docs/philosophies/MOTION_PHILOSOPHY.md, the table whose header names `Pausable` and
+ *      `Reduced motion`, with both cells filled.
+ *
  *   H. The catalogue is honest about what is checked. A rule whose Check column says `auto` is
  *      named (`ENG-n`) in a check: a scripts/check-*.mjs file, or a test, spec or story file under
  *      packages/ or apps/. A rule not yet checked says `planned (<slug>)`, and
@@ -290,6 +295,34 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const story = allStories.find((f) => path.basename(f) === `${name}.stories.tsx`);
   if (story && !/\bplay:\s*async/.test(readFileSync(story, "utf8")))
     failures.set(`${rel(file)} [AD]`, `has event handlers but ${rel(story)} has no play() story (ENG-81)`);
+}
+
+// AE. Every motion token is documented with purpose, pausability and reduced-motion behavior (ENG-92).
+// Skipped where the doc is absent (rule fixtures); motion-contract-lock fails the real repo without it.
+const MOTION_CSS = path.join(ROOT, "packages/ui/styles/structure/motion.css");
+const MOTION_DOC = path.join(ROOT, "docs/philosophies/MOTION_PHILOSOPHY.md");
+if (existsSync(MOTION_CSS) && existsSync(MOTION_DOC)) {
+  const declared = new Set([...readFileSync(MOTION_CSS, "utf8").matchAll(/^\s*(--(?:ease|duration|animate)-[\w-]+):/gm)].map((m) => m[1]));
+  const lines = readFileSync(MOTION_DOC, "utf8").split("\n");
+  const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
+  const head = lines.findIndex((l) => /^\|.*Pausable.*\|/.test(l) && /Reduced motion/.test(l));
+  const rows = new Map();
+  if (head >= 0) {
+    const cols = cells(lines[head]);
+    const [p, r] = [cols.indexOf("Pausable"), cols.indexOf("Reduced motion")];
+    for (const l of lines.slice(head + 2)) {
+      if (!l.startsWith("|")) break;
+      const c = cells(l);
+      const token = /`(--[\w-]+)`/.exec(c[0])?.[1];
+      if (token) rows.set(token, Boolean(c[p]) && Boolean(c[r]));
+    }
+  }
+  for (const token of declared)
+    if (!rows.get(token))
+      failures.set(
+        `packages/ui/styles/structure/motion.css ${token} [AE]`,
+        "has no MOTION_PHILOSOPHY.md token row with its Pausable and Reduced motion cells filled (ENG-92)",
+      );
 }
 
 // S. Sort state is stated (ENG-28).

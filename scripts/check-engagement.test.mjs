@@ -538,3 +538,16 @@ test("M: a popup primitive without an ENG-91 play fails once Storybook has primi
   assert.match(r.out, /DropMenu\.stories\.tsx \[M\]: packages\/ui\/src\/primitives\/drop-menu\.tsx/);
   assert.equal(run({ ...popup, [story]: "step('ends closed (ENG-91)')\n" }).ok, true);
 });
+
+test("AE: a motion token without its Pausable and Reduced motion cells fails", () => {
+  const css = "packages/ui/styles/structure/motion.css";
+  const doc = "docs/philosophies/MOTION_PHILOSOPHY.md";
+  const tokens = ":root {\n  --duration-fast: 100ms;\n  --animate-x: x 1s;\n}\n";
+  const head = "| Token | Value | Pausable | Reduced motion |\n| - | - | - | - |\n";
+  const bad = run({ [css]: tokens, [doc]: head + "| `--duration-fast` | 100ms | Ends | Clamped |\n| `--animate-x` | 1s | | |\n" });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /motion\.css --animate-x \[AE\]/);
+  assert.doesNotMatch(bad.out, /--duration-fast \[AE\]/);
+  const good = head + "| `--duration-fast` | 100ms | Ends | Clamped |\n| `--animate-x` | 1s | Ends | None |\n";
+  assert.doesNotMatch(run({ [css]: tokens, [doc]: good }).out, /\[AE\]/);
+});
