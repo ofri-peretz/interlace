@@ -289,7 +289,8 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   const lines = readFileSync(file, "utf8").split("\n").filter((l) => !/^\s*(\*|\/\/)/.test(l));
   if (!lines.some((l) => /variant="destructive"/.test(l))) continue;
   const base = path.basename(file, ".tsx");
-  if (!eng29Tests.some((src) => new RegExp(`from ['"][^'"]*/${base}(\\.js)?['"]`).test(src)))
+  const imports = (src) => [...src.matchAll(/from ['"]([^'"]+)['"]/g)].map((m) => path.basename(m[1], ".js"));
+  if (!eng29Tests.some((src) => imports(src).includes(base)))
     failures.set(`${rel(file)} [V]`, "renders a destructive button that no ENG-29 test covers; confirm or undo, and test it (ENG-29)");
 }
 
