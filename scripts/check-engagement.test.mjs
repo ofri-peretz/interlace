@@ -551,3 +551,17 @@ test("AE: a motion token without its Pausable and Reduced motion cells fails", (
   const good = head + "| `--duration-fast` | 100ms | Ends | Clamped |\n| `--animate-x` | 1s | Ends | None |\n";
   assert.doesNotMatch(run({ [css]: tokens, [doc]: good }).out, /\[AE\]/);
 });
+
+test("AF: expressive motion in a menu or form control fails; milestones and press feedback pass", () => {
+  const menu = "packages/ui/src/primitives/drop-menu.tsx";
+  for (const cls of ["motion-safe:animate-bounce", "starting:scale-50", "hover:scale-110", "zoom-in-75"]) {
+    const r = run({ [menu]: `const c = '${cls}';\n` });
+    assert.equal(r.ok, false, cls);
+    assert.match(r.out, /drop-menu\.tsx \[AF\]/);
+  }
+  const ease = run({ "packages/ui/src/primitives/text-field.tsx": "const e = 'cubic-bezier(0.34, 1.56, 0.64, 1)';\n" });
+  assert.match(ease.out, /text-field\.tsx \[AF\]/);
+  const calm = "const c = 'zoom-in-95 active:scale-97 scale-100 cubic-bezier(0.16, 1, 0.3, 1)';\n";
+  assert.doesNotMatch(run({ [menu]: calm }).out, /\[AF\]/);
+  assert.doesNotMatch(run({ "packages/ui/src/games/streak.tsx": "const c = 'starting:scale-50';\n" }).out, /\[AF\]/);
+});
