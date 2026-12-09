@@ -53,6 +53,7 @@ export function lagging(pkg, latestMajor) {
 // --strict` rejects a CLAUDE.md at a plugin root).
 export const claudeMdPath = (paths) => ['CLAUDE.md', '.claude/CLAUDE.md'].find((p) => paths.has(p)) ?? null;
 
+export const EMPHASIS = /\b(IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS)\b/;
 export const PR_CHECKLIST_MARKER = 'hookset:pr-checklist v1';
 
 export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig, prTemplate, hasSecret, latestMajor = {} }) {
@@ -79,6 +80,9 @@ export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig,
     // Written by `hookset init --claude` (burgee#2008): settle a plan before code.
     'planning skills': ['plan', 'grill-me', 'domain-modeling'].every((s) => has(`.claude/skills/${s}/SKILL.md`)),
     'PR checklist': (prTemplate ?? '').includes(PR_CHECKLIST_MARKER),
+    // Shouted rules (IMPORTANT, MUST, NEVER…) make the model over-apply them; the harness-audit
+    // skill turns a breach into an intent. 0 in every repo on 2026-12-08.
+    'no emphasis words': claudeMd != null && !EMPHASIS.test(claudeMd),
   };
   const behind = lagging(pkg, latestMajor);
   c['plugins on latest major'] = c['our eslint plugins'] && behind.length === 0;
