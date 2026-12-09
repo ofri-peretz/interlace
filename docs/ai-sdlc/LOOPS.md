@@ -148,4 +148,5 @@ laptop closed ([E-31](EVIDENCE.md#e-31)). Our recurring recipes are skills in
 | `morning-briefing` | weekdays 07:00 | Red main CI, PRs that need a human, new issues. Read-only                                                                  |
 | `pr-review`        | on PR events   | One fresh-context first-pass review per PR head. Never approves or merges                                                  |
 | `docs-drift`       | weekly         | Docs the code contradicts → a draft PR on `claude/`                                                                        |
+| `harness-audit`    | quarterly      | A repo's pre-work cost (instructions, hooks, skills, pre-push) → one draft intent per breach                             |
 | `anthropic-watch`  | weekly, Monday | New Anthropic practices and tools → new [EVIDENCE.md](EVIDENCE.md) and [TOKEN-TOOLS.md](TOKEN-TOOLS.md) rows in a draft PR |
