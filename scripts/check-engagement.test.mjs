@@ -632,3 +632,20 @@ test("AJ: a bare error code in copy fails; the code in logic or a comment passes
     /\[AJ\]/,
   );
 });
+
+test("AK: a clickable legend entry must be a toggle button", () => {
+  const src = "packages/ui/src/charts/bar-legend.tsx";
+  for (const body of [
+    "export const L = ({ on }) => <li data-slot=\"bar-legend-item\" onClick={() => on()}>A</li>;\n",
+    "export const L = ({ on }) => <button type=\"button\" data-slot=\"bar-legend-item\" onClick={() => on()}>A</button>;\n",
+  ]) {
+    const r = run({ [src]: body });
+    assert.equal(r.ok, false, body);
+    assert.match(r.out, /\[AK\]/, body);
+  }
+  assert.doesNotMatch(
+    run({ [src]: "export const L = ({ p, on }) => <button\n  type=\"button\"\n  aria-pressed={p}\n  data-slot=\"bar-legend-item\"\n  onClick={() => on((c) => !c)}\n>A</button>;\n" }).out,
+    /\[AK\]/,
+  );
+  assert.doesNotMatch(run({ [src]: "export const L = () => <ul data-slot=\"bar-legend\"><li>A</li></ul>;\n" }).out, /\[AK\]/);
+});
