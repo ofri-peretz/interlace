@@ -279,6 +279,19 @@ for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
     );
 }
 
+// AD. An interactive component tests its primary path (ENG-81): a component with a click, key or
+// pointer handler has a story with a `play()` step.
+// ponytail: proves a play() exists, not that it covers the primary path; review reads it.
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  if (!file.endsWith(".tsx") || file.endsWith("xy-chart.tsx")) continue;
+  const code = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  if (!/\son(?:Click|KeyDown|PointerDown)=\{/.test(code)) continue;
+  const name = path.basename(file, ".tsx").replace(/(?:^|-)(\w)/g, (_, c) => c.toUpperCase());
+  const story = allStories.find((f) => path.basename(f) === `${name}.stories.tsx`);
+  if (story && !/\bplay:\s*async/.test(readFileSync(story, "utf8")))
+    failures.set(`${rel(file)} [AD]`, `has event handlers but ${rel(story)} has no play() story (ENG-81)`);
+}
+
 // S. Sort state is stated (ENG-28).
 for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
   if (!file.endsWith(".tsx")) continue;

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { PinDrop, PinMap } from '@interlace/ui/games/pin-drop';
 import { withRtl } from '@/decorators';
 
@@ -77,7 +78,14 @@ export const Default: Story = {
 };
 
 /** Placing: tap, drag, or use the arrow keys. */
-export const Placing: Story = {};
+export const Placing: Story = {
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLElement>('[data-slot="pin-drop-pin"]')?.focus();
+    await userEvent.keyboard('{ArrowRight}{ArrowDown}');
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Place my pin' }));
+    await expect(canvasElement.querySelector('[data-slot="pin-drop"]')?.getAttribute('data-state')).not.toBe('placing');
+  },
+};
 
 /** The whole round: place, then the host reveals. */
 export const Live: Story = {

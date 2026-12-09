@@ -25,6 +25,12 @@ Each gap names a rule and a place. Fixed gaps move to the bottom with the PR tha
 
 ## Fixed
 
+- **G19 / ENG-81, Every interactive component tests its primary path.** `DotVote`, `Prediction`,
+  `PinDrop`, `NoteBoard`, `Banner`, `ShareButtons`, `CodeBlock` and `Scroller` took clicks or keys
+  that no Storybook `play()` exercised. Each now has one: vote and send, lock in, nudge and place,
+  add a note, dismiss, copy, pause. Check AD fails a `packages/ui/src` component with a click, key
+  or pointer handler (comments ignored) whose story file has no `play()`; it failed on those eight.
+
 - **G18 / ENG-12, Every data state has a story.** `RadialWeave`, `Sparkline`, `Distribution` and
   `Combobox` render an empty state that no story showed, so nobody reviewed it. Each now has an
   `Empty` story. Check AC fails any `packages/ui/src` component with a `loading` prop and an

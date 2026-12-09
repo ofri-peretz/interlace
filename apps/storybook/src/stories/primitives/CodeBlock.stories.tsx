@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { CodeBlock, MIN_VIEWPORT } from '@interlace/ui/code-block';
 import { withRtl } from '@/decorators';
 
@@ -204,4 +205,15 @@ export const BelowMinViewport: Story = {
       </div>
     ),
   ],
+};
+
+/** Copying the code flips the button to "Copied". */
+export const Copying: Story = {
+  ...Default,
+  play: async ({ canvasElement }) => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: fn().mockResolvedValue(undefined) }, configurable: true });
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Copy code to clipboard' }));
+    await expect(await canvas.findByRole('button', { name: 'Copied' })).toBeVisible();
+  },
 };

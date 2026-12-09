@@ -317,6 +317,19 @@ test("AC: a data component without Empty or Error stories fails; all three state
     { const r = run(files); assert.equal(r.ok, true, r.out); }
 });
 
+test("AD: a component with a click handler and no play() story fails; a comment does not count", () => {
+  const file = "packages/ui/src/patterns/chip.tsx";
+  const stories = "apps/storybook/src/stories/blocks/Chip.stories.tsx";
+  const comp = 'export const Chip = ({ on }) => <button onClick={on}>x</button>;\n';
+  const bad = run({ [file]: comp, [stories]: "export const Default = {};\n" });
+  assert.equal(bad.ok, false);
+  assert.match(bad.out, /chip\.tsx \[AD\]: has event handlers but .*no play\(\) story/);
+  const played = "export const Default = { play: async () => {} };\n";
+  assert.doesNotMatch(run({ [file]: comp, [stories]: played }).out, /\[AD\]/);
+  const doc = "/** Wire `<button onClick={retry}>` yourself. */\nexport const Chip = () => <span />;\n";
+  assert.doesNotMatch(run({ [file]: doc, [stories]: "export const Default = {};\n" }).out, /\[AD\]/);
+});
+
 test("O: an error panel with no Retry fails; one wired to onRetry or an inline glyph passes", () => {
   const panel = (extra) =>
     `export const C = ({ onRetry }) => <div data-state="error"><p role="alert">x</p>${extra}</div>;\n`;
