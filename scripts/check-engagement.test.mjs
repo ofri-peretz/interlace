@@ -355,6 +355,16 @@ test("W: a copy confirmation other than plain 'Copied' fails; 'Copied' and comme
   assert.equal(run({ "packages/ui/src/primitives/snip.tsx": "// flips \"Copied!\"\nconst label = copied ? 'Copied' : 'Copy';\n" }).ok, true);
 });
 
+test("X: a frame loop rewriting textContent needs an sr-only final text and an aria-hidden layer", () => {
+  const anim = "nextFrame(step);\nel.textContent = out;\n";
+  const r = run({ "packages/ui/src/effects/scramble.tsx": anim + "return <span>{children}</span>;\n" });
+  assert.equal(r.ok, false);
+  assert.match(r.out, /scramble\.tsx \[X\]: animates textContent/);
+  const ok = anim + '<span className="sr-only">{children}</span><span aria-hidden ref={ref} />\n';
+  assert.equal(run({ "packages/ui/src/effects/scramble.tsx": ok }).ok, true);
+  assert.equal(run({ "packages/ui/src/primitives/label.tsx": "el.textContent = 'x';\n" }).ok, true);
+});
+
 test("R: delight or playful copy on an error surface fails; plain error and delight elsewhere pass", () => {
   for (const [file, line] of [
     ["packages/ui/src/patterns/error-fallback.tsx", "import { Celebrate } from '../effects/celebrate.js';"],

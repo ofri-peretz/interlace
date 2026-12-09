@@ -59,6 +59,7 @@ export function DecodeText({
   ...rest
 }: DecodeTextProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
+  const layerRef = React.useRef<HTMLSpanElement>(null);
   const playing = React.useRef(false);
   const reduceMotion = useReducedMotion();
 
@@ -71,7 +72,7 @@ export function DecodeText({
   }, [children]);
 
   const play = React.useCallback(() => {
-    const el = ref.current;
+    const el = layerRef.current;
     if (!el || playing.current || reduceMotion) return;
     playing.current = true;
     const start = performance.now();
@@ -107,12 +108,24 @@ export function DecodeText({
       data-slot="decode-text"
       data-testid={testId}
       onMouseEnter={trigger === 'hover' ? play : undefined}
-      className={cn('inline-block', className)}
+      className={cn('inline-grid', className)}
       {...rest}
     >
-      {/* Always the FINAL text: what crawlers and JS-off visitors keep.
-          The decode rewrites textContent client-side only. */}
-      {children}
+      {/* Always the FINAL text: what crawlers, JS-off visitors and screen
+          readers keep. The decode rewrites only the aria-hidden layer, and
+          an invisible copy reserves the final width (ENG-74). */}
+      <span className="sr-only">{children}</span>
+      <span aria-hidden className="invisible col-start-1 row-start-1">
+        {children}
+      </span>
+      <span
+        ref={layerRef}
+        aria-hidden
+        data-slot="decode-text-glyphs"
+        className="col-start-1 row-start-1"
+      >
+        {children}
+      </span>
     </span>
   );
 }

@@ -309,6 +309,16 @@ for (const base of ["packages/ui/src", ...apps.map((a) => `apps/${a}/src`)]) {
   }
 }
 
+// X. Animated text keeps a stable accessible text (ENG-74): a frame loop that rewrites
+// textContent writes an aria-hidden layer, and an sr-only copy holds the final text.
+// ponytail: file-level heuristic; per-element analysis when a file animates two texts.
+for (const file of walk(path.join(ROOT, "packages/ui/src"))) {
+  const src = readFileSync(file, "utf8");
+  if (!/\.textContent\s*=/.test(src) || !/\b(nextFrame|frameLoop|requestAnimationFrame)\(/.test(src)) continue;
+  if (!/sr-only/.test(src) || !/aria-hidden/.test(src))
+    failures.set(`${rel(file)} [X]`, "animates textContent without an sr-only final text and an aria-hidden layer (ENG-74)");
+}
+
 // R. Serious surfaces stay plain (ENG-21).
 const SERIOUS = /(^|[/-])(error|alert|advisory|deprecation|billing|not-found)[^/]*\.tsx$/;
 const DELIGHT = /from ['"][^'"]*effects\/(celebrate|sheen|sheen-text|starfield|decode-text|split-text|rotating-text|scroll-text|light-beam|edge-glow|gradient-mesh|sky-backdrop)(\.js)?['"]/;
