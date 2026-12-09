@@ -152,6 +152,25 @@ export const Default: Story = {
       </TooltipProvider>
     );
   },
+  play: async ({ canvasElement }) => {
+    // The bubble must not cover its own text or its trigger: the arrow sits on
+    // the edge facing the trigger, outside the bubble, and a gap separates the
+    // bubble from the trigger.
+    const trigger = within(canvasElement).getByRole('button', { name: 'Sort' });
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="tooltip-content"][data-side="top"]')).toBeTruthy(),
+    );
+    const popup = document.querySelector<HTMLElement>('[data-slot="tooltip-content"]')!;
+    const arrow = popup.querySelector<HTMLElement>('[data-slot="tooltip-arrow"]');
+    expect(arrow).toBeTruthy();
+    await waitFor(() => {
+      const p = popup.getBoundingClientRect();
+      const a = arrow!.getBoundingClientRect();
+      const t = trigger.getBoundingClientRect();
+      expect(a.top + a.height / 2).toBeGreaterThanOrEqual(p.bottom);
+      expect(t.top - p.bottom).toBeGreaterThanOrEqual(4);
+    });
+  },
 };
 
 /**
