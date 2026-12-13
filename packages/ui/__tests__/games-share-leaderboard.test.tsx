@@ -139,6 +139,12 @@ describe('leaderboard-model', () => {
       { id: 'z', name: 'Z', score: 5 },
     ]);
     expect(r.map((e) => [e.name, e.rank])).toEqual([['Y', 1], ['X', 2], ['Z', 3]]);
+    // the lower tiebreak arriving first stays first: both sides of the comparison read the tiebreak
+    const kept = rankEntries([
+      { id: 'b', name: 'B', score: 5, tiebreak: 10 },
+      { id: 'a', name: 'A', score: 5, tiebreak: 20 },
+    ]);
+    expect(kept.map((e) => e.name)).toEqual(['B', 'A']);
   });
 
   it('counts an id once when the same entry arrives twice (a repeated message), the latest winning', () => {

@@ -180,6 +180,33 @@
       "class": "equivalent",
       "reason": "After the splice the array holds length - 1 items, so a cap of length or length - 1 both append at the end.",
       "since": "2026-12-07"
+    },
+    {
+      "id": "26d548db979b3da3",
+      "file": "src/games/dot-vote-model.ts",
+      "line": 104,
+      "mutator": "NumericLiteral",
+      "class": "equivalent",
+      "reason": "The starting rank is never read: rows are sorted by dots, so the first row either has dots (and sets rank = 1 at i === 0) or every row has none and returns before reading it.",
+      "since": "2026-12-13"
+    },
+    {
+      "id": "25a95502559620c8",
+      "file": "src/games/leaderboard-model.ts",
+      "line": 69,
+      "mutator": "BooleanLiteral",
+      "class": "equivalent",
+      "reason": "The tied flag pushed here is a placeholder: the loop after it overwrites tied on every row before rankEntries returns.",
+      "since": "2026-12-13"
+    },
+    {
+      "id": "fd2e41310e00370d",
+      "file": "src/games/leaderboard-model.ts",
+      "line": 80,
+      "mutator": "NumericLiteral",
+      "class": "equivalent",
+      "reason": "minPlayers is only read through Math.max(1, minPlayers), so a default of 0 and a default of 1 both give 1.",
+      "since": "2026-12-13"
     }
   ]
 }
