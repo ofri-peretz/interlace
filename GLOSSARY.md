@@ -61,7 +61,7 @@ The agent that picks up open **Post-submit** issues and opens a PR to fix each o
 _Avoid_: Bot, fixer
 
 **Watch**:
-A scheduled task that reads one outside source (a top-five source in `RESOURCES.md`) and files an issue
+A scheduled task that reads one outside source (a top-six source in `RESOURCES.md`) and files an issue
 for each change worth taking. A **Scout** then turns the issue into a PR.
 _Avoid_: Scout (for the part that reads the source), crawler
 
