@@ -102,6 +102,12 @@ const config: TestRunnerConfig = {
 
   async postVisit(page, context) {
     if (process.env.SB_REDUCED_MOTION) return;
+    // The story's play function already threw. The runner still calls this hook
+    // (with `hasFailure`) and rethrows the play error only if the hook returns,
+    // so an axe throw here would replace the real error. #569: a play that
+    // failed on frame one of a fade was reported as a contrast violation for
+    // four days. Let the play error stand; axe the story once its play passes.
+    if (context.hasFailure) return;
 
     /**
      * A padded story's root must FILL the canvas.
