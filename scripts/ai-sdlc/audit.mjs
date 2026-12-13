@@ -56,7 +56,16 @@ export const claudeMdPath = (paths) => ['CLAUDE.md', '.claude/CLAUDE.md'].find((
 export const EMPHASIS = /\b(IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS)\b/;
 export const PR_CHECKLIST_MARKER = 'hookset:pr-checklist v1';
 
-export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig, prTemplate, hasSecret, latestMajor = {} }) {
+// claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills: a skill's description is
+// its trigger, so it says when to reach for it. Skills the model cannot invoke are exempt.
+export const TRIGGER = /\b(use (it |this )?(when|whenever|to|before|after|for|on|first|instead)|when (the user|you|asked|a |an ))/i;
+const front = (md, key) => (md.match(new RegExp(`^---\\n[\\s\\S]*?^${key}:\\s*(.+)$[\\s\\S]*?^---`, 'm')) ?? [])[1] ?? '';
+/** Paths of model-invocable SKILL.md files whose description does not say when to use them. */
+export const untriggered = (skills) => skills
+  .filter(({ text }) => front(text, 'disable-model-invocation').trim() !== 'true' && !TRIGGER.test(front(text, 'description')))
+  .map(({ path }) => path);
+
+export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig, prTemplate, hasSecret, latestMajor = {}, skills = [] }) {
   const has = (p) => paths.has(p);
   const anyPrefix = (pre) => [...paths].some((p) => p.startsWith(pre));
   const scripts = (() => { try { return JSON.parse(pkg ?? '{}').scripts ?? {}; } catch { return {}; } })();
@@ -83,12 +92,13 @@ export function evaluate({ paths, claudeMd, loaded, settings, pkg, eslintConfig,
     // Shouted rules (IMPORTANT, MUST, NEVER…) make the model over-apply them; the harness-audit
     // skill turns a breach into an intent. 0 in every repo on 2026-12-08.
     'no emphasis words': claudeMd != null && !EMPHASIS.test(claudeMd),
+    'skill triggers': skills.length > 0 && untriggered(skills).length === 0,
   };
   const behind = lagging(pkg, latestMajor);
   c['plugins on latest major'] = c['our eslint plugins'] && behind.length === 0;
   const contextReady = ['CLAUDE.md', 'AGENTS.md', `context ≤${CONTEXT_BUDGET_LINES} lines`, 'typescript-lsp', 'REVIEW.md', 'checklist (burgee)'].every((k) => c[k]);
   const reviewOn = has('.github/workflows/claude-code-review.yml') && hasSecret;
-  return { checks: c, behind, loaded, contextReady, reviewOn, premature: reviewOn && !contextReady };
+  return { checks: c, behind, untriggered: untriggered(skills), loaded, contextReady, reviewOn, premature: reviewOn && !contextReady };
 }
 
 function latestMajors() {
@@ -123,6 +133,7 @@ function audit(repo, latestMajor) {
       // every repo look review-off and the --check vacuous. Unknown counts as on.
       hasSecret: secrets == null || /CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY/.test(secrets),
       latestMajor,
+      skills: [...paths].filter((p) => /^\.claude\/skills\/[^/]+\/SKILL\.md$/.test(p)).map((p) => ({ path: p, text: file(repo, p) ?? '' })),
     }),
   };
 }
@@ -147,7 +158,7 @@ export function toMarkdown(rows) {
     return `| ${r.repo} | ${passed(r)}/${keys.length} | ${r.loaded} | ${keys.map((k) => (r.checks[k] ? '✅' : '❌')).join(' | ')} | ${r.contextReady ? '✅' : '❌'} | ${review} |`;
   });
   const behind = rows.filter((r) => r.behind.length).map((r) => `- **${r.repo}** pins ${r.behind.join(', ')}`);
-  return [head, sep, ...body, '', ...(behind.length ? ['Plugins behind their latest major:', ...behind] : [])].join('\n');
+  return [head, sep, ...body, '', ...(behind.length ? ['Plugins behind their latest major:', ...behind] : []), ...rows.filter((r) => r.untriggered?.length).map((r) => `${r.repo}: skill descriptions without a "Use when": ${r.untriggered.join(', ')}`)].join('\n');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
