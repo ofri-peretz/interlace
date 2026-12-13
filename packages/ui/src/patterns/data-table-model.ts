@@ -49,6 +49,72 @@ export interface DataTableSort {
 export type SortValue = string | number | boolean | Date | null | undefined;
 
 /**
+ * Every fixed word in DataTable. Pass only the ones to change.
+ *
+ * The sentences that carry a value are functions, not templates with a
+ * placeholder: word order, plurals and the direction word all differ by
+ * language, and only the translator knows where the column name goes.
+ */
+export interface DataTableLabels {
+  /** The header checkbox: "Select all 20 rows on this page". */
+  selectPage: (count: number) => string;
+  /** A row's checkbox, given the row's name (`rowLabel`): "Select Ada Lovelace". */
+  selectRow: (row: string) => string;
+  /** The selection bar and its live region: "3 rows selected". Never called with 0. */
+  selected: (count: number) => string;
+  /** The button that empties the selection. */
+  clearSelection: string;
+  /** What pressing a sort header does next: "Sort by Name, ascending". */
+  sortBy: (column: string, direction: SortDirection) => string;
+  /** What pressing the sorted header does after descending. */
+  removeSort: (column: string) => string;
+  /** The caption's order while a sort is active: "Sorted by Name, descending". */
+  sortedBy: (column: string, direction: SortDirection) => string;
+  /** The caption's order with no sort, given `naturalOrder`: "Default order: newest first". */
+  defaultOrder: (order: string) => string;
+  /** The body when `rows` is empty and no `empty` node was passed. */
+  empty: string;
+  /** The button beside `error` when `onRetry` is set. */
+  retry: string;
+  /** The skeleton's name while `loading`, given the caption. */
+  loading: (caption: string) => string;
+  /** The pager's landmark name. */
+  pagination: string;
+  /** The word beside the pager's back chevron, and the link's spoken name. */
+  previous: string;
+  previousPage: string;
+  /** The word beside the pager's forward chevron, and the link's spoken name. */
+  next: string;
+  nextPage: string;
+  /** Spoken for each elided run of page numbers. */
+  morePages: string;
+}
+
+const direction = (value: SortDirection) =>
+  value === 'asc' ? 'ascending' : 'descending';
+
+/** The English DataTable speaks when no `labels` are passed. */
+export const DATA_TABLE_LABELS: DataTableLabels = {
+  selectPage: (count) => `Select all ${count} rows on this page`,
+  selectRow: (row) => `Select ${row}`,
+  selected: (count) => `${count} ${count === 1 ? 'row' : 'rows'} selected`,
+  clearSelection: 'Clear selection',
+  sortBy: (column, to) => `Sort by ${column}, ${direction(to)}`,
+  removeSort: (column) => `Remove sorting from ${column}`,
+  sortedBy: (column, by) => `Sorted by ${column}, ${direction(by)}`,
+  defaultOrder: (order) => `Default order: ${order}`,
+  empty: 'No results.',
+  retry: 'Retry',
+  loading: (caption) => `Loading ${caption}`,
+  pagination: 'pagination',
+  previous: 'Previous',
+  previousPage: 'Go to previous page',
+  next: 'Next',
+  nextPage: 'Go to next page',
+  morePages: 'More pages',
+};
+
+/**
  * The sort a header click should produce, given what is sorted now.
  *
  * The cycle is **asc → desc → unsorted**, and clicking a different column
@@ -105,10 +171,11 @@ export function sortActionLabel(
   current: DataTableSort | null | undefined,
   columnId: string,
   columnName: string,
+  labels: Pick<DataTableLabels, 'sortBy' | 'removeSort'> = DATA_TABLE_LABELS,
 ): string {
   const next = nextSort(current, columnId);
-  if (next === null) return `Remove sorting from ${columnName}`;
-  return `Sort by ${columnName}, ${next.direction === 'asc' ? 'ascending' : 'descending'}`;
+  if (next === null) return labels.removeSort(columnName);
+  return labels.sortBy(columnName, next.direction);
 }
 
 /**
@@ -124,11 +191,12 @@ export function sortStateLabel(
   current: DataTableSort | null | undefined,
   columnName: (columnId: string) => string,
   naturalOrder?: string,
+  labels: Pick<DataTableLabels, 'sortedBy' | 'defaultOrder'> = DATA_TABLE_LABELS,
 ): string | null {
   if (current) {
-    return `Sorted by ${columnName(current.columnId)}, ${current.direction === 'asc' ? 'ascending' : 'descending'}`;
+    return labels.sortedBy(columnName(current.columnId), current.direction);
   }
-  return naturalOrder ? `Default order: ${naturalOrder}` : null;
+  return naturalOrder ? labels.defaultOrder(naturalOrder) : null;
 }
 
 /**
@@ -277,9 +345,12 @@ export function togglePageSelection(
  * "one of these three" when the selected row may be two pages away. A bare
  * count is the only number the table can honestly report.
  */
-export function selectionMessage(count: number): string {
+export function selectionMessage(
+  count: number,
+  labels: Pick<DataTableLabels, 'selected'> = DATA_TABLE_LABELS,
+): string {
   if (count <= 0) return '';
-  return `${count} ${count === 1 ? 'row' : 'rows'} selected`;
+  return labels.selected(count);
 }
 
 /**

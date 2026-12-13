@@ -184,6 +184,12 @@ const meta: Meta<typeof DataTable<Plugin>> = {
       description: 'Extra controls in the selection bar — bulk actions.',
       table: { type: { summary: 'ReactNode' }, category: 'Appearance' },
     },
+    labels: {
+      control: false,
+      description:
+        'Every fixed word, for a page in another language: checkbox names, sort sentences, the selection count, Clear selection, Retry, the empty text, the loading name and the pager. Sentences that carry a value are functions (`sortBy: (column, direction) => …`) so word order and plurals stay the translator\'s. Pass only the ones to change; the rest stay English.',
+      table: { type: { summary: 'Partial<DataTableLabels>' }, category: 'Content' },
+    },
   },
 };
 
@@ -487,4 +493,55 @@ export const Rtl: Story = {
     pagination: { page: 2, pageCount: 5, href: (p) => `?page=${p}` },
   },
   decorators: [withRtl],
+};
+
+/**
+ * Translated. Every word the table writes or speaks comes from `labels`,
+ * here in Hebrew, so a page in another language does not have its
+ * checkboxes, sort buttons and pager talking English underneath it.
+ */
+export const Translated: Story = {
+  args: {
+    ...BASE,
+    caption: 'תוספי ESLint',
+    columns: COLUMNS.map((column) => ({
+      ...column,
+      header:
+        { name: 'חבילה', rules: 'כללים', downloads: 'הורדות', updated: 'עודכן', owner: 'אחראי' }[
+          column.id
+        ] ?? column.header,
+    })),
+    selected: ['p-secure'],
+    onSelectionChange: () => {},
+    sort: { columnId: 'downloads', direction: 'desc' },
+    onSortChange: () => {},
+    rows: sortRows(PLUGINS, { columnId: 'downloads', direction: 'desc' }, sortValue),
+    pagination: { page: 2, pageCount: 5, href: (p) => `?page=${p}` },
+    labels: {
+      selectPage: (count) => `בחירת כל ${count} השורות בעמוד`,
+      selectRow: (row) => `בחירת ${row}`,
+      selected: (count) => (count === 1 ? 'שורה אחת נבחרה' : `${count} שורות נבחרו`),
+      clearSelection: 'ניקוי הבחירה',
+      sortBy: (column, to) => `מיון לפי ${column}, ${to === 'asc' ? 'בסדר עולה' : 'בסדר יורד'}`,
+      removeSort: (column) => `ביטול המיון לפי ${column}`,
+      sortedBy: (column, by) => `ממוין לפי ${column}, ${by === 'asc' ? 'בסדר עולה' : 'בסדר יורד'}`,
+      defaultOrder: (order) => `סדר ברירת המחדל: ${order}`,
+      empty: 'אין תוצאות.',
+      retry: 'ניסיון חוזר',
+      loading: (caption) => `טוען את ${caption}`,
+      pagination: 'עימוד',
+      previous: 'הקודם',
+      previousPage: 'לעמוד הקודם',
+      next: 'הבא',
+      nextPage: 'לעמוד הבא',
+      morePages: 'עמודים נוספים',
+    },
+  },
+  decorators: [withRtl],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'ניקוי הבחירה' })).toBeVisible();
+    await expect(canvas.getByRole('navigation', { name: 'עימוד' })).toBeVisible();
+    await expect(canvas.getByText(/ממוין לפי הורדות, בסדר יורד/)).toBeInTheDocument();
+  },
 };

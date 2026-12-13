@@ -75,13 +75,7 @@ export const literalAttributes = (text: string): string[] => {
  * Files still carrying literal attribute words, each with the audit row that
  * owns it. This list only shrinks: delete an entry when its row closes.
  */
-const KNOWN_ATTRIBUTES: Record<string, string[]> = {
-  // Row 20: DataTable's selection names, sort sentences and empty text.
-  'patterns/data-table.tsx': [
-    'aria-label="Select all  rows on this page"',
-    'aria-label="Select"',
-  ],
-};
+const KNOWN_ATTRIBUTES: Record<string, string[]> = {};
 
 describe('spoken labels in shipped components are props', () => {
   it('reads real files and finds sr-only text to guard', () => {

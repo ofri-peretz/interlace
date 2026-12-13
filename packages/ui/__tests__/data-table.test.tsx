@@ -437,3 +437,91 @@ describe('the scroll container', () => {
     ).toBe('320');
   });
 });
+
+describe('labels (audit row 20)', () => {
+  // Hebrew, so a stray English default cannot hide behind a partial match.
+  const HE = {
+    selectPage: (count: number) => `בחירת כל ${count} השורות בעמוד`,
+    selectRow: (row: string) => `בחירת ${row}`,
+    selected: (count: number) => `${count} שורות נבחרו`,
+    clearSelection: 'ניקוי הבחירה',
+    sortBy: (column: string, to: 'asc' | 'desc') =>
+      `מיון לפי ${column}, ${to === 'asc' ? 'עולה' : 'יורד'}`,
+    removeSort: (column: string) => `הסרת המיון מ${column}`,
+    sortedBy: (column: string, by: 'asc' | 'desc') =>
+      `ממוין לפי ${column}, ${by === 'asc' ? 'עולה' : 'יורד'}`,
+    defaultOrder: (order: string) => `סדר ברירת מחדל: ${order}`,
+    empty: 'אין תוצאות.',
+    retry: 'ניסיון חוזר',
+    loading: (caption: string) => `טוען את ${caption}`,
+    pagination: 'עימוד',
+    previous: 'הקודם',
+    previousPage: 'לעמוד הקודם',
+    next: 'הבא',
+    nextPage: 'לעמוד הבא',
+    morePages: 'עמודים נוספים',
+  };
+
+  it('speaks every sentence of a sortable, selectable table from labels', () => {
+    renderTable({
+      labels: HE,
+      sort: { columnId: 'name', direction: 'asc' },
+      onSortChange: vi.fn(),
+      selected: ['eslint-plugin-b'],
+      onSelectionChange: vi.fn(),
+      pagination: { page: 5, pageCount: 9, href: (page) => `?page=${page}` },
+    });
+    expect(screen.getByRole('checkbox', { name: 'בחירת כל 3 השורות בעמוד' })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'בחירת plugin-a' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Package\s*מיון לפי Package, יורד$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Stars\s*מיון לפי Stars, עולה$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'ניקוי הבחירה' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('1 שורות נבחרו');
+    expect(
+      document.querySelector('[data-slot="data-table-sort-state"]')?.textContent,
+    ).toBe(' · ממוין לפי Package, עולה');
+    const pager = screen.getByRole('navigation', { name: 'עימוד' });
+    expect(within(pager).getByRole('link', { name: 'לעמוד הקודם' }).textContent).toBe('הקודם');
+    expect(within(pager).getByRole('link', { name: 'לעמוד הבא' }).textContent).toBe('הבא');
+    expect(within(pager).getAllByText('עמודים נוספים')).toHaveLength(2);
+    expect(document.body.textContent).not.toMatch(/Select|Sort|selected|Previous|Next|More pages/);
+  });
+
+  it('translates the remove-sort action, the default order and the empty, error and loading states', () => {
+    const { unmount } = renderTable({
+      labels: HE,
+      sort: { columnId: 'name', direction: 'desc' },
+      onSortChange: vi.fn(),
+    });
+    expect(screen.getByRole('button', { name: /הסרת המיון מPackage$/ })).toBeTruthy();
+    unmount();
+
+    const empty = renderTable({ labels: HE, rows: [], naturalOrder: 'החדשים קודם' });
+    expect(screen.getByText('אין תוצאות.')).toBeTruthy();
+    expect(
+      document.querySelector('[data-slot="data-table-sort-state"]')?.textContent,
+    ).toBe(' · סדר ברירת מחדל: החדשים קודם');
+    empty.unmount();
+
+    const failed = renderTable({ labels: HE, error: 'שגיאה', onRetry: vi.fn() });
+    expect(screen.getByRole('button', { name: 'ניסיון חוזר' })).toBeTruthy();
+    failed.unmount();
+
+    renderTable({ labels: HE, loading: true });
+    expect(screen.getByText('טוען את Plugins by stars')).toBeTruthy();
+  });
+
+  it('changes only the words it is given and keeps English for the rest', () => {
+    renderTable({ labels: { empty: 'Nothing yet.' }, rows: [] });
+    expect(screen.getByText('Nothing yet.')).toBeTruthy();
+    cleanup();
+    renderTable({ onSelectionChange: vi.fn(), labels: { clearSelection: 'Deselect' } });
+    expect(screen.getByRole('checkbox', { name: 'Select all 3 rows on this page' })).toBeTruthy();
+  });
+
+  it('lets the empty node still win over the empty label', () => {
+    renderTable({ labels: HE, rows: [], empty: 'Add your first plugin' });
+    expect(screen.getByText('Add your first plugin')).toBeTruthy();
+    expect(screen.queryByText('אין תוצאות.')).toBeNull();
+  });
+});

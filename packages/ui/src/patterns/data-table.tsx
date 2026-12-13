@@ -87,6 +87,7 @@ import {
 } from '../primitives/pagination.js';
 import { Skeleton } from '../primitives/skeleton.js';
 import {
+  DATA_TABLE_LABELS,
   ariaSortOf,
   clampPage,
   columnName,
@@ -98,6 +99,7 @@ import {
   sortStateLabel,
   toggleKey,
   togglePageSelection,
+  type DataTableLabels,
   type DataTableSort,
 } from './data-table-model.js';
 
@@ -229,6 +231,8 @@ export interface DataTableProps<Row>
   pagination?: DataTablePaginationState;
   /** Extra controls in the selection bar (bulk actions). */
   toolbar?: React.ReactNode;
+  /** Every fixed word, for a page in another language. English by default. */
+  labels?: Partial<DataTableLabels>;
 }
 
 export function DataTable<Row>({
@@ -250,9 +254,11 @@ export function DataTable<Row>({
   empty,
   pagination,
   toolbar,
+  labels: labelsProp,
   className,
   ...props
 }: DataTableProps<Row>) {
+  const labels = { ...DATA_TABLE_LABELS, ...labelsProp };
   const selectable = Boolean(onSelectionChange);
   const pageKeys = React.useMemo(() => rows.map(rowKey), [rows, rowKey]);
   const chosen = React.useMemo(() => new Set(selected), [selected]);
@@ -270,6 +276,7 @@ export function DataTable<Row>({
       return column ? columnName(column) : id;
     },
     naturalOrder,
+    labels,
   );
   const cellPadding = dense ? 'px-4 py-2' : 'px-4 py-2';
 
@@ -281,7 +288,7 @@ export function DataTable<Row>({
         className={cn('flex w-full flex-col gap-4', className)}
         {...props}
       >
-        <Skeleton variant="data-table" label={`Loading ${caption}`} />
+        <Skeleton variant="data-table" label={labels.loading(caption)} />
       </div>
     );
   }
@@ -296,7 +303,7 @@ export function DataTable<Row>({
       {/* Rendered unconditionally, even while empty: a live region inserted
           in the same tick as its first message is usually dropped. */}
       <p role="status" aria-live="polite" className="sr-only">
-        {selectionMessage(selected.length)}
+        {selectionMessage(selected.length, labels)}
       </p>
 
       {selectable && selected.length > 0 ? (
@@ -305,7 +312,7 @@ export function DataTable<Row>({
           className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted px-4 py-2 text-sm"
         >
           <span className="text-muted-foreground">
-            {selectionMessage(selected.length)}
+            {selectionMessage(selected.length, labels)}
           </span>
           {toolbar}
           <Button
@@ -315,7 +322,7 @@ export function DataTable<Row>({
             className="ms-auto"
             onClick={() => onSelectionChange!([])}
           >
-            Clear selection
+            {labels.clearSelection}
           </Button>
         </div>
       ) : null}
@@ -378,7 +385,7 @@ export function DataTable<Row>({
                     <Checkbox
                       checked={headState === 'all'}
                       indeterminate={headState === 'some'}
-                      aria-label={`Select all ${rows.length} rows on this page`}
+                      aria-label={labels.selectPage(rows.length)}
                       data-slot="data-table-select-page"
                       onCheckedChange={() =>
                         onSelectionChange!(
@@ -434,7 +441,7 @@ export function DataTable<Row>({
                         {/* `aria-sort` says where the column IS; nothing in
                             the platform says where a press takes it. */}
                         <span className="sr-only">
-                          {sortActionLabel(sort, column.id, name)}
+                          {sortActionLabel(sort, column.id, name, labels)}
                         </span>
                       </button>
                     ) : (
@@ -461,7 +468,7 @@ export function DataTable<Row>({
                         size="sm"
                         onClick={onRetry}
                       >
-                        Retry
+                        {labels.retry}
                       </Button>
                     ) : null}
                   </div>
@@ -473,7 +480,7 @@ export function DataTable<Row>({
                   colSpan={columnCount}
                   className="px-4 py-8 text-center text-sm text-muted-foreground"
                 >
-                  {empty ?? 'No results.'}
+                  {empty ?? labels.empty}
                 </td>
               </tr>
             ) : (
@@ -503,7 +510,7 @@ export function DataTable<Row>({
                             // Names the ROW, not the control. "Select" ×20 is
                             // a list of identical controls with no way to
                             // tell which row you are about to act on.
-                            aria-label={`Select ${rowLabel ? rowLabel(row) : key}`}
+                            aria-label={labels.selectRow(rowLabel ? rowLabel(row) : key)}
                             data-slot="data-table-select-row"
                             onCheckedChange={() =>
                               onSelectionChange!(toggleKey(selected, key))
@@ -549,7 +556,7 @@ export function DataTable<Row>({
         </table>
       </section>
 
-      {pagination ? <DataTablePager {...pagination} /> : null}
+      {pagination ? <DataTablePager {...pagination} labels={labels} /> : null}
     </div>
   );
 }
@@ -586,7 +593,8 @@ function DataTablePager({
   pageCount,
   href,
   onPageChange,
-}: DataTablePaginationState) {
+  labels,
+}: DataTablePaginationState & { labels: DataTableLabels }) {
   const current = clampPage(page, pageCount);
   const hrefFor = (target: number) =>
     href?.(clampPage(target, pageCount)) ?? '#';
@@ -605,7 +613,7 @@ function DataTablePager({
   };
 
   return (
-    <Pagination>
+    <Pagination aria-label={labels.pagination}>
       {/* gap-2, not the primitive's gap-2: `size-9` targets plus an 8px
           boundary gap keep axe's target-spacing math clear (WCAG 2.2 2.5.8). */}
       <PaginationContent className="gap-2">
@@ -614,12 +622,14 @@ function DataTablePager({
             href={hrefFor(current - 1)}
             onClick={go(current - 1)}
             aria-disabled={current === 1 || undefined}
+            label={labels.previous}
+            aria-label={labels.previousPage}
           />
         </PaginationItem>
         {pageWindow(current, pageCount).map((value, index) =>
           value === null ? (
             <PaginationItem key={`gap-${index}`}>
-              <PaginationEllipsis />
+              <PaginationEllipsis label={labels.morePages} />
             </PaginationItem>
           ) : (
             <PaginationItem key={value}>
@@ -638,6 +648,8 @@ function DataTablePager({
             href={hrefFor(current + 1)}
             onClick={go(current + 1)}
             aria-disabled={current === pageCount || undefined}
+            label={labels.next}
+            aria-label={labels.nextPage}
           />
         </PaginationItem>
       </PaginationContent>
@@ -646,6 +658,7 @@ function DataTablePager({
 }
 
 export {
+  DATA_TABLE_LABELS,
   ariaSortOf,
   clampPage,
   columnName,
@@ -661,6 +674,7 @@ export {
   togglePageSelection,
 } from './data-table-model.js';
 export type {
+  DataTableLabels,
   DataTableSort,
   PageSelectionState,
   SortDirection,
