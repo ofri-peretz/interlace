@@ -39,4 +39,4 @@ jobs:
       - name: Measure
         run: |
           set -o pipefail
-          { echo '```'; node scripts/ai-sdlc/pace.mjs --check 2>&1; } | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; node scripts/ai-sdlc/pace.mjs --check 2>&1; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
