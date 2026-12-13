@@ -81,8 +81,8 @@ export function buildBoard(entries: readonly LeaderboardEntry[], options: RankOp
   const ranked = rankEntries(entries, order);
   const players = ranked.length;
   if (players < Math.max(1, minPlayers)) return { visible: false, players, top: [] };
-  const top = limit === undefined ? ranked : ranked.slice(0, limit);
-  const mine = currentId === undefined ? undefined : ranked.find((e) => e.id === currentId);
+  const top = ranked.slice(0, limit);
+  const mine = ranked.find((e) => e.id === currentId);
   const current = mine && !top.includes(mine) ? mine : undefined;
   return { visible: true, players, top, current };
 }
