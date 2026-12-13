@@ -243,3 +243,41 @@ test('the skills ai-sdlc:install rolls out say when to use them and do not shout
   // Words quoted in code spans name the pattern; they are not emphasis.
   assert.deepEqual(skills.filter((s) => EMPHASIS.test(s.text.replace(/`[^`]*`/g, ''))).map((s) => s.path), []);
 });
+
+import { doublingDays, summarise, gaps } from './review-metrics.mjs';
+
+const pr = (repo, number, title, created, merged, body = '', reviewers = []) => ({
+  repo, number, title, body, createdAt: `2026-11-${created}Z`, mergedAt: merged && `2026-11-${merged}Z`, author: { login: 'me' },
+  reviews: { nodes: reviewers.map((login) => ({ author: { login, __typename: 'Bot' }, submittedAt: `2026-11-${created}Z` })) }, comments: { nodes: [] },
+});
+
+test('doubling time comes from a log-linear fit of 30-day buckets, null when flat or too short', () => {
+  assert.equal(doublingDays([10, 20, 40, 80]), 30);
+  assert.equal(doublingDays([10, 10, 10]), null);
+  assert.equal(doublingDays([10, 20]), null);
+});
+
+test('a fix blames an earlier PR only when it says so, and never a release', () => {
+  const prs = [
+    pr('x', 1, 'feat: a', '01T00:00:00', '01T01:00:00'),
+    pr('x', 2, 'chore(release): v1', '01T00:00:00', '01T02:00:00'),
+    pr('x', 3, 'feat: b', '01T00:00:00', '01T03:00:00'),
+    pr('x', 4, 'fix: regression from #1', '02T00:00:00', '02T01:00:00'),
+    pr('x', 5, 'fix: scheduled issue sweep', '02T00:00:00', '02T02:00:00', 'Touches #3 and #2, see #2 regressed'),
+  ];
+  const s = summarise(prs, { since: '2026-11-01', now: Date.parse('2026-11-03') });
+  assert.equal(s.escapedPer1000, 200); // #1 only: #3 is merely listed, #2 is a release
+  assert.equal(s.revertsPer1000, 0);
+});
+
+test('no merged PRs reports n/a (null), never 0', () => {
+  const s = summarise([], { since: '2026-11-01', now: Date.parse('2026-11-03') });
+  assert.equal(s.merged, 0);
+  for (const k of ['ttmMedianH', 'agentReviewedPct', 'escapedPer1000', 'reviewRoundsMean']) assert.equal(s[k], null, k);
+});
+
+test('gaps lists every band metric we are behind on, and skips n/a', () => {
+  const band = { doublingDaysMax: 45, reviewRoundsMeanMax: 1.32, escapedPer1000Max: 1.6, ttmMedianHMax: 2 };
+  assert.deepEqual(gaps({ doublingDays: 44, reviewRoundsMean: 1.3, escapedPer1000: 7, ttmMedianH: 0.5 }, band), ['escapedPer1000 7 > 1.6']);
+  assert.deepEqual(gaps({ doublingDays: null, reviewRoundsMean: 2, escapedPer1000: null, ttmMedianH: null }, band), ['reviewRoundsMean 2 > 1.32']);
+});
