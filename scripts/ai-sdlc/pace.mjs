@@ -15,10 +15,11 @@ const BAND = new URL("../../.sdlc/bands/pace.json", import.meta.url);
 const DAY = 864e5;
 const BOTS = "-author:app/dependabot -author:app/github-actions -author:app/renovate";
 // Work repos (SnappyGifts, lanaihq) are employment, not OSS; whylikedis is ours.
+// is:public: the Actions token sees only public repos, so a local run would count more than CI.
 export const SEGMENTS = {
-  own: `user:ofri-peretz user:whylikedis ${BOTS}`,
-  upstream: `author:ofri-peretz -user:ofri-peretz -user:whylikedis -user:ringosec -user:SnappyGifts -user:lanaihq`,
-  ringosec: `user:ringosec ${BOTS}`,
+  own: `is:public user:ofri-peretz user:whylikedis ${BOTS}`,
+  upstream: `is:public author:ofri-peretz -user:ofri-peretz -user:whylikedis -user:ringosec -user:SnappyGifts -user:lanaihq`,
+  ringosec: `is:public user:ringosec ${BOTS}`,
 };
 
 export function windows(now, n = 7) {
