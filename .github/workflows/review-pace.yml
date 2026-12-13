@@ -1,0 +1,36 @@
+name: review-pace
+
+# Daily: merged PRs per 30-day window for each segment (own OSS, upstream OSS, ringosec), with the
+# open backlog and median time to merge beside them (scripts/ai-sdlc/pace.mjs). Fails when a
+# segment's 120-day trend doubles slower than .sdlc/bands/pace.json. A report, not a PR gate:
+# the PRs it counts live in other repos.
+#
+# GITHUB_TOKEN searches public repos only; private repos count once AI_SDLC_AUDIT_TOKEN exists.
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.AI_SDLC_AUDIT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          sparse-checkout: |
+            scripts/ai-sdlc
+            .sdlc
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version-file: .nvmrc
+      - name: Measure
+        run: |
+          set -o pipefail
+          { echo '```'; node scripts/ai-sdlc/pace.mjs --check 2>&1; } | tee -a "$GITHUB_STEP_SUMMARY"
