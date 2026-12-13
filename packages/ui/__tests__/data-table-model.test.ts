@@ -28,6 +28,7 @@ import {
   togglePageSelection,
   type DataTableSort,
   sortStateLabel,
+  DATA_TABLE_LABELS,
 } from '../src/patterns/data-table-model.js';
 
 describe('nextSort', () => {
@@ -297,5 +298,42 @@ describe('columnName', () => {
     expect(columnName({ id: 'stars', header: 'Stars' })).toBe('Stars');
     expect(columnName({ id: 'stars', header: { type: 'svg' } })).toBe('stars');
     expect(columnName({ id: 'stars' })).toBe('stars');
+  });
+});
+
+describe('labels', () => {
+  const FR = {
+    ...DATA_TABLE_LABELS,
+    selected: (count: number) => `${count} sélectionnée${count === 1 ? '' : 's'}`,
+    sortBy: (column: string, to: 'asc' | 'desc') =>
+      `Trier par ${column}, ${to === 'asc' ? 'croissant' : 'décroissant'}`,
+    removeSort: (column: string) => `Ne plus trier par ${column}`,
+    sortedBy: (column: string, by: 'asc' | 'desc') =>
+      `Trié par ${column}, ${by === 'asc' ? 'croissant' : 'décroissant'}`,
+    defaultOrder: (order: string) => `Ordre par défaut : ${order}`,
+  };
+
+  it('every sentence the model writes comes from the labels it is given', () => {
+    expect(sortActionLabel(null, 'n', 'Nom', FR)).toBe('Trier par Nom, croissant');
+    expect(sortActionLabel({ columnId: 'n', direction: 'asc' }, 'n', 'Nom', FR)).toBe(
+      'Trier par Nom, décroissant',
+    );
+    expect(sortActionLabel({ columnId: 'n', direction: 'desc' }, 'n', 'Nom', FR)).toBe(
+      'Ne plus trier par Nom',
+    );
+    expect(sortStateLabel({ columnId: 'n', direction: 'desc' }, () => 'Nom', 'x', FR)).toBe(
+      'Trié par Nom, décroissant',
+    );
+    expect(sortStateLabel(null, () => 'Nom', 'récents', FR)).toBe('Ordre par défaut : récents');
+    expect(selectionMessage(1, FR)).toBe('1 sélectionnée');
+    expect(selectionMessage(0, FR)).toBe('');
+  });
+
+  it('the English defaults read as they did before labels existed', () => {
+    expect(DATA_TABLE_LABELS.selectPage(20)).toBe('Select all 20 rows on this page');
+    expect(DATA_TABLE_LABELS.selectRow('Ada')).toBe('Select Ada');
+    expect(DATA_TABLE_LABELS.loading('Orders')).toBe('Loading Orders');
+    expect(DATA_TABLE_LABELS.empty).toBe('No results.');
+    expect(DATA_TABLE_LABELS.pagination).toBe('pagination');
   });
 });
