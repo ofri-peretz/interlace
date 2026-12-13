@@ -12,6 +12,7 @@ subagent; only its answer enters this context.
 1. Sources, newest first, published in the last `${ARGUMENTS:-7}` days:
    - https://www.anthropic.com/engineering
    - https://claude.com/blog
+   - https://claude.dev/blog (compare against `docs/ai-sdlc/claude-dev-alignment.md`)
    - https://github.com/anthropics/claude-code/releases (and its CHANGELOG.md)
    - https://code.claude.com/docs/en/costs and https://code.claude.com/docs/en/best-practices
      (compare against the copy cited in `docs/ai-sdlc/TOKEN-TOOLS.md`; a changed recommendation counts)

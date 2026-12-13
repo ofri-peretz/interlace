@@ -69,7 +69,7 @@ Each stage hands off through one committed Markdown file. Stage 6 writes back a 
 loop: the `ai-sdlc-loop` skill drives it, and `node scripts/ai-sdlc/next.mjs <repo> <slugs>`
 decides each next step and is the stop condition. It pauses at the two human gates.
 [LOOPS.md](LOOPS.md) maps each stage to its loop and lists the practices every loop follows.
-[RESOURCES.md](RESOURCES.md) names the five outside sources this model draws on and what we took from each.
+[RESOURCES.md](RESOURCES.md) names the six outside sources this model draws on and what we took from each.
 [FAST-CI.md](FAST-CI.md) sets the 5-minute presubmit budget, the post-submit loop, and the confidence
 checks for each product type.
 [QUALITY.md](QUALITY.md) is the quality doctrine: the practices that raise certainty in a change,
