@@ -281,3 +281,29 @@ test('gaps lists every band metric we are behind on, and skips n/a', () => {
   assert.deepEqual(gaps({ doublingDays: 44, reviewRoundsMean: 1.3, escapedPer1000: 7, ttmMedianH: 0.5 }, band), ['escapedPer1000 7 > 1.6']);
   assert.deepEqual(gaps({ doublingDays: null, reviewRoundsMean: 2, escapedPer1000: null, ttmMedianH: null }, band), ['reviewRoundsMean 2 > 1.32']);
 });
+
+import { segment, behind, windows } from './pace.mjs';
+
+// Raw search results for one segment: merged counts per 30-day window, everything else flat.
+const raw = (counts) =>
+  Object.assign({}, ...counts.map((n, i) => ({
+    [`w${i}m`]: { issueCount: n }, [`w${i}g`]: { issueCount: n }, [`w${i}o`]: { issueCount: n }, [`w${i}x`]: { issueCount: 0 },
+    [`w${i}r`]: { issueCount: 0 }, [`w${i}b1`]: { issueCount: 3 }, [`w${i}b2`]: { issueCount: 0 },
+    [`w${i}t`]: { nodes: [{ createdAt: '2026-11-01T00:00:00Z', mergedAt: '2026-11-01T02:00:00Z' }] },
+  })));
+
+test('pace: a segment doubling every 57 days is behind a 30-day band; every 30 days is not', () => {
+  const w = windows(Date.parse('2026-12-13'), 4);
+  const slow = segment(raw([100, 144, 207, 300]), w); // ×1.44 a month ≈ 57 days
+  const fast = segment(raw([100, 200, 400, 800]), w);
+  assert.equal(slow.trendDoublingDays, 57);
+  assert.equal(fast.trendDoublingDays, 30);
+  assert.deepEqual(behind({ slow, fast }, { doublingDaysMax: 30 }), ['slow: doubles every 57 days > 30']);
+  assert.equal(fast.rows[3].ttmMedianH, 2);
+  assert.equal(fast.rows[3].backlogAtEnd, 3);
+});
+
+test('pace: a segment with no merged PRs has no baseline and is reported, not failed', () => {
+  const w = windows(Date.parse('2026-12-13'), 4);
+  assert.deepEqual(behind({ ringosec: segment(raw([0, 0, 0, 0]), w) }, { doublingDaysMax: 30 }), []);
+});
