@@ -220,3 +220,26 @@ test('a CLAUDE.md that shouts its rules fails the emphasis check', () => {
   const shouty = '# Rules\n- IMPORTANT: never use --no-verify.\n- You MUST run the tests.\n';
   assert.equal(evaluate({ ...ready, claudeMd: shouty }).checks['no emphasis words'], false);
 });
+
+test('skill triggers: a model-invocable skill whose description says no "Use when" fails', async () => {
+  const { untriggered } = await import('./audit.mjs');
+  const skill = (d, extra = '') => `---\nname: x\ndescription: ${d}\n${extra}---\n# x\n`;
+  const ok = [{ path: '.claude/skills/a/SKILL.md', text: skill('Build it. Use when a change touches the UI.') }];
+  assert.equal(evaluate({ ...ready, skills: ok }).checks['skill triggers'], true);
+  const bare = { path: '.claude/skills/b/SKILL.md', text: skill('Build it and read what renders.') };
+  assert.equal(evaluate({ ...ready, skills: [...ok, bare] }).checks['skill triggers'], false);
+  assert.deepEqual(untriggered([bare]), [bare.path]);
+  const manual = { path: '.claude/skills/c/SKILL.md', text: skill('Weekly digest.', 'disable-model-invocation: true\n') };
+  assert.deepEqual(untriggered([manual]), [], 'a skill only a person can invoke needs no trigger');
+  assert.equal(evaluate(ready).checks['skill triggers'], false, 'no skills, nothing to pass');
+});
+
+test('the skills ai-sdlc:install rolls out say when to use them and do not shout', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { untriggered, EMPHASIS } = await import('./audit.mjs');
+  const { SKILLS } = await import('./install.mjs');
+  const skills = SKILLS.map((n) => ({ path: n, text: readFileSync(new URL(`../../docs/ai-sdlc/skills/${n}/SKILL.md`, import.meta.url), 'utf8') }));
+  assert.deepEqual(untriggered(skills), []);
+  // Words quoted in code spans name the pattern; they are not emphasis.
+  assert.deepEqual(skills.filter((s) => EMPHASIS.test(s.text.replace(/`[^`]*`/g, ''))).map((s) => s.path), []);
+});
