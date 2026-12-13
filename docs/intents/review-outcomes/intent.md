@@ -39,11 +39,12 @@ each of three segments that are never summed (`npm run ai-sdlc:pace`, band `.sdl
 SnappyGifts and lanaihq PRs are employment, not OSS, and are counted nowhere. They were about a
 third of the "upstream" PRs we counted before.
 
-Baseline, merged PRs per 30-day window ending 2026-12-13 (oldest first):
+Baseline, merged PRs in public repos per 30-day window ending 2026-12-13 (oldest first). Public only,
+because the Actions token that runs the daily report cannot see private repos:
 
 | Segment  | Windows                              | Trend (120 d) | Last window | Backlog at end | Median to merge |
 | :------- | :----------------------------------- | :------------ | :---------- | :------------- | :-------------- |
-| Own OSS  | 188, 72, 404, 785, 808, 754, 2,073   | 73 d          | 21 d        | 9 → 14         | 0.3 h → 0.1 h   |
+| Own OSS  | 115, 54, 364, 761, 798, 654, 1,732   | 92 d          | 21 d        | 4 → 14         | 0.1 h → 0.2 h   |
 | Upstream | 0, 0, 5, 4, 0, 3, 255                | 18 d          | 5 d         | 17 → 329       | 14.7 h          |
 | ringosec | no PRs yet                           | n/a           | n/a         | 0              | n/a             |
 
