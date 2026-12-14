@@ -46,6 +46,10 @@
   [data-theme] {
     --primary: var(--interlace-primary);
     --primary-foreground: var(--interlace-primary-foreground);
+    --primary-hover: var(--interlace-primary-hover);
+    --primary-active: var(--interlace-primary-active);
+    --primary-subtle: var(--interlace-primary-subtle);
+    --primary-subtle-foreground: var(--interlace-primary-subtle-foreground);
     --background: var(--interlace-background);
     --foreground: var(--interlace-foreground);
     --card: var(--interlace-card);
@@ -217,6 +221,10 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-subtle-foreground: var(--primary-subtle-foreground);
   --color-band: var(--band);
   --color-band-foreground: var(--band-foreground);
   --color-secondary: var(--secondary);

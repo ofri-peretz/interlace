@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timers",
+  "type": "registry:lib",
+  "title": "Timers and useTimeout",
+  "description": "@interlace/ui — `after`, `every` and `useTimeout`: timers with their own cancel, cleared on unmount.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/timers.ts",
+      "target": "lib/timers.ts",
+      "type": "registry:lib",
+      "content": "'use client';\n\nimport { useEffect, useRef, useState } from 'react';\n\n// @interlace/timers v1.1.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/timers\n// What changed since: https://ds.interlace.tools/c/timers#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — timers\n *\n * `setTimeout` and `setInterval` that hand back their own cancel, plus the one\n * hook every \"Copied\"-style flag needs: a timeout that is cleared on unmount, so\n * a component never sets state after it is gone.\n *\n * An `every` that steps visible motion must check `useReducedMotion`\n * (prefers-reduced-motion) itself; no stylesheet reset reaches it.\n */\n\n/**\n * Runs `fn` once after `ms`. Returns a cancel.\n *\n * @example\n * ```ts\n * useEffect(() => after(300, () => setOpen(false)), []);\n * ```\n */\nexport function after(ms: number, fn: () => void): () => void {\n  const id = setTimeout(fn, ms);\n  return () => clearTimeout(id);\n}\n\n/**\n * Runs `fn` every `ms`. Returns a cancel.\n *\n * @example\n * ```ts\n * useEffect(() => every(1000, tick), []);\n * ```\n */\nexport function every(ms: number, fn: () => void): () => void {\n  const id = setInterval(fn, ms);\n  return () => clearInterval(id);\n}\n\n/** What {@link useTimeout} returns: one pending timeout at a time. */\nexport interface Timeout {\n  /** Replaces any pending timeout with `fn` after `ms`. */\n  set(fn: () => void, ms: number): void;\n  /** Cancels the pending timeout, if any. */\n  clear(): void;\n}\n\n/**\n * One timeout slot owned by the component: `set` replaces the pending one,\n * and unmount clears it.\n *\n * @example\n * ```tsx\n * const reset = useTimeout();\n * const onCopy = () => { setCopied(true); reset.set(() => setCopied(false), 1500); };\n * ```\n */\nexport function useTimeout(): Timeout {\n  const cancel = useRef<(() => void) | null>(null);\n  const [timeout] = useState<Timeout>(() => ({\n    set(fn, ms) {\n      cancel.current?.();\n      cancel.current = after(ms, () => {\n        cancel.current = null;\n        fn();\n      });\n    },\n    clear() {\n      cancel.current?.();\n      cancel.current = null;\n    },\n  }));\n  useEffect(() => () => timeout.clear(), [timeout]);\n  return timeout;\n}\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": true,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.1.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/timers\n\nInstalled to `lib/timers.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/timers';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/timers"
+}

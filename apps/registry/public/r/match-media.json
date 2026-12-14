@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "match-media",
+  "type": "registry:lib",
+  "title": "matchMedia read",
+  "description": "@interlace/ui — `matchesMedia`: whether a media query matches now, `false` on the server. No \"use client\", so server code can import it.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/match-media.ts",
+      "target": "lib/match-media.ts",
+      "type": "registry:lib",
+      "content": "export const hasMatchMedia = () =>\n  typeof window !== 'undefined' && typeof window.matchMedia === 'function';\n\n/**\n * Whether `query` matches now. `false` where `matchMedia` does not exist.\n *\n * @example\n * ```ts\n * if (matchesMedia('(pointer: coarse)')) showTouchHint();\n * ```\n */\nexport function matchesMedia(query: string): boolean {\n  return hasMatchMedia() ? window.matchMedia(query).matches : false;\n}\n\n\n/**\n * @interlace/ui — match-media\n *\n * `matchesMedia` without 'use client', so server modules (lib/scroll) get the\n * function and not a client reference. The hooks stay in media-query.\n */\n\n// @interlace/match-media v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/match-media\n// What changed since: https://ds.interlace.tools/c/match-media#history\n// Generated banner — keep it, the upgrade diff reads this version.\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/match-media\n\nInstalled to `lib/match-media.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/match-media';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/match-media"
+}

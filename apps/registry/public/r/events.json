@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "events",
+  "type": "registry:lib",
+  "title": "Event listener helper",
+  "description": "@interlace/ui — `listen(target, type, handler)`: addEventListener that returns its matching remove.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/events.ts",
+      "target": "lib/events.ts",
+      "type": "registry:lib",
+      "content": "export function listen<K extends keyof WindowEventMap>(\n  target: Window | null | undefined,\n  type: K,\n  handler: (event: WindowEventMap[K]) => void,\n  options?: AddEventListenerOptions | boolean,\n): () => void;\nexport function listen<K extends keyof DocumentEventMap>(\n  target: Document | null | undefined,\n  type: K,\n  handler: (event: DocumentEventMap[K]) => void,\n  options?: AddEventListenerOptions | boolean,\n): () => void;\nexport function listen<K extends keyof HTMLElementEventMap>(\n  target: HTMLElement | null | undefined,\n  type: K,\n  handler: (event: HTMLElementEventMap[K]) => void,\n  options?: AddEventListenerOptions | boolean,\n): () => void;\nexport function listen(\n  target: EventTarget | null | undefined,\n  type: string,\n  handler: (event: Event) => void,\n  options?: AddEventListenerOptions | boolean,\n): () => void;\nexport function listen(\n  target: EventTarget | null | undefined,\n  type: string,\n  handler: (event: Event) => void,\n  options?: AddEventListenerOptions | boolean,\n): () => void {\n  if (!target) return () => {};\n  target.addEventListener(type, handler, options);\n  return () => target.removeEventListener(type, handler, options);\n}\n\n/**\n * @interlace/ui — events\n *\n * `addEventListener` that returns its own removal, so an effect's cleanup is the\n * return value and the remove can never be passed different options than the add.\n */\n\n/**\n * Adds `handler` for `type` on `target`. Returns the matching remove. A missing\n * target (a ref not yet attached, the server) is a no-op.\n *\n * @example\n * ```ts\n * useEffect(() => listen(window, 'keydown', onKey), [onKey]);\n * useEffect(() => listen(el, 'touchmove', onMove, { passive: false }), [el]);\n * ```\n */\n\n// @interlace/events v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/events\n// What changed since: https://ds.interlace.tools/c/events#history\n// Generated banner — keep it, the upgrade diff reads this version.\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/events\n\nInstalled to `lib/events.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/events';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/events"
+}

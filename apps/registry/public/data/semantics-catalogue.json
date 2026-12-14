@@ -123,6 +123,10 @@
     "light": {
       "--primary": "var(--interlace-primary)",
       "--primary-foreground": "var(--interlace-primary-foreground)",
+      "--primary-hover": "var(--interlace-primary-hover)",
+      "--primary-active": "var(--interlace-primary-active)",
+      "--primary-subtle": "var(--interlace-primary-subtle)",
+      "--primary-subtle-foreground": "var(--interlace-primary-subtle-foreground)",
       "--background": "var(--interlace-background)",
       "--foreground": "var(--interlace-foreground)",
       "--card": "var(--interlace-card)",
@@ -197,6 +201,10 @@
     "dark": {
       "--primary": "var(--interlace-primary)",
       "--primary-foreground": "var(--interlace-primary-foreground)",
+      "--primary-hover": "var(--interlace-primary-hover)",
+      "--primary-active": "var(--interlace-primary-active)",
+      "--primary-subtle": "var(--interlace-primary-subtle)",
+      "--primary-subtle-foreground": "var(--interlace-primary-subtle-foreground)",
       "--background": "var(--interlace-background)",
       "--foreground": "var(--interlace-foreground)",
       "--card": "var(--interlace-card)",
