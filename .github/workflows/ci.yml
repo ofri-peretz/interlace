@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -95,7 +95,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -119,7 +119,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -156,7 +156,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -179,7 +179,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -236,7 +236,7 @@ jobs:
         with:
           # Needs the merge base with main to diff the PR.
           fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -271,7 +271,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -321,7 +321,7 @@ jobs:
         with:
           # The merge commit and its base: the diff the visual scope reads.
           fetch-depth: 2
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -389,7 +389,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -434,23 +434,16 @@ jobs:
           npx wait-on tcp:6007
           npx test-storybook --config-dir .storybook --url http://localhost:6007 --includeTags play-fn $STORIES
 
-  # ─── Guard rails: pixels and accessibility in every reading condition ──
-  # Every component's default story, in light, dark, phone, right-to-left,
-  # 150% text and more contrast (apps/storybook/visual/matrix.ts), plus the
-  # woven-kit baselines. Two checks share this job:
-  #   - visual: screenshots against committed baselines (visual/baselines,
-  #     visual/kit.spec.ts-snapshots).
-  #   - a11y matrix: axe in the conditions the story-by-story gate above does
-  #     not see, reflow at phone width and 150% text, and visible focus.
-  #     Judged against the shrinking list in visual/a11y-known.json.
+  # ─── Guard rail: accessibility in every reading condition ─────────────
+  # a11y matrix: axe in the conditions the story-by-story gate above does not
+  # see, reflow at phone width and 150% text, and visible focus. Judged against
+  # the shrinking list in visual/a11y-known.json. Pixels are not judged on a
+  # pull request: VRT runs nightly in cq-vrt.yml.
   #
   # Runs inside the official Playwright image pinned to the installed
-  # @playwright/test version, through the same script a laptop or an agent
-  # uses (`npm run visual:docker`), so baselines written anywhere match CI
-  # pixel for pixel. Intended change: `npm run visual:docker:update` and
-  # commit the PNGs. NO `continue-on-error`, NO retries: a retry hides a
-  # flaky shot instead of fixing its cause in visual/stage.ts.
-  storybook-visual:
+  # @playwright/test version (`npm run visual:docker`). NO `continue-on-error`,
+  # NO retries: a retry hides a flaky check instead of fixing its cause.
+  storybook-a11y-matrix:
     name: storybook (${{ matrix.check }} ${{ matrix.shard }})
     needs: storybook-build
     runs-on: ubuntu-24.04
@@ -463,6 +456,14 @@ jobs:
         include: ${{ fromJSON(needs.storybook-build.outputs.matrix) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
@@ -499,7 +500,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -512,18 +513,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: bash packages/e2e/scripts/selftest-docker.sh
-
-  # One stable check name over the shards above, for branch protection and
-  # for anyone reading the PR: green only if every shard was green.
-  storybook-visual-gate:
-    name: storybook (visual)
-    needs: storybook-visual
-    # Not `always()`: a run cancelled by a newer push would report red here.
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Every shard passed
-        run: test "${{ needs.storybook-visual.result }}" = success
 
   # ─── Publish to Chromatic (main only, publish-only) ───────────────────
   # Why this exists: the Storybook Showcase (storybook.js.org/showcase) is a
@@ -561,7 +550,7 @@ jobs:
         with:
           # Chromatic reads git history to associate builds with commits.
           fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*

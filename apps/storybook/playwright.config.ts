@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  *
  * Baselines are platform-suffixed by Playwright (`-darwin` locally,
  * `-linux` in CI); both sets are committed. The CI job bootstraps the
- * linux set on its first run (see `storybook (visual)` in ci.yml).
+ * linux set through visual-baselines.yml. Nightly VRT is Lost Pixel (cq-vrt.yml).
  */
 export default defineConfig({
   testDir: './visual',
