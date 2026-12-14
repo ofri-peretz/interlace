@@ -1,0 +1,32 @@
+{
+  "name": "@interlace/ui",
+  "version": "0.0.0-staged",
+  "description": "Runs interlace-ui, so `npx @interlace/ui add <name>` installs Interlace components. The components themselves ship as source from ds.interlace.tools.",
+  "homepage": "https://ds.interlace.tools",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ofri-peretz/interlace.git",
+    "directory": "alias/ui"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "type": "module",
+  "bin": {
+    "interlace": "bin.js"
+  },
+  "files": [
+    "bin.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "dependencies": {
+    "interlace-ui": "0.0.0-staged"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

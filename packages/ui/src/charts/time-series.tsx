@@ -119,7 +119,7 @@ import {
 } from "../primitives/data-state.js";
 import { Button } from "../primitives/button.js";
 import { Skeleton } from "../primitives/skeleton.js";
-import { Delta, type DeltaLabels, type Polarity } from "./delta.js";
+import { Delta, type Polarity } from "./delta.js";
 import { SeriesTable } from "./series-table.js";
 import {
   areaPath,
@@ -130,15 +130,21 @@ import {
   linePath,
   nearestSlot,
   plotScales,
-  seriesSentence,
   ticks,
   type Annotation,
   type AnnotationKind,
   type Point,
-  type SeriesSummary,
 } from "./scale.js";
 
-export const MIN_VIEWPORT = 320 as const;
+// Plain values live in a module without "use client": a server component importing
+// them from here would get a client reference, not the value.
+import {
+  MIN_VIEWPORT,
+  SERIES_STYLE,
+  TIME_SERIES_LABELS,
+  type TimeSeriesLabels,
+} from "./time-series-style.js";
+export { MIN_VIEWPORT, SERIES_STYLE, TIME_SERIES_LABELS, type TimeSeriesLabels };
 
 /** Internal drawing width in user units. The viewBox scales it to any container. */
 const W = 900;
@@ -161,27 +167,6 @@ const AXIS_PAD_LEFT = "pl-[4.889%]";
  */
 const MAX_PLOTTED_SERIES = 5;
 
-/**
- * Series identity is a DASH PATTERN first and a hue second — the same rule the
- * annotation marks follow, for the same reason. Two lines separated only by
- * `--chart-1` vs `--chart-2` are one line in a greyscale print, in a screenshot
- * pasted into Slack, and to a red-green colour-blind reader.
- *
- * Exported: `RadialWeave` draws the SAME series in another form, and series
- * three keeping its dash across forms is what makes the two charts one
- * instrument rather than two charts.
- */
-export const SERIES_STYLE: readonly {
-  stroke: string;
-  fill: string;
-  dash?: string;
-}[] = [
-  { stroke: "stroke-chart-1", fill: "fill-chart-1" },
-  { stroke: "stroke-chart-2", fill: "fill-chart-2", dash: "12 6" },
-  { stroke: "stroke-chart-3", fill: "fill-chart-3", dash: "2 6" },
-  { stroke: "stroke-chart-4", fill: "fill-chart-4", dash: "18 6 2 6" },
-  { stroke: "stroke-chart-5", fill: "fill-chart-5", dash: "12 6 2 6 2 6" },
-];
 
 /**
  * The name a reader sees. `<SeriesTable>` already spells an unlabelled series
@@ -190,52 +175,6 @@ export const SERIES_STYLE: readonly {
  */
 const named = (label?: string): string => label ?? "Value";
 
-/** Every fixed word in TimeSeries and RadialWeave. Pass only the ones to change. */
-export interface TimeSeriesLabels {
-  /** The name of a series with no label, in the legend, readout and table. */
-  value: string;
-  /** The chart's name in the table caption when it has no label. */
-  series: string;
-  /** The empty note, given how many points there are (0 or 1). */
-  empty: (count: number) => string;
-  /** The readout for a series with no value at the pointed-at date. */
-  missing: string;
-  /** The legend note for series past the drawing limit. */
-  notPlotted: (count: number) => string;
-  /** How to use the chart from the keyboard, read after the summary. */
-  instructions: string;
-  /** The table caption, given the series names and, for one series, its unit. */
-  tableCaption: (names: readonly string[], unit?: string) => string;
-  /** The table's first column header. */
-  date: string;
-  /** The word in an empty table cell. */
-  noData: string;
-  /** The sentence read for each series. */
-  summary: (summary: SeriesSummary) => string;
-  /** Words for the comparison's change. */
-  delta: Partial<DeltaLabels>;
-}
-
-export const TIME_SERIES_LABELS: TimeSeriesLabels = {
-  value: "Value",
-  series: "Series",
-  empty: (count) =>
-    `${count === 0 ? "No data yet." : `Only ${count} point so far.`} ` +
-    "A trend needs at least two observations, and history cannot be back-filled.",
-  missing: "no data",
-  notPlotted: (count) => `${count} more not plotted — see the data table`,
-  instructions:
-    "Focus this chart and use the left and right arrow keys to read individual values. " +
-    "Press Enter or Space to mark a point, then again on a second point to compare the two.",
-  tableCaption: (names, unit) =>
-    names.length === 1
-      ? `${names[0]} — full data${unit ? ` (${unit})` : ""}`
-      : `${names.join(", ")} — full data`,
-  date: "Date",
-  noData: "No data",
-  summary: seriesSentence,
-  delta: {},
-};
 
 /**
  * Annotation marks differ by SHAPE first and hue second. A photocopy, a
