@@ -31,9 +31,9 @@ type Story = StoryObj<typeof TerminalReplay>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Under reduced motion the whole transcript shows at once, so the control is Replay.
+    // Under reduced motion the whole transcript shows at once and there is no control.
     if (canvasElement.querySelector('[data-state="done"]')) {
-      await expect(canvas.getByRole('button', { name: 'Replay' })).toBeVisible();
+      await expect(canvas.queryByRole('button')).toBeNull();
       return;
     }
     const pause = canvas.getByRole('button', { name: 'Pause' });
