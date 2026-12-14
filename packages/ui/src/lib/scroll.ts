@@ -5,7 +5,7 @@
  * it off: `smooth` becomes `instant` under `prefers-reduced-motion: reduce`.
  */
 
-import { matchesMedia } from './media-query.js';
+import { matchesMedia } from './match-media.js';
 
 /**
  * `el.scrollIntoView(options)`, with `behavior: 'smooth'` downgraded to

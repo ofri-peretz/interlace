@@ -78,3 +78,6 @@ jobs:
       # intents: title, status, sections, success criteria, and the design.md an approved intent owes.
       - name: intents (provedone intent check)
         run: npm run intent:check
+      # Every direct dependency is listed in docs/third-parties.md with its kind (PRINCIPLES.md rule 2).
+      - name: third parties (every dependency listed)
+        run: npm run third-parties

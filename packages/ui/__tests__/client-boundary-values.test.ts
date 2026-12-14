@@ -21,14 +21,6 @@ const resolveTs = (from: string, spec: string) => {
   return undefined;
 };
 
-// ponytail: known crossings, same bug, fixed in their own change; this list only shrinks.
-const KNOWN = new Set([
-  "charts/radial-weave.tsx imports MIN_VIEWPORT from client ./time-series.js",
-  "charts/radial-weave.tsx imports SERIES_STYLE from client ./time-series.js",
-  "charts/radial-weave.tsx imports TIME_SERIES_LABELS from client ./time-series.js",
-  "lib/scroll.ts imports matchesMedia from client ./media-query.js",
-  "primitives/pagination.tsx imports buttonVariants from client ./button.js",
-]);
 
 describe("server modules import only components from client modules", () => {
   it("has no plain value crossing the client boundary", () => {
@@ -43,6 +35,6 @@ describe("server modules import only components from client modules", () => {
         for (const v of values) bad.push(`${file.slice(SRC.length + 1)} imports ${v} from client ${m[2]}`);
       }
     }
-    expect(bad.filter((b) => !KNOWN.has(b))).toEqual([]);
+    expect(bad).toEqual([]);
   });
 });

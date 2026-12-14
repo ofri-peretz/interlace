@@ -69,9 +69,9 @@ import {
   MIN_VIEWPORT,
   SERIES_STYLE,
   TIME_SERIES_LABELS,
-  type ComparisonSeries,
   type TimeSeriesLabels,
-} from './time-series.js';
+} from './time-series-style.js';
+import type { ComparisonSeries } from './time-series.js';
 
 /** Drawing box, square. The viewBox scales it to any container width. */
 const S = 460;
