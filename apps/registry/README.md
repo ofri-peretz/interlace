@@ -9,6 +9,24 @@ npx shadcn@latest add https://ds.interlace.tools/r/button.json
 npx shadcn@latest add https://ds.interlace.tools/r/dialog.json
 ```
 
+Or register the `@interlace` namespace once in your `components.json`:
+
+```json
+{
+  "registries": {
+    "@interlace": "https://ds.interlace.tools/r/{name}.json"
+  }
+}
+```
+
+and install by name, from the CLI or the shadcn MCP server:
+
+```bash
+npx shadcn@latest add @interlace/button @interlace/dialog
+```
+
+This is the form `scripts/e2e-install.mjs` (CI job `registry (e2e install)`) installs every item with.
+
 ## How it works
 
 ```text
@@ -19,7 +37,7 @@ packages/ui/src/primitives/*.tsx
               │
               ▼
        public/r/<name>.json   ← what Vercel serves
-       public/r/index.json    ← list of all items
+       public/r/registry.json ← list of all items (what `shadcn list/search` read)
 ```
 
 Each `public/r/<name>.json` follows the [shadcn registry-item schema](https://ui.shadcn.com/schema/registry-item.json):
