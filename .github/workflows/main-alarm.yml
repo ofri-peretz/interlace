@@ -1,0 +1,41 @@
+name: main-alarm
+
+# Keeps one open issue, "Main is red: <workflow>", while the last finished push run of that
+# workflow on main is red, and closes it on the first green one. Main stayed red for days twice
+# and nobody heard, so PRs merged past checks that were red for main's own reasons
+# (docs/lessons.md, 2026-11-30 and 2026-12-13). Logic and tests: scripts/main-alarm.mjs.
+#
+# `workflow_run` runs this file from main, never from a PR branch, and it holds no Claude token.
+
+on:
+  workflow_run:
+    workflows: [ci, lint, release]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: main-alarm-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
+jobs:
+  alarm:
+    name: main alarm
+    if: github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: scripts/main-alarm.mjs
+          sparse-checkout-cone-mode: false
+      - name: Open, update or close the main-is-red issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: node scripts/main-alarm.mjs
