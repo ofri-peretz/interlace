@@ -351,3 +351,16 @@ test('model-eval: finds the build commit of an intent and scores a model without
   record(out, failing);
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(out, 'utf8')).models), ['m', 'n'], 'a new model sits beside the current one');
 });
+
+test('pace: a last window under the green floor, or upstream under its merge share, is behind', () => {
+  const w = windows(Date.parse('2026-12-13'), 4);
+  const s = segment(raw([100, 200, 400, 800]), w);
+  s.rows[3].greenPct = 67.8;
+  s.rows[3].mergedPerOpenedPct = 40.1;
+  const band = { doublingDaysMax: 30, greenPctMin: 90, mergedPerOpenedPctMin: { upstream: 60 } };
+  assert.deepEqual(behind({ own: s, upstream: s }, band), [
+    'own: green 67.8% < 90',
+    'upstream: green 67.8% < 90',
+    'upstream: merges 40.1% of opened < 60',
+  ]);
+});

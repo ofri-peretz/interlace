@@ -1,6 +1,6 @@
 # Spec — pace levers
 
-**Status:** draft, waiting for `spec-accepted`. Intent: [intent.md](./intent.md).
+**Status:** accepted (Ofri merged #582, 2026-12-14); steps 1, 2, 5 built in `feat/pace-bands`. Intent: [intent.md](./intent.md).
 
 ## Design
 
