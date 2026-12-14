@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
  */
 // A string path: the config runs inside the Lost Pixel image, outside tsc's program.
 const CONFIG = "../../lostpixel.config.ts";
-const { config, BREAKPOINTS, breakpointsFor } = await import(CONFIG);
+const { config, BREAKPOINTS, breakpointsFor, inShard } = await import(CONFIG);
 
 const STORIES = join(__dirname, "../stories");
 const UI = join(__dirname, "../../../../packages/ui");
@@ -65,6 +65,24 @@ describe("nightly VRT scope", () => {
     expect(config.configureBrowser?.({})).toBeTypeOf("object");
   });
 
+  it("waits on the story, never on a fixed sleep", async () => {
+    // Lost Pixel's defaults sleep ~2 s a shot: 7,660 shots a mode made the run time out (49218970844).
+    expect([config.waitBeforeScreenshot, config.waitForFirstRequest, config.waitForLastRequest]).toEqual([0, 0, 0]);
+    const calls: string[] = [];
+    const page = {
+      url: () => "http://x/iframe.html?id=a--b",
+      viewportSize: () => ({ width: 320 }),
+      clock: { install: async () => void calls.push("clock") },
+      goto: async () => void calls.push("goto"),
+      addInitScript: async () => void calls.push("init"),
+      evaluate: async () => [],
+      waitForFunction: async (fn: () => boolean) => void calls.push(`wait ${fn}`),
+    };
+    await config.beforeScreenshot(page, { shotName: "a--b" });
+    // The no-motion style goes in before the story mounts, and the shot waits on the story itself.
+    expect(calls.slice(0, 4)).toEqual(["clock", "init", "goto", expect.stringContaining("data-play-done")]);
+  });
+
   it("skips the widths below a story's minViewport, and says so", () => {
     expect(breakpointsFor({})).toEqual(BREAKPOINTS);
     expect(breakpointsFor({ minViewport: 480 })).toEqual([768, 1024, 1440]);
@@ -85,5 +103,16 @@ describe("nightly VRT scope", () => {
       .map((f) => f.replace(/\.tsx$/, ""))
       .filter((name) => !stories.some((s) => s.src.includes(`'@interlace/ui/charts/${name}'`)));
     expect(unshot).toEqual([]);
+  });
+
+  it("splits the stories into slices that cover each one exactly once", () => {
+    // cq-vrt.yml runs each mode as 6 slices so no job runs long; a story in no slice is unchecked.
+    const ids = storyFiles(STORIES).map((f, i) => `${f}--story-${i}`);
+    for (const id of ids) {
+      const hits = [1, 2, 3, 4, 5, 6].filter((k) => inShard(id, `${k}/6`));
+      expect(hits, id).toHaveLength(1);
+    }
+    const sizes = [1, 2, 3, 4, 5, 6].map((k) => ids.filter((id) => inShard(id, `${k}/6`)).length);
+    expect(Math.min(...sizes)).toBeGreaterThan(ids.length / 12);
   });
 });

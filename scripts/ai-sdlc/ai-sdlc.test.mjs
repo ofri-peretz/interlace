@@ -308,6 +308,50 @@ test('pace: a segment with no merged PRs has no baseline and is reported, not fa
   assert.deepEqual(behind({ ringosec: segment(raw([0, 0, 0, 0]), w) }, { doublingDaysMax: 30 }), []);
 });
 
+test('model-eval: finds the build commit of an intent and scores a model without calling one', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { execFileSync } = await import('node:child_process');
+  const { closedIntents, evalModel, record } = await import('./model-eval.mjs');
+  const repo = mkdtempSync(join(tmpdir(), 'model-eval-'));
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: repo });
+  const put = (p, s) => (mkdirSync(join(repo, p, '..'), { recursive: true }), writeFileSync(join(repo, p), s));
+  git('init', '-q');
+  put('docs/intents/x/intent.md', '**Status:** approved\n');
+  put('docs/intents/x/spec.md', '**Check:** `node a.js`\n');
+  put('a.js', 'old\n');
+  git('add', '.');
+  git('commit', '-qm', 'spec');
+  put('docs/intents/x/intent.md', '**Status:** shipped\n');
+  put('a.js', 'new\n');
+  git('commit', '-qam', 'build');
+  put('docs/intents/y/spec.md', 'bulk\n'); // spec and code in one commit: no spec before, so no case
+  put('b.js', 'b\n');
+  git('add', '.');
+  git('commit', '-qm', 'bulk');
+
+  const cases = closedIntents(repo);
+  assert.deepEqual(cases.map((c) => [c.slug, c.files]), [['x', ['a.js']]]);
+  assert.match(cases[0].diff, /\+new/);
+  assert.match(cases[0].intent, /approved/, 'the model sees the intent as of the parent commit');
+
+  const prompts = [];
+  const ask = (model, prompt) => (prompts.push([model, prompt]), { text: model === 'judge' ? 'PASS\nsame change' : '+new', costUsd: 0.5, ms: 2000 });
+  const run = evalModel({ cases, model: 'm', judge: 'judge', ask });
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[0][1], /--- a\.js\nold/, 'files are shown as they were before the build');
+  assert.match(prompts[1][1], /# Reference diff[\s\S]*\+new/);
+  assert.deepEqual([run.cases, run.passed, run.passRate, run.costUsd, run.seconds], [1, 1, 1, 0.5, 2]);
+
+  const failing = evalModel({ cases, model: 'n', judge: 'judge', ask: (m) => (m === 'judge' ? { text: 'FAIL\nno', costUsd: 0, ms: 0 } : { text: '', costUsd: 1, ms: 0 }) });
+  assert.equal(failing.passed, 0);
+  const out = join(repo, '.sdlc/evals/models.json');
+  record(out, run);
+  record(out, failing);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(out, 'utf8')).models), ['m', 'n'], 'a new model sits beside the current one');
+});
+
 test('pace: a last window under the green floor, or upstream under its merge share, is behind', () => {
   const w = windows(Date.parse('2026-12-13'), 4);
   const s = segment(raw([100, 200, 400, 800]), w);

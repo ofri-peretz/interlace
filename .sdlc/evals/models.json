@@ -1,0 +1,24 @@
+{
+  "models": {
+    "claude-opus-5-5": {
+      "model": "claude-opus-5-5",
+      "judge": "claude-opus-5-5",
+      "date": "2026-12-14",
+      "cases": 1,
+      "passed": 1,
+      "passRate": 1,
+      "costUsd": 2.16,
+      "seconds": 774,
+      "results": [
+        {
+          "repo": "interlace",
+          "slug": "pace-levers",
+          "commit": "4b2e2f24152b",
+          "pass": true,
+          "costUsd": 2.1585297999999993,
+          "seconds": 773.798
+        }
+      ]
+    }
+  }
+}

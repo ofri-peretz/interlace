@@ -28,6 +28,18 @@ export const breakpointsFor = (parameters: { minViewport?: number }): number[] =
   BREAKPOINTS.filter((w) => w >= (parameters.minViewport ?? 0));
 
 /**
+ * Whether a story falls in this job's slice, `VRT_SHARD=k/n` (1-based): cq-vrt.yml splits each
+ * mode across n jobs so none runs long. A story's widths stay together, keyed on its id.
+ */
+export const inShard = (id: string, shard = process.env.VRT_SHARD): boolean => {
+  if (!shard) return true;
+  const [k, n] = shard.split('/').map(Number);
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % n === k - 1;
+};
+
+/**
  * Layout breakage on the page as it stands, one line per problem. Runs in the browser through
  * `page.evaluate`, so it must not reach anything outside its own body.
  */
@@ -102,8 +114,14 @@ export const config = {
   // Update mode copies every new shot over its baseline; it must not fail for doing so.
   failOnDifference: !process.env.VRT_UPDATE,
   threshold: 0,
-  shotConcurrency: 2,
+  // A runner has 4 cores. Run length is held down by VRT_SHARD (cq-vrt.yml), not by waiting.
+  shotConcurrency: 4,
   flakynessRetries: 0,
+  // Lost Pixel sleeps ~2 s a shot by default (1 s after the last request, 1 s before the shot):
+  // nine tenths of a shot's time. `beforeScreenshot` waits on the story's own done marker instead.
+  waitBeforeScreenshot: 0,
+  waitForFirstRequest: 0,
+  waitForLastRequest: 0,
   imagePathBaseline: `${root}/baseline`,
   imagePathCurrent: `${root}/current`,
   imagePathDifference: `${root}/difference`,
@@ -123,6 +141,7 @@ export const config = {
   }) => {
     if (isOptedOut(shot.id)) return false;
     if (process.env.VRT_ONLY && !shot.id.includes(process.env.VRT_ONLY)) return false;
+    if (!inShard(shot.id)) return false;
     // Lost Pixel 3.22 reads a story's widths from `parameters.lostpixel.breakpoints` right after
     // this filter, on the same parameters object: setting it here is its one per-story hook.
     const { parameters } = shot;
@@ -140,20 +159,31 @@ export const config = {
     viewportSize(): { width: number } | null;
     clock: { install(o: { time: Date }): Promise<void> };
     goto(url: string, o: { waitUntil: 'load' }): Promise<unknown>;
-    addStyleTag(o: { content: string }): Promise<unknown>;
+    addInitScript<A>(fn: (a: A) => void, a: A): Promise<unknown>;
     evaluate<T>(fn: () => T): Promise<T>;
+    waitForFunction(fn: () => boolean): Promise<unknown>;
     },
     { shotName }: { shotName: string },
   ) => {
     // Fixed clock and the mode's globals, then a reload so the story renders under both.
     await page.clock.install({ time: new Date('2025-01-01T12:00:00Z') });
+    // No motion from the first frame: added after `play`, it cut transitions mid-way and 8 of 18
+    // repeat shots differed; added before the story mounts, 0 of 21 did.
+    await page.addInitScript((css) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style');
+        style.textContent = css;
+        document.head.append(style);
+      });
+    }, '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}');
     const url = new URL(page.url());
     url.searchParams.set('globals', MODES[mode]);
     await page.goto(url.toString(), { waitUntil: 'load' });
-    await page.addStyleTag({
-      content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}',
-    });
+    // preview.ts `afterEach` sets this once the story, its `play` included, has finished.
+    await page.waitForFunction(() => document.body.hasAttribute('data-play-done'));
     await page.evaluate(() => document.fonts.ready);
+    // Two frames, so the last paint the story asked for has landed.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     for (const problem of await page.evaluate(layoutProblems)) {
       report('layout.md', `\`${shotName}\``, page.viewportSize()?.width ?? '?', problem);
     }
