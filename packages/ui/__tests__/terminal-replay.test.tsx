@@ -73,6 +73,15 @@ describe('TerminalReplay', () => {
     expect(shownPrompts()).toHaveLength(1);
   });
 
+  it('speaks the control in the labels it is given', async () => {
+    reducedMotion(false);
+    render(<TerminalReplay steps={STEPS} stepDelay={500} labels={{ pause: 'Pausar', replay: 'Repetir' }} />);
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+    await tick(500);
+    await tick(500);
+    expect(screen.getByRole('button', { name: 'Repetir' })).toBeTruthy();
+  });
+
   it('shows the final state at once under reduced motion, with nothing to pause', async () => {
     reducedMotion(true);
     render(<TerminalReplay steps={STEPS} />);

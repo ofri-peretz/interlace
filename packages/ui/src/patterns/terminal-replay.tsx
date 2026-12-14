@@ -46,6 +46,7 @@ import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
 import { motionDuration, motionEase } from '../lib/motion-token.js';
+import { after } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { CodeWindow, CodeWindowTitleBar } from './code-window.js';
 
@@ -64,6 +65,13 @@ interface TerminalReplayProps extends Omit<React.ComponentProps<'figure'>, 'titl
   title?: React.ReactNode;
   /** Milliseconds between steps. @default 900 */
   stepDelay?: number;
+  /** Spoken names of the control, for translation. */
+  labels?: Partial<TerminalReplayLabels>;
+}
+
+interface TerminalReplayLabels {
+  pause: string;
+  replay: string;
 }
 
 function Step({ step, animate }: { step: TerminalStep; animate: boolean }) {
@@ -89,7 +97,15 @@ function Step({ step, animate }: { step: TerminalStep; animate: boolean }) {
   );
 }
 
-function TerminalReplay({ steps, title, stepDelay = 900, className, ...props }: TerminalReplayProps) {
+function TerminalReplay({
+  steps,
+  title,
+  stepDelay = 900,
+  labels,
+  className,
+  ...props
+}: TerminalReplayProps) {
+  const { pause = 'Pause', replay = 'Replay' } = labels ?? {};
   const reduce = useReducedMotion();
   const [count, setCount] = React.useState(1);
   const [playing, setPlaying] = React.useState(true);
@@ -99,8 +115,7 @@ function TerminalReplay({ steps, title, stepDelay = 900, className, ...props }: 
 
   React.useEffect(() => {
     if (reduce || !playing || done) return;
-    const id = setTimeout(() => setCount((c) => c + 1), stepDelay);
-    return () => clearTimeout(id);
+    return after(stepDelay, () => setCount((c) => c + 1));
   }, [reduce, playing, done, count, stepDelay]);
 
   const state = done ? 'done' : playing ? 'playing' : 'paused';
@@ -112,7 +127,7 @@ function TerminalReplay({ steps, title, stepDelay = 900, className, ...props }: 
         setCount(1);
         setPlaying(true);
       }}
-      aria-label="Replay"
+      aria-label={replay}
       className={CONTROL}
     >
       <RotateCcw aria-hidden className="size-4" />
@@ -122,7 +137,7 @@ function TerminalReplay({ steps, title, stepDelay = 900, className, ...props }: 
       type="button"
       data-slot="terminal-replay-control"
       onClick={() => setPlaying((p) => !p)}
-      aria-label="Pause"
+      aria-label={pause}
       aria-pressed={!playing}
       className={CONTROL}
     >
@@ -164,4 +179,4 @@ const CONTROL = cn(
 );
 
 export { TerminalReplay };
-export type { TerminalReplayProps, TerminalStep };
+export type { TerminalReplayLabels, TerminalReplayProps, TerminalStep };
