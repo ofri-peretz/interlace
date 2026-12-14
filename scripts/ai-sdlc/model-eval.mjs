@@ -2,7 +2,8 @@
 // Model eval: replays our own closed intents against a model, so a new model is judged on our work
 // before step 6's one line switches to it (docs/intents/pace-levers/spec.md, step 7).
 //
-//   node scripts/ai-sdlc/model-eval.mjs --model <id> [--judge <id>] [--repo <path>]… [--limit 20]
+//   node scripts/ai-sdlc/model-eval.mjs --model <id> [--judge <id>] [--repo <path>]… [--limit 20] [--list]
+//                                       --list prints the cases and calls no model
 //   node scripts/ai-sdlc/model-eval.mjs --check     exit 1 until .sdlc/evals/models.json holds a run
 //
 // A case is an intent with a spec whose build has merged. Its reference is the commit that built it:
@@ -154,7 +155,7 @@ function args(argv) {
   const o = { repo: [], limit: 20 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
-    if (k === 'check') o.check = true;
+    if (k === 'check' || k === 'list') o[k] = true;
     else if (k === 'repo') o.repo.push(argv[++i]);
     else o[k] = argv[++i];
   }
@@ -175,10 +176,16 @@ if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpath
     process.exit(2);
   }
   // Our repos that write intents, as siblings of this checkout; missing ones are skipped.
-  const repos = o.repo.length ? o.repo.map((r) => resolve(r)) : [root, ...['burgee', 'workshops', 'ventures', 'lanai'].map((r) => join(root, '..', r))].filter(existsSync);
+  // From a worktree, the siblings sit beside the main checkout, which owns the common .git dir.
+  const parent = resolve(root, git(root, 'rev-parse', '--git-common-dir').trim(), '../..');
+  const repos = o.repo.length ? o.repo.map((r) => resolve(r)) : [root, ...['burgee', 'workshops', 'ventures', 'lanai'].map((r) => join(parent, r))].filter(existsSync);
   const seen = new Set();
   const cases = repos.flatMap(closedIntents).filter((c) => !seen.has(c.commit) && seen.add(c.commit)).sort((a, b) => b.time - a.time).slice(0, Number(o.limit));
   console.log(`${cases.length} closed intents from ${repos.length} repos → ${o.model}`);
+  if (o.list) {
+    for (const c of cases) console.log(`  ${c.name}/${c.slug}  ${c.commit.slice(0, 12)}  ${c.files.length} files`);
+    process.exit(0);
+  }
   const run = evalModel({ cases, model: o.model, judge: o.judge ?? o.model, log: console.log });
   record(out, run);
   console.log(`${o.model}: ${run.passed}/${run.cases} pass, $${run.costUsd}, ${run.seconds}s → ${OUT}`);
