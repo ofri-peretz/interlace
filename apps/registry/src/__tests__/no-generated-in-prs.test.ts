@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 // @ts-expect-error plain .mjs shared with the CI gate
 import {
@@ -25,6 +25,11 @@ const SCRIPT = join(
   REPO_ROOT,
   "apps/registry/scripts/check-no-generated-output.mjs",
 );
+
+// ponytail: every test spawns git and node, so a loaded pre-push (all suites at once) took 148s
+// against the old 30s. Generous budget, not a tuned one; share one seed repo per file if it still flakes.
+const LOADED_MS = 300_000;
+vi.setConfig({ hookTimeout: LOADED_MS });
 
 const repos: string[] = [];
 afterEach(() => {
@@ -55,7 +60,7 @@ function repoWithBranch(files: Record<string, string>) {
 const run = (cwd: string) =>
   spawnSync("node", [SCRIPT, "main"], { cwd, encoding: "utf8" });
 
-describe("a feature PR carries sources only", { timeout: 30_000 }, () => {
+describe("a feature PR carries sources only", { timeout: LOADED_MS }, () => {
   it("fails a diff that touches generated registry output, and names the files", () => {
     const dir = repoWithBranch({
       "packages/ui/src/x.tsx": "source",
@@ -116,7 +121,7 @@ function repoWithStaged(branch: string, files: Record<string, string>) {
 const runStaged = (cwd: string) =>
   spawnSync("node", [SCRIPT, "--staged"], { cwd, encoding: "utf8" });
 
-describe("a commit on a feature branch stages sources only (pre-commit)", { timeout: 30_000 }, () => {
+describe("a commit on a feature branch stages sources only (pre-commit)", { timeout: LOADED_MS }, () => {
   it("fails a commit that stages generated registry output, and names the files", () => {
     const { dir } = repoWithStaged("feature", {
       "packages/ui/src/prose.tsx": "source",
