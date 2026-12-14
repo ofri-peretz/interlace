@@ -76,6 +76,8 @@ jobs:
       # Token resolution gate and its own tests (COLOR_PHILOSOPHY, "Every token resolves").
       - run: npm run check:tokens:test
       - run: npm run check:tokens
+      # Spec-path gate's own tests (intent:check runs the gate itself, in lint.yml and pre-push).
+      - run: npm run check:spec-paths:test
       # The visual-evidence judge's own tests (visual-evidence.yml runs it per PR).
       - run: npm run check:visual-evidence:test
       # docs/AI_SDLC.md's "What CI checks" table names every pull-request check, and only those.
