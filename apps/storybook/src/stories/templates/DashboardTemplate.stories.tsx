@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DashboardTemplate } from '@interlace/ui/templates/dashboard-template';
+import { DashboardTemplate, MIN_VIEWPORT } from '@interlace/ui/templates/dashboard-template';
 import { Button } from '@interlace/ui/button';
 import { withRtl } from '@/decorators';
 
@@ -8,6 +8,8 @@ const meta: Meta<typeof DashboardTemplate> = {
   component: DashboardTemplate,
   tags: ['autodocs'],
   parameters: {
+    // Not built below this width: the nightly VRT skips narrower breakpoints.
+    minViewport: MIN_VIEWPORT,
     layout: 'fullscreen',
     docs: {
       description: {
