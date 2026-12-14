@@ -801,6 +801,12 @@
       "updated": "2026-11-26"
     },
     {
+      "name": "match-media",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-14"
+    },
+    {
       "name": "mdx-starter",
       "version": "5.10.0",
       "since": "1.0.0",

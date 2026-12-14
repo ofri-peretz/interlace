@@ -54,7 +54,7 @@ import {
 } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
-import { buttonVariants } from './button.js';
+import { buttonVariants } from './button-variants.js';
 
 /**
  * Minimum viable viewport (CSS px) — DESIGN_PRINCIPLES #14. Prev/Next collapse
