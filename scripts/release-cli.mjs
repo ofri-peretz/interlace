@@ -17,7 +17,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,9 +26,9 @@ const PKG = path.join(REPO_ROOT, 'packages/cli/package.json');
 
 const { name, version } = JSON.parse(readFileSync(PKG, 'utf8'));
 
-const alreadyPublished = () => {
+const alreadyPublished = (pkg) => {
   try {
-    execFileSync('npm', ['view', `${name}@${version}`, 'version'], { stdio: 'pipe' });
+    execFileSync('npm', ['view', `${pkg}@${version}`, 'version'], { stdio: 'pipe' });
     return true;
   } catch {
     // `npm view` exits non-zero for a version that does not exist AND for a
@@ -39,16 +39,30 @@ const alreadyPublished = () => {
   }
 };
 
-if (alreadyPublished()) {
-  console.log(`${name}@${version} is already on npm — nothing to publish.`);
-  process.exit(0);
+if (alreadyPublished(name)) {
+  console.log(`${name}@${version} is already on npm.`);
+} else {
+  // `prepack` in packages/cli rebuilds dist, so the tarball can never contain a
+  // stale build regardless of what ran before this script.
+  execFileSync('npm', ['publish', '--workspace', name], { cwd: REPO_ROOT, stdio: 'inherit' });
+  console.log(`Published ${name}@${version}.`);
 }
 
-// `prepack` in packages/cli rebuilds dist, so the tarball can never contain a
-// stale build regardless of what ran before this script.
-execFileSync('npm', ['publish', '--workspace', name], {
-  cwd: REPO_ROOT,
-  stdio: 'inherit',
-});
-
-console.log(`Published ${name}@${version}.`);
+// `@interlace/ui` on npm is a bin-only alias, so `npx @interlace/ui add <name>`
+// works like `npx interlace-ui add <name>`. It lives outside the workspaces
+// because the private workspace package already holds that name. Its version
+// and dependency are stamped here, so the alias always pins the CLI it fronts.
+const ALIAS = '@interlace/ui';
+const aliasDir = path.join(REPO_ROOT, 'alias/ui');
+if (alreadyPublished(ALIAS)) {
+  console.log(`${ALIAS}@${version} is already on npm.`);
+} else {
+  const manifestPath = path.join(aliasDir, 'package.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  manifest.version = version;
+  manifest.dependencies[name] = version;
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  copyFileSync(path.join(REPO_ROOT, 'packages/cli/LICENSE'), path.join(aliasDir, 'LICENSE'));
+  execFileSync('npm', ['publish'], { cwd: aliasDir, stdio: 'inherit' });
+  console.log(`Published ${ALIAS}@${version}.`);
+}
