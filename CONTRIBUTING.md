@@ -21,8 +21,9 @@ npm run dev          # every workspace in parallel
 
 Node 24 is required (see `.nvmrc`).
 
-Not working on the visual baselines? Leave their 54 MB of PNGs out, as every CI job but
-`storybook (visual)` does:
+Not working on the visual baselines? Leave their 54 MB of PNGs out, as every CI job does.
+Visual regressions are caught nightly by Lost Pixel (`.github/workflows/cq-vrt.yml`), not on a
+pull request; run it yourself with `npm run vrt --workspace=@interlace/storybook`.
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/ofri-peretz/interlace.git

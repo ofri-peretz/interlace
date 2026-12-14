@@ -18,7 +18,9 @@
     "test-storybook:ci": "concurrently -k -s first -n SB,TEST \"http-server storybook-static -p 6006 -s\" \"wait-on tcp:6006 && test-storybook --config-dir .storybook --url http://localhost:6006\"",
     "chromatic": "chromatic --storybook-build-dir storybook-static --exit-once-uploaded --exit-zero-on-changes",
     "visual:docker": "bash scripts/visual-docker.sh",
-    "visual:docker:update": "bash scripts/visual-docker.sh --update-snapshots"
+    "visual:docker:update": "bash scripts/visual-docker.sh --update-snapshots",
+    "vrt": "bash scripts/vrt.sh",
+    "vrt:update": "bash scripts/vrt.sh update"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
