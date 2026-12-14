@@ -142,9 +142,19 @@ export function evalModel({ cases, model, judge, ask = claude, log = () => {} })
   };
 }
 
+/** The recorded runs, or none yet. Read without an exists-check first (CodeQL: fs race). */
+function read(file) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    if (e.code === 'ENOENT') return { models: {} };
+    throw e;
+  }
+}
+
 /** Write one model's run beside the others already in the file. */
 export function record(file, run) {
-  const all = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { models: {} };
+  const all = read(file);
   all.models[run.model] = run;
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`);
@@ -167,7 +177,7 @@ if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpath
   const o = args(process.argv.slice(2));
   const out = join(root, OUT);
   if (o.check) {
-    const n = existsSync(out) ? Object.keys(JSON.parse(readFileSync(out, 'utf8')).models).length : 0;
+    const n = Object.keys(read(out).models).length;
     console.log(n ? `${OUT}: ${n} model(s) evaluated` : `${OUT}: no model evaluated yet`);
     process.exit(n ? 0 : 1);
   }
