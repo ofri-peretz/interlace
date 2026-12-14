@@ -13,7 +13,8 @@ import { doublingDays } from "./review-metrics.mjs";
 
 const BAND = new URL("../../.sdlc/bands/pace.json", import.meta.url);
 const DAY = 864e5;
-const BOTS = "-author:app/dependabot -author:app/github-actions -author:app/renovate";
+const BOTS =
+  "-author:app/dependabot -author:app/github-actions -author:app/renovate";
 // Work repos (SnappyGifts, lanaihq) are employment, not OSS; whylikedis is ours.
 // is:public: the Actions token sees only public repos, so a local run would count more than CI.
 export const SEGMENTS = {
@@ -26,7 +27,10 @@ export function windows(now, n = 7) {
   const end = Date.parse(new Date(now).toISOString().slice(0, 10));
   return Array.from({ length: n }, (_, i) => {
     const e = end - (n - 1 - i) * 30 * DAY;
-    return [new Date(e - 30 * DAY).toISOString().slice(0, 10), new Date(e).toISOString().slice(0, 10)];
+    return [
+      new Date(e - 30 * DAY).toISOString().slice(0, 10),
+      new Date(e).toISOString().slice(0, 10),
+    ];
   });
 }
 
@@ -50,7 +54,15 @@ w${i}t:search(type:ISSUE,first:100,query:${JSON.stringify(`${m} sort:created-des
   for (const part of a)
     for (let t = 0; ; t++)
       try {
-        const out = execFileSync("gh", ["api", "graphql", "-f", `query={${part}}`], { encoding: "utf8", maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "pipe"] });
+        const out = execFileSync(
+          "gh",
+          ["api", "graphql", "-f", `query={${part}}`],
+          {
+            encoding: "utf8",
+            maxBuffer: 1 << 26,
+            stdio: ["ignore", "pipe", "pipe"],
+          },
+        );
         Object.assign(data, JSON.parse(out).data);
         break;
       } catch (e) {
@@ -64,7 +76,8 @@ const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)];
 };
-const r1 = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10) / 10);
+const r1 = (x) =>
+  x == null || !Number.isFinite(x) ? null : Math.round(x * 10) / 10;
 
 // Raw search data -> one row per window, plus the segment's doubling times.
 // `merged` counts every merged PR by a person, as Anthropic's "merged changes" does. `greenPct` is the share whose
@@ -73,7 +86,9 @@ const r1 = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10) 
 export function segment(d, wins) {
   const rows = wins.map(([s, e], i) => {
     const merged = d[`w${i}m`].issueCount;
-    const ttm = d[`w${i}t`].nodes.filter((p) => p.mergedAt).map((p) => (Date.parse(p.mergedAt) - Date.parse(p.createdAt)) / 36e5);
+    const ttm = d[`w${i}t`].nodes
+      .filter((p) => p.mergedAt)
+      .map((p) => (Date.parse(p.mergedAt) - Date.parse(p.createdAt)) / 36e5);
     const opened = d[`w${i}o`].issueCount;
     return {
       window: `${s}..${e}`,
@@ -82,7 +97,9 @@ export function segment(d, wins) {
       opened,
       closedUnmerged: d[`w${i}x`].issueCount,
       mergedPerOpenedPct: opened ? r1((100 * merged) / opened) : null,
-      revertsPer1000: merged ? r1((1000 * d[`w${i}r`].issueCount) / merged) : null,
+      revertsPer1000: merged
+        ? r1((1000 * d[`w${i}r`].issueCount) / merged)
+        : null,
       backlogAtEnd: d[`w${i}b1`].issueCount + d[`w${i}b2`].issueCount,
       ttmMedianH: r1(median(ttm)),
     };
@@ -91,7 +108,8 @@ export function segment(d, wins) {
   const [p, l] = c.slice(-2);
   return {
     rows,
-    lastWindowDoublingDays: p > 0 && l > p ? Math.round((30 * Math.LN2) / Math.log(l / p)) : null,
+    lastWindowDoublingDays:
+      p > 0 && l > p ? Math.round((30 * Math.LN2) / Math.log(l / p)) : null,
     trendDoublingDays: doublingDays(c.slice(-4)), // 120 days: one month swings too much to gate on
   };
 }
@@ -105,13 +123,36 @@ export function behind(segs, band) {
       const last = s.rows.at(-1);
       const share = band.mergedPerOpenedPctMin?.[k];
       return [
-        (s.trendDoublingDays == null || s.trendDoublingDays > band.doublingDaysMax) &&
+        (s.trendDoublingDays == null ||
+          s.trendDoublingDays > band.doublingDaysMax) &&
           `${k}: doubles every ${s.trendDoublingDays ?? "never (not growing)"} days > ${band.doublingDaysMax}`,
-        last.greenPct != null && last.greenPct < band.greenPctMin && `${k}: green ${last.greenPct}% < ${band.greenPctMin}`,
-        share != null && last.mergedPerOpenedPct != null && last.mergedPerOpenedPct < share &&
+        last.greenPct != null &&
+          last.greenPct < band.greenPctMin &&
+          `${k}: green ${last.greenPct}% < ${band.greenPctMin}`,
+        share != null &&
+          last.mergedPerOpenedPct != null &&
+          last.mergedPerOpenedPct < share &&
           `${k}: merges ${last.mergedPerOpenedPct}% of opened < ${share}`,
       ].filter(Boolean);
     });
+}
+
+// Ready queue (pace-levers step 5): specs accepted in the last window, the work agents can start without
+// waiting on planning. ponytail: counts accepted specs, not "accepted and not yet built"; subtract built
+// ones once build PRs link their spec PR.
+function readyQueue(since) {
+  const q = `is:pr is:merged label:spec-accepted merged:>=${since} user:ofri-peretz user:whylikedis user:ringosec`;
+  const out = execFileSync(
+    "gh",
+    [
+      "api",
+      "graphql",
+      "-f",
+      `query={r:search(type:ISSUE,first:0,query:${JSON.stringify(q)}){issueCount}}`,
+    ],
+    { encoding: "utf8" },
+  );
+  return JSON.parse(out).data.r.issueCount;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -122,15 +163,29 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const wins = raw?.windows ?? windows(Date.now());
   const segs = {};
   const data = { windows: wins };
-  for (const k of Object.keys(SEGMENTS)) segs[k] = segment((data[k] = raw?.[k] ?? query(k, wins)), wins);
+  for (const k of Object.keys(SEGMENTS))
+    segs[k] = segment((data[k] = raw?.[k] ?? query(k, wins)), wins);
   if (opt("--save")) writeFileSync(opt("--save"), JSON.stringify(data));
-  const late = behind(segs, JSON.parse(readFileSync(BAND, "utf8")));
-  if (argv.includes("--json")) console.log(JSON.stringify({ segs, behind: late }, null, 2));
+  const band = JSON.parse(readFileSync(BAND, "utf8"));
+  const ready = raw
+    ? (raw.ready ?? null)
+    : (data.ready = readyQueue(wins.at(-1)[0]));
+  const late = [
+    ...behind(segs, band),
+    ...(ready != null && ready < band.readyMin
+      ? [`ready: ${ready} accepted specs < ${band.readyMin}`]
+      : []),
+  ];
+  if (argv.includes("--json"))
+    console.log(JSON.stringify({ segs, ready, behind: late }, null, 2));
   else
     for (const [k, s] of Object.entries(segs)) {
-      console.log(`\n## ${k}: trend doubling ${s.trendDoublingDays ?? "n/a"} days, last window ${s.lastWindowDoublingDays ?? "n/a"} days`);
+      console.log(
+        `\n## ${k}: trend doubling ${s.trendDoublingDays ?? "n/a"} days, last window ${s.lastWindowDoublingDays ?? "n/a"} days`,
+      );
       console.table(s.rows);
     }
-  if (late.length) console.error(`slower than the pace band: ${late.join("; ")}`);
+  if (late.length)
+    console.error(`slower than the pace band: ${late.join("; ")}`);
   if (argv.includes("--check") && late.length) process.exit(1);
 }
