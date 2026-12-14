@@ -264,10 +264,21 @@ jobs:
   # It caught a total outage on first run: items referenced each other by
   # bare name, so the CLI resolved `theme` against ui.shadcn.com and every
   # single install died. Nothing else in the pipeline could have seen that.
+  #
+  # Two installers, same assertions: the shadcn CLI, and our own `interlace-ui`
+  # (packages/cli), which must land every item the same way.
   registry-e2e-install:
-    name: registry (e2e install)
+    name: registry (e2e install, ${{ matrix.installer.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        installer:
+          - name: shadcn
+            cmd: npx --yes shadcn@latest add
+          - name: interlace-ui
+            cmd: node ${{ github.workspace }}/packages/cli/dist/index.js --registry {registry} add
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -296,13 +307,18 @@ jobs:
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
+      - name: Build the interlace-ui CLI
+        if: matrix.installer.name == 'interlace-ui'
+        run: npm run build --workspace=interlace-ui
       - name: Install every registry item into a scratch Next.js app
-        run: npm run registry:e2e --workspace=registry
+        run: npm run registry:e2e --workspace=registry -- --installer "$INSTALLER"
+        env:
+          INSTALLER: ${{ matrix.installer.cmd }}
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: registry-e2e-install-results
+          name: registry-e2e-install-results-${{ matrix.installer.name }}
           path: apps/registry/e2e-install-results.json
           if-no-files-found: warn
 

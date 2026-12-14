@@ -48,7 +48,18 @@ export type Plan =
   | { kind: 'version' }
   | { kind: 'list'; registry: string }
   | { kind: 'info'; registry: string; name: string }
-  | { kind: 'shadcn'; registry: string; argv: string[]; dryRun: boolean; alias: boolean }
+  | { kind: 'search'; registry: string; query: string }
+  /** `add` with no names: pick from a numbered list, then add with `argv` (the flags). */
+  | { kind: 'pick'; registry: string; argv: string[]; dryRun: boolean }
+  | {
+      kind: 'shadcn';
+      registry: string;
+      argv: string[];
+      dryRun: boolean;
+      alias: boolean;
+      /** A second shadcn run once the first succeeds: `init` adds the base items with it. */
+      then?: string[];
+    }
   | {
       kind: 'check';
       registry: string;
@@ -67,7 +78,16 @@ export type Plan =
     }
   | { kind: 'error'; message: string };
 
-const COMMANDS = new Set(['init', 'add', 'list', 'ls', 'info', 'check', 'help']);
+const COMMANDS = new Set(['init', 'add', 'list', 'ls', 'info', 'search', 'check', 'help']);
+
+/**
+ * What `init` installs once shadcn is set up: the CSS baseline, the Interlace look, and the
+ * browser floor. `interlace-foundation` is opt-in page styling, so it is left out.
+ */
+export const BASE_ITEMS = ['interlace-base', 'theme', 'browserslist'] as const;
+
+/** `init --nextjs` / `--vite` name shadcn's template for a new project; in an existing one shadcn detects it. */
+const TEMPLATE_FLAGS: Record<string, string> = { '--nextjs': 'next', '--vite': 'vite' };
 
 /**
  * True when `token` names a component in OUR registry rather than somebody
@@ -244,6 +264,12 @@ export const planFromArgv = (argv: readonly string[]): Plan => {
     return { kind: 'info', registry, name };
   }
 
+  if (command === 'search') {
+    const query = rest.filter((t) => !t.startsWith('-')).join(' ');
+    if (!query) return { kind: 'error', message: 'search needs a query' };
+    return { kind: 'search', registry, query };
+  }
+
   if (command === 'check') return parseCheck(registry, rest);
 
   if (command === 'init') {
@@ -251,14 +277,15 @@ export const planFromArgv = (argv: readonly string[]): Plan => {
     // components.json once shadcn has created it — that is what makes plain
     // `shadcn add @interlace/button` work afterwards, so a consumer is never
     // locked into this CLI by having used it.
-    return { kind: 'shadcn', registry, argv: ['init', ...rest], dryRun, alias: true };
+    const args = rest.flatMap((t) => (TEMPLATE_FLAGS[t] ? ['--template', TEMPLATE_FLAGS[t]] : [t]));
+    const yes = rest.includes('-y') || rest.includes('--yes') ? ['--yes'] : [];
+    const then = ['add', ...yes, ...BASE_ITEMS.map((n) => itemUrl(registry, n))];
+    return { kind: 'shadcn', registry, argv: ['init', ...args], dryRun, alias: true, then };
   }
 
   // add
   const { argv: args, names } = passThrough(registry, rest);
-  if (names === 0) {
-    return { kind: 'error', message: 'add needs at least one component name' };
-  }
+  if (names === 0) return { kind: 'pick', registry, argv: args, dryRun };
   return {
     kind: 'shadcn',
     registry,

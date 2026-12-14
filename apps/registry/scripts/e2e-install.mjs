@@ -78,6 +78,16 @@ const KEEP = argv.includes('--keep');
 const NO_BUILD = argv.includes('--no-build');
 const REMOTE_URL = flag('url');
 const ONLY = flag('only')?.split(',').filter(Boolean) ?? null;
+/**
+ * The command that installs items, ending where the item names go. `{registry}` is replaced with
+ * the registry origin under test. The default is the shadcn CLI; CI also runs our own:
+ *   --installer "node $PWD/packages/cli/dist/index.js --registry {registry} add"
+ */
+const INSTALLER = (flag('installer') || 'npx --yes shadcn@latest add').split(/\s+/).filter(Boolean);
+const install = (baseUrl, names, cwd) => {
+  const [cmd, ...args] = INSTALLER.map((t) => t.replaceAll('{registry}', baseUrl));
+  return run(cmd, [...args, '--overwrite', '--yes', ...names.map((n) => `@interlace/${n}`)], cwd, { quiet: true });
+};
 
 // ─── Subprocess helper ───────────────────────────────────────────────────────
 
@@ -404,20 +414,8 @@ const main = async () => {
   // 3. Install every item in one batch — dedupes the npm work, and the exit
   //    code answers "does this registry install at all".
   console.log(`\n▸ installing ${itemNames.length} items …`);
-  const add = await run(
-    'npx',
-    [
-      '--yes',
-      'shadcn@latest',
-      'add',
-      '--overwrite',
-      '--yes',
-      ...itemNames.map((n) => `@interlace/${n}`),
-    ],
-    app,
-    { quiet: true },
-  );
-  results.steps.add = { ok: add.code === 0, log: tail(add.out, 20000) };
+  const add = await install(baseUrl, itemNames, app);
+  results.steps.add = { ok: add.code === 0, installer: INSTALLER.join(' '), log: tail(add.out, 20000) };
 
   // 4. Per-item attribution: every declared target must exist on disk.
   let missing = 0;
@@ -530,19 +528,7 @@ const main = async () => {
       path.join(app, 'components.json'),
       JSON.stringify(cfg, null, 2) + '\n',
     );
-    await run(
-      'npx',
-      [
-        '--yes',
-        'shadcn@latest',
-        'add',
-        '--overwrite',
-        '--yes',
-        ...bannerProbe.map((n) => `@interlace/${n}`),
-      ],
-      app,
-      { quiet: true },
-    );
+    await install(baseUrl, bannerProbe, app);
     const missingBanner = [];
     for (const name of bannerProbe) {
       const content = await bannerFor(name);
@@ -561,19 +547,7 @@ const main = async () => {
     path.join(app, 'components.json'),
     JSON.stringify(componentsJsonFor(baseUrl), null, 2) + '\n',
   );
-  await run(
-    'npx',
-    [
-      '--yes',
-      'shadcn@latest',
-      'add',
-      '--overwrite',
-      '--yes',
-      ...bannerProbe.map((n) => `@interlace/${n}`),
-    ],
-    app,
-    { quiet: true },
-  );
+  await install(baseUrl, bannerProbe, app);
   results.steps.versionBanner = {
     ok: Object.values(bannerResults).every((r) => r.ok),
     ...bannerResults,
