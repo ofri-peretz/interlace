@@ -1,7 +1,11 @@
 # The browser floor: matches Tailwind v4's own lightningcss floor, so CSS we ship never needs more than it does.
+# The one source: the registry's `browserslist` item, ui-nightly's compat check and every app here read this file.
 safari >= 16.4
 ios_saf >= 16.4
 chrome >= 111
 edge >= 111
+and_chr >= 111
 firefox >= 128
+and_ff >= 128
 samsung >= 22
+not dead

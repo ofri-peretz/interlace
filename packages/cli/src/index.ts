@@ -8,6 +8,7 @@
  */
 
 import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline/promises';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -23,6 +24,9 @@ import {
   renderHelp,
   renderInfo,
   renderList,
+  renderPicker,
+  parsePick,
+  searchItems,
   type IndexItem,
   type RegistryItem,
 } from './render.js';
@@ -172,6 +176,29 @@ export const run = async (argv: readonly string[]): Promise<number> => {
       return 0;
     }
 
+    case 'search': {
+      const index = (await getJson(itemUrl(plan.registry, 'index'))) as { items?: IndexItem[] };
+      const found = searchItems(index.items ?? [], plan.query);
+      process.stdout.write(found.length ? `${renderList(found)}\n` : `Nothing matches "${plan.query}".\n`);
+      return 0;
+    }
+
+    case 'pick': {
+      const index = (await getJson(itemUrl(plan.registry, 'index'))) as { items?: IndexItem[] };
+      const items = index.items ?? [];
+      process.stdout.write(`${renderPicker(items)}\n`);
+      const rl = createInterface({ input: process.stdin, output: process.stdout });
+      // Stdin can end before an answer (a pipe, `</dev/null`): `question` then never settles, so
+      // the close event answers with nothing instead of the process exiting mid-await.
+      const closed = new Promise<string>((resolve) => rl.once('close', () => resolve('')));
+      const answer = await Promise.race([rl.question('Numbers or names to add (space separated): '), closed]);
+      rl.close();
+      const picked = parsePick(items, answer);
+      if ('unknown' in picked) return fail(`nothing is numbered or named ${picked.unknown}`);
+      if (picked.names.length === 0) return fail('nothing chosen');
+      return run(['--registry', plan.registry, ...(plan.dryRun ? ['--dry-run'] : []), 'add', ...picked.names, ...plan.argv]);
+    }
+
     case 'info': {
       /*
        * `itemUrl`, not a template literal.
@@ -192,7 +219,9 @@ export const run = async (argv: readonly string[]): Promise<number> => {
 
     case 'shadcn': {
       if (plan.dryRun) {
-        process.stdout.write(`npx -y ${SHADCN_SPEC} ${plan.argv.join(' ')}\n`);
+        for (const argv of [plan.argv, plan.then ?? []].filter((a) => a.length)) {
+          process.stdout.write(`npx -y ${SHADCN_SPEC} ${argv.join(' ')}\n`);
+        }
         return 0;
       }
       const code = await runShadcn(plan.argv);
@@ -205,7 +234,7 @@ export const run = async (argv: readonly string[]): Promise<number> => {
           process.stderr.write('interlace-ui: components.json is not valid JSON; left it alone\n');
         }
       }
-      return code;
+      return code === 0 && plan.then ? runShadcn(plan.then) : code;
     }
   }
 };
