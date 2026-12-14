@@ -70,6 +70,16 @@ A fixed set of prompts run against a skill: trigger cases (should it load?) and 
 checks on the transcript). Its pass rate is a **Ratchet**, so a change to the skill may not lower it.
 _Avoid_: Benchmark (when you mean pass/fail cases), vibe check
 
+**Ready queue**:
+The intents whose spec carries `spec-accepted` and that no PR builds yet: work an agent can start
+without a human. `pace.mjs` counts it.
+_Avoid_: Backlog (that includes unaccepted intents)
+
+**Model eval**:
+A replay of closed intents against a model, scored by how many of each spec's own checks pass. It
+decides whether a new model replaces the one set in `.sdlc/model.json`.
+_Avoid_: Benchmark (when you mean our own intents), vibe check
+
 **Station**:
 A point in the workflow where **Hooks** run: pre-commit, commit-msg, pre-push, a Claude Code event, CI.
 hookset ships a **Preset** per station.
