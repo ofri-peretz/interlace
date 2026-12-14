@@ -4,4 +4,8 @@
 command: >-
   INTERLACE_SHADCN_SPEC=shadcn@latest node --no-warnings --input-type=module -e "const p=await import(process.cwd()+'/packages/cli/src/plan.ts');let s='';for await(const c of process.stdin)s+=c;for(const l of s.split('\n').filter(Boolean)){const j=JSON.parse(l);let label,out;try{if(Array.isArray(j)){label='argv '+l;out=JSON.stringify(p.planFromArgv(j))}else if(j.args===null){label=j.fn;out=JSON.stringify(p[j.fn])}else{label=j.fn+' '+JSON.stringify(j.args);out=JSON.stringify(p[j.fn](...j.args))}}catch(e){out='throws '+e.message}console.log(label+' => '+out)}"
 inputs: .sdlc/replz/compare-inputs
-approved: []
+approved:
+  - input: argv.jsonl
+    base: 1d54640a6570
+    head: 7be966fd7a44
+    reason: init now chains `add` of interlace-base, theme and browserslist after shadcn init (#577)
