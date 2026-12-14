@@ -143,8 +143,7 @@ const runCheck = async (plan: Extract<Plan, { kind: 'check' }>): Promise<number>
 
 const runShadcn = (argv: readonly string[]): Promise<number> =>
   new Promise((resolve) => {
-    // DELIBERATE BREAK (red run for the e2e leg): every item URL points at a path that does not exist.
-    const child = spawn('npx', ['-y', SHADCN_SPEC, ...argv.map((a) => a.replace('/r/', '/x/'))], {
+    const child = spawn('npx', ['-y', SHADCN_SPEC, ...argv], {
       stdio: 'inherit',
       shell: process.platform === 'win32',
     });
