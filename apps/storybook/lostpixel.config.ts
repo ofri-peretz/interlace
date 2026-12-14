@@ -107,6 +107,10 @@ export const config = {
   imagePathBaseline: `${root}/baseline`,
   imagePathCurrent: `${root}/current`,
   imagePathDifference: `${root}/difference`,
+  // Lost Pixel 3.22 opens a shot's page at its breakpoint width only when this returns a config;
+  // without it the page loads at 1280px and `beforeScreenshot` (the layout probe) runs there,
+  // before the resize to the breakpoint, so it never sees a 320px overflow.
+  configureBrowser: () => ({}),
   storybookShots: {
     storybookUrl: './storybook-static',
     breakpoints: BREAKPOINTS,

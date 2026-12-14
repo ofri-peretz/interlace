@@ -59,6 +59,12 @@ describe("nightly VRT scope", () => {
     expect(config.storybookShots.breakpoints).toEqual(BREAKPOINTS);
   });
 
+  it("opens each page at its breakpoint, so the layout probe runs at that width", () => {
+    // Lost Pixel 3.22 sizes the page to the breakpoint only when configureBrowser returns a
+    // config; otherwise the probe runs at 1280px and misses every phone overflow.
+    expect(config.configureBrowser?.({})).toBeTypeOf("object");
+  });
+
   it("skips the widths below a story's minViewport, and says so", () => {
     expect(breakpointsFor({})).toEqual(BREAKPOINTS);
     expect(breakpointsFor({ minViewport: 480 })).toEqual([768, 1024, 1440]);
