@@ -67,6 +67,8 @@ const meta = {
   component: Toc,
   tags: ['autodocs'],
   parameters: {
+    // Not built below this width: the nightly VRT skips narrower breakpoints.
+    minViewport: MIN_VIEWPORT,
     layout: 'fullscreen',
     docs: {
       description: {

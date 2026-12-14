@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SettingsTemplate } from '@interlace/ui/templates/settings-template';
+import { SettingsTemplate, MIN_VIEWPORT } from '@interlace/ui/templates/settings-template';
 import { Button } from '@interlace/ui/button';
 import { Field, FieldControl, FieldLabel } from '@interlace/ui/form';
 import { Input } from '@interlace/ui/input';
@@ -10,6 +10,8 @@ const meta: Meta<typeof SettingsTemplate> = {
   component: SettingsTemplate,
   tags: ['autodocs'],
   parameters: {
+    // Not built below this width: the nightly VRT skips narrower breakpoints.
+    minViewport: MIN_VIEWPORT,
     layout: 'fullscreen',
     docs: {
       description: {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 // Canonical path. `@interlace/ui/blocks/prev-next-post` is a deprecated
 // re-export scheduled for removal in 2.0.0.
-import { PrevNextPost } from '@interlace/ui/patterns/prev-next-post';
+import { PrevNextPost, MIN_VIEWPORT } from '@interlace/ui/patterns/prev-next-post';
 import { withRtl } from '@/decorators';
 
 const prev = {
@@ -21,6 +21,8 @@ const meta = {
   component: PrevNextPost,
   tags: ['autodocs'],
   parameters: {
+    // Not built below this width: the nightly VRT skips narrower breakpoints.
+    minViewport: MIN_VIEWPORT,
     layout: 'padded',
     docs: {
       description: {

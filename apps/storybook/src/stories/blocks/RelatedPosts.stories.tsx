@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { RelatedPosts, type RelatedPost } from '@interlace/ui/patterns/related-posts';
+import { RelatedPosts, type RelatedPost, MIN_VIEWPORT } from '@interlace/ui/patterns/related-posts';
 import { DataState } from '@interlace/ui/data-state';
 import { withRtl } from '@/decorators';
 
@@ -35,6 +35,8 @@ const meta = {
   component: RelatedPosts,
   tags: ['autodocs'],
   parameters: {
+    // Not built below this width: the nightly VRT skips narrower breakpoints.
+    minViewport: MIN_VIEWPORT,
     layout: 'fullscreen',
     docs: {
       description: {
