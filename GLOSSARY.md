@@ -211,6 +211,10 @@ _Avoid_: Atom, base component, widget
 A composition of **Primitives** in `packages/ui/src/blocks` that solves one page-level job.
 _Avoid_: Section, template, module
 
+**Template**:
+A whole page in `packages/ui/src/templates` composed of **Blocks** and patterns, served as `registry:block`.
+_Avoid_: Layout, page kit, starter
+
 **Compound component**:
 A **Primitive** exposed as a parent with named parts (`ClaimCard.Claim`) so a **Consumer** arranges them
 without a `className`.
