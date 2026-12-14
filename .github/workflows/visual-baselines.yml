@@ -1,7 +1,7 @@
 name: visual-baselines
 
 # Renders screenshot baselines on a branch, in the same pinned Playwright image the
-# `storybook (visual)` checks use (`apps/storybook/scripts/visual-docker.sh`), and commits only
+# matrix specs use (`apps/storybook/scripts/visual-docker.sh`), and commits only
 # the PNGs back to that branch. For a machine that cannot run the image, or a change (spacing,
 # a token) that moves hundreds of shots and would hold a laptop for ten minutes.
 #
@@ -68,7 +68,7 @@ jobs:
       - name: Render the baselines in the pinned Playwright image
         # Playwright writes a missing snapshot and still fails that test ("writing actual"),
         # so this step exits 1 exactly when it did its job. The commit step stages only PNGs,
-        # and the PR's own `storybook (visual)` checks judge them.
+        # and nightly VRT (cq-vrt.yml) judges pixels.
         continue-on-error: true
         working-directory: apps/storybook
         # CI is cleared: matrix.spec.ts throws on a missing baseline when CI is set, and

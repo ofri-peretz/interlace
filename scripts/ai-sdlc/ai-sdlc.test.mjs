@@ -220,3 +220,90 @@ test('a CLAUDE.md that shouts its rules fails the emphasis check', () => {
   const shouty = '# Rules\n- IMPORTANT: never use --no-verify.\n- You MUST run the tests.\n';
   assert.equal(evaluate({ ...ready, claudeMd: shouty }).checks['no emphasis words'], false);
 });
+
+test('skill triggers: a model-invocable skill whose description says no "Use when" fails', async () => {
+  const { untriggered } = await import('./audit.mjs');
+  const skill = (d, extra = '') => `---\nname: x\ndescription: ${d}\n${extra}---\n# x\n`;
+  const ok = [{ path: '.claude/skills/a/SKILL.md', text: skill('Build it. Use when a change touches the UI.') }];
+  assert.equal(evaluate({ ...ready, skills: ok }).checks['skill triggers'], true);
+  const bare = { path: '.claude/skills/b/SKILL.md', text: skill('Build it and read what renders.') };
+  assert.equal(evaluate({ ...ready, skills: [...ok, bare] }).checks['skill triggers'], false);
+  assert.deepEqual(untriggered([bare]), [bare.path]);
+  const manual = { path: '.claude/skills/c/SKILL.md', text: skill('Weekly digest.', 'disable-model-invocation: true\n') };
+  assert.deepEqual(untriggered([manual]), [], 'a skill only a person can invoke needs no trigger');
+  assert.equal(evaluate(ready).checks['skill triggers'], false, 'no skills, nothing to pass');
+});
+
+test('the skills ai-sdlc:install rolls out say when to use them and do not shout', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { untriggered, EMPHASIS } = await import('./audit.mjs');
+  const { SKILLS } = await import('./install.mjs');
+  const skills = SKILLS.map((n) => ({ path: n, text: readFileSync(new URL(`../../docs/ai-sdlc/skills/${n}/SKILL.md`, import.meta.url), 'utf8') }));
+  assert.deepEqual(untriggered(skills), []);
+  // Words quoted in code spans name the pattern; they are not emphasis.
+  assert.deepEqual(skills.filter((s) => EMPHASIS.test(s.text.replace(/`[^`]*`/g, ''))).map((s) => s.path), []);
+});
+
+import { doublingDays, summarise, gaps } from './review-metrics.mjs';
+
+const pr = (repo, number, title, created, merged, body = '', reviewers = []) => ({
+  repo, number, title, body, createdAt: `2026-11-${created}Z`, mergedAt: merged && `2026-11-${merged}Z`, author: { login: 'me' },
+  reviews: { nodes: reviewers.map((login) => ({ author: { login, __typename: 'Bot' }, submittedAt: `2026-11-${created}Z` })) }, comments: { nodes: [] },
+});
+
+test('doubling time comes from a log-linear fit of 30-day buckets, null when flat or too short', () => {
+  assert.equal(doublingDays([10, 20, 40, 80]), 30);
+  assert.equal(doublingDays([10, 10, 10]), null);
+  assert.equal(doublingDays([10, 20]), null);
+});
+
+test('a fix blames an earlier PR only when it says so, and never a release', () => {
+  const prs = [
+    pr('x', 1, 'feat: a', '01T00:00:00', '01T01:00:00'),
+    pr('x', 2, 'chore(release): v1', '01T00:00:00', '01T02:00:00'),
+    pr('x', 3, 'feat: b', '01T00:00:00', '01T03:00:00'),
+    pr('x', 4, 'fix: regression from #1', '02T00:00:00', '02T01:00:00'),
+    pr('x', 5, 'fix: scheduled issue sweep', '02T00:00:00', '02T02:00:00', 'Touches #3 and #2, see #2 regressed'),
+  ];
+  const s = summarise(prs, { since: '2026-11-01', now: Date.parse('2026-11-03') });
+  assert.equal(s.escapedPer1000, 200); // #1 only: #3 is merely listed, #2 is a release
+  assert.equal(s.revertsPer1000, 0);
+});
+
+test('no merged PRs reports n/a (null), never 0', () => {
+  const s = summarise([], { since: '2026-11-01', now: Date.parse('2026-11-03') });
+  assert.equal(s.merged, 0);
+  for (const k of ['ttmMedianH', 'agentReviewedPct', 'escapedPer1000', 'reviewRoundsMean']) assert.equal(s[k], null, k);
+});
+
+test('gaps lists every band metric we are behind on, and skips n/a', () => {
+  const band = { doublingDaysMax: 45, reviewRoundsMeanMax: 1.32, escapedPer1000Max: 1.6, ttmMedianHMax: 2 };
+  assert.deepEqual(gaps({ doublingDays: 44, reviewRoundsMean: 1.3, escapedPer1000: 7, ttmMedianH: 0.5 }, band), ['escapedPer1000 7 > 1.6']);
+  assert.deepEqual(gaps({ doublingDays: null, reviewRoundsMean: 2, escapedPer1000: null, ttmMedianH: null }, band), ['reviewRoundsMean 2 > 1.32']);
+});
+
+import { segment, behind, windows } from './pace.mjs';
+
+// Raw search results for one segment: merged counts per 30-day window, everything else flat.
+const raw = (counts) =>
+  Object.assign({}, ...counts.map((n, i) => ({
+    [`w${i}m`]: { issueCount: n }, [`w${i}g`]: { issueCount: n }, [`w${i}o`]: { issueCount: n }, [`w${i}x`]: { issueCount: 0 },
+    [`w${i}r`]: { issueCount: 0 }, [`w${i}b1`]: { issueCount: 3 }, [`w${i}b2`]: { issueCount: 0 },
+    [`w${i}t`]: { nodes: [{ createdAt: '2026-11-01T00:00:00Z', mergedAt: '2026-11-01T02:00:00Z' }] },
+  })));
+
+test('pace: a segment doubling every 57 days is behind a 30-day band; every 30 days is not', () => {
+  const w = windows(Date.parse('2026-12-13'), 4);
+  const slow = segment(raw([100, 144, 207, 300]), w); // ×1.44 a month ≈ 57 days
+  const fast = segment(raw([100, 200, 400, 800]), w);
+  assert.equal(slow.trendDoublingDays, 57);
+  assert.equal(fast.trendDoublingDays, 30);
+  assert.deepEqual(behind({ slow, fast }, { doublingDaysMax: 30 }), ['slow: doubles every 57 days > 30']);
+  assert.equal(fast.rows[3].ttmMedianH, 2);
+  assert.equal(fast.rows[3].backlogAtEnd, 3);
+});
+
+test('pace: a segment with no merged PRs has no baseline and is reported, not failed', () => {
+  const w = windows(Date.parse('2026-12-13'), 4);
+  assert.deepEqual(behind({ ringosec: segment(raw([0, 0, 0, 0]), w) }, { doublingDaysMax: 30 }), []);
+});

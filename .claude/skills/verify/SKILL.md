@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Run a changed component where a consumer meets it and read what renders, before committing.
+description: Run a changed component where a consumer meets it and read what renders. Use before committing a change to a component or package.
 ---
 
 # Verify a change by running it

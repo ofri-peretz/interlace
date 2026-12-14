@@ -32,7 +32,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*

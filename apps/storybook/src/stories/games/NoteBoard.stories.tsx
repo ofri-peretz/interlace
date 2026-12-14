@@ -91,9 +91,11 @@ export const Adding: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getAllByRole('textbox', { name: /^Add a note to/ })[0], 'Shorter standups{Enter}');
-    await expect(await canvas.findByText('Shorter standups')).toBeVisible();
-    // Let the entrance fade finish, or axe measures the half-faded text's contrast.
+    const note = await canvas.findByText('Shorter standups');
+    // Let the entrance fade finish first: on its first frame the note is at opacity 0, so
+    // toBeVisible would throw, and axe would then measure the half-faded text's contrast.
     const finite = canvasElement.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
     await Promise.all(finite.map((a) => a.finished));
+    await expect(note).toBeVisible();
   },
 };

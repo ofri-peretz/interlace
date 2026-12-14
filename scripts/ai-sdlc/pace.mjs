@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// PR pace by segment (docs/intents/review-outcomes): merged PRs per 30-day window, how fast that
+// doubles, and whether review keeps up (open backlog, median time to merge). Three segments, each
+// graded only against its own past; never summed. Counting rules beside Anthropic's: docs/ai-sdlc/REVIEW-VS-ANTHROPIC.md.
+//
+//   node scripts/ai-sdlc/pace.mjs                  # one table per segment
+//   node scripts/ai-sdlc/pace.mjs --json
+//   node scripts/ai-sdlc/pace.mjs --check          # exit 1 if a segment's trend doubles slower than the band
+//   node scripts/ai-sdlc/pace.mjs --fixture f.json # read search results from a file, never gh
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { doublingDays } from "./review-metrics.mjs";
+
+const BAND = new URL("../../.sdlc/bands/pace.json", import.meta.url);
+const DAY = 864e5;
+const BOTS = "-author:app/dependabot -author:app/github-actions -author:app/renovate";
+// Work repos (SnappyGifts, lanaihq) are employment, not OSS; whylikedis is ours.
+// is:public: the Actions token sees only public repos, so a local run would count more than CI.
+export const SEGMENTS = {
+  own: `is:public user:ofri-peretz user:whylikedis ${BOTS}`,
+  upstream: `is:public author:ofri-peretz -user:ofri-peretz -user:whylikedis -user:ringosec -user:SnappyGifts -user:lanaihq`,
+  ringosec: `is:public user:ringosec ${BOTS}`,
+};
+
+export function windows(now, n = 7) {
+  const end = Date.parse(new Date(now).toISOString().slice(0, 10));
+  return Array.from({ length: n }, (_, i) => {
+    const e = end - (n - 1 - i) * 30 * DAY;
+    return [new Date(e - 30 * DAY).toISOString().slice(0, 10), new Date(e).toISOString().slice(0, 10)];
+  });
+}
+
+// One GraphQL call per segment: issueCount needs no paging, so a 1,924-PR window costs one alias.
+// ponytail: median time to merge is from the newest 100 merged per window, a sample when a window has more.
+function query(seg, wins) {
+  const q = SEGMENTS[seg];
+  const a = wins.map(([s, e], i) => {
+    const m = `is:pr is:merged merged:${s}..${e} ${q}`;
+    return `w${i}m:search(type:ISSUE,first:0,query:${JSON.stringify(m)}){issueCount}
+w${i}g:search(type:ISSUE,first:0,query:${JSON.stringify(`${m} status:success`)}){issueCount}
+w${i}o:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr created:${s}..${e} ${q}`)}){issueCount}
+w${i}x:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr is:unmerged is:closed created:${s}..${e} ${q}`)}){issueCount}
+w${i}r:search(type:ISSUE,first:0,query:${JSON.stringify(`${m} revert in:title`)}){issueCount}
+w${i}b1:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr is:open created:<${e} ${q}`)}){issueCount}
+w${i}b2:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr created:<${e} closed:>=${e} ${q}`)}){issueCount}
+w${i}t:search(type:ISSUE,first:100,query:${JSON.stringify(`${m} sort:created-desc`)}){nodes{...on PullRequest{createdAt mergedAt}}}`;
+  });
+  // One call per window: all 56 searches in one call time out at GitHub (502). One retry per call.
+  const data = {};
+  for (const part of a)
+    for (let t = 0; ; t++)
+      try {
+        const out = execFileSync("gh", ["api", "graphql", "-f", `query={${part}}`], { encoding: "utf8", maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "pipe"] });
+        Object.assign(data, JSON.parse(out).data);
+        break;
+      } catch (e) {
+        if (t) throw e;
+      }
+  return data;
+}
+
+const median = (xs) => {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
+};
+const r1 = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10) / 10);
+
+// Raw search data -> one row per window, plus the segment's doubling times.
+// `merged` counts every merged PR by a person, as Anthropic's "merged changes" does. `greenPct` is the share whose
+// head passed its own checks (status:success): a padded count shows up there as a falling share, not a gamed number.
+// ponytail: status:success also misses PRs merged past a failing non-required check, so it is a floor.
+export function segment(d, wins) {
+  const rows = wins.map(([s, e], i) => {
+    const merged = d[`w${i}m`].issueCount;
+    const ttm = d[`w${i}t`].nodes.filter((p) => p.mergedAt).map((p) => (Date.parse(p.mergedAt) - Date.parse(p.createdAt)) / 36e5);
+    const opened = d[`w${i}o`].issueCount;
+    return {
+      window: `${s}..${e}`,
+      merged,
+      greenPct: merged ? r1((100 * d[`w${i}g`].issueCount) / merged) : null,
+      opened,
+      closedUnmerged: d[`w${i}x`].issueCount,
+      mergedPerOpenedPct: opened ? r1((100 * merged) / opened) : null,
+      revertsPer1000: merged ? r1((1000 * d[`w${i}r`].issueCount) / merged) : null,
+      backlogAtEnd: d[`w${i}b1`].issueCount + d[`w${i}b2`].issueCount,
+      ttmMedianH: r1(median(ttm)),
+    };
+  });
+  const c = rows.map((r) => r.merged);
+  const [p, l] = c.slice(-2);
+  return {
+    rows,
+    lastWindowDoublingDays: p > 0 && l > p ? Math.round((30 * Math.LN2) / Math.log(l / p)) : null,
+    trendDoublingDays: doublingDays(c.slice(-4)), // 120 days: one month swings too much to gate on
+  };
+}
+
+// A segment with no merged PRs yet has no baseline: reported, never failed.
+export function behind(segs, band) {
+  return Object.entries(segs)
+    .filter(([, s]) => s.rows.some((r) => r.merged))
+    .filter(([, s]) => s.trendDoublingDays == null || s.trendDoublingDays > band.doublingDaysMax)
+    .map(([k, s]) => `${k}: doubles every ${s.trendDoublingDays ?? "never (not growing)"} days > ${band.doublingDaysMax}`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const argv = process.argv.slice(2);
+  const opt = (k) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : null);
+  const fixture = opt("--fixture");
+  const raw = fixture ? JSON.parse(readFileSync(fixture, "utf8")) : null;
+  const wins = raw?.windows ?? windows(Date.now());
+  const segs = {};
+  const data = { windows: wins };
+  for (const k of Object.keys(SEGMENTS)) segs[k] = segment((data[k] = raw?.[k] ?? query(k, wins)), wins);
+  if (opt("--save")) writeFileSync(opt("--save"), JSON.stringify(data));
+  const late = behind(segs, JSON.parse(readFileSync(BAND, "utf8")));
+  if (argv.includes("--json")) console.log(JSON.stringify({ segs, behind: late }, null, 2));
+  else
+    for (const [k, s] of Object.entries(segs)) {
+      console.log(`\n## ${k}: trend doubling ${s.trendDoublingDays ?? "n/a"} days, last window ${s.lastWindowDoublingDays ?? "n/a"} days`);
+      console.table(s.rows);
+    }
+  if (late.length) console.error(`slower than the pace band: ${late.join("; ")}`);
+  if (argv.includes("--check") && late.length) process.exit(1);
+}

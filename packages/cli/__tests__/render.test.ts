@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_REGISTRY } from '../src/plan.js';
-import { renderHelp, renderInfo, renderList, type IndexItem } from '../src/render.js';
+import { parsePick, renderHelp, renderInfo, renderList, renderPicker, searchItems, type IndexItem } from '../src/render.js';
 
 const R = DEFAULT_REGISTRY;
 
@@ -112,5 +112,39 @@ describe('renderHelp', () => {
 
   it('states that plain shadcn works too', () => {
     expect(renderHelp()).toContain('npx shadcn@latest add');
+  });
+});
+
+describe('search', () => {
+  const found = [
+    { name: 'date-picker', type: 'registry:ui', title: 'Date picker', description: 'Pick a day from a calendar' },
+    { name: 'calendar', type: 'registry:ui', title: 'Calendar', description: 'A month grid' },
+    { name: 'button', type: 'registry:ui', title: 'Button' },
+    { name: 'card', type: 'registry:ui' },
+  ];
+
+  it('matches the name and the description, case ignored', () => {
+    expect(searchItems(found, 'CALENDAR').map((i) => i.name)).toEqual(['date-picker', 'calendar']);
+  });
+
+  it('needs every word to match', () => {
+    expect(searchItems(found, 'pick day').map((i) => i.name)).toEqual(['date-picker']);
+    expect(searchItems(found, 'pick button')).toEqual([]);
+    expect(searchItems(found, 'card').map((i) => i.name)).toEqual(['card']);
+  });
+});
+
+describe('the add picker', () => {
+  it('numbers the items from 1', () => {
+    expect(renderPicker(items).split('\n')[0]).toBe('1  button');
+  });
+
+  it('reads numbers and names, commas or spaces, once each', () => {
+    expect(parsePick(items, '1, 3 card 1')).toEqual({ names: ['button', 'theme', 'card'] });
+  });
+
+  it('names the first token that matches nothing', () => {
+    expect(parsePick(items, '2 99')).toEqual({ unknown: '99' });
+    expect(parsePick(items, 'nope')).toEqual({ unknown: 'nope' });
   });
 });

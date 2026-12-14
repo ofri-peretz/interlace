@@ -1,6 +1,6 @@
 ---
 name: ai-sdlc-loop
-description: Run "create intents, design plans, then execute" as one loop that stops at the two human gates.
+description: Run "create intents, design plans, then execute" as one loop that stops at the two human gates. Use when asked to create intents, design plans or execute accepted specs across our repos.
 ---
 
 # The AI-SDLC as a loop

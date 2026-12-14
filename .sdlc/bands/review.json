@@ -1,0 +1,7 @@
+{
+  "description": "Merged-PR review band, graded on TOTAL since --since. Targets are the numbers Anthropic published for its own review (claude.dev, Oct and Dec 2026); see docs/ai-sdlc/REVIEW-VS-ANTHROPIC.md. A human changes these numbers; the watcher never does.",
+  "doublingDaysMax": 45,
+  "ttmMedianHMax": 2,
+  "reviewRoundsMeanMax": 1.32,
+  "escapedPer1000Max": 1.6
+}

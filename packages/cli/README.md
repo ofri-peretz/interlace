@@ -3,7 +3,8 @@
 The command line front door to the [Interlace design system](https://ds.interlace.tools).
 
 ```bash
-npx interlace-ui list
+npx interlace-ui init
+npx interlace-ui search card
 npx interlace-ui add button card
 ```
 
@@ -28,11 +29,23 @@ this package never writes component files itself.
 
 | Command | What it does |
 | --- | --- |
-| `init` | Runs `shadcn init`, then registers `@interlace` in your `components.json` |
-| `add <name...>` | Installs one or more components |
+| `init` | Runs `shadcn init`, registers `@interlace` in your `components.json`, then adds `interlace-base`, `theme` and `browserslist` |
+| `add [name...]` | Installs one or more components. With no names it prints a numbered list and reads your choice (numbers or names) |
+| `search <query>` | Lists the components whose name, title or description contains every word |
 | `list`, `ls` | Lists every item in the registry, grouped by kind |
 | `info <name>` | Shows a component's dependencies, files and install command |
 | `check` | Tells whether the components you copied still match a release |
+
+`init --nextjs` / `init --vite` pick shadcn's template for a new project; in an existing one
+shadcn detects Next.js or Vite from its config file. `-y` (`--yes`), `-o` (`--overwrite`) and
+`-p <dir>` (`--path`) go to shadcn as typed, so `add button -y -o -p src/ui` works as it does there.
+
+```bash
+npx interlace-ui init --nextjs -y
+npx interlace-ui search date
+npx interlace-ui add                 # pick from a numbered list
+npx interlace-ui add button card -y -o
+```
 
 Options: `--registry <url>` (install from a branch deploy or a mirror),
 `--dry-run` (print the shadcn command instead of running it), `--help`,
