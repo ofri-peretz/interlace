@@ -96,12 +96,22 @@ export function segment(d, wins) {
   };
 }
 
-// A segment with no merged PRs yet has no baseline: reported, never failed.
+// A segment with no merged PRs yet has no baseline: reported, never failed. Green and merge-share floors
+// read the last window only (pace-levers spec steps 1 and 2).
 export function behind(segs, band) {
   return Object.entries(segs)
     .filter(([, s]) => s.rows.some((r) => r.merged))
-    .filter(([, s]) => s.trendDoublingDays == null || s.trendDoublingDays > band.doublingDaysMax)
-    .map(([k, s]) => `${k}: doubles every ${s.trendDoublingDays ?? "never (not growing)"} days > ${band.doublingDaysMax}`);
+    .flatMap(([k, s]) => {
+      const last = s.rows.at(-1);
+      const share = band.mergedPerOpenedPctMin?.[k];
+      return [
+        (s.trendDoublingDays == null || s.trendDoublingDays > band.doublingDaysMax) &&
+          `${k}: doubles every ${s.trendDoublingDays ?? "never (not growing)"} days > ${band.doublingDaysMax}`,
+        last.greenPct != null && last.greenPct < band.greenPctMin && `${k}: green ${last.greenPct}% < ${band.greenPctMin}`,
+        share != null && last.mergedPerOpenedPct != null && last.mergedPerOpenedPct < share &&
+          `${k}: merges ${last.mergedPerOpenedPct}% of opened < ${share}`,
+      ].filter(Boolean);
+    });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

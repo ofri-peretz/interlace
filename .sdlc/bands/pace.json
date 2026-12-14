@@ -1,1 +1,1 @@
-{"doublingDaysMax": 30, "note": "Ofri, 2026-12-13: double merged PRs every 30 days, per segment. Anthropic: ~45 (claude.dev/blog/our-prs-doubled-every-45-days)."}
+{"doublingDaysMax": 30, "greenPctMin": 90, "mergedPerOpenedPctMin": {"upstream": 60}, "note": "Ofri, 2026-12-13: double merged PRs every 30 days, per segment. Anthropic: ~45 (claude.dev/blog/our-prs-doubled-every-45-days). Green and upstream merge-share floors: docs/intents/pace-levers/spec.md."}
