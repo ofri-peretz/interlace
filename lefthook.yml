@@ -35,6 +35,8 @@ pre-push:
       run: npm run lint:guidance
     intents:
       run: npm run intent:check
+    third-parties:
+      run: npm run third-parties
     # Same script as the `changeset (required for packages/ui)` CI job, against origin/main. That
     # job is not a required check, and #325 and #447 merged with it red (docs/lessons.md).
     changeset:
