@@ -1,14 +1,69 @@
 /**
  * Nightly visual regression (VRT): Lost Pixel in OSS mode, strict.
  *
- * Every story at 320, 375 and 1280 px, 0 px threshold, in one reading mode per run. `VRT_MODE`
- * picks it (light, dark, rtl): Lost Pixel builds story URLs with args only, so the mode's
- * Storybook globals are applied by reloading the story with `globals=` before the shot.
+ * Every story at 320, 375, 768, 1024 and 1440 px, 0 px threshold, in one reading mode per run.
+ * `VRT_MODE` picks it (light, dark, rtl): Lost Pixel builds story URLs with args only, so the
+ * mode's Storybook globals are applied by reloading the story with `globals=` before the shot.
+ *
+ * A story whose component is not built for phones sets `parameters.minViewport` (its component's
+ * MIN_VIEWPORT; src/__tests__/vrt-scope.lock.test.ts holds every story to it) and is not shot
+ * below it. Those skipped widths are written to `.lostpixel/<mode>/skipped.md`, so "not
+ * supported on purpose" is listed rather than silent.
+ *
+ * Before each shot the page is checked for layout breakage (`layoutProblems`): the page must not
+ * scroll sideways, and nothing may stick out past the viewport's edge unless a scroll or clip
+ * region holds it. Each problem is a row in `.lostpixel/<mode>/layout.md`; cq-vrt.yml fails on
+ * any row and lists them in the `vrt-drift` issue.
  *
  * Runs only inside the pinned Lost Pixel image (scripts/vrt.sh), so a laptop and CI render the
  * same pixels. CI: .github/workflows/cq-vrt.yml. Node built-ins only: the image loads this file alone.
  */
-import { readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+
+/** Phone, large phone, tablet, laptop, desktop. */
+export const BREAKPOINTS = [320, 375, 768, 1024, 1440];
+
+/** The widths a story is shot at: every breakpoint from its `minViewport` up. */
+export const breakpointsFor = (parameters: { minViewport?: number }): number[] =>
+  BREAKPOINTS.filter((w) => w >= (parameters.minViewport ?? 0));
+
+/**
+ * Layout breakage on the page as it stands, one line per problem. Runs in the browser through
+ * `page.evaluate`, so it must not reach anything outside its own body.
+ */
+export function layoutProblems(): string[] {
+  const root = document.documentElement;
+  const vw = root.clientWidth;
+  const problems: string[] = [];
+  if (root.scrollWidth > vw + 1) {
+    problems.push(`page scrolls sideways: ${root.scrollWidth}px wide in a ${vw}px viewport`);
+  }
+  // A scroll region (DataTable) or a clip region holds its own overflow: that is not breakage.
+  const held = (el: Element) => {
+    for (let p = el.parentElement; p && p !== document.body && p !== root; p = p.parentElement) {
+      if (getComputedStyle(p).overflowX !== 'visible') return true;
+    }
+    return false;
+  };
+  const name = (el: Element) => {
+    const slot = el.getAttribute('data-slot') ?? el.getAttribute('data-testid');
+    return `<${el.tagName.toLowerCase()}${slot ? ` ${slot}` : ''}>`;
+  };
+  const reported: Element[] = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (reported.length >= 5) break;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (r.right <= vw + 1 && r.left >= -1) continue;
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (held(el) || reported.some((o) => o.contains(el))) continue;
+    reported.push(el);
+    problems.push(
+      `${name(el)} runs ${Math.round(r.right > vw ? r.right - vw : -r.left)}px past the ${r.right > vw ? 'right' : 'left'} edge`,
+    );
+  }
+  return problems;
+}
 
 const MODES: Record<string, string> = {
   light: 'theme:light',
@@ -19,16 +74,28 @@ const mode = process.env.VRT_MODE ?? 'light';
 if (!(mode in MODES)) throw new Error(`VRT_MODE must be one of ${Object.keys(MODES).join(', ')}`);
 
 const root = `.lostpixel/${mode}`;
+/** One markdown table row in `.lostpixel/<mode>/<file>`; scripts/vrt.sh clears them per run. */
+const report = (file: string, ...cells: (string | number)[]) => {
+  mkdirSync(root, { recursive: true });
+  appendFileSync(`${root}/${file}`, `| ${[mode, ...cells].join(' | ')} |\n`);
+};
 
 /** Lost Pixel's story list carries no tags, so read them from the build's index. */
-const index = JSON.parse(readFileSync('storybook-static/index.json', 'utf8')) as {
-  entries: Record<string, { id: string; tags?: string[] }>;
+let optedOut: Set<string> | undefined;
+const isOptedOut = (id: string) => {
+  optedOut ??= new Set(
+    Object.values(
+      (
+        JSON.parse(readFileSync('storybook-static/index.json', 'utf8')) as {
+          entries: Record<string, { id: string; tags?: string[] }>;
+        }
+      ).entries,
+    )
+      .filter((e) => e.tags?.includes('no-visual'))
+      .map((e) => e.id),
+  );
+  return optedOut.has(id);
 };
-const optedOut = new Set(
-  Object.values(index.entries)
-    .filter((e) => e.tags?.includes('no-visual'))
-    .map((e) => e.id),
-);
 
 export const config = {
   generateOnly: true,
@@ -42,19 +109,38 @@ export const config = {
   imagePathDifference: `${root}/difference`,
   storybookShots: {
     storybookUrl: './storybook-static',
-    breakpoints: [320, 375, 1280],
+    breakpoints: BREAKPOINTS,
   },
   // A story tagged `no-visual` opts out, as it does in the Playwright matrix. VRT_ONLY narrows a
-  // local run to the story ids containing it.
-  filterShot: (shot: { id: string }) =>
-    !optedOut.has(shot.id) && (!process.env.VRT_ONLY || shot.id.includes(process.env.VRT_ONLY)),
-  beforeScreenshot: async (page: {
+  // run to the story ids containing it.
+  filterShot: (shot: {
+    id: string;
+    parameters?: { minViewport?: number; lostpixel?: { breakpoints?: number[] } };
+  }) => {
+    if (isOptedOut(shot.id)) return false;
+    if (process.env.VRT_ONLY && !shot.id.includes(process.env.VRT_ONLY)) return false;
+    // Lost Pixel 3.22 reads a story's widths from `parameters.lostpixel.breakpoints` right after
+    // this filter, on the same parameters object: setting it here is its one per-story hook.
+    const { parameters } = shot;
+    if (parameters?.minViewport) {
+      const widths = breakpointsFor(parameters);
+      parameters.lostpixel = { ...parameters.lostpixel, breakpoints: widths };
+      const skipped = BREAKPOINTS.filter((w) => !widths.includes(w));
+      if (skipped.length) report('skipped.md', `\`${shot.id}\``, skipped.join(', '), parameters.minViewport);
+    }
+    return true;
+  },
+  beforeScreenshot: async (
+    page: {
     url(): string;
+    viewportSize(): { width: number } | null;
     clock: { install(o: { time: Date }): Promise<void> };
     goto(url: string, o: { waitUntil: 'load' }): Promise<unknown>;
     addStyleTag(o: { content: string }): Promise<unknown>;
-    evaluate(fn: () => unknown): Promise<unknown>;
-  }) => {
+    evaluate<T>(fn: () => T): Promise<T>;
+    },
+    { shotName }: { shotName: string },
+  ) => {
     // Fixed clock and the mode's globals, then a reload so the story renders under both.
     await page.clock.install({ time: new Date('2025-01-01T12:00:00Z') });
     const url = new URL(page.url());
@@ -64,5 +150,8 @@ export const config = {
       content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}',
     });
     await page.evaluate(() => document.fonts.ready);
+    for (const problem of await page.evaluate(layoutProblems)) {
+      report('layout.md', `\`${shotName}\``, page.viewportSize()?.width ?? '?', problem);
+    }
   },
 };
