@@ -278,7 +278,8 @@ jobs:
           - name: shadcn
             cmd: npx --yes shadcn@latest add
           - name: interlace-ui
-            cmd: node ${{ github.workspace }}/packages/cli/dist/index.js --registry {registry} add
+            # {workspace} is filled in by the run step: the github context does not expand inside a matrix.
+            cmd: node {workspace}/packages/cli/dist/index.js --registry {registry} add
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -311,7 +312,7 @@ jobs:
         if: matrix.installer.name == 'interlace-ui'
         run: npm run build --workspace=interlace-ui
       - name: Install every registry item into a scratch Next.js app
-        run: npm run registry:e2e --workspace=registry -- --installer "$INSTALLER"
+        run: npm run registry:e2e --workspace=registry -- --installer "${INSTALLER//\{workspace\}/$GITHUB_WORKSPACE}"
         env:
           INSTALLER: ${{ matrix.installer.cmd }}
       - name: Upload results
