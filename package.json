@@ -39,6 +39,7 @@
     "ai-sdlc:ci-duration": "node scripts/ai-sdlc/ci-duration.mjs",
     "ai-sdlc:review": "node scripts/ai-sdlc/review-metrics.mjs",
     "ai-sdlc:pace": "node scripts/ai-sdlc/pace.mjs",
+    "ai-sdlc:required-checks": "node scripts/ai-sdlc/required-checks.mjs",
     "ai-sdlc:score": "node scripts/ai-sdlc/scorecard.mjs",
     "ai-sdlc:test": "node --test scripts/ai-sdlc/ai-sdlc.test.mjs",
     "ai-sdlc:install": "node scripts/ai-sdlc/install.mjs",

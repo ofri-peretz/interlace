@@ -307,3 +307,16 @@ test('pace: a segment with no merged PRs has no baseline and is reported, not fa
   const w = windows(Date.parse('2026-12-13'), 4);
   assert.deepEqual(behind({ ringosec: segment(raw([0, 0, 0, 0]), w) }, { doublingDaysMax: 30 }), []);
 });
+
+import { stableUnrequired } from './required-checks.mjs';
+
+test('required-checks: only a check green on every main run and not yet required is reported', () => {
+  const run = (...ok) => ({ contexts: { nodes: [
+    ...ok.map((name) => ({ name, conclusion: 'SUCCESS' })),
+    { name: 'flaky', conclusion: ok.includes('flaky') ? 'SUCCESS' : 'FAILURE' },
+    { context: 'legacy-status', state: 'SUCCESS' },
+  ] } });
+  const runs = [run('lint', 'test', 'flaky'), run('lint', 'test'), run('lint', 'test', 'docs')];
+  assert.deepEqual(stableUnrequired(runs, new Set(['lint'])), ['legacy-status', 'test']);
+  assert.deepEqual(stableUnrequired([], new Set()), []);
+});
