@@ -79,7 +79,6 @@ type Story = StoryObj<typeof Badge>;
 
 export const Default: Story = {
   args: { children: 'Security', variant: 'default', loading: false },
-  decorators: [(S) => <div className="pl-px"><S /></div>],
 };
 /**
  * The skeleton the registry embeds as this component's loading demo.
