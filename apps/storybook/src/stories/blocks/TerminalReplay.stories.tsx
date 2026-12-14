@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { TerminalReplay } from '@interlace/ui/patterns/terminal-replay';
 
 const meta: Meta<typeof TerminalReplay> = {
@@ -27,4 +28,13 @@ const meta: Meta<typeof TerminalReplay> = {
 export default meta;
 type Story = StoryObj<typeof TerminalReplay>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pause = canvas.getByRole('button', { name: 'Pause' });
+    await userEvent.click(pause);
+    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(pause);
+    await expect(pause).toHaveAttribute('aria-pressed', 'false');
+  },
+};

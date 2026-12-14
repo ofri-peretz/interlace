@@ -175,6 +175,7 @@ TerminalReplay.displayName = 'TerminalReplay';
 
 const CONTROL = cn(
   'inline-flex size-control items-center justify-center rounded-md text-muted-foreground hover:text-foreground',
+  'transition-[color,scale] duration-(--duration-fast) motion-safe:active:scale-[0.97]',
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
 );
 
