@@ -308,6 +308,20 @@ test('pace: a segment with no merged PRs has no baseline and is reported, not fa
   assert.deepEqual(behind({ ringosec: segment(raw([0, 0, 0, 0]), w) }, { doublingDaysMax: 30 }), []);
 });
 
+import { stableUnrequired } from './required-checks.mjs';
+
+test('required-checks: only a check green on every main run and not yet required is reported', () => {
+  const run = (...ok) => ({ contexts: { nodes: [
+    ...ok.map((name) => ({ name, conclusion: 'SUCCESS' })),
+    { name: 'flaky', conclusion: ok.includes('flaky') ? 'SUCCESS' : 'FAILURE' },
+    { context: 'legacy-status', state: 'SUCCESS' },
+  ] } });
+  const runs = [run('lint', 'test', 'flaky'), run('lint', 'test'), run('lint', 'test', 'docs')];
+  assert.deepEqual(stableUnrequired(runs, new Set(['lint'])), ['legacy-status', 'test']);
+  assert.deepEqual(stableUnrequired([], new Set()), []);
+  assert.deepEqual(stableUnrequired([run('Vercel – app', 'review')], new Set()), ['legacy-status']);
+});
+
 test('model-eval: finds the build commit of an intent and scores a model without calling one', async () => {
   const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
