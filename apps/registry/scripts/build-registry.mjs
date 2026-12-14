@@ -1567,7 +1567,7 @@ export const buildAll = async () => {
 
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
-    name: 'interlace-ui',
+    name: 'interlace', // must match the @interlace shadcn Directory entry
     homepage: HOMEPAGE,
     items: items.map(indexEntry),
   };
