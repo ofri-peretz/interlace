@@ -211,6 +211,11 @@ _Avoid_: Atom, base component, widget
 A composition of **Primitives** in `packages/ui/src/blocks` that solves one page-level job.
 _Avoid_: Section, template, module
 
+**Install prompt**:
+The PWA offer to add the site to the home screen (`InstallPrompt`, `useInstallPrompt`). It is not a copyable
+install command: that is the `install-hero` block.
+_Avoid_: Install command, install snippet
+
 **Template**:
 A whole page in `packages/ui/src/templates` composed of **Blocks** and patterns, served as `registry:block`.
 _Avoid_: Layout, page kit, starter
