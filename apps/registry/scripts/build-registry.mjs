@@ -1252,6 +1252,8 @@ const buildBrowserslistItem = async () => {
       '@interlace/ui — the browser floor (Safari 16.4, Chrome 111, Firefox 128) as a project-root .browserslistrc.',
     author: AUTHOR,
     categories: categoriesFor('browserslist', 'util'),
+    // browserslist throws when a project has both a `.browserslistrc` and a package.json key.
+    docs: 'Installed to `.browserslistrc` at the project root. If your package.json has a `browserslist` key, delete it: browserslist refuses to run when both exist.',
     dependencies: [],
     registryDependencies: [],
     files: [
