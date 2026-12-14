@@ -2,11 +2,13 @@ name: cq-vrt
 
 # Continuous quality: visual regression (VRT), nightly, strict. Not a pull request check.
 #
-# Lost Pixel shoots every story at 320, 375 and 1280 px in light, dark and right-to-left, inside
-# its pinned Linux image (apps/storybook/scripts/vrt.sh, the same path `npm run vrt` takes), and
-# compares at a 0 px threshold against the `vrt-baselines` release asset. Any difference, or a
-# story with no baseline yet, turns the run red and opens or updates ONE `vrt-drift` issue with
-# the table and the run link. A human closes it: fix the regression, or accept the change with
+# Lost Pixel shoots every story at 320, 375, 768, 1024 and 1440 px (a story's
+# `parameters.minViewport` skips the widths below it, listed in the step summary) in light, dark
+# and right-to-left, inside its pinned Linux image (apps/storybook/scripts/vrt.sh, the same path
+# `npm run vrt` takes), and compares at a 0 px threshold against the `vrt-baselines` release
+# asset. Every shot is also checked for layout breakage: sideways scroll, or an element past the
+# viewport edge. Any difference, a story with no baseline yet, or a broken layout turns the run
+# red and opens or updates ONE `vrt-drift` issue with the table and the run link. A human closes it: fix the regression, or accept the change with
 #
 #   gh workflow run cq-vrt.yml -f update_baselines=true
 #
@@ -14,9 +16,6 @@ name: cq-vrt
 # no npm code: it only packs the shots and uploads them.
 
 on:
-  # TEMPORARY (proof runs, removed before merge).
-  push:
-    branches: [feat/vrt-cq]
   schedule:
     # After the day's merges, off the :00/:30 peaks; after ui-nightly (01:23).
     - cron: '47 2 * * *'
@@ -26,6 +25,10 @@ on:
         description: Re-shoot every baseline and publish them (main only)
         type: boolean
         default: false
+      only:
+        description: Shoot only stories whose id contains this (no drift issue)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -74,8 +77,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       VRT_MODE: ${{ matrix.mode }}
-      # TEMPORARY (proof runs, removed before merge): a push whose message has [vrt-update] re-shoots.
-      UPDATE: ${{ inputs.update_baselines || contains(github.event.head_commit.message, '[vrt-update]') }}
+      UPDATE: ${{ inputs.update_baselines }}
+      VRT_ONLY: ${{ inputs.only }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -93,8 +96,24 @@ jobs:
           path: apps/storybook/storybook-static
       - name: Shoot and compare
         run: bash apps/storybook/scripts/vrt.sh ${{ env.UPDATE == 'true' && 'update' || '' }}
+      # Its own step, so a layout break reads apart from pixel drift (new widths have no baseline
+      # until update_baselines runs, which fails the step above but not this one).
+      - name: Layout check
+        if: always() && env.UPDATE != 'true'
+        working-directory: apps/storybook/.lostpixel/${{ matrix.mode }}
+        run: |
+          {
+            echo "### Layout ($VRT_MODE)"
+            if [ -s layout.md ]; then printf '| Mode | Shot | Width | Problem |\n| --- | --- | --- | --- |\n'; cat layout.md; else echo "No layout problems."; fi
+            echo
+            echo "### Widths skipped on purpose ($VRT_MODE)"
+            if [ -s skipped.md ]; then printf '| Mode | Story | Skipped | minViewport |\n| --- | --- | --- | --- |\n'; cat skipped.md; else echo "None."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p difference
+          [ ! -f layout.md ] || cp layout.md difference/layout.md
+          [ ! -s layout.md ]
       - name: List the drift
-        if: failure() && env.UPDATE != 'true'
+        if: always() && env.UPDATE != 'true'
         working-directory: apps/storybook/.lostpixel/${{ matrix.mode }}
         run: |
           mkdir -p difference
@@ -105,6 +124,7 @@ jobs:
             fi
           done > difference/drift.md
           wc -l < difference/drift.md
+          if [ -s layout.md ]; then sed 's/^| \([a-z]*\) | \([^|]*\) | \([0-9]*\) | \(.*\) |$/| \1 | \2 | layout @\3px: \4 |/' layout.md >> difference/drift.md; fi
       - if: failure() && env.UPDATE != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -122,7 +142,8 @@ jobs:
   drift:
     name: vrt (drift issue)
     needs: shoot
-    if: ${{ failure() && !inputs.update_baselines }}
+    # A narrowed run (`only`) is a probe, not the nightly: no issue.
+    if: ${{ failure() && !inputs.update_baselines && !inputs.only }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -140,7 +161,7 @@ jobs:
         run: |
           rows="$(cat drift/*/drift.md 2>/dev/null || true)"
           {
-            echo "Nightly VRT found $(printf '%s' "$rows" | grep -c . || true) shot(s) that differ from the \`vrt-baselines\` release at 0 px."
+            echo "Nightly VRT found $(printf '%s' "$rows" | grep -c . || true) problem(s): shots that differ from the \`vrt-baselines\` release at 0 px, or whose layout breaks (sideways scroll, an element past the viewport edge)."
             echo
             echo "Run: $RUN_URL (diff images in its \`vrt-drift-*\` artifacts)"
             echo
@@ -162,8 +183,7 @@ jobs:
   publish:
     name: vrt (publish baselines)
     needs: shoot
-    # TEMPORARY second clause (proof runs, removed before merge): a [vrt-update] push publishes.
-    if: ${{ (inputs.update_baselines && github.ref == 'refs/heads/main') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vrt-update]')) }}
+    if: ${{ inputs.update_baselines && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
