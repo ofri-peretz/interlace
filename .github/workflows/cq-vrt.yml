@@ -66,17 +66,22 @@ jobs:
           if-no-files-found: error
 
   shoot:
-    name: vrt (${{ matrix.mode }})
+    name: vrt (${{ matrix.mode }} ${{ matrix.shard }}/6)
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # A slice takes about 15 minutes. Past 30 something is wrong: fail, don't wait. Slower runs get
+    # more slices (the 6 here and in VRT_SHARD), never a longer limit.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         mode: [light, dark, rtl]
+        # A narrowed run (`only`) is one slice: its few stories need no split.
+        shard: ${{ fromJSON(inputs.only && '[1]' || '[1, 2, 3, 4, 5, 6]') }}
     env:
       GH_TOKEN: ${{ github.token }}
       VRT_MODE: ${{ matrix.mode }}
+      VRT_SHARD: ${{ !inputs.only && format('{0}/6', matrix.shard) || '' }}
       UPDATE: ${{ inputs.update_baselines }}
       VRT_ONLY: ${{ inputs.only }}
     steps:
@@ -103,10 +108,10 @@ jobs:
         working-directory: apps/storybook/.lostpixel/${{ matrix.mode }}
         run: |
           {
-            echo "### Layout ($VRT_MODE)"
+            echo "### Layout ($VRT_MODE $VRT_SHARD)"
             if [ -s layout.md ]; then printf '| Mode | Shot | Width | Problem |\n| --- | --- | --- | --- |\n'; cat layout.md; else echo "No layout problems."; fi
             echo
-            echo "### Widths skipped on purpose ($VRT_MODE)"
+            echo "### Widths skipped on purpose ($VRT_MODE $VRT_SHARD)"
             if [ -s skipped.md ]; then printf '| Mode | Story | Skipped | minViewport |\n| --- | --- | --- | --- |\n'; cat skipped.md; else echo "None."; fi
           } >> "$GITHUB_STEP_SUMMARY"
           mkdir -p difference
@@ -128,13 +133,13 @@ jobs:
       - if: failure() && env.UPDATE != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: vrt-drift-${{ matrix.mode }}
+          name: vrt-drift-${{ matrix.mode }}-${{ matrix.shard }}
           path: apps/storybook/.lostpixel/${{ matrix.mode }}/difference
           retention-days: 14
       - if: success() && env.UPDATE == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: vrt-baseline-${{ matrix.mode }}
+          name: vrt-baseline-${{ matrix.mode }}-${{ matrix.shard }}
           path: apps/storybook/.lostpixel/${{ matrix.mode }}/baseline
           retention-days: 3
           if-no-files-found: error
@@ -199,8 +204,8 @@ jobs:
       - name: Replace the vrt-baselines release asset
         run: |
           for m in light dark rtl; do
-            mkdir -p ".lostpixel/$m"
-            mv "shots/vrt-baseline-$m" ".lostpixel/$m/baseline"
+            mkdir -p ".lostpixel/$m/baseline"
+            cp shots/vrt-baseline-"$m"-*/*.png ".lostpixel/$m/baseline/"
           done
           tar -czf vrt-baselines.tgz .lostpixel
           gh release upload vrt-baselines vrt-baselines.tgz --clobber
