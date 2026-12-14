@@ -49,7 +49,7 @@ function runs(repo) {
   let after = null;
   while (out.length < RUNS) {
     const q = `{repository(owner:"${owner}",name:"${name}"){ref(qualifiedName:"refs/heads/main"){target{...on Commit{
-      history(first:25${after ? `,after:"${after}"` : ""}){pageInfo{hasNextPage endCursor}nodes{associatedPullRequests(first:1){nodes{
+      history(first:25${after ? `,after:${JSON.stringify(after)}` : ""}){pageInfo{hasNextPage endCursor}nodes{associatedPullRequests(first:1){nodes{
         commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
           ...on CheckRun{name conclusion} ...on StatusContext{context state}}}}}}}}}}}}}}}}`;
     let r = gh(["api", "graphql", "-f", `query=${q}`]);
@@ -83,6 +83,7 @@ function required(repo) {
 
 function apply(repo, names, hasProtection) {
   const s = slug(repo);
+  // No classic protection (404, rulesets only or none): PUT creates it with only these checks set.
   const r = hasProtection
     ? gh(["api", "-X", "POST", `repos/${s}/branches/main/protection/required_status_checks/contexts`, "--input", "-"], JSON.stringify(names))
     : gh(["api", "-X", "PUT", `repos/${s}/branches/main/protection`, "--input", "-"],
