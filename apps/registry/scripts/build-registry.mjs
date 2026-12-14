@@ -606,6 +606,7 @@ const LIB_FILES = [
     ['events', 'Event listener helper', '`listen(target, type, handler)`: addEventListener that returns its matching remove.'],
     ['timers', 'Timers and useTimeout', '`after`, `every` and `useTimeout`: timers with their own cancel, cleared on unmount.'],
     ['media-query', 'Media queries and useMediaQuery', '`matchesMedia`, `onMediaChange` and `useMediaQuery`: matchMedia read during the first client render, `false` on the server.'],
+    ['match-media', 'matchMedia read', '`matchesMedia`: whether a media query matches now, `false` on the server. No "use client", so server code can import it.'],
     ['scroll', 'Scroll into view', '`scrollIntoView` that turns smooth scrolling instant for readers who prefer reduced motion.'],
     ['storage', 'Safe Web Storage', '`readStorage` and `writeStorage`: localStorage and sessionStorage that never throw.'],
     ['clipboard', 'Clipboard and share', '`copyText`, `canShare` and `share`: promises that resolve to what happened and never reject.'],
@@ -872,7 +873,11 @@ const splitRelativeImports = async (source, sourceDir) => {
     for (const m of text.matchAll(RELATIVE_IMPORT_RE)) {
       const rel = m[1].replace(/^\.\//, '').replace(/\.js$|\.tsx?$/, '');
       if (rel.includes('/') || companions.has(rel)) continue;
-      if (await exists(path.join(sourceDir, `${rel}.ts`))) {
+      // A companion that imports an item (`time-series-style.ts` types its
+      // labels with `delta`) makes that item a dependency of whoever ships it.
+      if (await exists(path.join(sourceDir, `${rel}.tsx`))) {
+        deps.add(rel);
+      } else if (await exists(path.join(sourceDir, `${rel}.ts`))) {
         companions.add(rel);
         queue.push(rel);
       }
