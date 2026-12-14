@@ -28,6 +28,18 @@ export const breakpointsFor = (parameters: { minViewport?: number }): number[] =
   BREAKPOINTS.filter((w) => w >= (parameters.minViewport ?? 0));
 
 /**
+ * Whether a story falls in this job's slice, `VRT_SHARD=k/n` (1-based): cq-vrt.yml splits each
+ * mode across n jobs so none runs long. A story's widths stay together, keyed on its id.
+ */
+export const inShard = (id: string, shard = process.env.VRT_SHARD): boolean => {
+  if (!shard) return true;
+  const [k, n] = shard.split('/').map(Number);
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % n === k - 1;
+};
+
+/**
  * Layout breakage on the page as it stands, one line per problem. Runs in the browser through
  * `page.evaluate`, so it must not reach anything outside its own body.
  */
@@ -102,7 +114,8 @@ export const config = {
   // Update mode copies every new shot over its baseline; it must not fail for doing so.
   failOnDifference: !process.env.VRT_UPDATE,
   threshold: 0,
-  shotConcurrency: 2,
+  // A runner has 4 cores. Run length is held down by VRT_SHARD (cq-vrt.yml), not by waiting.
+  shotConcurrency: 4,
   flakynessRetries: 0,
   imagePathBaseline: `${root}/baseline`,
   imagePathCurrent: `${root}/current`,
@@ -123,6 +136,7 @@ export const config = {
   }) => {
     if (isOptedOut(shot.id)) return false;
     if (process.env.VRT_ONLY && !shot.id.includes(process.env.VRT_ONLY)) return false;
+    if (!inShard(shot.id)) return false;
     // Lost Pixel 3.22 reads a story's widths from `parameters.lostpixel.breakpoints` right after
     // this filter, on the same parameters object: setting it here is its one per-story hook.
     const { parameters } = shot;
