@@ -70,6 +70,11 @@ A fixed set of prompts run against a skill: trigger cases (should it load?) and 
 checks on the transcript). Its pass rate is a **Ratchet**, so a change to the skill may not lower it.
 _Avoid_: Benchmark (when you mean pass/fail cases), vibe check
 
+**Cycle**:
+A fixed 30-day window counted from 2026-12-14. Each segment's target for a cycle is twice what it
+merged in the cycle before; `pace.mjs` prints the target and whether merges to date keep pace.
+_Avoid_: Sprint, month (cycles do not follow the calendar)
+
 **Ready queue**:
 The intents whose spec carries `spec-accepted` and that no PR builds yet: work an agent can start
 without a human. `pace.mjs` counts it.

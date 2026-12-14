@@ -62,6 +62,7 @@
     "check:tokens:test": "node --test scripts/check-tokens.test.mjs",
     "ci-table:check": "node scripts/ci-table-lock.mjs",
     "ci-table:test": "node --test scripts/ci-table-lock.test.mjs",
+    "main-alarm:test": "node --test scripts/main-alarm.test.mjs",
     "check:visual-evidence:test": "node --test scripts/check-visual-evidence.test.mjs",
     "mutate:scope-lock": "node scripts/mutation-ratchet.mjs --scope-lock",
     "mutate:canaries": "node scripts/mutation-canaries.mjs",
