@@ -35,6 +35,14 @@
  * | R19  | Tokens only                | `text-viz-positive/-negative/-neutral`                 |
  * | R20  | AA contrast                | aliases `--success` / `--destructive` (≥7:1 both themes)|
  * | R26  | A11y                       | glyph is `aria-hidden`; the sentence is in the label   |
+ *
+ * ## Right to left
+ *
+ * The digits are an isolated left-to-right run (`dir="ltr"`). Without it, a
+ * Hebrew or Arabic line reorders the neutral sign and percent around the
+ * number: "−124 (−12.3%)" showed as "124− (12.3%−)", a fall that reads as a
+ * typo. The glyph keeps its place at the start of the line, with its gap on
+ * the logical end.
  */
 
 import * as React from 'react';
@@ -166,10 +174,12 @@ export const Delta = React.forwardRef<HTMLSpanElement, DeltaProps>(function Delt
     >
       {/* Glyph and digits are decorative duplicates of the sentence below —
           announcing "▲ + 1 2 4" before the sentence is worse than silence. */}
-      <span aria-hidden className="mr-2 text-[0.75em] leading-none">
+      <span aria-hidden className="me-2 text-[0.75em] leading-none">
         {GLYPH[change.direction]}
       </span>
-      <span aria-hidden>
+      {/* An isolated LTR run, so the sign and percent stay where they are
+          written in a right-to-left line. */}
+      <span aria-hidden dir="ltr">
         {sign}
         {magnitude}
         {percent && pct ? ` (${sign}${pct})` : ''}
