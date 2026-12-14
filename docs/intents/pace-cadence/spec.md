@@ -47,7 +47,7 @@ ringosec **80** (3/day).
      sweep.
    - For each open upstream PR:
      - failing CI or conflicts: push a fix to our fork branch;
-     - review threads: draft the reply into `~/repos/.decisions/QUEUE.md` (see decision 2);
+     - review threads: fix what the reviewer asked and post the reply (decision 2);
      - no maintainer response in 21 days: list it for Ofri.
    - Proof: `pace.mjs --json` upstream `backlogAtEnd` is lower at the next cycle close than 345.
 5. **Ready queue per segment.**
@@ -70,11 +70,10 @@ ringosec **80** (3/day).
 
 1. **Cycle anchor:** **2026-12-14**, the day the goal was set. The alternative, calendar months,
    gives uneven 28–31-day cycles.
-2. **Upstream review replies:** these are public comments under Ofri's name, so by AUTONOMY.md they
-   are his.
-   - **Default: code pushes to our fork branches are automatic; replies are drafted to QUEUE.md for
-     Ofri to send.**
-   - Allowing the shepherd to post replies itself would be the biggest single upstream lever.
+2. **Upstream review replies: decided by Ofri, 2026-12-14: "Yes, let it post".** The shepherd posts
+   replies on upstream review threads itself, under the reply rules in memory (human tone, no
+   promotion of our packages, never name open security findings). Opening new upstream PRs and
+   closing anyone's PR stay outside this.
 3. **Doubling compounds:** own needs ~28,500 merges/cycle by cycle 4.
    - **Keep the target as set and report it.** Revisit when own's green rate is ≥90%, so we never
      buy doubling with red merges.

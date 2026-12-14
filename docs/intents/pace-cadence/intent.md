@@ -45,7 +45,8 @@ miss is found 30 days late. The causes are also known but unowned:
 ## Constraints
 
 - Doubling never comes from red merges: the green floor (90%) holds alongside the doubling band.
-- Public text under Ofri's name (upstream comments) stays his unless he delegates it (spec decision 2).
+- Upstream review replies are delegated to the shepherd (Ofri, 2026-12-14, spec decision 2); other
+  public text under Ofri's name stays his.
 
 ## Out of scope
 
