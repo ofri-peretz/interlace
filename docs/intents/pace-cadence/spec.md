@@ -16,6 +16,12 @@
 Next cycle's targets (2026-12-14..2027-01-13): own **3570** (119/day), upstream **570** (19/day),
 ringosec **80** (3/day).
 
+## Rejected alternatives
+
+- A monthly retro on its own: it finds a miss 30 days late.
+- Calendar-month cycles: they are 28 to 31 days long, so cycles are not comparable.
+- Counting commits or lines: they can be inflated without anything shipping. Only merged PRs count.
+
 ## Steps
 
 1. **Cycles and run-rate.**

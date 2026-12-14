@@ -4,7 +4,12 @@
 "Please plan and design how we achieve our goals. every 30 days." Builds on
 [pace-levers](../pace-levers/intent.md), which set the bands; this one is the loop that meets them.
 
-## Problem
+## What is wanted
+
+Each segment (own, upstream, ringosec) merges at least twice in every 30-day cycle what it merged in
+the cycle before, and we learn on the day it falls behind, not 30 days later.
+
+## Why now
 
 `node scripts/ai-sdlc/pace.mjs --check` fails today on every segment (window 2026-11-14..2026-12-14):
 
@@ -24,7 +29,7 @@ miss is found 30 days late. The causes are also known but unowned:
 - **ringosec:** the ready queue holds 3 accepted specs across all segments (the floor is 6), so
   agents run out of work they can start without Ofri.
 
-## Outcome
+## Success criteria
 
 - Windows are fixed 30-day cycles from 2026-12-14. `pace.mjs` prints each segment's target for the
   current cycle (twice the last cycle's merges) and whether merges to date keep pace with it.
@@ -35,7 +40,12 @@ miss is found 30 days late. The causes are also known but unowned:
 - When a cycle closes on a miss, the daily run opens an intent for the segment that missed. That
   is Maintain writing back to Plan, as AI-SDLC requires.
 
-Checked by: `node scripts/ai-sdlc/pace.mjs --check`, green on the last day of a cycle.
+- `node scripts/ai-sdlc/pace.mjs --check` is green on the last day of a cycle.
+
+## Constraints
+
+- Doubling never comes from red merges: the green floor (90%) holds alongside the doubling band.
+- Public text under Ofri's name (upstream comments) stays his unless he delegates it (spec decision 2).
 
 ## Out of scope
 
