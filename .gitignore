@@ -169,3 +169,4 @@ reports/
 
 # Lost Pixel shots (baselines live in the vrt-baselines release)
 **/.lostpixel/
+alias/ui/LICENSE
