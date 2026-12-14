@@ -2,7 +2,7 @@
 
 ## Design
 
-Seven source files in `packages/ui/src/{blocks,primitives}` plus one template, each a registry item,
+Seven source files in `packages/ui/src/{patterns,primitives}` plus one template, each a registry item,
 each driven by props (a scripted transcript, a list of logos, a list of metrics). Motion uses the
 existing `motion-token` and `use-reduced-motion` lib items; no new dependency.
 
@@ -29,28 +29,28 @@ Each step's command fails on today's `main` and passes after the step.
 1. **Glossary** (done in the spec PR). Add **Template** to `GLOSSARY.md`: "A whole page in `packages/ui/src/templates`
    composed of **Blocks** and patterns, served as `registry:block`." Proof:
    `grep -c '^\*\*Template\*\*' GLOSSARY.md` prints 1.
-2. **`install-hero`** in `packages/ui/src/blocks/install-hero.tsx`: headline ≤ 12 words, one copyable
+2. **`install-hero`** in `packages/ui/src/patterns/install-hero.tsx`: headline ≤ 12 words, one copyable
    command (reuses `install-prompt`), secondary docs link, optional visual slot. Proof:
-   `npx vitest run packages/ui/src/blocks/install-hero.test.tsx` (copy button writes the exact command;
+   `npx vitest run --root packages/ui __tests__/install-hero.test.tsx` (copy button writes the exact command;
    axe clean).
-3. **`terminal-replay`** in `packages/ui/src/blocks/terminal-replay.tsx`: plays `{prompt, output}[]`
+3. **`terminal-replay`** in `packages/ui/src/patterns/terminal-replay.tsx`: plays `{prompt, output}[]`
    line by line; under reduced motion renders the final state at once; a pause control. Proof:
-   `npx vitest run packages/ui/src/blocks/terminal-replay.test.tsx`.
-4. **`agent-run`** in `packages/ui/src/blocks/agent-run.tsx`: a compound component
+   `npx vitest run --root packages/ui __tests__/terminal-replay.test.tsx`.
+4. **`agent-run`** in `packages/ui/src/patterns/agent-run.tsx`: a compound component
    (`AgentRun.Step`, `AgentRun.Status`, `AgentRun.Diff`), with status `queued | running | done | failed`
-   announced through `aria-live="polite"`. Proof: `npx vitest run packages/ui/src/blocks/agent-run.test.tsx`.
-5. **`diff-panel`** in `packages/ui/src/blocks/diff-panel.tsx`: changed-files list with `+n -m` counts
+   announced through `aria-live="polite"`. Proof: `npx vitest run --root packages/ui __tests__/agent-run.test.tsx`.
+5. **`diff-panel`** in `packages/ui/src/patterns/diff-panel.tsx`: changed-files list with `+n -m` counts
    and an expandable unified diff, keyboard navigable per KEYBOARD_PHILOSOPHY. Proof:
-   `npx vitest run packages/ui/src/blocks/diff-panel.test.tsx`.
-6. **`logo-strip`** and **`metric-band`** in `packages/ui/src/blocks/`: static, no marquee (a marquee
+   `npx vitest run --root packages/ui __tests__/diff-panel.test.tsx`.
+6. **`logo-strip`** and **`metric-band`** in `packages/ui/src/patterns/`: static, no marquee (a marquee
    breaks the 200ms entry ceiling and reduced motion). `metric-band` reuses `stat-group`. Proof:
-   `npx vitest run packages/ui/src/blocks/logo-strip.test.tsx packages/ui/src/blocks/metric-band.test.tsx`.
+   `npx vitest run --root packages/ui __tests__/logo-strip.test.tsx __tests__/metric-band.test.tsx`.
 7. **`page-actions`** in `packages/ui/src/primitives/page-actions.tsx` (Copy as Markdown, Open in
    Claude, Open in ChatGPT; the last two open a prefilled prompt with the page URL), wired into
    `docs-page-template`, plus a `<page>.md` route in `apps/registry`. Proof: the primitive's test, and
    `curl -fsS http://localhost:3000/docs/button.md | head -1` starts with `# `.
 8. **`devtool-landing-template`** in `packages/ui/src/templates/`: the section order from Outcome 2,
-   each in a `SectionBoundary`. Proof: `npx vitest run packages/ui/src/templates/devtool-landing-template.test.tsx`
+   each in a `SectionBoundary`. Proof: `npx vitest run --root packages/ui __tests__/devtool-landing-template.test.tsx`
    asserts the order.
 9. **Registry and stories.** Register all eight in `apps/registry`; add a story each under
    `apps/storybook/src/stories/{blocks,templates}`. Proof: `node apps/registry/build-registry.mjs --check`
@@ -58,7 +58,7 @@ Each step's command fails on today's `main` and passes after the step.
 
 ## Checks
 
-- **Motion lock test**, `packages/ui/src/blocks/motion-budget-lock.test.tsx`: renders each new block
+- **Motion lock test**, `packages/ui/__tests__/motion-budget-lock.test.tsx`: renders each new block
   with `prefers-reduced-motion: reduce` and asserts no running `getAnimations()`; without it, asserts
   every animation's duration ≤ 200ms and summed stagger ≤ 150ms. Proven red by first running it
   against a fixture block with a 600ms fade.
