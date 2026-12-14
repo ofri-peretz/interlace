@@ -78,7 +78,7 @@ export default meta;
 type Story = StoryObj<typeof Badge>;
 
 export const Default: Story = {
-  args: { children: 'Security', variant: 'default', loading: false },
+  args: { children: 'Security', variant: 'default', loading: false, className: 'min-w-[400px]' },
 };
 /**
  * The skeleton the registry embeds as this component's loading demo.
