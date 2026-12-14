@@ -1,0 +1,186 @@
+name: cq-vrt
+
+# Continuous quality: visual regression (VRT), nightly, strict. Not a pull request check.
+#
+# Lost Pixel shoots every story at 320, 375 and 1280 px in light, dark and right-to-left, inside
+# its pinned Linux image (apps/storybook/scripts/vrt.sh, the same path `npm run vrt` takes), and
+# compares at a 0 px threshold against the `vrt-baselines` release asset. Any difference, or a
+# story with no baseline yet, turns the run red and opens or updates ONE `vrt-drift` issue with
+# the table and the run link. A human closes it: fix the regression, or accept the change with
+#
+#   gh workflow run cq-vrt.yml -f update_baselines=true
+#
+# which re-shoots in the same image and, on main, replaces the release asset. The publish job runs
+# no npm code: it only packs the shots and uploads them.
+
+on:
+  # TEMPORARY (proof runs, removed before merge).
+  push:
+    branches: [feat/vrt-cq]
+  schedule:
+    # After the day's merges, off the :00/:30 peaks; after ui-nightly (01:23).
+    - cron: '47 2 * * *'
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: Re-shoot every baseline and publish them (main only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cq-vrt
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: vrt (build storybook)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx turbo run build-storybook --filter=@interlace/storybook
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: vrt-storybook-static
+          path: apps/storybook/storybook-static
+          retention-days: 3
+          if-no-files-found: error
+
+  shoot:
+    name: vrt (${{ matrix.mode }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [light, dark, rtl]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VRT_MODE: ${{ matrix.mode }}
+      # TEMPORARY (proof runs, removed before merge): a push whose message has [vrt-update] re-shoots.
+      UPDATE: ${{ inputs.update_baselines || contains(github.event.head_commit.message, '[vrt-update]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Only the config and the script; the image brings everything else.
+          filter: blob:none
+          sparse-checkout: |
+            /apps/storybook/lostpixel.config.ts
+            /apps/storybook/scripts/vrt.sh
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: vrt-storybook-static
+          path: apps/storybook/storybook-static
+      - name: Shoot and compare
+        run: bash apps/storybook/scripts/vrt.sh ${{ env.UPDATE == 'true' && 'update' || '' }}
+      - name: List the drift
+        if: failure() && env.UPDATE != 'true'
+        working-directory: apps/storybook/.lostpixel/${{ matrix.mode }}
+        run: |
+          mkdir -p difference
+          for f in current/*.png; do
+            n="${f#current/}"
+            if [ ! -f "baseline/$n" ]; then echo "| $VRT_MODE | \`${n%.png}\` | no baseline |"
+            elif [ -f "difference/$n" ]; then echo "| $VRT_MODE | \`${n%.png}\` | changed |"
+            fi
+          done > difference/drift.md
+          wc -l < difference/drift.md
+      - if: failure() && env.UPDATE != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: vrt-drift-${{ matrix.mode }}
+          path: apps/storybook/.lostpixel/${{ matrix.mode }}/difference
+          retention-days: 14
+      - if: success() && env.UPDATE == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: vrt-baseline-${{ matrix.mode }}
+          path: apps/storybook/.lostpixel/${{ matrix.mode }}/baseline
+          retention-days: 3
+          if-no-files-found: error
+
+  drift:
+    name: vrt (drift issue)
+    needs: shoot
+    if: ${{ failure() && !inputs.update_baselines }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: vrt-drift-*
+          path: drift
+      - name: Open or update the vrt-drift issue
+        run: |
+          rows="$(cat drift/*/drift.md 2>/dev/null || true)"
+          {
+            echo "Nightly VRT found $(printf '%s' "$rows" | grep -c . || true) shot(s) that differ from the \`vrt-baselines\` release at 0 px."
+            echo
+            echo "Run: $RUN_URL (diff images in its \`vrt-drift-*\` artifacts)"
+            echo
+            echo "| Mode | Shot | Drift |"
+            echo "| --- | --- | --- |"
+            printf '%s\n' "${rows:-| – | – | the run failed before shooting; read its log |}" | head -300
+            echo
+            echo "Fix the regression, or accept the change: \`gh workflow run cq-vrt.yml -f update_baselines=true\`. Close this issue once the nightly is green."
+          } > body.md
+          gh label create vrt-drift --color d93f0b --description "Nightly visual regression drift" --force
+          n="$(gh issue list --label vrt-drift --state open --json number --jq '.[0].number')"
+          if [ -n "$n" ]; then
+            gh issue edit "$n" --body-file body.md
+            gh issue comment "$n" --body "Still drifting: $RUN_URL"
+          else
+            gh issue create --title "Visual drift found by nightly VRT" --label vrt-drift --body-file body.md
+          fi
+
+  publish:
+    name: vrt (publish baselines)
+    needs: shoot
+    # TEMPORARY second clause (proof runs, removed before merge): a [vrt-update] push publishes.
+    if: ${{ (inputs.update_baselines && github.ref == 'refs/heads/main') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vrt-update]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: vrt-baseline-*
+          path: shots
+      - name: Replace the vrt-baselines release asset
+        run: |
+          for m in light dark rtl; do
+            mkdir -p ".lostpixel/$m"
+            mv "shots/vrt-baseline-$m" ".lostpixel/$m/baseline"
+          done
+          tar -czf vrt-baselines.tgz .lostpixel
+          gh release upload vrt-baselines vrt-baselines.tgz --clobber

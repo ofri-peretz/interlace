@@ -11,8 +11,8 @@ import { stage } from './stage';
  * light, dark, phone, right-to-left, 150% text and more contrast.
  *
  * Runs only inside the pinned Playwright image (`npm run visual:docker`, and
- * the `storybook (visual)` CI job calls the same script), so the pixels a
- * laptop writes are the pixels CI compares. Run natively, font hinting and
+ * visual-baselines.yml calls the same script), so the pixels a laptop writes
+ * are the pixels CI writes. Retired in favour of Lost Pixel (cq-vrt.yml). Run natively, font hinting and
  * the system font stack differ and every baseline would "change".
  *
  * A failing shot is a question, not a verdict: open the diff in the

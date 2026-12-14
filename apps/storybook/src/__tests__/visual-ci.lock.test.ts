@@ -7,15 +7,15 @@ import { describe, expect, it } from "vitest";
  *
  * 1. Only the jobs that compare screenshots download the baseline PNGs
  *    (54 MB). Every other checkout is a partial, sparse clone without them.
- * 2. A pull request's visual and a11y matrix jobs run in delta mode: their
- *    shards come from storybook (build)'s scope, and the specs read it.
+ * 2. A pull request's a11y matrix job runs in delta mode: its shards come
+ *    from storybook (build)'s scope, and the specs read it.
+ * 3. No pull request check compares pixels: VRT runs nightly in cq-vrt.yml.
  */
 const repo = join(__dirname, "..", "..", "..", "..");
 const workflows = join(repo, ".github", "workflows");
 
 /** Jobs that read the baselines: they keep the full checkout. */
 const READS_BASELINES = new Set([
-  "ci.yml#storybook-visual",
   "visual-baselines.yml#*", // writes and commits them
   "release.yml#*", // commits; a sparse tree must not reach a release commit
 ]);
@@ -64,14 +64,14 @@ describe("baseline PNGs reach only the jobs that read them", () => {
     expect(full).toEqual([]);
   });
 
-  it("the screenshot job still checks them out", () => {
-    const visual = all.filter((c) => c.where === "ci.yml#storybook-visual");
-    expect(visual).toHaveLength(1);
-    expect(visual[0].block).not.toContain("sparse-checkout");
+  it("no pull request job compares screenshots", () => {
+    const ci = readFileSync(join(workflows, "ci.yml"), "utf8");
+    expect(ci).not.toMatch(/--project=matrix|--project=chromium|name: storybook \(visual\)/);
+    expect(readFileSync(join(workflows, "cq-vrt.yml"), "utf8")).not.toMatch(/^\s+pull_request/m);
   });
 });
 
-describe("a pull request runs the visual checks in delta mode", () => {
+describe("a pull request runs the a11y checks in delta mode", () => {
   const ci = readFileSync(join(workflows, "ci.yml"), "utf8");
   const job = (name: string) => ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${name}:`)) ?? "";
 
@@ -84,7 +84,7 @@ describe("a pull request runs the visual checks in delta mode", () => {
   });
 
   it("the shards come from that scope, and the specs read it", () => {
-    const visual = job("storybook-visual");
+    const visual = job("storybook-a11y-matrix");
     expect(visual).toContain("include: ${{ fromJSON(needs.storybook-build.outputs.matrix) }}");
     expect(visual).toContain("INTERLACE_VISUAL_SCOPE: storybook-static/visual-scope.json");
     const docker = readFileSync(join(repo, "apps/storybook/scripts/visual-docker.sh"), "utf8");

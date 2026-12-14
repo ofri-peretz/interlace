@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Which stories a pull request can have changed, so its visual and a11y checks shoot only those.
+ * Which stories a pull request can have changed, so its a11y matrix checks only those.
  *
  * Reads the module graph Storybook writes with `--stats-json` (`preview-stats.json`) and walks
  * each changed file up through its importers to the stories files that render it. Stories import
@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** Shards a full run uses, per check. A delta run gets its share of these, at least one. */
-export const FULL_SHARDS = { visual: 3, a11y: 3 };
+export const FULL_SHARDS = { a11y: 3 };
 
 /** Changed paths that cannot move a pixel or an axe result. */
 const IGNORED = [
@@ -92,19 +92,14 @@ export function scope({ changed, modules, entries }) {
   return { scope: 'delta', stories: [...stories].sort() };
 }
 
-/** The GitHub matrices for one scope: a delta run gets its share of the full shards. */
+/**
+ * The GitHub matrix for one scope: a delta run gets its share of the full shards. Pixels are not
+ * judged on a pull request: VRT runs nightly in cq-vrt.yml.
+ */
 export function shards(result, total) {
-  const share = (full) =>
-    result.scope === 'all' ? full : Math.min(full, Math.max(1, Math.ceil((full * result.stories.length) / total)));
-  const list = (n) => Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
-  return [
-    ...list(share(FULL_SHARDS.visual)).map((shard) => ({
-      check: 'visual',
-      project: '--project=matrix --project=chromium',
-      shard,
-    })),
-    ...list(share(FULL_SHARDS.a11y)).map((shard) => ({ check: 'a11y matrix', project: '--project=a11y', shard })),
-  ];
+  const full = FULL_SHARDS.a11y;
+  const n = result.scope === 'all' ? full : Math.min(full, Math.max(1, Math.ceil((full * result.stories.length) / total)));
+  return Array.from({ length: n }, (_, i) => ({ check: 'a11y matrix', project: '--project=a11y', shard: `${i + 1}/${n}` }));
 }
 
 /**
