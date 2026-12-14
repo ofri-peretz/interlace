@@ -408,7 +408,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
           {renderDetail && (
             <aside
               data-slot="network-graph-detail"
-              className="border-t border-border p-4 text-sm md:border-l md:border-t-0"
+              className="border-t border-border p-4 text-sm md:border-s md:border-t-0"
             >
               {detail ? (
                 renderDetail(detail)

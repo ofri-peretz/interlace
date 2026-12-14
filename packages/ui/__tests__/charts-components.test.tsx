@@ -179,6 +179,19 @@ describe('Delta', () => {
     expect(container.textContent).toContain('−6');
   });
 
+  it('keeps the signed digits in one left-to-right run, so a Hebrew line cannot flip the sign', () => {
+    // In a dir="rtl" line, "−6 (−60.0%)" without isolation renders as "6− (60.0%−)".
+    const { container } = render(
+      <p dir="rtl">
+        <Delta points={series(10, 4)} />
+      </p>,
+    );
+    const digits = [...container.querySelectorAll('[data-slot="delta"] > span')].find((el) =>
+      el.textContent?.startsWith('−6'),
+    );
+    expect(digits?.getAttribute('dir')).toBe('ltr');
+  });
+
   it('suppresses the percentage when asked', () => {
     const { container } = render(<Delta points={series(100, 150)} percent={false} />);
     expect(container.querySelector('[data-slot="delta"]')?.textContent).not.toContain('(');
