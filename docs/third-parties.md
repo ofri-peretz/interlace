@@ -279,6 +279,7 @@ Every direct dependency, most-used first. The gate reads this table.
 | @redocly/cli | workshops | utility | 1 | → contractdiff (exists) |
 | @storybook/addon-a11y | interlace | utility | 1 | not now: large, out of scope (2026-12-14) |
 | @storybook/addon-docs | interlace | utility | 1 | not now: large, out of scope (2026-12-14) |
+| interlace-ui | interlace | ours | 1 | our own CLI; `@interlace/ui` is its scoped alias, pinned to the same version |
 | @storybook/addon-themes | interlace | utility | 1 | not now: large, out of scope (2026-12-14) |
 | @storybook/react-vite | interlace | utility | 1 | not now: large, out of scope (2026-12-14) |
 | @storybook/test-runner | interlace | utility | 1 | not now: large, out of scope (2026-12-14) |
