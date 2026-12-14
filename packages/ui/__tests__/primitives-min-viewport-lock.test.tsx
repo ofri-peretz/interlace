@@ -182,6 +182,10 @@ const PATTERNS = [
   { name: 'carousel', viewport: 320, tier: 'client' },
   { name: 'avatar-upload', viewport: 320, tier: 'client' },
   { name: 'setup-checklist', viewport: 320, tier: 'client' },
+  { name: 'install-hero', viewport: 320, tier: 'client' },
+  { name: 'terminal-replay', viewport: 320, tier: 'client' },
+  { name: 'logo-strip', viewport: 320, tier: 'server' },
+  { name: 'metric-band', viewport: 320, tier: 'server' },
 ] as const;
 
 // Allowed viewport floors. Keep in lock-step with DESIGN_PRINCIPLES #14.
