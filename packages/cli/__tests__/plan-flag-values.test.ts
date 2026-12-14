@@ -42,7 +42,7 @@ describe('add: the value of a flag shadcn takes', () => {
   });
 
   it('does not take a value as the only thing add was asked to install', () => {
-    expect(planFromArgv(['add', '--cwd', './web'])).toEqual({ kind: 'error', message: 'add needs at least one component name' });
+    expect(planFromArgv(['add', '--cwd', './web'])).toEqual({ kind: 'pick', registry: DEFAULT_REGISTRY, argv: ['--cwd', './web'], dryRun: false });
   });
 
   it('does the same for init', () => {

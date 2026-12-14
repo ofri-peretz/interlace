@@ -150,15 +150,20 @@ describe('planFromArgv', () => {
     });
   });
 
-  it('add needs at least one name', () => {
-    expect(planFromArgv(['add'])).toEqual({
-      kind: 'error',
-      message: 'add needs at least one component name',
+  // No names is a request to choose, as `npx untitledui add` does: the flags wait for the choice.
+  it('add with no names asks to pick, keeping its flags', () => {
+    expect(planFromArgv(['add'])).toEqual({ kind: 'pick', registry: R, argv: [], dryRun: false });
+    expect(planFromArgv(['add', '-y', '--overwrite'])).toEqual({
+      kind: 'pick',
+      registry: R,
+      argv: ['-y', '--overwrite'],
+      dryRun: false,
     });
-    expect(planFromArgv(['add', '--overwrite'])).toEqual({
-      kind: 'error',
-      message: 'add needs at least one component name',
-    });
+  });
+
+  it('search joins its words into one query, and needs one', () => {
+    expect(planFromArgv(['search', 'date', 'picker'])).toEqual({ kind: 'search', registry: R, query: 'date picker' });
+    expect(planFromArgv(['search'])).toEqual({ kind: 'error', message: 'search needs a query' });
   });
 
   it('add resolves our names and preserves argument order', () => {
@@ -202,7 +207,17 @@ describe('planFromArgv', () => {
       argv: ['init'],
       dryRun: false,
       alias: true,
+      then: ['add', `${R}/r/interlace-base.json`, `${R}/r/theme.json`, `${R}/r/browserslist.json`],
     });
+  });
+
+  it('init -y adds the base items without asking either', () => {
+    expect(planFromArgv(['init', '-y'])).toMatchObject({ then: ['add', '--yes', `${R}/r/interlace-base.json`, `${R}/r/theme.json`, `${R}/r/browserslist.json`] });
+  });
+
+  it('init --nextjs and --vite name the shadcn template', () => {
+    expect(planFromArgv(['init', '--nextjs'])).toMatchObject({ argv: ['init', '--template', 'next'] });
+    expect(planFromArgv(['init', '--vite', '-y'])).toMatchObject({ argv: ['init', '--template', 'vite', '-y'] });
   });
 
   it('init forwards its own flags to shadcn', () => {
