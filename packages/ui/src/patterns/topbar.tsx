@@ -77,11 +77,8 @@ import * as React from "react";
 
 import { cn } from "../lib/cn.js";
 import { TopbarMenu } from "./topbar-menu.js";
-import {
-  TOPBAR_ROW_ITEM,
-  TopbarNav,
-  type TopbarNavEntry,
-} from "./topbar-nav.js";
+import { TopbarNav, type TopbarNavEntry } from "./topbar-nav.js";
+import { TOPBAR_ROW_ITEM } from "./topbar-row-item.js";
 import { TopbarScrollEdge } from "./topbar-scroll-edge.js";
 
 export const MIN_VIEWPORT = 320 as const;

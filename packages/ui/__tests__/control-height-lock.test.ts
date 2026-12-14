@@ -23,7 +23,7 @@ const CONTROLS = [
   'src/primitives/theme-switcher.tsx',
   'src/primitives/toolbar.tsx',
   'src/primitives/pagination.tsx',
-  'src/patterns/topbar-nav.tsx',
+  'src/patterns/topbar-row-item.ts',
   'src/patterns/dialogue.tsx',
   'src/patterns/dialogue-stepper.tsx',
 ];
