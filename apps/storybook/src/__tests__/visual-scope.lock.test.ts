@@ -76,11 +76,12 @@ describe("visual scope on a pull request", () => {
     expect(run(file).scope).toBe("all");
   });
 
-  it("a full run keeps every shard; a small delta runs one per check", () => {
+  it("a full run keeps every shard; a small delta runs one; no pixel shard runs on a pull request", () => {
     const full = shards({ scope: "all", reason: "" }, 200);
-    expect(full.filter((s: { check: string }) => s.check === "visual")).toHaveLength(3);
+    expect(full.map((s: { shard: string }) => s.shard)).toEqual(["1/3", "2/3", "3/3"]);
+    expect(full.every((s: { check: string }) => s.check === "a11y matrix")).toBe(true);
     const small = shards({ scope: "delta", stories: ["a"] }, 200);
-    expect(small.map((s: { shard: string }) => s.shard)).toEqual(["1/1", "1/1"]);
+    expect(small.map((s: { shard: string }) => s.shard)).toEqual(["1/1"]);
   });
 
   it("the story-by-story axe gate gets the same files as test-storybook patterns", () => {

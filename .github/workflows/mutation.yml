@@ -49,7 +49,7 @@ jobs:
         if: github.event_name == 'pull_request'
         with:
           fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -80,7 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -136,7 +136,7 @@ jobs:
         if: needs.scope.outputs.hit == 'true'
         with:
           fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -220,7 +220,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -272,7 +272,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
@@ -311,7 +311,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only storybook (visual) reads them.
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
             /*
