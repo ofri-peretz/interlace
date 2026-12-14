@@ -83,6 +83,8 @@ jobs:
       # docs/AI_SDLC.md's "What CI checks" table names every pull-request check, and only those.
       - run: npm run ci-table:test
       - run: npm run ci-table:check
+      # main-alarm.yml opens an issue while main is red; its logic is tested here, on PRs.
+      - run: npm run main-alarm:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
       # test first, as registry (drift) does. The release branch keeps its own.

@@ -48,6 +48,11 @@ loops. Wait on CI with `gh pr checks <PR> --watch` or a PR subscription.
 | `trigger-guard`                                                                                   | A workflow that reads the Claude token on an event an outsider can start |
 | `Analyze (javascript-typescript)`                                                                 | Security issues in the code (CodeQL) |
 
+When `ci`, `lint` or `release` ends red on a push to main, `main-alarm.yml` opens one issue,
+"Main is red: <workflow>", comments on it each red run and closes it on the first green one
+(cancelled runs say nothing). While one is open, fix main before merging more: a red check on a
+pull request may be main's, not the PR's.
+
 When a lock test fails, fix the component or the token, not the test. A change to a check lands
 in its own PR, says why, and never in the same PR as the code it would let through.
 
