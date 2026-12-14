@@ -10,20 +10,10 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 
-const hasMatchMedia = () =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+import { hasMatchMedia, matchesMedia } from './match-media.js';
 
-/**
- * Whether `query` matches now. `false` where `matchMedia` does not exist.
- *
- * @example
- * ```ts
- * if (matchesMedia('(pointer: coarse)')) showTouchHint();
- * ```
- */
-export function matchesMedia(query: string): boolean {
-  return hasMatchMedia() ? window.matchMedia(query).matches : false;
-}
+// Re-exported: `matchesMedia` lives in a module without 'use client' so server code can import it.
+export { matchesMedia };
 
 /**
  * Calls `fn` with the new value each time `query` flips. Returns an unsubscribe.
