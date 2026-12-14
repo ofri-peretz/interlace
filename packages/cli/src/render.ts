@@ -78,6 +78,39 @@ export const renderList = (items: readonly IndexItem[]): string => {
   return `${body}\n\n${items.length} items. Install one with:  interlace-ui add <name>`;
 };
 
+/** Items whose name, title or description contains every word of `query`, case ignored. */
+export const searchItems = (items: readonly IndexItem[], query: string): IndexItem[] => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter((i) => {
+    const text = `${i.name} ${i.title ?? ''} ${i.description ?? ''}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+};
+
+/** The numbered list `add` shows when it is given no names. */
+export const renderPicker = (items: readonly IndexItem[]): string => {
+  const width = String(items.length).length;
+  return items.map((item, i) => `${String(i + 1).padStart(width)}  ${item.name}`).join('\n');
+};
+
+/**
+ * Read the picker's answer: numbers or names, separated by spaces or commas.
+ * Returns the names, or the first token that names nothing.
+ */
+export const parsePick = (
+  items: readonly IndexItem[],
+  answer: string,
+): { names: string[] } | { unknown: string } => {
+  const names: string[] = [];
+  for (const token of answer.split(/[\s,]+/).filter(Boolean)) {
+    const byNumber = /^\d+$/.test(token) ? items[Number(token) - 1] : undefined;
+    const item = byNumber ?? items.find((i) => i.name === token);
+    if (!item) return { unknown: token };
+    if (!names.includes(item.name)) names.push(item.name);
+  }
+  return { names };
+};
+
 export const renderInfo = (item: RegistryItem, registry: string): string => {
   const lines: string[] = [`${item.title ?? item.name}  (${item.name})`];
   if (item.description) lines.push(item.description);
@@ -119,8 +152,10 @@ Usage
   npx interlace-ui <command> [options]
 
 Commands
-  init                 set up shadcn in this project and register @interlace
-  add <name...>        install one or more components
+  init                 set up shadcn, register @interlace, add the theme and browser floor
+                       --nextjs / --vite pick the template for a new project
+  add [name...]        install components; with no names, pick from a numbered list
+  search <query>       find components by name and description
   list, ls             list every component in the registry
   info <name>          show a component's dependencies, files and install command
   check                tell whether your copied components still match a release
@@ -136,7 +171,8 @@ Examples
   npx interlace-ui list
   npx interlace-ui add button card
   npx interlace-ui add @interlace/theme
-  npx interlace-ui add button --overwrite      # unknown flags go to shadcn
+  npx interlace-ui search date
+  npx interlace-ui add button -y -o -p src/ui  # flags go to shadcn
 
 This CLI is a front door, not a lock-in. Every component is a plain shadcn
 registry item, so the equivalent command always works too:
