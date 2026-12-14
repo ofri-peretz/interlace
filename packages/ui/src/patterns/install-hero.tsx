@@ -109,7 +109,7 @@ function InstallHero({
             data-slot="install-hero-command"
             className="flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-border bg-muted/50 ps-4 pe-2"
           >
-            <code className="min-w-0 overflow-x-auto whitespace-nowrap py-2 font-mono text-code">
+            <code className="min-w-0 break-all py-2 font-mono text-code">
               <span aria-hidden className="select-none text-muted-foreground">$ </span>
               {command}
             </code>
