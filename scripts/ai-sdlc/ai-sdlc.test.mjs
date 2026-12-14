@@ -319,6 +319,7 @@ test('required-checks: only a check green on every main run and not yet required
   const runs = [run('lint', 'test', 'flaky'), run('lint', 'test'), run('lint', 'test', 'docs')];
   assert.deepEqual(stableUnrequired(runs, new Set(['lint'])), ['legacy-status', 'test']);
   assert.deepEqual(stableUnrequired([], new Set()), []);
+  assert.deepEqual(stableUnrequired([run('Vercel – app', 'review')], new Set()), ['legacy-status']);
 });
 
 test('pace: a last window under the green floor, or upstream under its merge share, is behind', () => {

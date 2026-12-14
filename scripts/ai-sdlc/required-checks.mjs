@@ -13,6 +13,8 @@ import { REPOS, slug } from "./audit.mjs";
 
 const RUNS = 100;
 const MIN_RUNS = 20; // fewer merges than this is too thin a sample to make anything required
+// Checks run by an outside service: an outage or spent quota there would block every merge.
+export const NEVER = /^Vercel|^review$/;
 const OWN = REPOS.filter((r) => !r.includes("/")); // lanaihq/lanai is work, not ours to change
 
 function gh(args, input) {
@@ -37,7 +39,7 @@ export function stableUnrequired(runs, required) {
           .map(([n]) => n),
       ),
   );
-  return [...green[0]].filter((n) => !required.has(n) && green.every((g) => g.has(n))).sort();
+  return [...green[0]].filter((n) => !NEVER.test(n) && !required.has(n) && green.every((g) => g.has(n))).sort();
 }
 
 // 25 commits per call: 100 commits x 100 contexts in one call times out (504) on eslint, interlace, burgee.
