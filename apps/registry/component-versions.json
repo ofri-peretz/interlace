@@ -681,6 +681,12 @@
       "updated": "2026-11-29"
     },
     {
+      "name": "install-hero",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-13"
+    },
+    {
       "name": "install-prompt",
       "version": "1.0.0",
       "since": "2.0.0",
@@ -783,6 +789,12 @@
       "updated": "2026-11-30"
     },
     {
+      "name": "logo-strip",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-13"
+    },
+    {
       "name": "marker",
       "version": "1.0.1",
       "since": "2.0.0",
@@ -811,6 +823,12 @@
       "version": "1.0.0",
       "since": "1.1.0",
       "updated": "2026-08-11"
+    },
+    {
+      "name": "metric-band",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-13"
     },
     {
       "name": "metric-table",
@@ -1495,6 +1513,12 @@
       "version": "1.5.7",
       "since": "2.0.0",
       "updated": "2026-11-30"
+    },
+    {
+      "name": "terminal-replay",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-13"
     },
     {
       "name": "testimonial",
