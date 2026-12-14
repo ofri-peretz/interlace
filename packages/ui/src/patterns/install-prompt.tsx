@@ -11,6 +11,9 @@
  * already running as an installed app, after it is installed, or for
  * `dismissDays` after the reader says Not now.
  *
+ * Not to be confused with `install-hero`, the landing block that shows a copyable `npx`/`npm`
+ * install command. This one is the PWA "add to home screen" offer.
+ *
  * `useInstallPrompt()` gives the same state to a control of your own, such
  * as an Install item in a settings list.
  *
