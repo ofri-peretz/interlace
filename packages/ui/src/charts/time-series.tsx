@@ -119,7 +119,7 @@ import {
 } from "../primitives/data-state.js";
 import { Button } from "../primitives/button.js";
 import { Skeleton } from "../primitives/skeleton.js";
-import { Delta, type DeltaLabels, type Polarity } from "./delta.js";
+import { Delta, type Polarity } from "./delta.js";
 import { SeriesTable } from "./series-table.js";
 import {
   areaPath,
@@ -130,12 +130,10 @@ import {
   linePath,
   nearestSlot,
   plotScales,
-  seriesSentence,
   ticks,
   type Annotation,
   type AnnotationKind,
   type Point,
-  type SeriesSummary,
 } from "./scale.js";
 
 // Plain values live in a module without "use client": a server component importing
