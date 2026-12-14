@@ -1,13 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Plus } from 'lucide-react';
 import { Button } from '@interlace/ui/button';
-import { PageHeader } from '@interlace/ui/patterns/page-header';
+import { PageHeader, MIN_VIEWPORT } from '@interlace/ui/patterns/page-header';
 
 const meta: Meta<typeof PageHeader> = {
   title: 'Blocks/PageHeader',
   component: PageHeader,
   tags: ['autodocs'],
   parameters: {
+    // Not built below this width: the nightly VRT skips narrower breakpoints.
+    minViewport: MIN_VIEWPORT,
     docs: {
       description: {
         component:

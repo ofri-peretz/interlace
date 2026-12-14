@@ -23,7 +23,9 @@ Node 24 is required (see `.nvmrc`).
 
 Not working on the visual baselines? Leave their 54 MB of PNGs out, as every CI job does.
 Visual regressions are caught nightly by Lost Pixel (`.github/workflows/cq-vrt.yml`), not on a
-pull request; run it yourself with `npm run vrt --workspace=@interlace/storybook`.
+pull request; run it yourself with `npm run vrt --workspace=@interlace/storybook`. It shoots 320–1440 px
+and fails a shot whose page scrolls sideways; a component not built for phones sets
+`parameters: { minViewport: MIN_VIEWPORT }` on its story meta, and the skipped widths are listed.
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/ofri-peretz/interlace.git
