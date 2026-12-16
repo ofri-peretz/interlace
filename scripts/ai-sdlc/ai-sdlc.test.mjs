@@ -282,7 +282,7 @@ test('gaps lists every band metric we are behind on, and skips n/a', () => {
   assert.deepEqual(gaps({ doublingDays: null, reviewRoundsMean: 2, escapedPer1000: null, ttmMedianH: null }, band), ['reviewRoundsMean 2 > 1.32']);
 });
 
-import { segment, behind, windows } from './pace.mjs';
+import { segment, behind, windows, cycleStartOf, cycleOf, redCauses, missed } from './pace.mjs';
 
 // Raw search results for one segment: merged counts per 30-day window, everything else flat.
 const raw = (counts) =>
@@ -377,4 +377,38 @@ test('pace: a last window under the green floor, or upstream under its merge sha
     'upstream: green 67.8% < 90',
     'upstream: merges 40.1% of opened < 60',
   ]);
+});
+
+
+test('pace-cadence: the cycle steps from its anchor, and a segment under its run-rate is behind', () => {
+  assert.equal(new Date(cycleStartOf(Date.parse('2027-01-20'), '2026-12-14')).toISOString().slice(0, 10), '2027-01-13');
+  const c = cycleOf(1785, 200, 2); // target 3570, two days gone: pace 238
+  assert.deepEqual(c, { target: 3570, toDate: 200, pace: 238, daysGone: 2 });
+  const w = windows(Date.parse('2026-12-14'), 4);
+  const s = segment(raw([100, 200, 400, 800]), w);
+  s.cycle = c;
+  assert.deepEqual(behind({ own: s }, { doublingDaysMax: 30 }), ['own: 200 < pace 238']);
+});
+
+test('pace-cadence: upstream backlog growing past the band is behind', () => {
+  const w = windows(Date.parse('2026-12-14'), 4);
+  const s = segment(raw([100, 200, 400, 800]), w);
+  s.rows[2].backlogAtEnd = 18;
+  s.rows[3].backlogAtEnd = 345;
+  assert.deepEqual(behind({ upstream: s }, { doublingDaysMax: 30, upstreamBacklogGrowthMax: 0 }), ['upstream: backlog 345 > 18']);
+});
+
+test('pace-cadence: red causes rank failing check names; a miss is reported on the cycle\'s first day', () => {
+  const pr = (...bad) => ({ commits: { nodes: [{ commit: { statusCheckRollup: { contexts: { nodes: [
+    ...bad.map((name) => ({ name, conclusion: 'FAILURE' })), { name: 'ok', conclusion: 'SUCCESS' }, { context: 'ci/legacy', state: 'ERROR' },
+  ] } } } }] } });
+  assert.deepEqual(redCauses([pr('lint', 'test'), pr('test'), { commits: { nodes: [{ commit: { statusCheckRollup: null } }] } }]), [
+    ['ci/legacy', 2], ['test', 2], ['lint', 1],
+  ]);
+  const w = windows(Date.parse('2026-12-14'), 4);
+  const segs = { own: segment(raw([100, 200, 400, 700]), w), ringosec: segment(raw([0, 0, 0, 0]), w) };
+  segs.own.cycle = cycleOf(700, 0, 0.5);
+  assert.deepEqual(missed(segs).map((m) => m.seg), ['own']);
+  segs.own.cycle.daysGone = 3;
+  assert.deepEqual(missed(segs), []);
 });
