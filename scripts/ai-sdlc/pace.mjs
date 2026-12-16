@@ -6,7 +6,10 @@
 //   node scripts/ai-sdlc/pace.mjs                  # one table per segment
 //   node scripts/ai-sdlc/pace.mjs --json
 //   node scripts/ai-sdlc/pace.mjs --check          # exit 1 if a segment's trend doubles slower than the band
+//   node scripts/ai-sdlc/pace.mjs --red            # also rank failing check names of this cycle's red merges
+//   node scripts/ai-sdlc/pace.mjs --missed         # on a cycle's first day, the segments that missed (JSON)
 //   node scripts/ai-sdlc/pace.mjs --fixture f.json # read search results from a file, never gh
+// Cycles and levers: docs/intents/pace-cadence/spec.md.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { doublingDays } from "./review-metrics.mjs";
@@ -34,9 +37,37 @@ export function windows(now, n = 7) {
   });
 }
 
+// Cycles run 30 days from the band's anchor; windows step back from the current cycle's start.
+export const cycleStartOf = (now, anchor) => {
+  const a = Date.parse(anchor);
+  return a + Math.floor((now - a) / (30 * DAY)) * 30 * DAY;
+};
+
+// Target doubles the last full cycle; pace is the linear run-rate to it.
+export const cycleOf = (lastMerged, toDate, daysGone) => {
+  const target = 2 * lastMerged;
+  return { target, toDate, pace: Math.ceil((target * daysGone) / 30), daysGone };
+};
+
+const gql = (q) => {
+  // One retry: GitHub search 502s now and then.
+  for (let t = 0; ; t++)
+    try {
+      return JSON.parse(
+        execFileSync("gh", ["api", "graphql", "-f", `query={${q}}`], {
+          encoding: "utf8",
+          maxBuffer: 1 << 26,
+          stdio: ["ignore", "pipe", "pipe"],
+        }),
+      ).data;
+    } catch (e) {
+      if (t) throw e;
+    }
+};
+
 // One GraphQL call per segment: issueCount needs no paging, so a 1,924-PR window costs one alias.
 // ponytail: median time to merge is from the newest 100 merged per window, a sample when a window has more.
-function query(seg, wins) {
+function query(seg, wins, start) {
   const q = SEGMENTS[seg];
   const a = wins.map(([s, e], i) => {
     const m = `is:pr is:merged merged:${s}..${e} ${q}`;
@@ -49,27 +80,36 @@ w${i}b1:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr is:open created:
 w${i}b2:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr created:<${e} closed:>=${e} ${q}`)}){issueCount}
 w${i}t:search(type:ISSUE,first:100,query:${JSON.stringify(`${m} sort:created-desc`)}){nodes{...on PullRequest{createdAt mergedAt}}}`;
   });
-  // One call per window: all 56 searches in one call time out at GitHub (502). One retry per call.
-  const data = {};
-  for (const part of a)
-    for (let t = 0; ; t++)
-      try {
-        const out = execFileSync(
-          "gh",
-          ["api", "graphql", "-f", `query={${part}}`],
-          {
-            encoding: "utf8",
-            maxBuffer: 1 << 26,
-            stdio: ["ignore", "pipe", "pipe"],
-          },
-        );
-        Object.assign(data, JSON.parse(out).data);
-        break;
-      } catch (e) {
-        if (t) throw e;
-      }
-  return data;
+  a.push(`c:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr is:merged merged:>=${start} ${q}`)}){issueCount}`);
+  // One call per window: all 56 searches in one call time out at GitHub (502).
+  return Object.assign({}, ...a.map(gql));
 }
+
+// Red merges this cycle (merged past a failing check), their failing check names.
+// ponytail: newest 100 per segment; page when a cycle has more red merges than that.
+function redQuery(seg, start) {
+  const m = `is:pr is:merged merged:>=${start} status:failure ${SEGMENTS[seg]} sort:created-desc`;
+  return gql(`r:search(type:ISSUE,first:100,query:${JSON.stringify(m)}){nodes{...on PullRequest{commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{...on CheckRun{name conclusion} ...on StatusContext{context state}}}}}}}}}}`).r.nodes;
+}
+
+const BAD = new Set(["FAILURE", "ERROR", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE"]);
+export function redCauses(prs) {
+  const n = {};
+  for (const p of prs)
+    for (const c of p.commits?.nodes?.[0]?.commit?.statusCheckRollup?.contexts?.nodes ?? [])
+      if (BAD.has(c.conclusion ?? c.state)) n[c.name ?? c.context] = (n[c.name ?? c.context] ?? 0) + 1;
+  return Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+// On a cycle's first day: segments whose last full cycle fell short of doubling the one before.
+export const missed = (segs) =>
+  Object.entries(segs)
+    .filter(([, s]) => s.cycle && s.cycle.daysGone < 1)
+    .filter(([, s]) => {
+      const [p, l] = s.rows.slice(-2);
+      return p.merged > 0 && l.merged < 2 * p.merged;
+    })
+    .map(([seg, s]) => ({ seg, row: s.rows.at(-1), target: 2 * s.rows.at(-2).merged }));
 
 const median = (xs) => {
   if (!xs.length) return null;
@@ -120,9 +160,17 @@ export function behind(segs, band) {
   return Object.entries(segs)
     .filter(([, s]) => s.rows.some((r) => r.merged))
     .flatMap(([k, s]) => {
-      const last = s.rows.at(-1);
+      const [prev, last] = s.rows.slice(-2);
       const share = band.mergedPerOpenedPctMin?.[k];
       return [
+        s.cycle &&
+          s.cycle.toDate < s.cycle.pace &&
+          `${k}: ${s.cycle.toDate} < pace ${s.cycle.pace}`,
+        k === "upstream" &&
+          band.upstreamBacklogGrowthMax != null &&
+          prev &&
+          last.backlogAtEnd - prev.backlogAtEnd > band.upstreamBacklogGrowthMax &&
+          `${k}: backlog ${last.backlogAtEnd} > ${prev.backlogAtEnd}`,
         (s.trendDoublingDays == null ||
           s.trendDoublingDays > band.doublingDaysMax) &&
           `${k}: doubles every ${s.trendDoublingDays ?? "never (not growing)"} days > ${band.doublingDaysMax}`,
@@ -137,22 +185,22 @@ export function behind(segs, band) {
     });
 }
 
-// Ready queue (pace-levers step 5): specs accepted in the last window, the work agents can start without
-// waiting on planning. ponytail: counts accepted specs, not "accepted and not yet built"; subtract built
-// ones once build PRs link their spec PR.
+// Ready queue per segment (pace-cadence step 5): specs accepted in the last window, the work agents can
+// start without waiting on planning. Upstream work is planned in our repos under the `upstream` label.
+// ponytail: counts accepted specs, not "accepted and not yet built"; subtract built ones once build PRs
+// link their spec PR.
+const READY = {
+  own: "user:ofri-peretz user:whylikedis -label:upstream",
+  upstream: "user:ofri-peretz user:whylikedis label:upstream",
+  ringosec: "user:ringosec",
+};
 function readyQueue(since) {
-  const q = `is:pr is:merged label:spec-accepted merged:>=${since} user:ofri-peretz user:whylikedis user:ringosec`;
-  const out = execFileSync(
-    "gh",
-    [
-      "api",
-      "graphql",
-      "-f",
-      `query={r:search(type:ISSUE,first:0,query:${JSON.stringify(q)}){issueCount}}`,
-    ],
-    { encoding: "utf8" },
+  const d = gql(
+    Object.entries(READY)
+      .map(([k, q]) => `${k}:search(type:ISSUE,first:0,query:${JSON.stringify(`is:pr is:merged label:spec-accepted merged:>=${since} ${q}`)}){issueCount}`)
+      .join("\n"),
   );
-  return JSON.parse(out).data.r.issueCount;
+  return Object.fromEntries(Object.keys(READY).map((k) => [k, d[k].issueCount]));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -160,30 +208,41 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const opt = (k) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : null);
   const fixture = opt("--fixture");
   const raw = fixture ? JSON.parse(readFileSync(fixture, "utf8")) : null;
-  const wins = raw?.windows ?? windows(Date.now());
-  const segs = {};
-  const data = { windows: wins };
-  for (const k of Object.keys(SEGMENTS))
-    segs[k] = segment((data[k] = raw?.[k] ?? query(k, wins)), wins);
-  if (opt("--save")) writeFileSync(opt("--save"), JSON.stringify(data));
   const band = JSON.parse(readFileSync(BAND, "utf8"));
-  const ready = raw
-    ? (raw.ready ?? null)
-    : (data.ready = readyQueue(wins.at(-1)[0]));
+  const now = raw?.now ?? Date.now();
+  const start = cycleStartOf(now, band.cycleStart);
+  const startDay = new Date(start).toISOString().slice(0, 10);
+  const wins = raw?.windows ?? windows(start);
+  const segs = {};
+  const data = { now, windows: wins, red: {} };
+  for (const k of Object.keys(SEGMENTS)) {
+    segs[k] = segment((data[k] = raw?.[k] ?? query(k, wins, startDay)), wins);
+    if (data[k].c)
+      segs[k].cycle = cycleOf(segs[k].rows.at(-1).merged, data[k].c.issueCount, (now - start) / DAY);
+    if (argv.includes("--red"))
+      segs[k].red = redCauses((data.red[k] = raw?.red?.[k] ?? redQuery(k, startDay)));
+  }
+  const ready = raw ? (raw.ready ?? null) : (data.ready = readyQueue(wins.at(-1)[0]));
+  if (opt("--save")) writeFileSync(opt("--save"), JSON.stringify(data));
   const late = [
     ...behind(segs, band),
-    ...(ready != null && ready < band.readyMin
-      ? [`ready: ${ready} accepted specs < ${band.readyMin}`]
-      : []),
+    ...Object.entries(band.readyMin ?? {})
+      .filter(([k, min]) => ready?.[k] != null && ready[k] < min)
+      .map(([k, min]) => `ready ${k}: ${ready[k]} accepted specs < ${min}`),
   ];
-  if (argv.includes("--json"))
-    console.log(JSON.stringify({ segs, ready, behind: late }, null, 2));
+  if (argv.includes("--missed"))
+    console.log(JSON.stringify(missed(segs)));
+  else if (argv.includes("--json"))
+    console.log(JSON.stringify({ cycleStart: startDay, segs, ready, behind: late }, null, 2));
   else
     for (const [k, s] of Object.entries(segs)) {
       console.log(
-        `\n## ${k}: trend doubling ${s.trendDoublingDays ?? "n/a"} days, last window ${s.lastWindowDoublingDays ?? "n/a"} days`,
+        `\n## ${k}: trend doubling ${s.trendDoublingDays ?? "n/a"} days, last window ${s.lastWindowDoublingDays ?? "n/a"} days` +
+          (s.cycle ? `; cycle from ${startDay}: ${s.cycle.toDate} of ${s.cycle.target} (pace ${s.cycle.pace})` : ""),
       );
       console.table(s.rows);
+      if (s.red)
+        console.log(`red merges this cycle, top checks: ${s.red.slice(0, 5).map(([n, c]) => `${n} ×${c}`).join(", ") || "none"}`);
     }
   if (late.length)
     console.error(`slower than the pace band: ${late.join("; ")}`);
