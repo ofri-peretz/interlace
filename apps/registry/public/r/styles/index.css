@@ -17,5 +17,6 @@
  * component. */
 @import "./page/fonts.css";
 @import "./page/preflight.css";
+@import "./page/plain.css";
 @import "./page/fumadocs.css";
 @import "./page/shiki.css";

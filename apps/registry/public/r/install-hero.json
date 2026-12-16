@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "install-hero",
+  "type": "registry:ui",
+  "title": "Install Hero",
+  "description": "A developer-tool hero whose primary action is the install command itself, with the docs as the secondary action (the pattern on Vercel, Clerk and Claude Code's pages). Built on `Hero`: the command row and docs link are its `actions`, and `visual` is its…",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "marketing",
+    "pattern"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ds.interlace.tools/r/interlace-base.json",
+    "https://ds.interlace.tools/r/button.json",
+    "https://ds.interlace.tools/r/clipboard.json",
+    "https://ds.interlace.tools/r/cn.json",
+    "https://ds.interlace.tools/r/hero.json",
+    "https://ds.interlace.tools/r/timers.json"
+  ],
+  "files": [
+    {
+      "path": "registry/interlace-ui/patterns/install-hero.tsx",
+      "target": "components/ui/patterns/install-hero.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\n\nimport { Check, Copy } from 'lucide-react';\n\n// @interlace/install-hero v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/install-hero\n// What changed since: https://ds.interlace.tools/c/install-hero#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — InstallHero\n *\n * A developer-tool hero whose primary action is the install command itself,\n * with the docs as the secondary action (the pattern on Vercel, Clerk and\n * Claude Code's pages). Built on `Hero`: the command row and docs link are\n * its `actions`, and `visual` is its media slot (a terminal replay, a\n * screenshot, an agent run).\n *\n * The headline is a promise in twelve words or fewer; a longer one warns in\n * development, since it wraps to a third line at 320px.\n *\n * ## Anatomy\n *\n *   <section data-slot=\"hero\">                       (Hero)\n *     <h1>{headline}</h1> <p>{body}</p>\n *     <div data-slot=\"install-hero-command\">\n *       <code>$ {command}</code> <button data-slot=\"install-hero-copy\">Copy</button>\n *     </div>\n *     <a data-slot=\"install-hero-docs\" href={docsHref}>{docsLabel}</a>\n *     [visual]\n *   </section>\n *\n * ## Motion\n *\n * None on entry: the hero is the first paint. The copy button's press scale\n * is `motion-safe` only.\n *\n * ## MIN_VIEWPORT — 320\n *\n * The command scrolls inside its own row instead of widening the page.\n *\n * | Rule | Concept                 | Where in this file                         |\n * | ---- | ----------------------- | ------------------------------------------ |\n * | R4   | Extends native el       | Hero's `React.ComponentProps<'section'>`   |\n * | R6   | data-slot per part      | install-hero-command, -copy, -docs         |\n * | R14  | Declares min viewport   | `MIN_VIEWPORT` (Hero writes the attribute) |\n * | R26  | A11y                    | copy button names its state, aria-live     |\n */\n\nimport * as React from 'react';\n\nimport { copyText } from '@/lib/clipboard';\nimport { cn } from '@/lib/utils';\nimport { useTimeout } from '@/lib/timers';\nimport { Button } from '@/components/ui/button';\nimport { Hero } from '@/components/ui/patterns/hero';\n\n// Bundlers replace `process.env.NODE_ENV` at build time; this only types it, with no @types/node.\ndeclare const process: { env: { NODE_ENV?: string } };\n\nexport const MIN_VIEWPORT = 320 as const;\n\n/** The most words a headline holds before it wraps to a third line at 320px. */\nexport const HEADLINE_MAX_WORDS = 12;\n\nconst COPIED_RESET_MS = 1500;\n\ntype InstallHeroProps = Omit<React.ComponentProps<typeof Hero>, 'headline' | 'actions' | 'media'> & {\n  /** The promise, twelve words or fewer. */\n  headline: string;\n  /** The exact command a reader pastes into a terminal, without the `$`. */\n  command: string;\n  /** Where the docs live; the secondary action. */\n  docsHref: string;\n  /** @default 'Read the docs' */\n  docsLabel?: React.ReactNode;\n  /** Right-column visual: a terminal replay, a screenshot, an agent run. */\n  visual?: React.ReactNode;\n  /** Fired after a successful clipboard write, with the text copied. */\n  onCopied?: (text: string) => void;\n};\n\nfunction InstallHero({\n  headline,\n  command,\n  docsHref,\n  docsLabel = 'Read the docs',\n  visual,\n  onCopied,\n  ...props\n}: InstallHeroProps) {\n  const [copied, setCopied] = React.useState(false);\n  const reset = useTimeout();\n\n  if (process.env.NODE_ENV !== 'production' && headline.trim().split(/\\s+/).length > HEADLINE_MAX_WORDS) {\n    console.warn(`InstallHero: headline has more than ${HEADLINE_MAX_WORDS} words: \"${headline}\"`);\n  }\n\n  const handleCopy = async () => {\n    // No clipboard (insecure context): stay on \"Copy\"; the command is still selectable.\n    if (!(await copyText(command))) return;\n    setCopied(true);\n    onCopied?.(command);\n    reset.set(() => setCopied(false), COPIED_RESET_MS);\n  };\n\n  return (\n    <Hero\n      data-min-viewport={String(MIN_VIEWPORT)}\n      headline={headline}\n      media={visual}\n      actions={\n        <>\n          <div\n            data-slot=\"install-hero-command\"\n            className=\"flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-border bg-muted/50 ps-4 pe-2\"\n          >\n            <code className=\"min-w-0 break-all py-2 font-mono text-code\">\n              <span aria-hidden className=\"select-none text-muted-foreground\">$ </span>\n              {command}\n            </code>\n            <button\n              type=\"button\"\n              data-slot=\"install-hero-copy\"\n              onClick={handleCopy}\n              aria-label={copied ? 'Copied' : 'Copy install command'}\n              className={cn(\n                'inline-flex size-control shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground',\n                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',\n                'transition-[color,scale] motion-safe:active:scale-[0.97]',\n              )}\n            >\n              {copied ? <Check aria-hidden className=\"size-4\" /> : <Copy aria-hidden className=\"size-4\" />}\n              <span aria-live=\"polite\" className=\"sr-only\">\n                {copied ? 'Copied' : ''}\n              </span>\n            </button>\n          </div>\n          <Button variant=\"link\" data-slot=\"install-hero-docs\" render={<a href={docsHref} />}>\n            {docsLabel}\n          </Button>\n        </>\n      }\n      {...props}\n    />\n  );\n}\nInstallHero.displayName = 'InstallHero';\n\nexport { InstallHero };\nexport type { InstallHeroProps };\n"
+    }
+  ],
+  "meta": {
+    "tier": "pattern",
+    "client": true,
+    "minViewport": 320,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/install-hero\n\nInstalled to `components/ui/patterns/install-hero.tsx`.\n\n```tsx\nimport { /* … */ } from '@/components/ui/patterns/install-hero';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/install-hero\n\nRequires the `@interlace/interlace-base` CSS baseline (installed automatically as a registry dependency). For the Interlace look, also add `@interlace/theme`."
+}

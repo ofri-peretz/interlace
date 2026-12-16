@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "clipboard",
+  "type": "registry:lib",
+  "title": "Clipboard and share",
+  "description": "@interlace/ui — `copyText`, `canShare` and `share`: promises that resolve to what happened and never reject.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/clipboard.ts",
+      "target": "lib/clipboard.ts",
+      "type": "registry:lib",
+      "content": "export async function copyText(text: string): Promise<boolean> {\n  // No navigator, no clipboard or a refusal all throw, and all mean \"not copied\".\n  try {\n    await navigator.clipboard.writeText(text);\n    return true;\n  } catch {\n    return false;\n  }\n}\n\n/**\n * Whether the native share sheet exists here (`navigator.share`).\n *\n * @example\n * ```ts\n * const label = canShare() ? 'Share' : 'Copy link';\n * ```\n */\nexport function canShare(): boolean {\n  return typeof navigator !== 'undefined' && typeof navigator.share === 'function';\n}\n\n/**\n * Opens the native share sheet. Resolves `'shared'`, `'cancelled'` (the user\n * closed it) or `'unsupported'` / `'failed'`.\n *\n * @example\n * ```ts\n * if ((await share({ url })) === 'unsupported') await copyText(url);\n * ```\n */\nexport async function share(\n  data: ShareData,\n): Promise<'shared' | 'cancelled' | 'unsupported' | 'failed'> {\n  if (!canShare()) return 'unsupported';\n  try {\n    await navigator.share(data);\n    return 'shared';\n  } catch (error) {\n    return (error as { name?: string } | null)?.name === 'AbortError' ? 'cancelled' : 'failed';\n  }\n}\n\n/**\n * @interlace/ui — clipboard\n *\n * Copy and share as promises that resolve to what happened, never reject: an\n * insecure context, a sandboxed frame or a denied permission is `false`, and\n * the caller shows its fallback instead of catching.\n */\n\n/**\n * Writes `text` to the clipboard. Resolves `true` when it was written.\n *\n * @example\n * ```ts\n * if (await copyText(url)) setCopied(true);\n * ```\n */\n\n// @interlace/clipboard v1.0.1 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/clipboard\n// What changed since: https://ds.interlace.tools/c/clipboard#history\n// Generated banner — keep it, the upgrade diff reads this version.\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": false,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.1",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/clipboard\n\nInstalled to `lib/clipboard.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/clipboard';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/clipboard"
+}

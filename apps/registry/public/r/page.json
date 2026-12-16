@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page",
+  "type": "registry:lib",
+  "title": "Page and device",
+  "description": "@interlace/ui — `isPageHidden`, `onPageVisibility`, `isOnline`, `hasTouch`, `isApplePlatform`, `userAgent` and `vibrate`, each safe on the server.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "foundation",
+    "util"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/interlace-ui/lib/page.ts",
+      "target": "lib/page.ts",
+      "type": "registry:lib",
+      "content": "'use client';\n\nimport { useSyncExternalStore } from 'react';\n\n// @interlace/page v1.0.1 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/page\n// What changed since: https://ds.interlace.tools/c/page#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — page\n *\n * The page and the device it runs on: visibility, connectivity, input and\n * platform hints, haptics. Each reads safely on the server.\n */\n\n/**\n * Whether the page is hidden (another tab, minimised, screen off).\n *\n * @example\n * ```ts\n * if (isPageHidden()) return; // don't animate what nobody sees\n * ```\n */\nexport function isPageHidden(): boolean {\n  return typeof document !== 'undefined' && document.visibilityState === 'hidden';\n}\n\n/**\n * Calls `fn(hidden)` each time the page is hidden or shown. Returns an unsubscribe.\n *\n * @example\n * ```ts\n * useEffect(() => onPageVisibility((hidden) => (hidden ? pause() : resume())), []);\n * ```\n */\nexport function onPageVisibility(fn: (hidden: boolean) => void): () => void {\n  if (typeof document === 'undefined') return () => {};\n  const handler = () => fn(isPageHidden());\n  document.addEventListener('visibilitychange', handler);\n  return () => document.removeEventListener('visibilitychange', handler);\n}\n\n/**\n * Whether the browser reports a network connection. `true` on the server.\n *\n * @example\n * ```ts\n * if (!isOnline()) setStatus('offline');\n * ```\n */\nexport function isOnline(): boolean {\n  return typeof navigator === 'undefined' || navigator.onLine !== false;\n}\n\n// Module-level, so React keeps one subscription instead of resubscribing each render.\nfunction subscribeOnline(fn: () => void): () => void {\n  window.addEventListener('online', fn);\n  window.addEventListener('offline', fn);\n  return () => {\n    window.removeEventListener('online', fn);\n    window.removeEventListener('offline', fn);\n  };\n}\n\n/**\n * Whether the browser reports a network connection, re-rendering when it drops or\n * returns. `true` on the server and during hydration.\n *\n * @example\n * ```tsx\n * const online = useOnline();\n * return online ? null : <Banner>Offline. Uploads resume when you reconnect.</Banner>;\n * ```\n */\nexport function useOnline(): boolean {\n  return useSyncExternalStore(subscribeOnline, isOnline, () => true);\n}\n\n/**\n * Whether the device has a touch screen (`navigator.maxTouchPoints > 0`).\n *\n * @example\n * ```ts\n * const hint = hasTouch() ? 'Tap' : 'Click';\n * ```\n */\nexport function hasTouch(): boolean {\n  return typeof navigator !== 'undefined' && (navigator.maxTouchPoints ?? 0) > 0;\n}\n\n/**\n * The user-agent string, or `''` on the server. For platform hints only, never\n * for feature detection.\n *\n * @example\n * ```ts\n * const ios = /iPhone|iPad/.test(userAgent());\n * ```\n */\nexport function userAgent(): string {\n  return typeof navigator === 'undefined' ? '' : navigator.userAgent ?? '';\n}\n\n/**\n * Whether this is an Apple platform, for showing `⌘` rather than `Ctrl`.\n *\n * @example\n * ```ts\n * const mod = isApplePlatform() ? '⌘' : 'Ctrl';\n * ```\n */\nexport function isApplePlatform(): boolean {\n  if (typeof navigator === 'undefined') return false;\n  return /Mac|iPhone|iPad|iPod/i.test(navigator.platform);\n}\n\n/**\n * Vibrates where the device supports it; a no-op elsewhere. Returns whether it did.\n *\n * @example\n * ```ts\n * vibrate([20, 40, 20]);\n * ```\n */\nexport function vibrate(pattern: number | number[]): boolean {\n  // No navigator or no vibrate throws, and both mean \"did not vibrate\".\n  try {\n    return navigator.vibrate(pattern);\n  } catch {\n    return false;\n  }\n}\n"
+    }
+  ],
+  "meta": {
+    "tier": "util",
+    "client": true,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.1",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/page\n\nInstalled to `lib/page.ts`.\n\n```tsx\nimport { /* … */ } from '@/lib/page';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/page"
+}

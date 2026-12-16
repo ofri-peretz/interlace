@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "metric-band",
+  "type": "registry:ui",
+  "title": "Metric Band",
+  "description": "A band of headline numbers between landing sections (Port, Vercel, Contour): \"40% fewer incidents\", \"2.1s builds\". Built on `StatGroup` with hairline (`plain`) stats and the value read first, so a number leads and the band reads as one strip rather than a…",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "data",
+    "pattern"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ds.interlace.tools/r/interlace-base.json",
+    "https://ds.interlace.tools/r/cn.json",
+    "https://ds.interlace.tools/r/stat-group.json",
+    "https://ds.interlace.tools/r/typography.json"
+  ],
+  "files": [
+    {
+      "path": "registry/interlace-ui/patterns/metric-band.tsx",
+      "target": "components/ui/patterns/metric-band.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from 'react';\n\n// @interlace/metric-band v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/metric-band\n// What changed since: https://ds.interlace.tools/c/metric-band#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — MetricBand\n *\n * A band of headline numbers between landing sections (Port, Vercel,\n * Contour): \"40% fewer incidents\", \"2.1s builds\". Built on `StatGroup` with\n * hairline (`plain`) stats and the value read first, so a number leads and\n * the band reads as one strip rather than a dashboard of cards.\n *\n * ## Anatomy\n *\n *   <section data-slot=\"metric-band\" aria-labelledby?>\n *     <h2 data-slot=\"metric-band-heading\">{heading}</h2>?\n *     <section data-slot=\"stat-group\"> <StatCard surface=\"plain\" layout=\"value-first\"/> … </section>\n *   </section>\n *\n * ## Motion\n *\n * None. Numbers do not count up: a count-up shows a wrong number first.\n *\n * ## MIN_VIEWPORT — 320\n *\n * StatGroup collapses to one column in a narrow container.\n *\n * | Rule | Concept                 | Where in this file                     |\n * | ---- | ----------------------- | -------------------------------------- |\n * | R4   | Extends native el       | `React.ComponentProps<'section'>`      |\n * | R6   | data-slot per part      | metric-band, -heading                  |\n * | R12  | Reuse over wrap         | StatGroup + StatCard own the stat      |\n * | R14  | Declares min viewport   | `data-min-viewport` + exported const   |\n */\n\nimport { cn } from '@/lib/utils';\nimport { Typography } from '@/components/ui/typography';\nimport { StatGroup } from '@/components/ui/patterns/stat-group';\n\nexport const MIN_VIEWPORT = 320 as const;\n\ntype Metric = NonNullable<React.ComponentProps<typeof StatGroup>['stats']>[number];\n\ninterface MetricBandProps extends React.ComponentProps<'section'> {\n  /** Each metric: `value` (the number), `label` (what it counts), optional `footnote` (its source). */\n  metrics: Metric[];\n  /** An optional heading that names the band. */\n  heading?: React.ReactNode;\n  /** @default the number of metrics, at most 4 */\n  cols?: 2 | 3 | 4;\n}\n\nfunction MetricBand({ metrics, heading, cols, className, ...props }: MetricBandProps) {\n  const headingId = React.useId();\n  const columns = cols ?? (Math.min(Math.max(metrics.length, 2), 4) as 2 | 3 | 4);\n  return (\n    <section\n      data-slot=\"metric-band\"\n      data-min-viewport={String(MIN_VIEWPORT)}\n      aria-labelledby={heading ? headingId : undefined}\n      className={cn('flex w-full flex-col gap-8 py-12', className)}\n      {...props}\n    >\n      {heading ? (\n        <Typography id={headingId} as=\"h2\" variant=\"h3\" data-slot=\"metric-band-heading\">\n          {heading}\n        </Typography>\n      ) : null}\n      <StatGroup stats={metrics} cols={columns} surface=\"plain\" layout=\"value-first\" />\n    </section>\n  );\n}\nMetricBand.displayName = 'MetricBand';\n\nexport { MetricBand };\nexport type { Metric, MetricBandProps };\n"
+    }
+  ],
+  "meta": {
+    "tier": "pattern",
+    "client": false,
+    "minViewport": 320,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/metric-band\n\nInstalled to `components/ui/patterns/metric-band.tsx`.\n\n```tsx\nimport { /* … */ } from '@/components/ui/patterns/metric-band';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/metric-band\n\nRequires the `@interlace/interlace-base` CSS baseline (installed automatically as a registry dependency). For the Interlace look, also add `@interlace/theme`."
+}

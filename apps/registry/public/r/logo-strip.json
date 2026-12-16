@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "logo-strip",
+  "type": "registry:ui",
+  "title": "Logo Strip",
+  "description": "The row of customer or integration logos that follows a hero (Clerk, Port, Claude Code). Static on purpose: a marquee breaks the 200ms entry ceiling, moves forever under reduced motion, and hides most logos most of the time.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "marketing",
+    "pattern"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ds.interlace.tools/r/interlace-base.json",
+    "https://ds.interlace.tools/r/cn.json"
+  ],
+  "files": [
+    {
+      "path": "registry/interlace-ui/patterns/logo-strip.tsx",
+      "target": "components/ui/patterns/logo-strip.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from 'react';\n\n// @interlace/logo-strip v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/logo-strip\n// What changed since: https://ds.interlace.tools/c/logo-strip#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — LogoStrip\n *\n * The row of customer or integration logos that follows a hero (Clerk, Port,\n * Claude Code). Static on purpose: a marquee breaks the 200ms entry ceiling,\n * moves forever under reduced motion, and hides most logos most of the time.\n *\n * ## Anatomy\n *\n *   <section data-slot=\"logo-strip\" aria-labelledby>\n *     <p data-slot=\"logo-strip-label\">{label}</p>\n *     <ul data-slot=\"logo-strip-list\">\n *       <li data-slot=\"logo-strip-item\">[<a>] <img alt={name}> | {mark} <span sr-only>{name}</span> [</a>]</li> …\n *     </ul>\n *   </section>\n *\n * Logos sit muted so the strip reads as evidence, not as competing calls to\n * action; a logo lifts to full strength on hover only when it is a link.\n *\n * ## Motion\n *\n * None.\n *\n * ## MIN_VIEWPORT — 320\n *\n * The list wraps; at 320px it is two or three logos a row.\n *\n * | Rule | Concept                 | Where in this file                    |\n * | ---- | ----------------------- | ------------------------------------- |\n * | R4   | Extends native el       | `React.ComponentProps<'section'>`     |\n * | R6   | data-slot per part      | logo-strip, -label, -list, -item      |\n * | R14  | Declares min viewport   | `data-min-viewport` + exported const  |\n * | R26  | A11y                    | every logo has a name: alt or sr-only |\n */\n\nimport { cn } from '@/lib/utils';\n\nexport const MIN_VIEWPORT = 320 as const;\n\ninterface Logo {\n  /** The company or product name; the logo's accessible name. */\n  name: string;\n  /** An image URL. Give `src` or `mark`. */\n  src?: string;\n  /** An inline mark (an SVG component) instead of an image. */\n  mark?: React.ReactNode;\n  /** Makes the logo a link, e.g. to a case study. */\n  href?: string;\n}\n\ninterface LogoStripProps extends React.ComponentProps<'section'> {\n  logos: Logo[];\n  /** The line above the logos. @default 'Trusted by teams at' */\n  label?: React.ReactNode;\n}\n\nfunction LogoStrip({ logos, label = 'Trusted by teams at', className, ...props }: LogoStripProps) {\n  const labelId = React.useId();\n  return (\n    <section\n      data-slot=\"logo-strip\"\n      data-min-viewport={String(MIN_VIEWPORT)}\n      aria-labelledby={labelId}\n      className={cn('flex w-full flex-col items-center gap-6 py-8', className)}\n      {...props}\n    >\n      <p id={labelId} data-slot=\"logo-strip-label\" className=\"text-ui-sm text-muted-foreground\">\n        {label}\n      </p>\n      <ul\n        data-slot=\"logo-strip-list\"\n        className=\"flex flex-wrap items-center justify-center gap-x-10 gap-y-6\"\n      >\n        {logos.map((logo) => {\n          const face = logo.src ? (\n            <img src={logo.src} alt={logo.name} className=\"h-6 w-auto max-w-32 object-contain\" />\n          ) : (\n            <>\n              <span aria-hidden className=\"flex h-6 items-center [&_svg]:h-full [&_svg]:w-auto\">\n                {logo.mark}\n              </span>\n              <span className=\"sr-only\">{logo.name}</span>\n            </>\n          );\n          return (\n            <li\n              key={logo.name}\n              data-slot=\"logo-strip-item\"\n              className=\"flex items-center text-muted-foreground opacity-80 grayscale\"\n            >\n              {logo.href ? (\n                <a\n                  href={logo.href}\n                  className=\"flex items-center rounded-sm transition-[opacity,filter] hover:opacity-100 hover:grayscale-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring\"\n                >\n                  {face}\n                </a>\n              ) : (\n                face\n              )}\n            </li>\n          );\n        })}\n      </ul>\n    </section>\n  );\n}\nLogoStrip.displayName = 'LogoStrip';\n\nexport { LogoStrip };\nexport type { Logo, LogoStripProps };\n"
+    }
+  ],
+  "meta": {
+    "tier": "pattern",
+    "client": false,
+    "minViewport": 320,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.0.0"
+  },
+  "docs": "## @interlace/logo-strip\n\nInstalled to `components/ui/patterns/logo-strip.tsx`.\n\n```tsx\nimport { /* … */ } from '@/components/ui/patterns/logo-strip';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/logo-strip\n\nRequires the `@interlace/interlace-base` CSS baseline (installed automatically as a registry dependency). For the Interlace look, also add `@interlace/theme`."
+}
