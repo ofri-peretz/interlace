@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  issues: write # a missed cycle opens an `intent` issue (docs/intents/pace-cadence/spec.md, step 6)
 
 jobs:
   pace:
@@ -39,4 +40,18 @@ jobs:
       - name: Measure
         run: |
           set -o pipefail
-          { echo '```'; node scripts/ai-sdlc/pace.mjs --check 2>&1; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; node scripts/ai-sdlc/pace.mjs --check --red --save pace-data.json 2>&1; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      # First run of a cycle: each segment that missed doubling gets one open `intent` issue.
+      - name: Open an intent per missed segment
+        if: ${{ !cancelled() && hashFiles('pace-data.json') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/ai-sdlc/pace.mjs --missed --fixture pace-data.json |
+            jq -c '.[]' | while read -r m; do
+              seg=$(jq -r .seg <<<"$m")
+              title="pace: $seg missed doubling, cycle ending $(jq -r '.row.window | split("..")[1]' <<<"$m")"
+              open=$(gh issue list --label intent --state open --search "\"pace: $seg missed\" in:title" --json number -q '.[0].number')
+              [ -n "$open" ] && continue
+              gh issue create --label intent --title "$title" --body "$(jq -r '"Merged \(.row.merged), target \(.target) (twice the cycle before). Turn this into docs/intents/<slug>/intent.md: see docs/intents/pace-cadence/spec.md."' <<<"$m")"
+            done
