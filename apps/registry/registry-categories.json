@@ -196,6 +196,7 @@
     "error-report-log-model": "feedback",
     "error-report-model": "feedback",
     "error-template": "feedback",
+    "status-template": "feedback",
     "faq": "marketing",
     "flip-card": "marketing",
     "guess-reveal": "marketing",
