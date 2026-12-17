@@ -50,7 +50,7 @@ Tick each box, or strike it through (`~~item~~`) and give the reason it doesn't 
 
 <!-- Required when the PR changes a .tsx, .jsx or .css file under apps/*/src or packages/ui
 (scripts/check-visual-evidence.mjs). Link a PNG, GIF or video per row; the check fetches each
-link. No visual change? Delete this section. -->
+link. No visual change? Delete this section. The `visual-evidence` skill (`/visual-evidence`) shoots, publishes and fills it. -->
 
 | Viewport | Route | Screenshot |
 | -------- | ----- | ---------- |

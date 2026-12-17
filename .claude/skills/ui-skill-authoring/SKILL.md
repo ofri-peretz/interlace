@@ -22,5 +22,5 @@ Index, by what you are doing:
 | story, play, baseline | `ui-storybook-play-vrt` |
 | writing a test | `ui-testing-vitest-rtl-axe` |
 | about to commit | `ui-commit-preflight`, `ui-changesets` |
-| about to open the PR | `ui-pre-ship-review` |
+| about to open the PR | `ui-pre-ship-review`, `visual-evidence` (visual change) |
 | running it where a consumer meets it | `verify` |
