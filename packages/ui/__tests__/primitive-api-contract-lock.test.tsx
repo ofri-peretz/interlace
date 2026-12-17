@@ -47,8 +47,7 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     unobserve(): void {}
     disconnect(): void {}
   }
-  globalThis.ResizeObserver =
-    ResizeObserverShim as unknown as typeof ResizeObserver;
+  globalThis.ResizeObserver = ResizeObserverShim as unknown as typeof ResizeObserver;
 }
 
 if (typeof globalThis.PointerEvent === 'undefined') {
@@ -83,8 +82,7 @@ import { TooltipCompose } from '../src/primitives/tooltip.js';
 afterEach(cleanup);
 
 const PRIMITIVES_DIR = resolve(__dirname, '../src/primitives');
-const readPrimitive = (name: string) =>
-  readFileSync(join(PRIMITIVES_DIR, `${name}.tsx`), 'utf-8');
+const readPrimitive = (name: string) => readFileSync(join(PRIMITIVES_DIR, `${name}.tsx`), 'utf-8');
 
 /**
  * Comments are not code. The header of `tooltip.tsx` now NAMES the old
@@ -127,9 +125,7 @@ describe('Sheet — composed and hand-composed render the same scrim', () => {
     );
 
     await screen.findByText('Filters');
-    expect(
-      document.querySelectorAll('[data-slot="sheet-portal"]').length,
-    ).toBe(1);
+    expect(document.querySelectorAll('[data-slot="sheet-portal"]').length).toBe(1);
   });
 });
 
@@ -161,9 +157,7 @@ describe('Dialog — composed and hand-composed render the same scrim', () => {
   it('DialogCompose mounts exactly one portal', async () => {
     render(tree);
     await screen.findByText('Are you sure?');
-    expect(
-      document.querySelectorAll('[data-slot="dialog-portal"]').length,
-    ).toBe(1);
+    expect(document.querySelectorAll('[data-slot="dialog-portal"]').length).toBe(1);
   });
 });
 
@@ -210,9 +204,7 @@ describe('Accordion — className target and data-slot coverage', () => {
     render(tree);
     const header = document.querySelector('[data-slot="accordion-header"]');
     expect(header, 'R6 — every part carries a data-slot.').not.toBeNull();
-    expect(
-      header!.querySelector('[data-slot="accordion-trigger"]'),
-    ).not.toBeNull();
+    expect(header!.querySelector('[data-slot="accordion-trigger"]')).not.toBeNull();
   });
 });
 
@@ -239,9 +231,7 @@ describe('Tooltip — the delay prop reaches the provider', () => {
     );
 
     await user.hover(screen.getByRole('button', { name: 'Search' }));
-    await waitFor(() =>
-      expect(screen.getByRole('tooltip')).toBeTruthy(),
-    );
+    await waitFor(() => expect(screen.getByRole('tooltip')).toBeTruthy());
   });
 
   it('does NOT open on hover while a long delay is still pending', async () => {
@@ -256,7 +246,7 @@ describe('Tooltip — the delay prop reaches the provider', () => {
 
     await user.hover(screen.getByRole('button', { name: 'Search' }));
     // Give the provider every chance to open on the default (0ms) timing.
-    // oxlint-disable-next-line truepass/no-fixed-sleep -- predates the rule (was in eslint-suppressions.json)
+    // oxlint-disable-next-line truepass/no-fixed-sleep, ui-hygiene/no-real-timers -- predates truepass; lets the tooltip provider open on its default timing; no DOM change to wait on
     await new Promise((r) => setTimeout(r, 60));
     expect(
       screen.queryByRole('tooltip'),
@@ -268,12 +258,8 @@ describe('Tooltip — the delay prop reaches the provider', () => {
     // Belt and braces: `void delay` is the exact shape of the old bug, and a
     // future refactor could reintroduce it without failing the timing test if
     // jsdom timing ever goes flaky.
-    expect(stripComments(readPrimitive('tooltip'))).not.toMatch(
-      /\bvoid\s+delay\b/,
-    );
-    expect(stripComments(readPrimitive('tooltip'))).toMatch(
-      /<Tooltip\s+delay=\{delay\}/,
-    );
+    expect(stripComments(readPrimitive('tooltip'))).not.toMatch(/\bvoid\s+delay\b/);
+    expect(stripComments(readPrimitive('tooltip'))).toMatch(/<Tooltip\s+delay=\{delay\}/);
   });
 });
 
@@ -308,16 +294,14 @@ describe('Popover — PopoverAnchor is not a trigger', () => {
 
   it('leaves exactly one element advertising the popup to AT', () => {
     render(tree({ open: true }));
-    expect(
-      document.querySelectorAll('[aria-haspopup]').length,
-    ).toBe(1);
+    expect(document.querySelectorAll('[aria-haspopup]').length).toBe(1);
   });
 
   it('does not open the popover when clicked', async () => {
     const user = userEvent.setup();
     render(tree());
     await user.click(document.querySelector('[data-slot="popover-anchor"]')!);
-    // oxlint-disable-next-line truepass/no-fixed-sleep -- predates the rule (was in eslint-suppressions.json)
+    // oxlint-disable-next-line truepass/no-fixed-sleep, ui-hygiene/no-real-timers -- predates truepass; lets Base UI settle on its default timing; no DOM change to wait on
     await new Promise((r) => setTimeout(r, 30));
     expect(
       document.querySelector('[data-slot="popover-content"]'),
@@ -352,8 +336,7 @@ describe('layout primitives stay RSC-safe (DESIGN_PRINCIPLES #11)', () => {
         .replace(/^\s*\/\/.*$/gm, '')
         .trim();
       expect(
-        firstStatement.startsWith("'use client'") ||
-          firstStatement.startsWith('"use client"'),
+        firstStatement.startsWith("'use client'") || firstStatement.startsWith('"use client"'),
         `${name}.tsx is a layout primitive — a 'use client' here forces a ` +
           `client boundary on every server tree that lays out with it.`,
       ).toBe(false);
@@ -362,10 +345,7 @@ describe('layout primitives stay RSC-safe (DESIGN_PRINCIPLES #11)', () => {
 
   it("Base UI's useRender is server-safe, which is why the above holds", () => {
     const impl = readFileSync(
-      resolve(
-        __dirname,
-        '../../../node_modules/@base-ui/react/internals/useRenderElement.js',
-      ),
+      resolve(__dirname, '../../../node_modules/@base-ui/react/internals/useRenderElement.js'),
       'utf-8',
     );
     // If a Base UI upgrade ever calls the hook unconditionally, the premise

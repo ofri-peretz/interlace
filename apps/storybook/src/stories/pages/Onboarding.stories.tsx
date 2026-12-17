@@ -1,15 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Badge } from "@interlace/ui/badge";
-import { Button } from "@interlace/ui/button";
-import { CodeBlock } from "@interlace/ui/code-block";
-import { Celebrate, CelebrateCheck } from "@interlace/ui/effects/celebrate";
-import { GridField } from "@interlace/ui/effects/grid-field";
-import { Marker, type MarkerTone } from "@interlace/ui/effects/marker";
-import { Swap } from "@interlace/ui/effects/presence";
-import { StaggerList } from "@interlace/ui/effects/stagger-list";
-import { ListenStatus } from "@interlace/ui/patterns/listen-status";
-import * as React from "react";
-import { expect, userEvent, within } from "storybook/test";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Badge } from '@interlace/ui/badge';
+import { Button } from '@interlace/ui/button';
+import { CodeBlock } from '@interlace/ui/code-block';
+import { Celebrate, CelebrateCheck } from '@interlace/ui/effects/celebrate';
+import { GridField } from '@interlace/ui/effects/grid-field';
+import { Marker, type MarkerTone } from '@interlace/ui/effects/marker';
+import { Swap } from '@interlace/ui/effects/presence';
+import { StaggerList } from '@interlace/ui/effects/stagger-list';
+import { ListenStatus } from '@interlace/ui/patterns/listen-status';
+import * as React from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 
 /**
  * There is no `Onboarding` component: this composes a product tour out of DS parts, the way
@@ -17,9 +17,9 @@ import { expect, userEvent, within } from "storybook/test";
  * Each tour step asks for one small action (the pill); doing it plays that step's result on the
  * stage and unlocks Continue. The last screen is the only real setup: one command to paste.
  */
-type Finding = { level: "P0" | "P1" | "P2"; text: string };
+type Finding = { level: 'P0' | 'P1' | 'P2'; text: string };
 
-const SEVERITY = { P0: "destructive", P1: "warning", P2: "secondary" } as const;
+const SEVERITY = { P0: 'destructive', P1: 'warning', P2: 'secondary' } as const;
 
 const STEPS: ReadonlyArray<{
   id: string;
@@ -31,59 +31,55 @@ const STEPS: ReadonlyArray<{
   result: string | Finding[];
 }> = [
   {
-    id: "connect",
-    before: "Connect your ",
-    mark: "repository",
-    tone: "highlight",
-    lead: "Every pull request is checked before it merges. Try it on the history you already have.",
-    action: "Scan the last 20 pull requests",
+    id: 'connect',
+    before: 'Connect your ',
+    mark: 'repository',
+    tone: 'highlight',
+    lead: 'Every pull request is checked before it merges. Try it on the history you already have.',
+    action: 'Scan the last 20 pull requests',
     result: [
-      { level: "P1", text: "Token logged in a debug branch" },
-      { level: "P2", text: "Unpinned action in the release workflow" },
-      { level: "P2", text: "Wide CORS origin on the preview API" },
+      { level: 'P1', text: 'Token logged in a debug branch' },
+      { level: 'P2', text: 'Unpinned action in the release workflow' },
+      { level: 'P2', text: 'Wide CORS origin on the preview API' },
     ],
   },
   {
-    id: "ask",
-    before: "Ask with ",
-    mark: "your agent",
-    tone: "primary",
-    lead: "Point your coding agent at the findings and ask in plain words.",
-    action: "Which change added the most risk?",
+    id: 'ask',
+    before: 'Ask with ',
+    mark: 'your agent',
+    tone: 'primary',
+    lead: 'Point your coding agent at the findings and ask in plain words.',
+    action: 'Which change added the most risk?',
     result:
-      "The release workflow change: it runs an unpinned action with write access to the repository.",
+      'The release workflow change: it runs an unpinned action with write access to the repository.',
   },
   {
-    id: "prioritize",
-    before: "Turn noise into ",
-    mark: "ranked findings",
-    tone: "highlight",
-    lead: "Findings are ranked by what an attacker could reach, so the first one is the one to fix.",
-    action: "Rank this week’s findings",
+    id: 'prioritize',
+    before: 'Turn noise into ',
+    mark: 'ranked findings',
+    tone: 'highlight',
+    lead: 'Findings are ranked by what an attacker could reach, so the first one is the one to fix.',
+    action: 'Rank this week’s findings',
     result: [
-      { level: "P0", text: "Secret readable from forked pull requests" },
-      { level: "P1", text: "Token logged in a debug branch" },
-      { level: "P2", text: "Wide CORS origin on the preview API" },
+      { level: 'P0', text: 'Secret readable from forked pull requests' },
+      { level: 'P1', text: 'Token logged in a debug branch' },
+      { level: 'P2', text: 'Wide CORS origin on the preview API' },
     ],
   },
   {
-    id: "verify",
-    before: "Fix it and ",
-    mark: "verify it worked",
-    tone: "primary",
-    lead: "Push the fix and the same check runs again on it.",
-    action: "Re-run on the fix",
-    result: "Re-checked the fix: the P0 is gone and nothing new was found.",
+    id: 'verify',
+    before: 'Fix it and ',
+    mark: 'verify it worked',
+    tone: 'primary',
+    lead: 'Push the fix and the same check runs again on it.',
+    action: 'Re-run on the fix',
+    result: 'Re-checked the fix: the P0 is gone and nothing new was found.',
   },
 ];
 
 function StageResult({ result }: { result: string | Finding[] }) {
-  if (typeof result === "string") {
-    return (
-      <p className="max-w-prose rounded-xl border bg-card p-4 text-sm shadow-sm">
-        {result}
-      </p>
-    );
+  if (typeof result === 'string') {
+    return <p className="max-w-prose rounded-xl border bg-card p-4 text-sm shadow-sm">{result}</p>;
   }
   return (
     <StaggerList gap="sm" className="w-full max-w-prose">
@@ -120,7 +116,7 @@ function FirstRun({ onBack }: { onBack: () => void }) {
     <div className="flex w-full max-w-prose flex-col items-center gap-4 text-center">
       <h2 className="text-3xl font-semibold tracking-tight">
         {heard ? (
-          "You are set up."
+          'You are set up.'
         ) : (
           <>
             Run your <Marker tone="highlight">first scan</Marker>
@@ -132,14 +128,12 @@ function FirstRun({ onBack }: { onBack: () => void }) {
       ) : (
         <>
           <div className="w-full text-start">
-            <CodeBlock language="bash">{"npx example-cli init"}</CodeBlock>
+            <CodeBlock language="bash">{'npx example-cli init'}</CodeBlock>
           </div>
           <p className="text-muted-foreground">
             Run this in your project folder. It walks you through the rest.
           </p>
-          <ListenStatus status="waiting">
-            Waiting for the first run
-          </ListenStatus>
+          <ListenStatus status="waiting">Waiting for the first run</ListenStatus>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={onBack}>
               Back
@@ -161,12 +155,7 @@ function Onboarding() {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col bg-muted/40">
-      <GridField
-        mark="dots"
-        lit={0}
-        fade="radial"
-        className="absolute inset-0 -z-10"
-      />
+      <GridField mark="dots" lit={0} fade="radial" className="absolute inset-0 -z-10" />
       <header className="flex justify-end p-4">
         <Button variant="link" onClick={() => setAt(STEPS.length)}>
           Skip for now →
@@ -197,11 +186,7 @@ function Onboarding() {
             aria-label="Tour"
             className="mx-4 mb-8 rounded-2xl border bg-card p-6 shadow-lg sm:mx-auto sm:w-full sm:max-w-prose"
           >
-            <Swap
-              swapKey={step.id}
-              effect="slide"
-              className="flex flex-col gap-2"
-            >
+            <Swap swapKey={step.id} effect="slide" className="flex flex-col gap-2">
               <h2 className="text-2xl font-semibold tracking-tight">
                 {step.before}
                 <Marker tone={step.tone}>{step.mark}</Marker>
@@ -218,10 +203,7 @@ function Onboarding() {
               <Button variant="outline" onClick={() => setAt(at + 1)}>
                 Skip
               </Button>
-              <Button
-                onClick={() => setAt(at + 1)}
-                disabled={!tried.includes(step.id)}
-              >
+              <Button onClick={() => setAt(at + 1)} disabled={!tried.includes(step.id)}>
                 Continue
               </Button>
             </div>
@@ -229,7 +211,7 @@ function Onboarding() {
         </>
       ) : (
         <div className="flex flex-1 items-center justify-center px-4 pb-16">
-          <FirstRun onBack={() => setAt(STEPS.findIndex((s) => s.id === "verify"))} />
+          <FirstRun onBack={() => setAt(STEPS.findIndex((s) => s.id === 'verify'))} />
         </div>
       )}
     </div>
@@ -237,15 +219,15 @@ function Onboarding() {
 }
 
 const meta = {
-  title: "Pages/Onboarding",
+  title: 'Pages/Onboarding',
   component: Onboarding,
   parameters: {
-    layout: "fullscreen",
+    layout: 'fullscreen',
     docs: {
       description: {
         component:
-          "A product tour composed from Interlace parts: a GridField stage, Swap, Marker, " +
-          "StaggerList and Badge, then CodeBlock, ListenStatus and Celebrate for the one setup step.",
+          'A product tour composed from Interlace parts: a GridField stage, Swap, Marker, ' +
+          'StaggerList and Badge, then CodeBlock, ListenStatus and Celebrate for the one setup step.',
       },
     },
   },
@@ -262,22 +244,14 @@ export const Flow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const step of STEPS) {
-      await expect(
-        await canvas.findByRole("button", { name: "Continue" }),
-      ).toBeDisabled();
-      await userEvent.click(
-        await canvas.findByRole("button", { name: step.action }),
-      );
-      await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+      await expect(await canvas.findByRole('button', { name: 'Continue' })).toBeDisabled();
+      await userEvent.click(await canvas.findByRole('button', { name: step.action }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     }
-    await expect(await canvas.findByRole("status")).toHaveTextContent(
-      "Waiting for the first run",
-    );
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Simulate the first run" }),
-    );
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Waiting for the first run');
+    await userEvent.click(canvas.getByRole('button', { name: 'Simulate the first run' }));
     await expect(
-      await canvas.findByRole("heading", { name: "You are set up." }),
+      await canvas.findByRole('heading', { name: 'You are set up.' }),
     ).toBeInTheDocument();
   },
 };

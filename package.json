@@ -1,24 +1,20 @@
 {
   "name": "interlace",
   "version": "1.0.0",
-  "description": "The Interlace community: design system (@interlace/ui), Storybook (storybook.interlace.tools), and the interlace.tools landing page.",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "packageManager": "npm@11.6.2",
+  "description": "The Interlace community: design system (@interlace/ui), Storybook (storybook.interlace.tools), and the interlace.tools landing page.",
   "homepage": "https://interlace.tools",
+  "bugs": {
+    "url": "https://github.com/ofri-peretz/interlace/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ofri-peretz/interlace.git"
   },
-  "bugs": {
-    "url": "https://github.com/ofri-peretz/interlace/issues"
-  },
-  "engines": {
-    "node": "24.x"
-  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "prepare": "[ -e .git ] && git config merge.interlace-generated.driver true && lefthook install || true",
     "hook:staged": "oxlint -c .oxlintrc.json --no-error-on-unmatched-pattern",
@@ -59,6 +55,12 @@
     "check:spacing": "node scripts/check-spacing.mjs",
     "check:spacing:test": "node --test scripts/check-spacing.test.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
+    "check:css-support": "node scripts/check-css-support.mjs",
+    "check:css-support:test": "node --test scripts/check-css-support.test.mjs",
+    "check:contrast": "npm run test --workspace=@interlace/ui -- composite-contrast-lock contrast-more-lock",
+    "check:private-refs": "node scripts/check-no-private-refs.mjs",
+    "check:private-refs:test": "node --test scripts/check-no-private-refs.test.mjs",
+    "test:oxlint-plugins": "node --test tools/oxlint-plugins/ui-hygiene.test.mjs",
     "check:tokens:test": "node --test scripts/check-tokens.test.mjs",
     "ci-table:check": "node scripts/ci-table-lock.mjs",
     "ci-table:test": "node --test scripts/ci-table-lock.test.mjs",
@@ -100,6 +102,7 @@
     "eslint-plugin-reliability": "^5.0.2",
     "eslint-plugin-secure-coding": "^6.1.1",
     "lefthook": "^1.7.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.70.0",
     "oxmutate": "2.19.0",
     "prettier": "^3.4.0",
@@ -110,5 +113,9 @@
     "tsx": "^4.19.0",
     "turbo": "^2.9.0",
     "typescript": "^5.7.0"
-  }
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "npm@11.6.2"
 }

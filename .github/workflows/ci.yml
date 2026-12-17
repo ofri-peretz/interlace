@@ -76,6 +76,18 @@ jobs:
       # Token resolution gate and its own tests (COLOR_PHILOSOPHY, "Every token resolves").
       - run: npm run check:tokens:test
       - run: npm run check:tokens
+      # CSS in packages/ui/styles works at the .browserslistrc floor (caniuse via browserslist).
+      - run: npm run check:css-support:test
+      - run: npm run check:css-support
+      # The ui-hygiene oxlint rules each fail on their invalid fixture and pass the valid one.
+      - run: npm run test:oxlint-plugins
+      # The repo is public: no private employer system named on a line this PR adds.
+      - run: npm run check:private-refs:test
+      - name: no private refs in the diff
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --filter=blob:none --unshallow origin 2>/dev/null || git fetch --no-tags --filter=blob:none origin
+          npm run check:private-refs -- --base origin/${{ github.base_ref }}
       # Spec-path gate's own tests (intent:check runs the gate itself, in lint.yml and pre-push).
       - run: npm run check:spec-paths:test
       # The visual-evidence judge's own tests (visual-evidence.yml runs it per PR).

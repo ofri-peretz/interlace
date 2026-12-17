@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — ScopeMatrix
@@ -53,16 +53,16 @@
  * | R19  | Tokens only              | semantic colour tokens                              |
  */
 
-import * as React from "react";
-import { ChevronRight } from "lucide-react";
+import * as React from 'react';
+import { ChevronRight } from 'lucide-react';
 
-import { cn } from "../lib/cn.js";
-import { Button } from "../primitives/button.js";
-import { Toggle, ToggleGroup } from "../primitives/toggle.js";
+import { cn } from '../lib/cn.js';
+import { Button } from '../primitives/button.js';
+import { Toggle, ToggleGroup } from '../primitives/toggle.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-export type ScopeLevel = "none" | "read" | "write";
+export type ScopeLevel = 'none' | 'read' | 'write';
 
 export interface ScopePermission {
   id: string;
@@ -87,21 +87,21 @@ export interface ScopeMatrixLabels {
 }
 
 const DEFAULT_LABELS: ScopeMatrixLabels = {
-  none: "No access",
-  read: "Read",
-  write: "Write",
-  expandAll: "Expand all",
-  collapseAll: "Collapse all",
-  count: (n) => `${n} ${n === 1 ? "permission" : "permissions"}`,
+  none: 'No access',
+  read: 'Read',
+  write: 'Write',
+  expandAll: 'Expand all',
+  collapseAll: 'Collapse all',
+  count: (n) => `${n} ${n === 1 ? 'permission' : 'permissions'}`,
 };
 
-const LEVELS: readonly ScopeLevel[] = ["none", "read", "write"];
+const LEVELS: readonly ScopeLevel[] = ['none', 'read', 'write'];
 
 export interface ScopeMatrixProps extends Omit<
-  React.ComponentPropsWithoutRef<"div">,
-  "children" | "defaultValue" | "onChange"
+  React.ComponentPropsWithoutRef<'div'>,
+  'children' | 'defaultValue' | 'onChange'
 > {
-  "data-testid": string;
+  'data-testid': string;
   groups: readonly ScopeGroup[];
   /** Level per group id. @default undefined */
   value?: Readonly<Record<string, ScopeLevel>>;
@@ -119,18 +119,17 @@ export function ScopeMatrix({
   onValueChange,
   labels,
   className,
-  "data-testid": testId,
+  'data-testid': testId,
   ...props
 }: ScopeMatrixProps) {
   const words = { ...DEFAULT_LABELS, ...labels };
-  const [inner, setInner] = React.useState<
-    Readonly<Record<string, ScopeLevel>>
-  >(defaultValue ?? {});
+  const [inner, setInner] = React.useState<Readonly<Record<string, ScopeLevel>>>(
+    defaultValue ?? {},
+  );
   const levels = value ?? inner;
   const [open, setOpen] = React.useState<ReadonlySet<string>>(new Set());
   const expandable = groups.filter((g) => g.permissions?.length);
-  const allOpen =
-    expandable.length > 0 && expandable.every((g) => open.has(g.id));
+  const allOpen = expandable.length > 0 && expandable.every((g) => open.has(g.id));
 
   const choose = (id: string, level: ScopeLevel) => {
     const next = { ...levels, [id]: level };
@@ -149,7 +148,7 @@ export function ScopeMatrix({
       data-slot="scope-matrix"
       data-testid={testId}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn("flex flex-col gap-2", className)}
+      className={cn('flex flex-col gap-2', className)}
       {...props}
     >
       {expandable.length > 0 ? (
@@ -158,11 +157,7 @@ export function ScopeMatrix({
             variant="ghost"
             size="sm"
             data-testid={`${testId}-expand-all`}
-            onClick={() =>
-              setOpen(
-                allOpen ? new Set() : new Set(expandable.map((g) => g.id)),
-              )
-            }
+            onClick={() => setOpen(allOpen ? new Set() : new Set(expandable.map((g) => g.id)))}
           >
             {allOpen ? words.collapseAll : words.expandAll}
           </Button>
@@ -170,7 +165,7 @@ export function ScopeMatrix({
       ) : null}
       <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
         {groups.map((group) => {
-          const level = levels[group.id] ?? "none";
+          const level = levels[group.id] ?? 'none';
           const count = group.permissions?.length ?? 0;
           const isOpen = open.has(group.id) && count > 0;
           const detailsId = `${testId}-${group.id}-details`;
@@ -179,9 +174,7 @@ export function ScopeMatrix({
               <span className="flex flex-col text-start">
                 <span className="text-sm font-medium">{group.label}</span>
                 {count > 0 ? (
-                  <span className="text-xs text-muted-foreground">
-                    {words.count(count)}
-                  </span>
+                  <span className="text-xs text-muted-foreground">{words.count(count)}</span>
                 ) : null}
               </span>
             </>
@@ -218,9 +211,7 @@ export function ScopeMatrix({
                 <ToggleGroup
                   data-slot="scope-matrix-level"
                   data-testid={`${testId}-${group.id}-level`}
-                  aria-label={
-                    typeof group.label === "string" ? group.label : group.id
-                  }
+                  aria-label={typeof group.label === 'string' ? group.label : group.id}
                   value={[level]}
                   onValueChange={(next: string[]) => {
                     const picked = next[0] as ScopeLevel | undefined;
@@ -248,10 +239,7 @@ export function ScopeMatrix({
                   className="flex flex-col gap-2 ps-6 text-sm text-muted-foreground"
                 >
                   {group.permissions?.map((p) => (
-                    <li
-                      key={p.id}
-                      className="flex items-center justify-between gap-4"
-                    >
+                    <li key={p.id} className="flex items-center justify-between gap-4">
                       <span>{p.label}</span>
                       <span className="text-xs">{words[level]}</span>
                     </li>

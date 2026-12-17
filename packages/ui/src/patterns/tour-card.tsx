@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — TourCard
@@ -48,11 +48,11 @@
  * | R24  | Neutral copy             | labels are overridable structural words             |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { Marker } from "../effects/marker.js";
-import { Button } from "../primitives/button.js";
+import { cn } from '../lib/cn.js';
+import { Marker } from '../effects/marker.js';
+import { Button } from '../primitives/button.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -62,10 +62,10 @@ export interface TourCardStageApi {
 }
 
 export interface TourCardProps extends Omit<
-  React.ComponentPropsWithoutRef<"section">,
-  "title" | "children"
+  React.ComponentPropsWithoutRef<'section'>,
+  'title' | 'children'
 > {
-  "data-testid": string;
+  'data-testid': string;
   /** Fills the frame behind the card; a node, or a function given the action state. */
   stage?: React.ReactNode | ((api: TourCardStageApi) => React.ReactNode);
   title: string;
@@ -90,15 +90,12 @@ export interface TourCardProps extends Omit<
 }
 
 /** A small inline chip for the lead text: an icon or key beside a word. */
-export function TourChip({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"span">) {
+export function TourChip({ className, ...props }: React.ComponentPropsWithoutRef<'span'>) {
   return (
     <span
       data-slot="tour-card-chip"
       className={cn(
-        "inline-flex items-center gap-2 rounded-md bg-muted px-2 py-0 align-baseline text-sm font-medium text-foreground [&_svg]:size-3.5",
+        'inline-flex items-center gap-2 rounded-md bg-muted px-2 py-0 align-baseline text-sm font-medium text-foreground [&_svg]:size-3.5',
         className,
       )}
       {...props}
@@ -132,11 +129,11 @@ export function TourCard({
   onBack,
   onSkip,
   onContinue,
-  backLabel = "Back",
-  skipLabel = "Skip",
-  continueLabel = "Continue",
+  backLabel = 'Back',
+  skipLabel = 'Skip',
+  continueLabel = 'Continue',
   className,
-  "data-testid": testId,
+  'data-testid': testId,
   ...props
 }: TourCardProps) {
   const [inner, setInner] = React.useState(defaultActionDone);
@@ -154,17 +151,13 @@ export function TourCard({
       data-testid={testId}
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
-        "relative isolate flex min-h-128 flex-col justify-end overflow-hidden",
+        'relative isolate flex min-h-128 flex-col justify-end overflow-hidden',
         className,
       )}
       {...props}
     >
-      <div
-        data-slot="tour-card-stage"
-        key={`stage-${step}`}
-        className="absolute inset-0"
-      >
-        {typeof stage === "function" ? stage({ done, markDone }) : stage}
+      <div data-slot="tour-card-stage" key={`stage-${step}`} className="absolute inset-0">
+        {typeof stage === 'function' ? stage({ done, markDone }) : stage}
       </div>
       <div
         key={`body-${step}`}
@@ -197,11 +190,7 @@ export function TourCard({
           className="flex flex-wrap items-center justify-between gap-2"
         >
           {onBack ? (
-            <Button
-              variant="ghost"
-              data-testid={`${testId}-back`}
-              onClick={onBack}
-            >
+            <Button variant="ghost" data-testid={`${testId}-back`} onClick={onBack}>
               {backLabel}
             </Button>
           ) : (
@@ -209,19 +198,11 @@ export function TourCard({
           )}
           <div className="flex items-center gap-2">
             {onSkip ? (
-              <Button
-                variant="ghost"
-                data-testid={`${testId}-skip`}
-                onClick={onSkip}
-              >
+              <Button variant="ghost" data-testid={`${testId}-skip`} onClick={onSkip}>
                 {skipLabel}
               </Button>
             ) : null}
-            <Button
-              data-testid={`${testId}-continue`}
-              disabled={locked}
-              onClick={onContinue}
-            >
+            <Button data-testid={`${testId}-continue`} disabled={locked} onClick={onContinue}>
               {continueLabel}
             </Button>
           </div>
