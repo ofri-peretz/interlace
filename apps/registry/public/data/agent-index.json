@@ -13,7 +13,7 @@
     "installTemplate": "npx shadcn@latest add https://ds.interlace.tools/r/{name}.json",
     "aliasInstallTemplate": "npx shadcn@latest add @interlace/{name}",
     "aliasNote": "The @interlace/{name} form only resolves for consumers who registered the namespace in components.json; the absolute URL always works.",
-    "itemCount": 294
+    "itemCount": 302
   },
   "fieldGuide": {
     "meta.tier": "Which DS layer the item belongs to: theme, lib, primitive, pattern, template, effects, charts, games. Composition runs upward only — a primitive never imports a pattern.",
@@ -30,54 +30,54 @@
   "facets": {
     "tier": {
       "primitive": 81,
-      "pattern": 76,
+      "pattern": 81,
       "game": 50,
-      "effect": 28,
+      "effect": 29,
       "util": 24,
       "chart": 16,
-      "template": 13,
+      "template": 15,
       "starter": 3,
       "theme": 3
     },
     "category": {
       "primitive": 81,
-      "pattern": 76,
+      "pattern": 81,
       "games": 50,
       "game": 50,
       "foundation": 40,
       "blog": 37,
+      "form": 34,
       "data": 34,
-      "form": 32,
-      "effect": 28,
-      "feedback": 25,
+      "feedback": 29,
+      "effect": 29,
       "decorative": 25,
       "util": 24,
-      "navigation": 19,
-      "marketing": 17,
+      "navigation": 20,
+      "marketing": 18,
       "chart": 16,
-      "template": 13,
+      "template": 15,
       "overlay": 10,
       "a11y": 5,
       "starter": 3,
       "theme": 3
     },
     "rendering": {
-      "client": 163,
-      "server": 131
+      "client": 168,
+      "server": 134
     },
     "keyboard": {
-      "none": 230,
+      "none": 238,
       "handled": 64
     },
     "loading": {
-      "none": 254,
+      "none": 262,
       "built-in": 40
     },
     "minViewport": {
-      "320": 190,
+      "320": 197,
       "480": 7,
       "768": 1,
-      "inherited": 96
+      "inherited": 97
     }
   },
   "items": [
@@ -1104,6 +1104,66 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/author-template.json",
       "item": "https://ds.interlace.tools/r/author-template.json",
       "docs": "https://ds.interlace.tools/c/author-template"
+    },
+    {
+      "name": "authorize-template",
+      "title": "Authorize Template",
+      "type": "registry:block",
+      "summary": "The consent page of an OAuth-style hand-off: an app asks to act for the signed-in account. It shows who is signing in, where the access applies (organisation + project selects, each with a slot for a \"create\" action), what is granted (`ScopeMatrix`), where…",
+      "topics": [],
+      "categories": [
+        "form",
+        "template"
+      ],
+      "tier": "template",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [
+          "status"
+        ],
+        "aria": [
+          "aria-busy",
+          "aria-label"
+        ],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "container",
+        "interlace-base",
+        "scope-matrix",
+        "section-boundary",
+        "select",
+        "skeleton",
+        "stack"
+      ],
+      "installsTo": [
+        "components/ui/templates/authorize-template.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/authorize-template.json",
+      "item": "https://ds.interlace.tools/r/authorize-template.json",
+      "docs": "https://ds.interlace.tools/c/authorize-template"
     },
     {
       "name": "avatar-upload",
@@ -5668,6 +5728,59 @@
       "docs": "https://ds.interlace.tools/c/flip-group"
     },
     {
+      "name": "flow-field",
+      "title": "Flow Field",
+      "type": "registry:ui",
+      "summary": "Streams of light that run in from one edge of a stage, converge on a single point and branch out again toward the other edge: a picture of \"many signals become one result\". Every stream is its own colour, the convergence point leans a little toward the…",
+      "topics": [],
+      "categories": [
+        "marketing",
+        "effect"
+      ],
+      "tier": "effect",
+      "rendering": "client",
+      "minViewport": null,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "js",
+          "declaresPreference": true,
+          "stylesheetCannotReach": true
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "FlowField"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "cn",
+        "events",
+        "frame",
+        "interlace-base",
+        "observe",
+        "page",
+        "use-reduced-motion"
+      ],
+      "installsTo": [
+        "components/ui/effects/flow-field.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/flow-field.json",
+      "item": "https://ds.interlace.tools/r/flow-field.json",
+      "docs": "https://ds.interlace.tools/c/flow-field"
+    },
+    {
       "name": "focus-grid",
       "title": "Focus Grid",
       "type": "registry:ui",
@@ -6311,6 +6424,58 @@
       "docs": "https://ds.interlace.tools/c/guess-reveal"
     },
     {
+      "name": "handoff-notice",
+      "title": "Handoff Notice",
+      "type": "registry:ui",
+      "summary": "The \"done here, carry on over there\" screen: a browser tab that finished its part of a flow (consent granted, sign-in complete) and tells the reader where to go next: back to their terminal or their app, with the command to run when there is one.",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "server",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "HandoffNotice",
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "code-block",
+        "interlace-base"
+      ],
+      "installsTo": [
+        "components/ui/patterns/handoff-notice.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/handoff-notice.json",
+      "item": "https://ds.interlace.tools/r/handoff-notice.json",
+      "docs": "https://ds.interlace.tools/c/handoff-notice"
+    },
+    {
       "name": "hero-cosmic",
       "title": "Hero Cosmic",
       "type": "registry:ui",
@@ -6729,7 +6894,7 @@
         "VIEW_INTENT_DELAY_MS",
         "VIEW_INTENT_THRESHOLD"
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [],
@@ -7538,6 +7703,70 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/list.json",
       "item": "https://ds.interlace.tools/r/list.json",
       "docs": "https://ds.interlace.tools/c/list"
+    },
+    {
+      "name": "listen-status",
+      "title": "Listen Status",
+      "type": "registry:ui",
+      "summary": "The \"we are listening\" line of a setup flow: after the reader installs something, it waits for the first signal back, then says it arrived, or says what went wrong. It renders a state; the consumer decides which one.",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "server",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [
+        {
+          "name": "ListenStatusState",
+          "values": [
+            "waiting",
+            "received",
+            "error"
+          ]
+        }
+      ],
+      "a11y": {
+        "roles": [
+          "status"
+        ],
+        "aria": [
+          "aria-live"
+        ],
+        "motion": {
+          "driver": "css",
+          "declaresPreference": true,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "ListenStatus",
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.0.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "interlace-base"
+      ],
+      "installsTo": [
+        "components/ui/patterns/listen-status.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/listen-status.json",
+      "item": "https://ds.interlace.tools/r/listen-status.json",
+      "docs": "https://ds.interlace.tools/c/listen-status"
     },
     {
       "name": "live-room",
@@ -11499,6 +11728,72 @@
       "docs": "https://ds.interlace.tools/c/round-summary"
     },
     {
+      "name": "scope-matrix",
+      "title": "Scope Matrix",
+      "type": "registry:ui",
+      "summary": "The permission step of a consent screen: one row per group of permissions, each with a No access / Read / Write choice. A row says how many permissions it holds and opens to list them, so a reader can see what \"Write\" on a group means before granting it.…",
+      "topics": [],
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [
+        {
+          "name": "ScopeLevel",
+          "values": [
+            "none",
+            "read",
+            "write"
+          ]
+        }
+      ],
+      "a11y": {
+        "roles": [],
+        "aria": [
+          "aria-controls",
+          "aria-expanded",
+          "aria-label"
+        ],
+        "motion": {
+          "driver": "css",
+          "declaresPreference": true,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": true
+      },
+      "exports": [
+        "MIN_VIEWPORT",
+        "ScopeMatrix"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "interlace-base",
+        "toggle"
+      ],
+      "installsTo": [
+        "components/ui/patterns/scope-matrix.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/scope-matrix.json",
+      "item": "https://ds.interlace.tools/r/scope-matrix.json",
+      "docs": "https://ds.interlace.tools/c/scope-matrix"
+    },
+    {
       "name": "scorecard-row",
       "title": "Scorecard Row",
       "type": "registry:ui",
@@ -14342,6 +14637,129 @@
       "docs": "https://ds.interlace.tools/c/status-pills"
     },
     {
+      "name": "status-template",
+      "title": "Status Template",
+      "type": "registry:block",
+      "summary": "Full-page public status surface: one summary line, the list of monitored components with their state, and the incident history. Presentational only — the consumer fetches its own data (a JSON file, an API, a static export) and passes it in, so the template…",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "template"
+      ],
+      "tier": "template",
+      "rendering": "server",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [
+          "status"
+        ],
+        "aria": [
+          "aria-busy",
+          "aria-label"
+        ],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.0.0",
+      "since": "3.0.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "badge",
+        "cn",
+        "container",
+        "interlace-base",
+        "section-boundary",
+        "skeleton",
+        "stack",
+        "typography"
+      ],
+      "installsTo": [
+        "components/ui/templates/status-template.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/status-template.json",
+      "item": "https://ds.interlace.tools/r/status-template.json",
+      "docs": "https://ds.interlace.tools/c/status-template"
+    },
+    {
+      "name": "step-nav",
+      "title": "Step Nav",
+      "type": "registry:ui",
+      "summary": "The row of numbered steps at the top of a setup flow: where the reader is, what is done, what was skipped, what is left. Steps are data, so a flow that grows a step (a new integration, a new connector) adds an entry and changes nothing else.",
+      "topics": [],
+      "categories": [
+        "navigation",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [
+        {
+          "name": "StepNavStatus",
+          "values": [
+            "upcoming",
+            "current",
+            "complete",
+            "skipped"
+          ]
+        }
+      ],
+      "a11y": {
+        "roles": [],
+        "aria": [
+          "aria-current",
+          "aria-hidden"
+        ],
+        "motion": {
+          "driver": "css",
+          "declaresPreference": true,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": true
+      },
+      "exports": [
+        "MIN_VIEWPORT",
+        "StepNav"
+      ],
+      "version": "1.0.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "interlace-base"
+      ],
+      "installsTo": [
+        "components/ui/patterns/step-nav.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/step-nav.json",
+      "item": "https://ds.interlace.tools/r/step-nav.json",
+      "docs": "https://ds.interlace.tools/c/step-nav"
+    },
+    {
       "name": "storage",
       "title": "Safe Web Storage",
       "type": "registry:lib",
@@ -16476,6 +16894,58 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/topbar.json",
       "item": "https://ds.interlace.tools/r/topbar.json",
       "docs": "https://ds.interlace.tools/c/topbar"
+    },
+    {
+      "name": "tour-card",
+      "title": "Tour Card",
+      "type": "registry:ui",
+      "summary": "One step of a product tour: a stage (a live sample, an illustration) fills the frame and a card sits at its bottom edge with the step's heading, a lead, and Back / Skip / Continue. The heading can carry one `Marker`-highlighted word; the lead can carry…",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "MIN_VIEWPORT",
+        "TourCard",
+        "TourChip"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "interlace-base",
+        "marker"
+      ],
+      "installsTo": [
+        "components/ui/patterns/tour-card.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/tour-card.json",
+      "item": "https://ds.interlace.tools/r/tour-card.json",
+      "docs": "https://ds.interlace.tools/c/tour-card"
     },
     {
       "name": "type-answer",

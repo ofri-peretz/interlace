@@ -1,5 +1,27 @@
 # @interlace/ui
 
+## 3.1.0
+
+### Minor Changes
+
+- 0ee278b: Add `StepNav` and `ListenStatus` patterns for product onboarding flows, with an onboarding breakdown and a component inventory in `packages/ui/docs`.
+
+  Components: step-nav, listen-status
+
+- 2e927fb: Onboarding building blocks: a `FlowField` canvas effect, a `TourCard` step card with a gated Continue, a `ScopeMatrix` permission chooser, a `HandoffNotice` "carry on in your terminal" screen, and an `AuthorizeTemplate` consent page that composes them.
+
+  Components: flow-field, tour-card, scope-matrix, handoff-notice, authorize-template
+
+- 9e29f88: `StatusTemplate`: a public status page. Pass a list of components (operational or not, since when) and an incident history; it renders a summary line, one row per component and the incidents newest first. Server component, no data fetching: the app owns where the status comes from. `StatusTemplate.Skeleton` reserves the layout while that data loads.
+
+  Components: status-template
+
+### Patch Changes
+
+- 08b0b0a: No change for consumers: lint annotations only, for the new `ui-hygiene` rules (an effect cleanup in `intent.ts`, timers in tests).
+
+  Components: none
+
 ## 3.0.0
 
 ### Major Changes

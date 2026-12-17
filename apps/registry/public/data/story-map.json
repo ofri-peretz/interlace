@@ -269,6 +269,15 @@
     "previewDark": "templates-authortemplate--dark",
     "skeleton": "templates-authortemplate--page-skeleton"
   },
+  "authorize-template": {
+    "title": "Templates/AuthorizeTemplate",
+    "storyIds": [
+      "templates-authorizetemplate--default"
+    ],
+    "preview": "templates-authorizetemplate--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "avatar": {
     "title": "Primitives/Avatar",
     "storyIds": [
@@ -1268,6 +1277,18 @@
     "previewDark": null,
     "skeleton": null
   },
+  "flow-field": {
+    "title": "Effects/FlowField",
+    "storyIds": [
+      "effects-flowfield--default",
+      "effects-flowfield--sparse",
+      "effects-flowfield--no-pointer-follow",
+      "effects-flowfield--two-streams"
+    ],
+    "preview": "effects-flowfield--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "focus-grid": {
     "title": "Blocks/FocusGrid",
     "storyIds": [
@@ -1407,6 +1428,16 @@
     ],
     "preview": "blocks-guessreveal--default",
     "previewDark": "blocks-guessreveal--dark",
+    "skeleton": null
+  },
+  "handoff-notice": {
+    "title": "Blocks/HandoffNotice",
+    "storyIds": [
+      "blocks-handoffnotice--default",
+      "blocks-handoffnotice--with-command"
+    ],
+    "preview": "blocks-handoffnotice--default",
+    "previewDark": null,
     "skeleton": null
   },
   "hero": {
@@ -1654,6 +1685,18 @@
     "previewDark": null,
     "skeleton": null
   },
+  "listen-status": {
+    "title": "Blocks/ListenStatus",
+    "storyIds": [
+      "blocks-listenstatus--waiting",
+      "blocks-listenstatus--received",
+      "blocks-listenstatus--failed",
+      "blocks-listenstatus--custom-indicator"
+    ],
+    "preview": "blocks-listenstatus--waiting",
+    "previewDark": null,
+    "skeleton": null
+  },
   "live-room": {
     "title": "Games/LiveRoom",
     "storyIds": [
@@ -1863,6 +1906,16 @@
     "preview": "primitives-numberfield--default",
     "previewDark": "primitives-numberfield--dark",
     "skeleton": "primitives-numberfield--loading"
+  },
+  "onboarding": {
+    "title": "Pages/Onboarding",
+    "storyIds": [
+      "pages-onboarding--interactive",
+      "pages-onboarding--flow"
+    ],
+    "preview": "pages-onboarding--interactive",
+    "previewDark": null,
+    "skeleton": null
   },
   "order-game": {
     "title": "Games/OrderGame",
@@ -2496,6 +2549,17 @@
       "games-roundsummary--right-to-left"
     ],
     "preview": "games-roundsummary--default",
+    "previewDark": null,
+    "skeleton": null
+  },
+  "scope-matrix": {
+    "title": "Blocks/ScopeMatrix",
+    "storyIds": [
+      "blocks-scopematrix--default",
+      "blocks-scopematrix--expand-all",
+      "blocks-scopematrix--preset"
+    ],
+    "preview": "blocks-scopematrix--default",
     "previewDark": null,
     "skeleton": null
   },
@@ -3153,6 +3217,31 @@
     "previewDark": null,
     "skeleton": null
   },
+  "status-template": {
+    "title": "Templates/StatusTemplate",
+    "storyIds": [
+      "templates-statustemplate--default",
+      "templates-statustemplate--degraded",
+      "templates-statustemplate--empty",
+      "templates-statustemplate--loading",
+      "templates-statustemplate--dark",
+      "templates-statustemplate--rtl"
+    ],
+    "preview": "templates-statustemplate--default",
+    "previewDark": "templates-statustemplate--dark",
+    "skeleton": "templates-statustemplate--loading"
+  },
+  "step-nav": {
+    "title": "Blocks/StepNav",
+    "storyIds": [
+      "blocks-stepnav--default",
+      "blocks-stepnav--go-back",
+      "blocks-stepnav--interactive"
+    ],
+    "preview": "blocks-stepnav--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "strand-field": {
     "title": "Effects/StrandField",
     "storyIds": [
@@ -3628,6 +3717,16 @@
       "blocks-topbarscrolledge--default"
     ],
     "preview": "blocks-topbarscrolledge--default",
+    "previewDark": null,
+    "skeleton": null
+  },
+  "tour-card": {
+    "title": "Blocks/TourCard",
+    "storyIds": [
+      "blocks-tourcard--default",
+      "blocks-tourcard--gated-on-action"
+    ],
+    "preview": "blocks-tourcard--default",
     "previewDark": null,
     "skeleton": null
   },
