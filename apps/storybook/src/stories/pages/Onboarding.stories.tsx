@@ -186,7 +186,7 @@ function Onboarding() {
               <button
                 type="button"
                 onClick={() => setTried((ids) => [...ids, step.id])}
-                className="rounded-xl border bg-card px-4 py-2 text-sm shadow-md focus-visible:outline-2 focus-visible:outline-ring motion-safe:animate-pulse"
+                className="rounded-xl border bg-card px-4 py-2 text-sm shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-pulse"
               >
                 {step.action}
               </button>
@@ -229,7 +229,7 @@ function Onboarding() {
         </>
       ) : (
         <div className="flex flex-1 items-center justify-center px-4 pb-16">
-          <FirstRun onBack={() => setAt(STEPS.length - 1)} />
+          <FirstRun onBack={() => setAt(STEPS.findIndex((s) => s.id === "verify"))} />
         </div>
       )}
     </div>
