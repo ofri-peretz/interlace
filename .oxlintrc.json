@@ -162,13 +162,8 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.test.*",
-        "**/*.spec.*"
-      ],
-      "plugins": [
-        "vitest"
-      ],
+      "files": ["**/*.test.*", "**/*.spec.*"],
+      "plugins": ["vitest"],
       "rules": {
         "vitest/no-focused-tests": "error",
         "vitest/no-disabled-tests": "error",
@@ -181,10 +176,7 @@
       }
     },
     {
-      "files": [
-        "apps/**/*.tsx",
-        "packages/**/*.tsx"
-      ],
+      "files": ["apps/**/*.tsx", "packages/**/*.tsx"],
       "rules": {
         "react-a11y/alt-text": "error",
         "react-a11y/anchor-has-content": "warn",
@@ -224,21 +216,15 @@
         "react-a11y/no-noninteractive-element-to-interactive-role": "warn",
         "react-a11y/no-noninteractive-tabindex": "warn"
       },
-      "jsPlugins": [
-        "eslint-plugin-react-a11y"
-      ]
+      "jsPlugins": ["eslint-plugin-react-a11y"]
     },
     {
-      "files": [
-        "**/__tests__/**/*.{ts,tsx,mts}"
-      ],
+      "files": ["**/__tests__/**/*.{ts,tsx,mts}"],
       "rules": {
         "node-security/detect-non-literal-fs-filename": "off",
         "node-security/no-arbitrary-file-access": "off"
       },
-      "jsPlugins": [
-        "eslint-plugin-node-security"
-      ]
+      "jsPlugins": ["eslint-plugin-node-security"]
     },
     {
       "files": [
@@ -255,6 +241,42 @@
         {
           "name": "truepass",
           "specifier": "./tools/oxlint-plugins/truepass.mjs"
+        }
+      ]
+    },
+    {
+      "files": ["**/*.{ts,tsx,mts,js,jsx,mjs}"],
+      "rules": {
+        "ui-hygiene/no-trojan-source": "error"
+      },
+      "jsPlugins": [
+        {
+          "name": "ui-hygiene",
+          "specifier": "./tools/oxlint-plugins/ui-hygiene.mjs"
+        }
+      ]
+    },
+    {
+      "files": ["packages/ui/src/**/*.{ts,tsx}", "apps/*/src/**/*.{ts,tsx}"],
+      "rules": {
+        "ui-hygiene/effect-cleanup": "error"
+      },
+      "jsPlugins": [
+        {
+          "name": "ui-hygiene",
+          "specifier": "./tools/oxlint-plugins/ui-hygiene.mjs"
+        }
+      ]
+    },
+    {
+      "files": ["**/*.test.{ts,tsx,mts,js,jsx,mjs}", "**/__tests__/**/*.{ts,tsx,mts,js,jsx,mjs}"],
+      "rules": {
+        "ui-hygiene/no-real-timers": "error"
+      },
+      "jsPlugins": [
+        {
+          "name": "ui-hygiene",
+          "specifier": "./tools/oxlint-plugins/ui-hygiene.mjs"
         }
       ]
     }

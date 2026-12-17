@@ -19,8 +19,18 @@ import { expect, userEvent, within } from 'storybook/test';
  * paste and a ListenStatus that waits for it.
  */
 const STEPS = [
-  { id: 'goal', title: 'Pick a goal', heading: 'What do you want to do first?', lead: 'You can add the rest later.' },
-  { id: 'install', title: 'Install', heading: 'Add it to your repository', lead: 'Paste this, then push.' },
+  {
+    id: 'goal',
+    title: 'Pick a goal',
+    heading: 'What do you want to do first?',
+    lead: 'You can add the rest later.',
+  },
+  {
+    id: 'install',
+    title: 'Install',
+    heading: 'Add it to your repository',
+    lead: 'Paste this, then push.',
+  },
   {
     id: 'configure',
     title: 'Configure',
@@ -28,7 +38,12 @@ const STEPS = [
     heading: 'Tune the defaults',
     lead: 'These are safe to change any time.',
   },
-  { id: 'done', title: 'Done', heading: 'You are set up.', lead: 'The first findings land on your next pull request.' },
+  {
+    id: 'done',
+    title: 'Done',
+    heading: 'You are set up.',
+    lead: 'The first findings land on your next pull request.',
+  },
 ] as const;
 
 /** Enter motion for each step body; `key` remounts it so it replays on every step change. */
@@ -62,7 +77,13 @@ function Onboarding() {
   const step = current.id;
 
   const status = (index: number, id: string): StepNavStatus =>
-    index === at ? 'current' : skipped.includes(id) ? 'skipped' : index < at ? 'complete' : 'upcoming';
+    index === at
+      ? 'current'
+      : skipped.includes(id)
+        ? 'skipped'
+        : index < at
+          ? 'complete'
+          : 'upcoming';
   const next = () => setAt((value) => Math.min(value + 1, STEPS.length - 1));
   const skip = () => {
     setSkipped((ids) => [...ids, step]);
@@ -88,9 +109,21 @@ function Onboarding() {
           </header>
           {step === 'goal' && (
             <ChoiceCardGroup aria-label="Goal" value={goal} onValueChange={setGoal}>
-              <ChoiceCard value="scan" title="Scan pull requests" description="Check every change before it merges." />
-              <ChoiceCard value="audit" title="Audit the repository" description="One full pass over what is there." />
-              <ChoiceCard value="watch" title="Watch dependencies" description="Hear when a new advisory lands." />
+              <ChoiceCard
+                value="scan"
+                title="Scan pull requests"
+                description="Check every change before it merges."
+              />
+              <ChoiceCard
+                value="audit"
+                title="Audit the repository"
+                description="One full pass over what is there."
+              />
+              <ChoiceCard
+                value="watch"
+                title="Watch dependencies"
+                description="Hear when a new advisory lands."
+              />
             </ChoiceCardGroup>
           )}
 
@@ -114,7 +147,12 @@ function Onboarding() {
                 {heard ? 'First run received' : 'Waiting for the first run'}
               </ListenStatus>
               {heard ? null : (
-                <Button variant="outline" size="sm" className="w-fit" onClick={() => setHeard(true)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                  onClick={() => setHeard(true)}
+                >
                   Simulate the first run
                 </Button>
               )}
@@ -138,7 +176,10 @@ function Onboarding() {
         </div>
 
         {step === 'done' ? null : (
-          <div data-slot="onboarding-footer" className="flex flex-wrap items-center gap-2 border-t pt-4">
+          <div
+            data-slot="onboarding-footer"
+            className="flex flex-wrap items-center gap-2 border-t pt-4"
+          >
             {at > 0 ? (
               <Button variant="ghost" onClick={() => setAt(at - 1)}>
                 Back
@@ -150,7 +191,10 @@ function Onboarding() {
                 Skip
               </Button>
             ) : null}
-            <Button onClick={next} disabled={(step === 'goal' && !goal) || (step === 'install' && !heard)}>
+            <Button
+              onClick={next}
+              disabled={(step === 'goal' && !goal) || (step === 'install' && !heard)}
+            >
               Continue
             </Button>
           </div>
@@ -161,7 +205,10 @@ function Onboarding() {
         <SetupTask title="Pick a goal" done={at > 0} />
         <SetupTask title="Install" done={heard} />
         <SetupTask title="Configure" done={at > 2} />
-        <SetupTask title="Connect your agent" description="Later: point your agent at the MCP server." />
+        <SetupTask
+          title="Connect your agent"
+          description="Later: point your agent at the MCP server."
+        />
       </SetupChecklist>
     </div>
   );

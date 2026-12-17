@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — AuthorizeTemplate
@@ -32,26 +32,22 @@
  * | R21  | Layout is a system       | `Container size="prose"`                            |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import {
-  ScopeMatrix,
-  type ScopeGroup,
-  type ScopeLevel,
-} from "../patterns/scope-matrix.js";
-import { Button } from "../primitives/button.js";
-import { Container } from "../primitives/container.js";
-import { SectionBoundary } from "../primitives/section-boundary.js";
-import { Skeleton } from "../primitives/skeleton.js";
-import { Stack } from "../primitives/stack.js";
+import { cn } from '../lib/cn.js';
+import { ScopeMatrix, type ScopeGroup, type ScopeLevel } from '../patterns/scope-matrix.js';
+import { Button } from '../primitives/button.js';
+import { Container } from '../primitives/container.js';
+import { SectionBoundary } from '../primitives/section-boundary.js';
+import { Skeleton } from '../primitives/skeleton.js';
+import { Stack } from '../primitives/stack.js';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../primitives/select.js";
+} from '../primitives/select.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -61,10 +57,10 @@ export interface AuthorizeOption {
 }
 
 export interface AuthorizeTemplateProps extends Omit<
-  React.ComponentPropsWithoutRef<"div">,
-  "title" | "onChange"
+  React.ComponentPropsWithoutRef<'div'>,
+  'title' | 'onChange'
 > {
-  "data-testid": string;
+  'data-testid': string;
   logo?: React.ReactNode;
   title: React.ReactNode;
   /** "Signed in as …" line. */
@@ -139,12 +135,12 @@ function AuthorizeTemplate({
   logo,
   title,
   account,
-  orgLabel = "Organisation",
+  orgLabel = 'Organisation',
   orgs,
   org,
   onOrgChange,
   orgAction,
-  projectLabel = "Project",
+  projectLabel = 'Project',
   projects,
   project,
   onProjectChange,
@@ -156,15 +152,15 @@ function AuthorizeTemplate({
   redirectNote,
   onAuthorize,
   onCancel,
-  authorizeLabel = "Authorize",
-  cancelLabel = "Cancel",
+  authorizeLabel = 'Authorize',
+  cancelLabel = 'Cancel',
   className,
-  "data-testid": testId,
+  'data-testid': testId,
   ...props
 }: AuthorizeTemplateProps) {
   const uid = React.useId();
   return (
-    <Container size="prose" className={cn("py-16", className)}>
+    <Container size="prose" className={cn('py-16', className)}>
       <div
         data-slot="authorize-template"
         data-testid={testId}
@@ -175,18 +171,11 @@ function AuthorizeTemplate({
         <SectionBoundary name="authorize-header" skeletonVariant="page-header">
           <header className="flex flex-col items-center gap-2 text-center">
             {logo}
-            <h1 className="text-2xl font-semibold tracking-tight text-balance">
-              {title}
-            </h1>
-            {account ? (
-              <p className="text-sm text-muted-foreground">{account}</p>
-            ) : null}
+            <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+            {account ? <p className="text-sm text-muted-foreground">{account}</p> : null}
           </header>
         </SectionBoundary>
-        <SectionBoundary
-          name="authorize-access"
-          skeletonVariant="newsletter-form"
-        >
+        <SectionBoundary name="authorize-access" skeletonVariant="newsletter-form">
           <Field
             id={`${uid}-org`}
             label={orgLabel}
@@ -214,10 +203,7 @@ function AuthorizeTemplate({
           />
         </SectionBoundary>
         {redirectNote ? (
-          <p
-            data-slot="authorize-redirect"
-            className="text-sm text-muted-foreground"
-          >
+          <p data-slot="authorize-redirect" className="text-sm text-muted-foreground">
             {redirectNote}
           </p>
         ) : null}
@@ -225,11 +211,7 @@ function AuthorizeTemplate({
           data-slot="authorize-actions"
           className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
         >
-          <Button
-            variant="outline"
-            data-testid={`${testId}-cancel`}
-            onClick={onCancel}
-          >
+          <Button variant="outline" data-testid={`${testId}-cancel`} onClick={onCancel}>
             {cancelLabel}
           </Button>
           <Button data-testid={`${testId}-authorize`} onClick={onAuthorize}>
@@ -241,10 +223,7 @@ function AuthorizeTemplate({
   );
 }
 
-function AuthorizeTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AuthorizeTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="authorize-template-skeleton"
@@ -252,7 +231,7 @@ function AuthorizeTemplateSkeleton({
       role="status"
       aria-busy="true"
       aria-label="Loading…"
-      className={cn("py-16", className)}
+      className={cn('py-16', className)}
       {...props}
     >
       <Container size="prose">
@@ -265,7 +244,7 @@ function AuthorizeTemplateSkeleton({
     </div>
   );
 }
-AuthorizeTemplateSkeleton.displayName = "AuthorizeTemplateSkeleton";
+AuthorizeTemplateSkeleton.displayName = 'AuthorizeTemplateSkeleton';
 AuthorizeTemplate.Skeleton = AuthorizeTemplateSkeleton;
 
 export { AuthorizeTemplate };

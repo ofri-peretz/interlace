@@ -159,6 +159,9 @@ packages/*/src/**/*.d.ts
 !.claude/hooks/
 !.claude/hookset.json
 !.claude/skills/
+!.claude/commands/
+!.claude/agents/
+!.claude/launch.json
 # MCP server indexes, rebuilt per session by .claude/hooks (hookset)
 .codegraph/
 

@@ -14,14 +14,13 @@
  * In CI it reads the pull request from GITHUB_EVENT_PATH and the changed files from the API.
  * Locally: node scripts/check-visual-evidence.mjs --body <file> --files <file-with-paths>
  */
-import { readFileSync } from "node:fs";
+import { readFileSync } from 'node:fs';
 
-export const VISUAL =
-  /^(?:apps\/[^/]+\/src|packages\/ui\/(?:src|styles))\/.*\.(?:tsx|jsx|css)$/;
+export const VISUAL = /^(?:apps\/[^/]+\/src|packages\/ui\/(?:src|styles))\/.*\.(?:tsx|jsx|css)$/;
 const NOT_VISUAL = /(?:\.(?:test|spec|stories)\.[jt]sx?$|\/__tests__\/)/;
 export const VIEWPORTS = [
-  { name: "390 px", cell: /\b390\b/ },
-  { name: "desktop", cell: /\b(?:1280|1440)\b|desktop/i },
+  { name: '390 px', cell: /\b390\b/ },
+  { name: 'desktop', cell: /\b(?:1280|1440)\b|desktop/i },
 ];
 const MEDIA_LINK =
   /(?:src=["']|\]\(|<)(https:\/\/[^\s"')>]+)|(https:\/\/\S+?\.(?:png|jpe?g|gif|webp|mp4|mov|webm))\b|(https:\/\/github\.com\/user-attachments\/assets\/[\w-]+)/i;
@@ -34,21 +33,19 @@ const MOVING = /\.(?:gif|webp|mp4|mov|webm)\b|user-attachments\/assets/i;
 /** Rows of the `## Visual evidence` section, as arrays of cells. */
 export function evidenceRows(body) {
   // Strip comments until none is left; an unclosed one hides the rest, as in HTML.
-  let text = body || "";
-  for (let i; (i = text.indexOf("<!--")) !== -1; ) {
-    const end = text.indexOf("-->", i + 4);
-    text = text.slice(0, i) + (end === -1 ? "" : text.slice(end + 3));
+  let text = body || '';
+  for (let i; (i = text.indexOf('<!--')) !== -1;) {
+    const end = text.indexOf('-->', i + 4);
+    text = text.slice(0, i) + (end === -1 ? '' : text.slice(end + 3));
   }
-  const m = text.match(
-    /^##\s+Visual evidence\s*$([\s\S]*?)(?=^#{1,2}\s|(?![\s\S]))/im,
-  );
+  const m = text.match(/^##\s+Visual evidence\s*$([\s\S]*?)(?=^#{1,2}\s|(?![\s\S]))/im);
   if (!m) return [];
   return m[1]
-    .split("\n")
+    .split('\n')
     .filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l))
     .map((l) =>
       l
-        .split("|")
+        .split('|')
         .slice(1, -1)
         .map((c) => c.trim()),
     );
@@ -101,13 +98,13 @@ export function evidenceLinks(body) {
 /** Does the URL answer 200 with an image or video? Redirects are followed. */
 export async function isMedia(url, fetchImpl = fetch) {
   try {
-    let res = await fetchImpl(url, { method: "HEAD", redirect: "follow" });
+    let res = await fetchImpl(url, { method: 'HEAD', redirect: 'follow' });
     if (res.status === 405 || res.status === 403)
-      res = await fetchImpl(url, { method: "GET", redirect: "follow" });
-    const type = res.headers.get("content-type") || "";
+      res = await fetchImpl(url, { method: 'GET', redirect: 'follow' });
+    const type = res.headers.get('content-type') || '';
     return res.ok && /^(image|video)\//.test(type)
       ? null
-      : `answers ${res.status} ${type || "(no content type)"}`;
+      : `answers ${res.status} ${type || '(no content type)'}`;
   } catch (e) {
     return `could not be fetched (${e.message})`;
   }
@@ -116,16 +113,14 @@ export async function isMedia(url, fetchImpl = fetch) {
 /** The verdict: a list of problems (empty passes) and notes. */
 export async function judge({ body, files, draft, labels }, fetchImpl = fetch) {
   const visual = files.filter(isVisual);
-  if (!visual.length) return { problems: [], notes: ["no visual change"] };
-  if (labels.includes("no-visual-evidence"))
-    return { problems: [], notes: ["skipped by the no-visual-evidence label"] };
+  if (!visual.length) return { problems: [], notes: ['no visual change'] };
+  if (labels.includes('no-visual-evidence'))
+    return { problems: [], notes: ['skipped by the no-visual-evidence label'] };
   const problems = [];
   const links = evidenceLinks(body);
   const motion = visual.find((f) => MOTION.test(f));
   if (motion && !links.some(({ url }) => url && MOVING.test(url)))
-    problems.push(
-      `${motion} changes motion: link a GIF or video in at least one row`,
-    );
+    problems.push(`${motion} changes motion: link a GIF or video in at least one row`);
   for (const { name, url } of links) {
     if (!url) problems.push(`no ${name} row with an https image or video link`);
     else {
@@ -133,23 +128,21 @@ export async function judge({ body, files, draft, labels }, fetchImpl = fetch) {
       if (bad) problems.push(`the ${name} link ${url} ${bad}`);
     }
   }
-  const notes = [
-    `visual change in ${visual.length} file(s), e.g. ${visual[0]}`,
-  ];
+  const notes = [`visual change in ${visual.length} file(s), e.g. ${visual[0]}`];
   if (draft && problems.length)
     return {
       problems: [],
-      notes: [...notes, "draft: add the evidence before ready", ...problems],
+      notes: [...notes, 'draft: add the evidence before ready', ...problems],
     };
   return { problems, notes };
 }
 
 async function fromGitHub() {
-  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
   const pr = event.pull_request;
   const repo = process.env.GITHUB_REPOSITORY;
-  if (!Number.isInteger(pr?.number) || !/^[\w.-]+\/[\w.-]+$/.test(repo || ""))
-    throw new Error("not a pull_request event in a GitHub repository");
+  if (!Number.isInteger(pr?.number) || !/^[\w.-]+\/[\w.-]+$/.test(repo || ''))
+    throw new Error('not a pull_request event in a GitHub repository');
   const files = [];
   for (let page = 1; ; page++) {
     const res = await fetch(
@@ -159,10 +152,7 @@ async function fromGitHub() {
     if (!res.ok) throw new Error(`GitHub files API answered ${res.status}`);
     const batch = await res.json();
     for (const f of batch)
-      files.push(
-        f.filename,
-        ...(f.previous_filename ? [f.previous_filename] : []),
-      );
+      files.push(f.filename, ...(f.previous_filename ? [f.previous_filename] : []));
     if (batch.length < 100) break;
   }
   return {
@@ -176,17 +166,15 @@ async function fromGitHub() {
 function fromArgs() {
   const arg = (k) => process.argv[process.argv.indexOf(k) + 1];
   return {
-    body: readFileSync(arg("--body"), "utf8"),
-    files: readFileSync(arg("--files"), "utf8").split("\n").filter(Boolean),
-    draft: process.argv.includes("--draft"),
+    body: readFileSync(arg('--body'), 'utf8'),
+    files: readFileSync(arg('--files'), 'utf8').split('\n').filter(Boolean),
+    draft: process.argv.includes('--draft'),
     labels: [],
   };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const input = process.argv.includes("--body")
-    ? fromArgs()
-    : await fromGitHub();
+  const input = process.argv.includes('--body') ? fromArgs() : await fromGitHub();
   const { problems, notes } = await judge(input);
   for (const n of notes) console.log(`visual-evidence: ${n}`);
   if (problems.length) {
@@ -195,9 +183,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         `PR body with a 390 px and a desktop row (or column), each linking a screenshot, or a GIF for motion (template:\n` +
         `.github/PULL_REQUEST_TEMPLATE.md; capture: npx playwright screenshot --viewport-size=390,844\n` +
         `<url> 390.png). Editing the body re-runs this check.\n` +
-        problems.map((p) => `  - ${p}`).join("\n"),
+        problems.map((p) => `  - ${p}`).join('\n'),
     );
     process.exit(1);
   }
-  console.log("visual-evidence: ok");
+  console.log('visual-evidence: ok');
 }
