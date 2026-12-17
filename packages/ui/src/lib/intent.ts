@@ -199,15 +199,12 @@ export function IntentProvider({
   children,
 }: IntentProviderProps) {
   const sinkRef = useLatest(onIntent);
-  const [sink] = useState<IntentSink>(
-    () => (event: IntentEvent) => safely(sinkRef.current, event),
-  );
+  const [sink] = useState<IntentSink>(() => (event: IntentEvent) => safely(sinkRef.current, event));
 
   // Declarative activations and rage clicks share one document listener.
   useEffect(() => {
     if (!declarative && !rageClicks) return;
-    let burst: { x: number; y: number; at: number; clicks: number } | null =
-      null;
+    let burst: { x: number; y: number; at: number; clicks: number } | null = null;
     const onClick = (event: MouseEvent) => {
       if (declarative && event.target instanceof Element) {
         const declared = event.target.closest('[data-intent]');
@@ -225,8 +222,7 @@ export function IntentProvider({
       const near =
         prev !== null &&
         at - prev.at <= RAGE_CLICK_WINDOW_MS &&
-        Math.hypot(event.clientX - prev.x, event.clientY - prev.y) <=
-          RAGE_CLICK_RADIUS_PX;
+        Math.hypot(event.clientX - prev.x, event.clientY - prev.y) <= RAGE_CLICK_RADIUS_PX;
       burst = {
         x: event.clientX,
         y: event.clientY,
@@ -250,8 +246,7 @@ export function IntentProvider({
   useEffect(() => {
     if (page === undefined) return;
     let visibleMs = 0;
-    let since: number | null =
-      document.visibilityState === 'visible' ? Date.now() : null;
+    let since: number | null = document.visibilityState === 'visible' ? Date.now() : null;
     let depth = scrollDepth();
     let left = false;
     sink({ kind: 'page_view', name: page });
@@ -312,10 +307,7 @@ interface BaseOptions {
  * intentional, so there is no delay. Call `onClick` from the control's own
  * click handler.
  */
-export function useActivateIntent({
-  name = 'activate',
-  onIntent,
-}: BaseOptions = {}) {
+export function useActivateIntent({ name = 'activate', onIntent }: BaseOptions = {}) {
   const report = useReporter(onIntent);
   const onClick = useCallback(
     (event: ClickLike) => report({ kind: 'activate', name, input: inputOf(event) }),
@@ -354,8 +346,7 @@ export function useViewIntent({
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1) as IntersectionObserverEntry;
-        const inView =
-          entry.isIntersecting && entry.intersectionRatio >= threshold;
+        const inView = entry.isIntersecting && entry.intersectionRatio >= threshold;
         if (inView && timer === undefined) {
           timer = setTimeout(() => {
             report({ kind: 'view', name, visibleMs: delayMs });
@@ -472,6 +463,7 @@ export function useCommitIntent<T>({
     report({ kind: 'commit', name, length: String(next.value).length });
   }, [name, report]);
 
+  // oxlint-disable-next-line ui-hygiene/effect-cleanup -- the pending timer is cleared on unmount by the effect below, and before each re-arm
   useEffect(() => {
     if (Object.is(value, last.current) && !pending.current) return;
     pending.current = { value: value as T };

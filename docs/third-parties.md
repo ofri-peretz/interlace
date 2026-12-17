@@ -164,6 +164,7 @@ Every direct dependency, most-used first. The gate reads this table.
 | @eslint/markdown | interlace,burgee,eslint,serverless | platform | 5 | the eslint host (Markdown language) |
 | @changesets/cli | interlace,burgee,eslint,serverless | utility | 4 | → Interlace release CLI (new) |
 | lefthook | interlace,burgee,serverless,workshops | utility | 4 | → hookset runner (exists as presets, needs a runner) |
+| oxfmt | interlace | platform | 1 | Vite+ (Vite, Vitest, oxlint) |
 | oxlint | interlace,burgee,eslint,serverless | platform | 4 | Vite+ (Vite, Vitest, oxlint) |
 | prettier | interlace,burgee,eslint,serverless | utility | 4 | → oxfmt (Vite+, exists) |
 | turbo | interlace,burgee,eslint,serverless | utility | 4 | → vp run (Vite+, exists) |

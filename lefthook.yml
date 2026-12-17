@@ -25,6 +25,14 @@ remotes:
 
 pre-commit:
   commands:
+    # Format what is staged, so style never reaches review (.oxfmtrc.json; same options as .prettierrc.json).
+    oxfmt:
+      glob: "*.{ts,tsx,mts,js,jsx,mjs,json,css}"
+      run: npx --no-install oxfmt {staged_files}
+      stage_fixed: true
+    # The repo is public: no private employer system named on an added line (check-no-private-refs.mjs).
+    no-private-refs:
+      run: node scripts/check-no-private-refs.mjs --staged
     # A feature branch never commits generated registry output; see check-no-generated-output.mjs.
     registry-no-generated:
       run: node apps/registry/scripts/check-no-generated-output.mjs --staged
