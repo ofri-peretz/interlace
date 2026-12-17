@@ -412,3 +412,12 @@ test('pace-cadence: red causes rank failing check names; a miss is reported on t
   segs.own.cycle.daysGone = 3;
   assert.deepEqual(missed(segs), []);
 });
+
+test('pace: reverts past the band are behind, so doubling cannot be bought with slop', () => {
+  const w = windows(Date.parse('2026-12-14'), 4);
+  const s = segment(raw([100, 200, 400, 800]), w);
+  s.rows[3].revertsPer1000 = 6;
+  assert.deepEqual(behind({ own: s }, { doublingDaysMax: 30, revertsPer1000Max: 5 }), ['own: reverts 6/1000 > 5']);
+  s.rows[3].revertsPer1000 = 4;
+  assert.deepEqual(behind({ own: s }, { doublingDaysMax: 30, revertsPer1000Max: 5 }), []);
+});

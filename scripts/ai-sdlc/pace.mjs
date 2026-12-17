@@ -177,6 +177,10 @@ export function behind(segs, band) {
         last.greenPct != null &&
           last.greenPct < band.greenPctMin &&
           `${k}: green ${last.greenPct}% < ${band.greenPctMin}`,
+        band.revertsPer1000Max != null &&
+          last.revertsPer1000 != null &&
+          last.revertsPer1000 > band.revertsPer1000Max &&
+          `${k}: reverts ${last.revertsPer1000}/1000 > ${band.revertsPer1000Max}`,
         share != null &&
           last.mergedPerOpenedPct != null &&
           last.mergedPerOpenedPct < share &&
