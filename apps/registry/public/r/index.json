@@ -431,7 +431,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -2110,6 +2110,24 @@
       }
     },
     {
+      "name": "flow-field",
+      "type": "registry:ui",
+      "title": "Flow Field",
+      "description": "Streams of light that run in from one edge of a stage, converge on a single point and branch out again toward the other edge: a picture of \"many signals become one result\". Every stream is its own colour, the convergence point leans a little toward the…",
+      "categories": [
+        "marketing",
+        "effect"
+      ],
+      "meta": {
+        "tier": "effect",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
+      }
+    },
+    {
       "name": "gradient-mesh",
       "type": "registry:ui",
       "title": "Gradient Mesh",
@@ -3028,6 +3046,24 @@
       }
     },
     {
+      "name": "handoff-notice",
+      "type": "registry:ui",
+      "title": "Handoff Notice",
+      "description": "The \"done here, carry on over there\" screen: a browser tab that finished its part of a flow (consent granted, sign-in complete) and tells the reader where to go next: back to their terminal or their app, with the command to run when there is one.",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": false,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
+      }
+    },
+    {
       "name": "hero-cosmic",
       "type": "registry:ui",
       "title": "Hero Cosmic",
@@ -3133,6 +3169,24 @@
         "loading": false,
         "version": "2.0.3",
         "since": "1.2.0"
+      }
+    },
+    {
+      "name": "listen-status",
+      "type": "registry:ui",
+      "title": "Listen Status",
+      "description": "The \"we are listening\" line of a setup flow: after the reader installs something, it waits for the first signal back, then says it arrived, or says what went wrong. It renders a state; the consumer decides which one.",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": false,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -3367,6 +3421,24 @@
         "loading": true,
         "version": "2.1.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "scope-matrix",
+      "type": "registry:ui",
+      "title": "Scope Matrix",
+      "description": "The permission step of a consent screen: one row per group of permissions, each with a No access / Read / Write choice. A row says how many permissions it holds and opens to list them, so a reader can see what \"Write\" on a group means before granting it.…",
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -3640,6 +3712,24 @@
       }
     },
     {
+      "name": "step-nav",
+      "type": "registry:ui",
+      "title": "Step Nav",
+      "description": "The row of numbered steps at the top of a setup flow: where the reader is, what is done, what was skipped, what is left. Steps are data, so a flow that grows a step (a new integration, a new connector) adds an entry and changes nothing else.",
+      "categories": [
+        "navigation",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.1.0"
+      }
+    },
+    {
       "name": "tab-bar",
       "type": "registry:ui",
       "title": "Tab Bar",
@@ -3835,6 +3925,24 @@
         "loading": false,
         "version": "2.9.3",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "tour-card",
+      "type": "registry:ui",
+      "title": "Tour Card",
+      "description": "One step of a product tour: a stage (a live sample, an illustration) fills the frame and a card sits at its bottom edge with the step's heading, a lead, and Back / Skip / Continue. The heading can carry one `Marker`-highlighted word; the lead can carry…",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -5116,6 +5224,24 @@
       }
     },
     {
+      "name": "authorize-template",
+      "type": "registry:block",
+      "title": "Authorize Template",
+      "description": "The consent page of an OAuth-style hand-off: an app asks to act for the signed-in account. It shows who is signing in, where the access applies (organisation + project selects, each with a slot for a \"create\" action), what is granted (`ScopeMatrix`), where…",
+      "categories": [
+        "form",
+        "template"
+      ],
+      "meta": {
+        "tier": "template",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
+      }
+    },
+    {
       "name": "blog-home-template",
       "type": "registry:block",
       "title": "Blog Home Template",
@@ -5275,6 +5401,24 @@
         "loading": false,
         "version": "2.0.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "status-template",
+      "type": "registry:block",
+      "title": "Status Template",
+      "description": "Full-page public status surface: one summary line, the list of monitored components with their state, and the incident history. Presentational only — the consumer fetches its own data (a JSON file, an API, a static export) and passes it in, so the template…",
+      "categories": [
+        "feedback",
+        "template"
+      ],
+      "meta": {
+        "tier": "template",
+        "client": false,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.0.0"
       }
     },
     {
