@@ -20,3 +20,8 @@ For each PR:
    Never approve, request changes, push, or merge.
 
 End with a table: PR · findings · link.
+
+## Gotchas
+
+- Fixture or quoted text is not a violation. A ledger row naming `--no-verify` documents the rule; it does not break it.
+- Skip `chore(release)` PRs: merging one publishes to npm.
