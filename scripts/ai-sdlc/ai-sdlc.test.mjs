@@ -459,6 +459,10 @@ test("the skills ai-sdlc:install rolls out say when to use them and do not shout
     ),
   }));
   assert.deepEqual(untriggered(skills), []);
+  assert.deepEqual(
+    skills.filter((s) => !/^## Gotchas\b/m.test(s.text)).map((s) => s.path),
+    [],
+  );
   // Words quoted in code spans name the pattern; they are not emphasis.
   assert.deepEqual(
     skills

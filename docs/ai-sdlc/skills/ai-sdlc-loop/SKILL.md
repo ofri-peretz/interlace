@@ -38,3 +38,9 @@ so a new session can resume from git: one intent at a time.
 
 When `next.mjs` exits 0, report what it printed: what shipped and what waits on a human, with links.
 The two gates stay with the human: approving a spec, and merging the PR.
+
+## Gotchas
+
+- Run `next.mjs` from origin/main, as shown above. A stale local checkout prints the wrong stage.
+- The agent that wrote a spec is not the one who accepts it (rule 3); the label is a human decision.
+- commitlint has no `ai-sdlc` scope here; use `ci` or `docs`.
