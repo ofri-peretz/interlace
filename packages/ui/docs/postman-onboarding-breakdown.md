@@ -8,9 +8,9 @@ styles, `document.getAnimations()`, and the accessibility tree. We take behaviou
 measured values. We do not take its CSS, markup, images, logo, palette or copy. The copy
 below is paraphrased. Every colour, radius, duration and easing maps to an Interlace token.
 
-The walk stopped at the final submit. Submitting saves the profile and opens a workspace, and
-this was a look-only pass. The first-run workspace and its checklist sit behind that submit
-(`/home` redirects back to onboarding until it is done), so they are not covered here.
+The look-only pass stopped at the final submit. The account owner then finished the flow, so
+§ 16 covers where it lands: the new workspace and the home page. The screens between the
+submit and the workspace were not captured; § 16 says what that leaves out.
 
 **Status key:** **built** = shipped in this package, **composed** = no new component,
 assembled from parts we already had, **missing** = not built (spec given).
@@ -208,3 +208,31 @@ connector steps from #607 § 12 slot in after verify, unchanged.
 | `SelectItem` icon + description                                               | `primitives/select.tsx`               | small  |
 | `QuestionStep` + `QuestionFlow` (or `MultiStepForm variant="conversational"`) | `patterns/`                           | medium |
 | Ready-reveal for the submit                                                   | an example in the story, no component | none   |
+
+## 16. Where it lands — **composed: `Dialogue`, `EmptyState`, `Tabs`, `Textarea`**
+
+The submit opens a ready-made workspace, not a checklist. The personalisation answers show up
+as an AI prompt, not as a list of tasks to tick.
+
+| Part                  | Measured                                                                                      | Interlace                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Workspace shell       | three panes: resource tree (left), overview doc (centre), assistant chat (right, open)        | app layout; no change                                                                       |
+| Resource tree         | collapsed groups, uppercase 11px labels; one sample spec pre-created                          | `Accordion` or tree; the pre-created item is the "something to click" on day one            |
+| Overview title + meta | workspace name as page title; owner avatar, created time; "add a short summary" placeholder   | `Typography` + inline-edit placeholder in `text-muted-foreground`                           |
+| First actions         | three 24px outline buttons, `rounded-md` (6px), `px-2`, `text-xs`: README, write with AI, pin | `Button variant="outline" size="sm"`; the AI one as `variant="link"`                        |
+| Assistant input       | focused on arrival with a visible focus ring; model picker under it                           | `Textarea` + `focus-visible:ring-ring`; focus on arrival only when it is the page's one job |
+| Footer nudge          | "need help with next steps?" text button, bottom left                                         | `Button variant="ghost" size="sm"`                                                          |
+| Home: greeting        | the user's name in the heading, 13px/600                                                      | `Typography variant="h4"`                                                                   |
+| Home: assistant card  | one bot message, then three suggestion chips (12px) under an 11px/600 muted label             | `Dialogue` with `dialogue-suggestions`; no new part                                         |
+| Home: send            | "let's go" stays muted (grey text) until the input has text                                   | `Button` disabled until non-empty; keep it visible                                          |
+| Home: attention panel | empty state: emoji, 12px/600 "all caught up", one muted sentence on what will appear          | `EmptyState` (`patterns/empty-state.tsx`)                                                   |
+| Home: recents         | "pick up where you left off" with Recents / Favorites tabs                                    | `Tabs` (`primitives/tabs.tsx`)                                                              |
+| Home: activity feed   | public posts from followed workspaces, reactions, view counts                                 | skip for Ringo                                                                              |
+
+**Not captured:** the screens between the final submit and the workspace (two of the four steps
+the flow counts). They ran in the owner's own session, so no timings or layout were measured.
+If they matter for Ringo, walk them again on a fresh test account.
+
+**Take for Ringo:** land in a real, pre-filled project (one sample finding), not an empty one,
+and turn the goal answer into the assistant's first suggestions. #607's `SetupChecklist` still
+covers install and verify; Ringo uses this flow's landing only after verify is green.
