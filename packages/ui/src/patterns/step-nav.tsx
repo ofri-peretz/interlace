@@ -163,7 +163,7 @@ export function StepNav({ steps, onStepChange, labels, className, ...props }: St
             </>
           );
           const stepClass = cn(
-            'flex w-full items-center gap-3 rounded-lg border px-3 py-2',
+            'flex w-full items-center gap-2 rounded-lg border px-4 py-2',
             'transition-colors duration-(--duration-base) ease-move',
             ROW[step.status],
           );

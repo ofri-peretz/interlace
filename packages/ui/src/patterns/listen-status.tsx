@@ -105,7 +105,7 @@ export function ListenStatus({
     >
       <div
         className={cn(
-          'min-h-control inline-flex w-fit max-w-full items-center gap-2 rounded-md border px-3 py-1.5 text-sm',
+          'min-h-control inline-flex w-fit max-w-full items-center gap-2 rounded-md border px-4 text-sm',
           BORDER[status],
         )}
       >
