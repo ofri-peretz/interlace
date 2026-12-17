@@ -179,7 +179,7 @@ export function StepNav({ steps, onStepChange, labels, className, ...props }: St
                 <button
                   type="button"
                   data-slot="step-nav-step"
-                  className={cn(stepClass, 'hover:bg-muted focus-visible:bg-muted cursor-pointer')}
+                  className={cn(stepClass, 'hover:bg-muted focus-visible:bg-muted motion-safe:active:scale-[0.97] transition-[background-color,border-color,color,scale] cursor-pointer')}
                   onClick={() => onStepChange?.(step.id)}
                 >
                   {inner}
