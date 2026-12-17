@@ -41,6 +41,7 @@
 import * as React from "react";
 
 import { cn } from "../lib/cn.js";
+import { listen } from "../lib/events.js";
 import { frameLoop } from "../lib/frame.js";
 import { observeIntersection, observeResize } from "../lib/observe.js";
 import { onPageVisibility } from "../lib/page.js";
@@ -221,8 +222,10 @@ export function FlowField({
         Math.max(-1, Math.min(1, y * 2)),
       ];
     };
-    if (!reduced && follow > 0)
-      window.addEventListener("pointermove", onPointer, { passive: true });
+    const stopPointer =
+      !reduced && follow > 0
+        ? listen(window, "pointermove", onPointer, { passive: true })
+        : () => {};
 
     const stopResize = observeResize(canvas, () => {
       layout();
@@ -239,7 +242,7 @@ export function FlowField({
     return () => {
       stopLoop?.();
       stopLoop = null;
-      window.removeEventListener("pointermove", onPointer);
+      stopPointer();
       stopResize();
       stopIo();
       stopVisibility();

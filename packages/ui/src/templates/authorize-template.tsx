@@ -42,6 +42,9 @@ import {
 } from "../patterns/scope-matrix.js";
 import { Button } from "../primitives/button.js";
 import { Container } from "../primitives/container.js";
+import { SectionBoundary } from "../primitives/section-boundary.js";
+import { Skeleton } from "../primitives/skeleton.js";
+import { Stack } from "../primitives/stack.js";
 import {
   Select,
   SelectContent,
@@ -132,7 +135,7 @@ function Field({
   );
 }
 
-export function AuthorizeTemplate({
+function AuthorizeTemplate({
   logo,
   title,
   account,
@@ -169,40 +172,47 @@ export function AuthorizeTemplate({
         className="flex flex-col gap-6"
         {...props}
       >
-        <header className="flex flex-col items-center gap-2 text-center">
-          {logo}
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            {title}
-          </h1>
-          {account ? (
-            <p className="text-sm text-muted-foreground">{account}</p>
-          ) : null}
-        </header>
-        <Field
-          id={`${uid}-org`}
-          label={orgLabel}
-          options={orgs}
-          value={org}
-          onChange={onOrgChange}
-          action={orgAction}
-          testId={`${testId}-org`}
-        />
-        <Field
-          id={`${uid}-project`}
-          label={projectLabel}
-          options={projects}
-          value={project}
-          onChange={onProjectChange}
-          action={projectAction}
-          testId={`${testId}-project`}
-        />
-        <ScopeMatrix
-          data-testid={`${testId}-scope`}
-          groups={groups}
-          value={scope}
-          defaultValue={defaultScope}
-          onValueChange={onScopeChange}
-        />
+        <SectionBoundary name="authorize-header" skeletonVariant="page-header">
+          <header className="flex flex-col items-center gap-2 text-center">
+            {logo}
+            <h1 className="text-2xl font-semibold tracking-tight text-balance">
+              {title}
+            </h1>
+            {account ? (
+              <p className="text-sm text-muted-foreground">{account}</p>
+            ) : null}
+          </header>
+        </SectionBoundary>
+        <SectionBoundary
+          name="authorize-access"
+          skeletonVariant="newsletter-form"
+        >
+          <Field
+            id={`${uid}-org`}
+            label={orgLabel}
+            options={orgs}
+            value={org}
+            onChange={onOrgChange}
+            action={orgAction}
+            testId={`${testId}-org`}
+          />
+          <Field
+            id={`${uid}-project`}
+            label={projectLabel}
+            options={projects}
+            value={project}
+            onChange={onProjectChange}
+            action={projectAction}
+            testId={`${testId}-project`}
+          />
+          <ScopeMatrix
+            data-testid={`${testId}-scope`}
+            groups={groups}
+            value={scope}
+            defaultValue={defaultScope}
+            onValueChange={onScopeChange}
+          />
+        </SectionBoundary>
         {redirectNote ? (
           <p
             data-slot="authorize-redirect"
@@ -230,3 +240,32 @@ export function AuthorizeTemplate({
     </Container>
   );
 }
+
+function AuthorizeTemplateSkeleton({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="authorize-template-skeleton"
+      data-min-viewport={String(MIN_VIEWPORT)}
+      role="status"
+      aria-busy="true"
+      aria-label="Loading…"
+      className={cn("py-16", className)}
+      {...props}
+    >
+      <Container size="prose">
+        <Stack gap="lg">
+          <Skeleton variant="page-header" label={null} />
+          <Skeleton variant="newsletter-form" label={null} />
+          <Skeleton variant="text" label={null} />
+        </Stack>
+      </Container>
+    </div>
+  );
+}
+AuthorizeTemplateSkeleton.displayName = "AuthorizeTemplateSkeleton";
+AuthorizeTemplate.Skeleton = AuthorizeTemplateSkeleton;
+
+export { AuthorizeTemplate };
