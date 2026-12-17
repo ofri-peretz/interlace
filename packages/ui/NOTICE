@@ -1,0 +1,7 @@
+@interlace/ui
+Licensed under the terms in the repository LICENSE.
+
+Portions adapted from PostHog (https://github.com/PostHog/posthog),
+Copyright (c) 2020-2026 PostHog Inc., MIT License. Only MIT-licensed
+frontend code outside `ee/` was adapted; each adapted file credits it in
+its header. Files: src/patterns/step-nav.tsx, src/patterns/listen-status.tsx.
