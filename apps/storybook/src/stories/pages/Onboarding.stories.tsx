@@ -19,10 +19,16 @@ import { expect, userEvent, within } from 'storybook/test';
  * paste and a ListenStatus that waits for it.
  */
 const STEPS = [
-  { id: 'goal', title: 'Pick a goal' },
-  { id: 'install', title: 'Install' },
-  { id: 'configure', title: 'Configure', optional: true },
-  { id: 'done', title: 'Done' },
+  { id: 'goal', title: 'Pick a goal', heading: 'What do you want to do first?', lead: 'You can add the rest later.' },
+  { id: 'install', title: 'Install', heading: 'Add it to your repository', lead: 'Paste this, then push.' },
+  {
+    id: 'configure',
+    title: 'Configure',
+    optional: true,
+    heading: 'Tune the defaults',
+    lead: 'These are safe to change any time.',
+  },
+  { id: 'done', title: 'Done', heading: 'You are set up.', lead: 'The first findings land on your next pull request.' },
 ] as const;
 
 /** Enter motion for each step body; `key` remounts it so it replays on every step change. */
@@ -39,7 +45,10 @@ function DoneMoment() {
       <Celebrate play={play} tone="success">
         <CelebrateCheck size="lg" />
       </Celebrate>
-      <p className="text-lg font-semibold">You are set up.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button>Open the dashboard</Button>
+        <Button variant="outline">Invite a teammate</Button>
+      </div>
     </div>
   );
 }
@@ -49,7 +58,8 @@ function Onboarding() {
   const [skipped, setSkipped] = React.useState<string[]>([]);
   const [goal, setGoal] = React.useState<string | null>(null);
   const [heard, setHeard] = React.useState(false);
-  const step = STEPS[at]!.id;
+  const current = STEPS[at]!;
+  const step = current.id;
 
   const status = (index: number, id: string): StepNavStatus =>
     index === at ? 'current' : skipped.includes(id) ? 'skipped' : index < at ? 'complete' : 'upcoming';
@@ -60,7 +70,7 @@ function Onboarding() {
   };
 
   return (
-    <div className="grid gap-6 md:grid-cols-[1fr_auto]">
+    <div className="mx-auto grid w-full max-w-content gap-6 md:grid-cols-[1fr_auto]">
       <div className="flex min-w-0 flex-col gap-6">
         <StepNav
           aria-label="Setup"
@@ -72,6 +82,10 @@ function Onboarding() {
         />
 
         <div key={step} className={STEP_ENTER}>
+          <header className="flex flex-col gap-1">
+            <h2 className="text-2xl font-semibold tracking-tight">{current.heading}</h2>
+            <p className="text-muted-foreground">{current.lead}</p>
+          </header>
           {step === 'goal' && (
             <ChoiceCardGroup aria-label="Goal" value={goal} onValueChange={setGoal}>
               <ChoiceCard value="scan" title="Scan pull requests" description="Check every change before it merges." />
@@ -124,7 +138,13 @@ function Onboarding() {
         </div>
 
         {step === 'done' ? null : (
-          <div data-slot="onboarding-footer" className="flex flex-wrap justify-end gap-2">
+          <div data-slot="onboarding-footer" className="flex flex-wrap items-center gap-2 border-t pt-4">
+            {at > 0 ? (
+              <Button variant="ghost" onClick={() => setAt(at - 1)}>
+                Back
+              </Button>
+            ) : null}
+            <span className="flex-1" />
             {step === 'configure' ? (
               <Button variant="ghost" onClick={skip}>
                 Skip
@@ -181,6 +201,6 @@ export const Flow: Story = {
     await expect(canvas.getByRole('status')).toHaveTextContent('First run received');
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Skip' }));
-    await expect(canvas.getByText('You are set up.')).toBeInTheDocument();
+    await expect(canvas.getByRole('heading', { name: 'You are set up.' })).toBeInTheDocument();
   },
 };
