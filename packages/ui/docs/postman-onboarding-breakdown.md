@@ -104,11 +104,11 @@ state model fits.
 
 ## 7. Back control (up-chevron) — **composed: `Button variant="ghost" size="icon"`**
 
-| Aspect | Source (measured)                                                           | Interlace                                                                       |
-| ------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| DOM    | 32×32 icon buttons "Go back" / "Go forward", chevrons up/down               | `Button size="icon" variant="ghost" aria-label="Back"`                          |
-| Show   | `visibility: hidden` on the first step; container fades over 200ms ease-out | render only when `canGoBack`; `transition-opacity duration-(--duration-medium)` |
-| Down   | a down-chevron under a step already answered returns forward                | skip: Back plus re-answering covers it                                          |
+| Aspect | Source (measured)                                                           | Interlace                                                                                                                                      |
+| ------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| DOM    | 32×32 icon buttons "Go back" / "Go forward", chevrons up/down               | `Button size="icon" variant="ghost" aria-label="Back"`                                                                                         |
+| Show   | `visibility: hidden` on the first step; container fades over 200ms ease-out | stay mounted; `opacity-0 pointer-events-none` + `aria-hidden` when `!canGoBack`, `transition-opacity duration-(--duration-medium)` so it fades |
+| Down   | a down-chevron under a step already answered returns forward                | skip: Back plus re-answering covers it                                                                                                         |
 
 ## 8. Branch card (desktop app offer) — **composed: `Card` + `FeaturedIcon` + `Button`**
 
