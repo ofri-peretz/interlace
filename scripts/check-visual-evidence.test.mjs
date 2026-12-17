@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isVisual, evidenceRows, evidenceLinks, judge } from "./check-visual-evidence.mjs";
+import {
+  isVisual,
+  evidenceRows,
+  evidenceLinks,
+  judge,
+} from "./check-visual-evidence.mjs";
 
 const IMG = "https://example.test/shot.png";
 const body = (rows) =>
@@ -138,10 +143,32 @@ test("viewports named in the header, shots in the row below, count (the #528 lay
   const cols = (cells) =>
     `## Visual evidence\n\n| 390 px | 1440 px |\n| --- | --- |\n${cells}\n`;
   const [m, d] = evidenceLinks(
-    cols(`| <img src="${IMG}" width="300"> | <img src="${IMG}?d" width="600"> |`),
+    cols(
+      `| <img src="${IMG}" width="300"> | <img src="${IMG}?d" width="600"> |`,
+    ),
   );
   assert.equal(m.url, IMG);
   assert.equal(d.url, `${IMG}?d`);
   const [, none] = evidenceLinks(cols(`| ![m](${IMG}) | ./local.png |`));
   assert.equal(none.url, null);
+});
+
+test("a motion change needs a GIF or video in at least one row", async () => {
+  const files = ["packages/ui/src/effects/celebrate.tsx"];
+  const still = await judge(
+    { body: body(BOTH), files, draft: false, labels: [] },
+    media("image/png"),
+  );
+  assert.match(still.problems.join(), /GIF or video/);
+  const GIF = "https://example.test/flow.gif";
+  const moving = await judge(
+    {
+      body: body(`| 390 | ![m](${GIF}) |\n| 1280 | ![d](${IMG}) |`),
+      files,
+      draft: false,
+      labels: [],
+    },
+    media("image/gif"),
+  );
+  assert.deepEqual(moving.problems, []);
 });

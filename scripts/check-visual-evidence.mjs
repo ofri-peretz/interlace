@@ -27,6 +27,9 @@ const MEDIA_LINK =
   /(?:src=["']|\]\(|<)(https:\/\/[^\s"')>]+)|(https:\/\/\S+?\.(?:png|jpe?g|gif|webp|mp4|mov|webm))\b|(https:\/\/github\.com\/user-attachments\/assets\/[\w-]+)/i;
 
 export const isVisual = (file) => VISUAL.test(file) && !NOT_VISUAL.test(file);
+// A still shot cannot show motion: an effects/ or animation change links a GIF or video somewhere.
+const MOTION = /\/effects\/|motion|animat/i;
+const MOVING = /\.(?:gif|webp|mp4|mov|webm)\b|user-attachments\/assets/i;
 
 /** Rows of the `## Visual evidence` section, as arrays of cells. */
 export function evidenceRows(body) {
@@ -73,7 +76,10 @@ function columnLink(rows, cell) {
   for (const [i, cells] of rows.entries()) {
     const col = cells.findIndex((c) => names(cell, c));
     if (col === -1) continue;
-    const url = rows.slice(i + 1).map((r) => mediaUrl(r[col])).find(Boolean);
+    const url = rows
+      .slice(i + 1)
+      .map((r) => mediaUrl(r[col]))
+      .find(Boolean);
     if (url) return url;
   }
   return null;
@@ -114,7 +120,13 @@ export async function judge({ body, files, draft, labels }, fetchImpl = fetch) {
   if (labels.includes("no-visual-evidence"))
     return { problems: [], notes: ["skipped by the no-visual-evidence label"] };
   const problems = [];
-  for (const { name, url } of evidenceLinks(body)) {
+  const links = evidenceLinks(body);
+  const motion = visual.find((f) => MOTION.test(f));
+  if (motion && !links.some(({ url }) => url && MOVING.test(url)))
+    problems.push(
+      `${motion} changes motion: link a GIF or video in at least one row`,
+    );
+  for (const { name, url } of links) {
     if (!url) problems.push(`no ${name} row with an https image or video link`);
     else {
       const bad = await isMedia(url, fetchImpl);
@@ -180,7 +192,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (problems.length) {
     console.error(
       `visual-evidence: this PR changes what a reader sees. Add a "## Visual evidence" table to the\n` +
-        `PR body with a 390 px and a desktop row (or column), each linking a screenshot (template:\n` +
+        `PR body with a 390 px and a desktop row (or column), each linking a screenshot, or a GIF for motion (template:\n` +
         `.github/PULL_REQUEST_TEMPLATE.md; capture: npx playwright screenshot --viewport-size=390,844\n` +
         `<url> 390.png). Editing the body re-runs this check.\n` +
         problems.map((p) => `  - ${p}`).join("\n"),
