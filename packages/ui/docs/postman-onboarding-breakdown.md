@@ -229,6 +229,14 @@ as an AI prompt, not as a list of tasks to tick.
 | Home: recents         | "pick up where you left off" with Recents / Favorites tabs                                    | `Tabs` (`primitives/tabs.tsx`)                                                              |
 | Home: activity feed   | public posts from followed workspaces, reactions, view counts                                 | skip for Ringo                                                                              |
 
+**The sample spec, opened.** The pre-created item opens on a rendered docs preview, not the
+raw file: a 13px/600 pane label, the API title at 18px/600 with a 10px uppercase format badge
+(4px radius) beside it, the version in 12px mono muted, then a one-line description at 13px. A
+right-hand rail of 40×24 icon toggles (6px radius, the active one filled) switches the pane
+between AI, variables, comments, preview, changelog and info. Maps to `Typography` (h2, muted
+mono), `Badge` for the format, and `ToggleGroup` with icon-only items for the rail. For Ringo
+the sample finding should open the same way: rendered summary first, raw detail one toggle away.
+
 **Not captured:** the screens between the final submit and the workspace (two of the four steps
 the flow counts). They ran in the owner's own session, so no timings or layout were measured.
 If they matter for Ringo, walk them again on a fresh test account.
