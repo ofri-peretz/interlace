@@ -783,6 +783,12 @@
       "updated": "2026-12-08"
     },
     {
+      "name": "listen-status",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-16"
+    },
+    {
       "name": "live-room",
       "version": "1.7.2",
       "since": "2.0.0",
@@ -1465,6 +1471,12 @@
       "version": "1.0.2",
       "since": "2.0.0",
       "updated": "2026-12-07"
+    },
+    {
+      "name": "step-nav",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-16"
     },
     {
       "name": "storage",
