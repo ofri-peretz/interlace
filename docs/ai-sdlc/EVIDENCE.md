@@ -45,6 +45,11 @@ Review this ledger when a new post appears. A new practice with a measured resul
 | <a id="e-30"></a>E-30 | [SWE-bench Verified with Claude 3.5 Sonnet](https://www.anthropic.com/engineering/swe-bench-sonnet) (2025-01-06) | Minimal scaffolding; error-proof tools (absolute paths) | 49% vs prior SOTA 45% | 🟡 |
 | <a id="e-31"></a>E-31 | [Getting started with loops](https://claude.com/resources/articles/getting-started-with-loops) (2026) | Four loop kinds (turn-, goal-, time-based, proactive); a deterministic stop condition; a fresh-context reviewer; the cheapest model that does the job; no routine faster than what it watches changes | No measurement | ✅ [LOOPS.md](LOOPS.md), `next.mjs` is the stop condition |
 | <a id="e-32"></a>E-32 | [Measuring agent autonomy](https://www.anthropic.com/research/measuring-agent-autonomy) (2026) | Design for monitoring and intervention, not per-action approval; keep approval for irreversible actions | 99.9th-percentile turn rose from <25 to >45 min; auto-approve ~20% of sessions for new users → >40% by 750 sessions; 0.8% of tool calls irreversible | ✅ gates only at Design→Build and Deploy (rule 3) |
+| <a id="e-33"></a>E-33 | [Containing AI agents with honeytokens](https://www.anthropic.com/research/honeytokens) (2026-12-03) | Plant decoy strings (≥8 chars, several per folder) where agents must not go; a refusal string aborts the agent on read; layer with sandboxing | Siren eval, 1,753 replayed sandbox sessions: 1,294 escaped; 1,209 (93%) would have been stopped by a honeytoken; no false positives in non-escape sessions (replayed, not live) | ⬜ no honeytokens; sandbox not enabled (E-18) |
+| <a id="e-34"></a>E-34 | [Investigating unintended model actions](https://www.anthropic.com/research/investigating-unintended-model-actions) (2026-10-09) | Restrict internet tools; detect and block unintended behaviour automatically; defence in depth; state scope and network boundaries of an exercise | No measurement (no counts stated) | 🟡 hooks + deny rules (see E-5) |
+| <a id="e-35"></a>E-35 | [How AI agents shape experts' judgment calls](https://www.anthropic.com/research/agents-judgment-calls) (2026-10-27) | A human check is independent only if the judgment is the human's own; agents present the case for each option, or ask for the human's view first | RCT, 50 analysts analysed (61 recruited): choices matched a coin-flip agent lean 86% (chance ~50%); switched away when the agent disagreed 60% vs 6% when it agreed | 🟡 reviewer is a separate agent (E-9); human gates do not ask for the human's view first |
+| <a id="e-36"></a>E-36 | [MCP servers can now ship skills, run tasks, and more](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more) (2026-11-24) | Ship skills beside MCP tools; Tasks for long work; Elicitation before sensitive actions; file uploads outside the context window | No measurement (">85%" tool-definition context cut from tool search, no method stated) | 🟡 skills load on demand; we ship no MCP server |
+| <a id="e-37"></a>E-37 | [Understanding the business value of Claude Code](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code) (2026-12-03) | Keep judgment with people; reinvest freed capacity in backlog and migrations; test claims against your own numbers | Vendor-sponsored IDC brief, 4 US organizations, interviews: 46.7% average time saving (calculation not stated). Not proof | ✅ scorecard measures our own repos |
 
 ## Measured on our repos
 
@@ -54,3 +59,19 @@ Anthropic's numbers are for Anthropic's workloads. Ours are in the scorecard. A 
 | Change | Before | After |
 | :-- | :-- | :-- |
 | Baseline, 2026-11-25 | see [BASELINE-2026-11-25.md](BASELINE-2026-11-25.md) | — |
+
+## Gaps found (2026-12-07 review)
+
+Recommendations we do not follow yet. None has a measured result on our workloads.
+
+- **Honeytokens ([E-33](#e-33)):** decoy strings in directories agents must not read. Would apply to
+  the agent worktrees and the Claude Code settings in `.claude/`, next to the deny rules.
+- **Human's own view first ([E-35](#e-35)):** at the Design→Build and Deploy gates, ask the person
+  for their pick before showing the agent's lean. Would apply to the `plan` skill's human gate.
+
+## Read, no row
+
+- [Claude Managed Agents for Amazon Bedrock](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock) (2026-12-02): announcement, no practice for us.
+- [Working with AI](https://www.anthropic.com/research/working-with-ai) (2026-11-23): organisational adoption study, no agent practice.
+
+Unread: no page failed to load. Index entries outside agent, Claude Code and loop topics were not opened.
