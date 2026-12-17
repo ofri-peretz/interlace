@@ -70,7 +70,7 @@ function Onboarding() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6 md:grid-cols-[1fr_auto]">
+    <div className="mx-auto grid w-full max-w-content gap-6 md:grid-cols-[1fr_auto]">
       <div className="flex min-w-0 flex-col gap-6">
         <StepNav
           aria-label="Setup"
