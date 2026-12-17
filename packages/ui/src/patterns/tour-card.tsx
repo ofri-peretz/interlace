@@ -98,7 +98,7 @@ export function TourChip({
     <span
       data-slot="tour-card-chip"
       className={cn(
-        "inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 align-baseline text-sm font-medium text-foreground [&_svg]:size-3.5",
+        "inline-flex items-center gap-2 rounded-md bg-muted px-2 py-1 align-baseline text-sm font-medium text-foreground [&_svg]:size-3.5",
         className,
       )}
       {...props}

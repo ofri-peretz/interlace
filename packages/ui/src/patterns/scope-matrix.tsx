@@ -226,7 +226,7 @@ export function ScopeMatrix({
                     const picked = next[0] as ScopeLevel | undefined;
                     if (picked) choose(group.id, picked);
                   }}
-                  className="gap-1"
+                  className="gap-2"
                 >
                   {LEVELS.map((l) => (
                     <Toggle
@@ -245,7 +245,7 @@ export function ScopeMatrix({
                 <ul
                   id={detailsId}
                   data-slot="scope-matrix-details"
-                  className="flex flex-col gap-1 ps-6 text-sm text-muted-foreground"
+                  className="flex flex-col gap-2 ps-6 text-sm text-muted-foreground"
                 >
                   {group.permissions?.map((p) => (
                     <li
