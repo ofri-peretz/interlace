@@ -203,7 +203,7 @@ export function ScopeMatrix({
                     aria-expanded={isOpen}
                     aria-controls={detailsId}
                     onClick={() => toggle(group.id)}
-                    className="flex items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                    className="flex items-center gap-2 rounded-lg motion-safe:active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                   >
                     <ChevronRight
                       aria-hidden
