@@ -48,8 +48,9 @@ new dependency) and the file count.
 
 1. Add `tools.json` and `corpora.json` with descriptions and the type-check tools only. Proof:
    `node benchmarks/typescript/run.mjs --validate` exits 0. Before this step the file doesn't exist.
-2. Parity gate: run each type checker on each corpus and on `fixtures/planted-errors.ts`, then compare
-   normalized diagnostics with tsc's. Proof: `run.mjs --parity` writes `parity/*.json`, and a test that
+2. Parity gate: run each type checker on each corpus, then again with `fixtures/planted-errors.ts`
+   copied into one package of each corpus (so it's checked under that corpus's own tsconfig, as in
+   `evidence-2026-12-20.md`), and compare normalized diagnostics with tsc's. Proof: `run.mjs --parity` writes `parity/*.json`, and a test that
    feeds it a tool missing one planted error exits non-zero.
 3. Timing: cold (`--prepare` wipes caches), warm with no change, warm after one edited file, plus peak
    RSS. Proof: `run.mjs --env local` writes a results file that matches the JSON schema
@@ -65,7 +66,7 @@ new dependency) and the file count.
 7. Add formatters, then linters (steps 1–5 again per category). Proof: same commands with
    `--category format|lint`, and the live page shows the new tables.
 
-## Later categories (each a new intent; same corpora, parity gate and columns)
+## Later categories (planned in `../toolchain-benchmarks/`; same corpora, parity gate and columns)
 
 In order of how much they share with v1:
 
