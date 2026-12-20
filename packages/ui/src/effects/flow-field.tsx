@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — FlowField
@@ -38,18 +38,18 @@
  * | R25  | Client component        | canvas + animation frames need the DOM                |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { listen } from "../lib/events.js";
-import { frameLoop } from "../lib/frame.js";
-import { observeIntersection, observeResize } from "../lib/observe.js";
-import { onPageVisibility } from "../lib/page.js";
-import { useReducedMotion } from "../lib/use-reduced-motion.js";
+import { cn } from '../lib/cn.js';
+import { listen } from '../lib/events.js';
+import { frameLoop } from '../lib/frame.js';
+import { observeIntersection, observeResize } from '../lib/observe.js';
+import { onPageVisibility } from '../lib/page.js';
+import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 export interface FlowFieldProps extends Omit<
-  React.ComponentPropsWithoutRef<"canvas">,
-  "children" | "aria-hidden"
+  React.ComponentPropsWithoutRef<'canvas'>,
+  'children' | 'aria-hidden'
 > {
   /** One CSS colour per stream; the count of colours is the count of streams. @default ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'] */
   colors?: readonly string[];
@@ -76,7 +76,7 @@ const TRAIL = 6;
 function resolveColor(canvas: HTMLCanvasElement, value: string): string {
   canvas.style.color = value;
   const computed = getComputedStyle(canvas).color || value;
-  canvas.style.color = "";
+  canvas.style.color = '';
   return computed;
 }
 
@@ -84,26 +84,13 @@ function resolveColor(canvas: HTMLCanvasElement, value: string): string {
 function along(a: Point, b: Point, t: number): Point {
   const mid = (a[0] + b[0]) / 2;
   const u = 1 - t;
-  const x =
-    u * u * u * a[0] +
-    3 * u * u * t * mid +
-    3 * u * t * t * mid +
-    t * t * t * b[0];
-  const y =
-    u * u * u * a[1] +
-    3 * u * u * t * a[1] +
-    3 * u * t * t * b[1] +
-    t * t * t * b[1];
+  const x = u * u * u * a[0] + 3 * u * u * t * mid + 3 * u * t * t * mid + t * t * t * b[0];
+  const y = u * u * u * a[1] + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t * t * t * b[1];
   return [x, y];
 }
 
 export function FlowField({
-  colors = [
-    "var(--chart-1)",
-    "var(--chart-2)",
-    "var(--chart-3)",
-    "var(--chart-4)",
-  ],
+  colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'],
   particles = 14,
   duration = 7,
   follow = 0.06,
@@ -112,11 +99,11 @@ export function FlowField({
 }: FlowFieldProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
-  const colorKey = colors.join("|");
+  const colorKey = colors.join('|');
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
     let width = 0;
@@ -136,7 +123,7 @@ export function FlowField({
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const list = colorKey ? colorKey.split("|") : [];
+      const list = colorKey ? colorKey.split('|') : [];
       const n = Math.max(list.length, 1);
       streams = list.map((value, i) => {
         const spread = (i + 0.5) / n;
@@ -155,14 +142,8 @@ export function FlowField({
 
     const paint = (time: number) => {
       ctx.clearRect(0, 0, width, height);
-      lean = [
-        lean[0] + (target[0] - lean[0]) * 0.05,
-        lean[1] + (target[1] - lean[1]) * 0.05,
-      ];
-      const hub: Point = [
-        width * (0.5 + lean[0] * follow),
-        height * (0.5 + lean[1] * follow),
-      ];
+      lean = [lean[0] + (target[0] - lean[0]) * 0.05, lean[1] + (target[1] - lean[1]) * 0.05];
+      const hub: Point = [width * (0.5 + lean[0] * follow), height * (0.5 + lean[1] * follow)];
       const phase = reduced ? 0 : time / (duration * 1000);
       for (const s of streams) {
         ctx.strokeStyle = s.color;
@@ -172,8 +153,7 @@ export function FlowField({
         ctx.beginPath();
         for (let k = 0; k <= 40; k++) {
           const t = k / 40;
-          const [x, y] =
-            t < 0.5 ? along(s.from, hub, t * 2) : along(hub, s.to, t * 2 - 1);
+          const [x, y] = t < 0.5 ? along(s.from, hub, t * 2) : along(hub, s.to, t * 2 - 1);
           if (k === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -183,8 +163,7 @@ export function FlowField({
           for (let k = 0; k < TRAIL; k++) {
             // Each trail dot sits a hair behind the head, smaller and fainter.
             const t = Math.max(0, base - k * 0.006);
-            const [x, y] =
-              t < 0.5 ? along(s.from, hub, t * 2) : along(hub, s.to, t * 2 - 1);
+            const [x, y] = t < 0.5 ? along(s.from, hub, t * 2) : along(hub, s.to, t * 2 - 1);
             // Brightest at the hub, where the streams meet.
             const glow = 1 - Math.abs(t - 0.5) * 2;
             ctx.globalAlpha = (0.15 + 0.7 * glow) * (1 - k / TRAIL);
@@ -217,14 +196,11 @@ export function FlowField({
       if (!rect.width || !rect.height) return;
       const x = (event.clientX - rect.left) / rect.width - 0.5;
       const y = (event.clientY - rect.top) / rect.height - 0.5;
-      target = [
-        Math.max(-1, Math.min(1, x * 2)),
-        Math.max(-1, Math.min(1, y * 2)),
-      ];
+      target = [Math.max(-1, Math.min(1, x * 2)), Math.max(-1, Math.min(1, y * 2))];
     };
     const stopPointer =
       !reduced && follow > 0
-        ? listen(window, "pointermove", onPointer, { passive: true })
+        ? listen(window, 'pointermove', onPointer, { passive: true })
         : () => {};
 
     const stopResize = observeResize(canvas, () => {
@@ -253,10 +229,7 @@ export function FlowField({
     <canvas
       ref={canvasRef}
       data-slot="flow-field"
-      className={cn(
-        "pointer-events-none absolute inset-0 size-full",
-        className,
-      )}
+      className={cn('pointer-events-none absolute inset-0 size-full', className)}
       {...props}
       aria-hidden
     />

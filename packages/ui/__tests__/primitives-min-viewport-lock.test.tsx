@@ -173,6 +173,7 @@ const TEMPLATES = [
   { name: 'tag-template', viewport: 320, tier: 'server' },
   { name: 'stats-template', viewport: 320, tier: 'server' },
   { name: 'scorecard-template', viewport: 320, tier: 'server' },
+  { name: 'status-template', viewport: 320, tier: 'server' },
 ] as const;
 
 /**

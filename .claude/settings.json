@@ -61,6 +61,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-on-edit.mjs\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-ui-on-edit.mjs\"",
+            "timeout": 30
           }
         ]
       }
@@ -129,7 +134,23 @@
   },
   "enabledMcpjsonServers": [],
   "permissions": {
-    "allow": []
+    "allow": [
+      "Bash(npm run test:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run check:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm test:*)",
+      "Bash(turbo run:*)",
+      "Bash(npx vitest:*)",
+      "Bash(npx oxlint:*)",
+      "Bash(npx oxfmt:*)",
+      "Bash(npx tsc:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git status:*)"
+    ]
   },
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true

@@ -33,3 +33,9 @@ Open one PR per repo, holding intents only. Don't enable auto-merge: it stops at
 Skip a repo with nothing material, and say why in one line. A finding in vendored hookset code
 goes to burgee once, not to each repo. A work repo (lanai) is read only: write its findings to
 `~/repos/.decisions/<repo>-harness-review-<date>.md`.
+
+## Gotchas
+
+- rtk can hide test totals. Write test output to a file and read the exit code.
+- `pgrep vitest` also matches editor and watcher processes; match `vitest run` instead.
+- Measure every number yourself. An article's figure is not a measurement of this repo.

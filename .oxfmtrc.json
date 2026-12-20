@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "semi": true,
+  "printWidth": 100,
+  "trailingComma": "all",
+  "endOfLine": "lf",
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.next/**",
+    "apps/registry/public/**",
+    "**/*.md",
+    "package-lock.json",
+    "**/baselines/**",
+    "**/__fixtures__/**"
+  ]
+}

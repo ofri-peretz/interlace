@@ -1,0 +1,8 @@
+{
+  "jsPlugins": [{ "name": "ui-hygiene", "specifier": "../../ui-hygiene.mjs" }],
+  "rules": {
+    "ui-hygiene/effect-cleanup": "error",
+    "ui-hygiene/no-real-timers": "error",
+    "ui-hygiene/no-trojan-source": "error"
+  }
+}

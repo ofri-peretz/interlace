@@ -20,3 +20,8 @@ Budget: at most ~15k tokens. One draft PR per run, at most.
    Drift: branch `claude/docs-drift-<date>` from origin/main, fix only the drifted lines, run the
    repo's doc checks, commit with a `Verified-by:` line, push, and open a **draft** PR listing each
    correction with the commit that caused it. Never merge it.
+
+## Gotchas
+
+- Compare docs against origin/main, not the working tree: another session may have unpushed edits there.
+- A doc that leaves something out is not drift. Fix only lines that are now wrong.
