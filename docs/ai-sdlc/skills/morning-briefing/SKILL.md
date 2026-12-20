@@ -22,3 +22,8 @@ Window: the last ${ARGUMENTS:-24} hours.
    **Red on main** · **Needs your call** (PRs blocked on a human decision) · **New issues**.
    An empty section is one line saying so.
 4. If anything is red on main, send one PushNotification naming the repo and failing check.
+
+## Gotchas
+
+- Stay under 60% of the GitHub rate limit. On a 403 or 429, stop and report what you have; never retry around it.
+- "Read-only" includes labels and reactions.

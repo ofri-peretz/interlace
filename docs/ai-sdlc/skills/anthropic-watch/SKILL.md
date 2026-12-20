@@ -32,3 +32,8 @@ subagent; only its answer enters this context.
    `Verified-by:` line, push, and open a **draft** PR. Its body lists each item with its source
    link, its tier, and one line on what adopting it would change here. Never merge it; adopting a
    practice is a human decision (rule 3), measured on our own work before it ships.
+
+## Gotchas
+
+- A third-party summary of what Anthropic said is not a source. Open the Anthropic page itself before you assign a tier.
+- claude.dev and claude.com are separate blogs; check both.

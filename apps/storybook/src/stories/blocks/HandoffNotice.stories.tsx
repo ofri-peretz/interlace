@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { HandoffNotice } from "@interlace/ui/patterns/handoff-notice";
-import { expect, within } from "storybook/test";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { HandoffNotice } from '@interlace/ui/patterns/handoff-notice';
+import { expect, within } from 'storybook/test';
 
 const meta = {
-  title: "Blocks/HandoffNotice",
+  title: 'Blocks/HandoffNotice',
   component: HandoffNotice,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
     docs: {
       description: {
@@ -15,9 +15,9 @@ const meta = {
     },
   },
   args: {
-    "data-testid": "handoff",
-    title: "You are connected",
-    children: "Close this tab and return to your terminal to carry on.",
+    'data-testid': 'handoff',
+    title: 'You are connected',
+    children: 'Close this tab and return to your terminal to carry on.',
   },
 } satisfies Meta<typeof HandoffNotice>;
 
@@ -27,16 +27,16 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole("heading", { name: "You are connected" }),
+      within(canvasElement).getByRole('heading', { name: 'You are connected' }),
     ).toBeVisible();
   },
 };
 
 export const WithCommand: Story = {
-  args: { command: "npx interlace add button" },
+  args: { command: 'npx interlace add button' },
   play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByTestId("handoff-command"),
-    ).toHaveTextContent("npx interlace add button");
+    await expect(within(canvasElement).getByTestId('handoff-command')).toHaveTextContent(
+      'npx interlace add button',
+    );
   },
 };

@@ -31,19 +31,19 @@
  * | R24  | Neutral copy             | no default words; the product writes them           |
  */
 
-import * as React from "react";
-import { CircleCheck } from "lucide-react";
+import * as React from 'react';
+import { CircleCheck } from 'lucide-react';
 
-import { cn } from "../lib/cn.js";
-import { CodeBlock } from "../primitives/code-block.js";
+import { cn } from '../lib/cn.js';
+import { CodeBlock } from '../primitives/code-block.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
 export interface HandoffNoticeProps extends Omit<
-  React.ComponentPropsWithoutRef<"section">,
-  "title"
+  React.ComponentPropsWithoutRef<'section'>,
+  'title'
 > {
-  "data-testid": string;
+  'data-testid': string;
   /** The mark above the title. @default a check */
   icon?: React.ReactNode;
   title: React.ReactNode;
@@ -58,10 +58,10 @@ export function HandoffNotice({
   icon,
   title,
   command,
-  commandLanguage = "bash",
+  commandLanguage = 'bash',
   children,
   className,
-  "data-testid": testId,
+  'data-testid': testId,
   ...props
 }: HandoffNoticeProps) {
   return (
@@ -70,7 +70,7 @@ export function HandoffNotice({
       data-testid={testId}
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
-        "mx-auto flex w-full max-w-prose flex-col items-center gap-4 px-4 text-center sm:px-6",
+        'mx-auto flex w-full max-w-prose flex-col items-center gap-4 px-4 text-center sm:px-6',
         className,
       )}
       {...props}
@@ -82,12 +82,8 @@ export function HandoffNotice({
       >
         {icon ?? <CircleCheck />}
       </span>
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">
-        {title}
-      </h1>
-      {children ? (
-        <div className="text-muted-foreground">{children}</div>
-      ) : null}
+      <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+      {children ? <div className="text-muted-foreground">{children}</div> : null}
       {command ? (
         <div data-testid={`${testId}-command`} className="w-full text-start">
           <CodeBlock language={commandLanguage}>{command}</CodeBlock>

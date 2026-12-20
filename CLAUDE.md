@@ -12,3 +12,5 @@ glossary links to it.
 
 - Lint runs our own plugins as oxlint jsPlugins (turbo `--affected`): a failure can mean the rule
   changed, not the code. Check which linter spoke.
+
+Working in `packages/ui`: [packages/ui/AGENTS.md](packages/ui/AGENTS.md).
