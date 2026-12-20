@@ -59,9 +59,25 @@ new dependency) and the file count.
 5. Static page: tables per category and corpus, cold, warm and one-file columns, CI headline with local
    beside it, `*` footnotes, tool cards. Proof: the page builds, and a test fails when a published
    cell has no parity record or a `*` has no footnote.
-6. Add formatters, then linters (steps 1–5 again per category). Proof: same commands with
-   `--category format|lint`.
-7. Domain: `typescript.benchmarks.ofriperetz.dev` points at the app. Proof: `curl -sI` returns 200.
+6. **Release (v1, type check only).** `typescript.benchmarks.ofriperetz.dev` points at the app,
+   after Ofri's Deploy gate. Proof: `curl -sI https://typescript.benchmarks.ofriperetz.dev` returns 200.
+   Formatters and linters ship as updates to the live site, not as a precondition for it.
+7. Add formatters, then linters (steps 1–5 again per category). Proof: same commands with
+   `--category format|lint`, and the live page shows the new tables.
+
+## Later categories (each a new intent; same corpora, parity gate and columns)
+
+In order of how much they share with v1:
+
+1. Transpile and declaration emit: tsc emit, `isolatedDeclarations` via oxc-transform, swc, esbuild,
+   Babel. Parity = byte-identical `.d.ts`, or a footnote.
+2. Running TS directly: `node --experimental-strip-types`, tsx, bun, deno. Startup time on a CLI.
+3. Test runners: Vitest, Jest, `bun test`, `node:test`. Parity = same pass and fail counts.
+4. Package managers: npm, pnpm, yarn, `bun install`. Cold, warm-cache and lockfile-only installs.
+5. Bundlers and minifiers: Vite (Rolldown), esbuild, Rspack, Bun build; terser, oxc-minify, swc.
+   Parity = the bundle runs its smoke test, and size is reported beside time.
+6. Monorepo task runners: turbo, nx. Cold and cache-hit.
+7. Editor latency (tsserver, tsgo LSP, tsrs LSP): time to first diagnostic after an edit.
 
 ## Checks
 

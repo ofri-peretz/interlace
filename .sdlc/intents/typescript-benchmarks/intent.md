@@ -38,8 +38,8 @@ parity record and every `*` resolves to a footnote.
 
 ## Out of scope
 
-- Bundlers, test runners and package managers (a later intent can add them).
-- Editor and language-server latency.
+- Bundlers, test runners, package managers, transpilers and editor latency: listed under "Later
+  categories" in `spec.md`, each a later intent.
 - Windows (some contenders, such as tsc-rs, don't ship for it). The page says so.
 - Recommending a tool. The page reports and does not rank.
 
