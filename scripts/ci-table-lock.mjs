@@ -25,6 +25,8 @@ export const NOT_IN_TABLE = {
   band: 'ci-duration: measures other repos; on a PR it only tests itself',
   audit: 'ai-sdlc-audit: reads other repos; on a PR it only tests itself',
   review: 'Claude review: advisory comments, not a gate',
+  bench: 'typescript-benchmarks: weekly and manual runs only; skipped on a PR',
+  publish: 'typescript-benchmarks: commits the weekly results; skipped on a PR',
 };
 
 // A job's check name: its `name:` (or its key); `${{ … }}` parts match any text. A job that
@@ -45,7 +47,10 @@ export function workflowChecks(text) {
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function matcher({ name, reusable }) {
-  const body = name.split(/\$\{\{.*?\}\}/).map(escape).join('.+');
+  const body = name
+    .split(/\$\{\{.*?\}\}/)
+    .map(escape)
+    .join('.+');
   const re = new RegExp(`^${body}${reusable ? ' / .+' : ''}$`);
   return (s) => re.test(s);
 }
@@ -54,7 +59,10 @@ function matcher({ name, reusable }) {
 export function tableNames(md) {
   const section = md.split(/^## What CI checks\s*$/m)[1]?.split(/^## /m)[0] ?? '';
   const names = [];
-  for (const row of section.split('\n').filter((l) => l.startsWith('|')).slice(2)) {
+  for (const row of section
+    .split('\n')
+    .filter((l) => l.startsWith('|'))
+    .slice(2)) {
     const first = row.split('|')[1] ?? '';
     for (const [, n] of first.matchAll(/`([^`]+)`/g)) names.push(n);
   }
