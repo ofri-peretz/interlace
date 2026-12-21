@@ -1,0 +1,19 @@
+{
+  "category": "emit",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "shape": "single project",
+  "loc": {
+    "files": 16917,
+    "lines": 5842435
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": []
+}

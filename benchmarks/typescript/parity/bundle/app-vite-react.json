@@ -1,0 +1,50 @@
+{
+  "category": "bundle",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "vite",
+      "version": "8.4.4",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "rolldown",
+      "version": "1.5.1",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "esbuild-bundle",
+      "version": "0.28.2",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "rspack",
+      "version": "2.3.7",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "bun-build",
+      "version": "1.4.5",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "parcel",
+      "version": "2.16.4",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    }
+  ]
+}

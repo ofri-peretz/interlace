@@ -1,0 +1,36 @@
+{
+  "category": "test",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "vitest",
+      "version": "5.1.2",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "jest",
+      "version": "30.5.2",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "bun-test",
+      "version": "1.4.5",
+      "pass": false,
+      "status": null,
+      "strict": false
+    },
+    {
+      "contender": "node-test",
+      "version": "24",
+      "pass": false,
+      "status": 124,
+      "strict": false
+    }
+  ]
+}

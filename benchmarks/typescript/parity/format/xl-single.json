@@ -1,0 +1,50 @@
+{
+  "category": "format",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "prettier",
+      "version": "3.10.3",
+      "pass": false,
+      "status": 2,
+      "identicalShare": 0.1879
+    },
+    {
+      "contender": "biome",
+      "version": "2.6.11",
+      "pass": false,
+      "status": 1,
+      "identicalShare": 0.3329
+    },
+    {
+      "contender": "oxfmt",
+      "version": "0.83.0",
+      "pass": false,
+      "status": 2,
+      "identicalShare": 0.2028
+    },
+    {
+      "contender": "dprint",
+      "version": "0.67.1",
+      "pass": false,
+      "status": 11,
+      "identicalShare": 1
+    },
+    {
+      "contender": "bun-fmt",
+      "version": "1.4.5",
+      "pass": false,
+      "status": 2,
+      "identicalShare": 0.2028
+    },
+    {
+      "contender": "deno-fmt",
+      "version": "2.9.9",
+      "pass": false,
+      "status": 1,
+      "identicalShare": 0.1511
+    }
+  ]
+}

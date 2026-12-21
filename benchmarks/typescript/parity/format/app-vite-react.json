@@ -1,0 +1,50 @@
+{
+  "category": "format",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "prettier",
+      "version": "3.10.3",
+      "pass": false,
+      "status": 2,
+      "identicalShare": 0.2794
+    },
+    {
+      "contender": "biome",
+      "version": "2.6.11",
+      "pass": false,
+      "status": 1,
+      "identicalShare": 0.5603
+    },
+    {
+      "contender": "oxfmt",
+      "version": "0.83.0",
+      "pass": false,
+      "status": 2,
+      "identicalShare": 0.4196
+    },
+    {
+      "contender": "dprint",
+      "version": "0.67.1",
+      "pass": false,
+      "status": 11,
+      "identicalShare": 1
+    },
+    {
+      "contender": "bun-fmt",
+      "version": "1.4.5",
+      "pass": false,
+      "status": 2,
+      "identicalShare": 0.42
+    },
+    {
+      "contender": "deno-fmt",
+      "version": "2.9.9",
+      "pass": false,
+      "status": 1,
+      "identicalShare": 0.262
+    }
+  ]
+}

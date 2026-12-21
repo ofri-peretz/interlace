@@ -1,0 +1,92 @@
+{
+  "category": "typecheck",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "tsc",
+      "version": "7.1.2",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 0
+    },
+    {
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 0
+    },
+    {
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 0
+    },
+    {
+      "contender": "tsc-rs",
+      "version": "0.8.0",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 0
+    },
+    {
+      "contender": "bun",
+      "version": "1.4.5",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 0
+    },
+    {
+      "contender": "deno",
+      "version": "2.9.9",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 0
+    }
+  ]
+}
