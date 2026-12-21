@@ -193,12 +193,16 @@ const toolsEnv = () => ({
   PATH: `${join(HERE, '.tools', 'node_modules', '.bin')}:${process.env.PATH}`,
 });
 
-function timeOnce(cmd, dir) {
+// Single quotes, not JSON.stringify: in double quotes the outer shell would expand $(cat .bench-files)
+// and its newlines would split the inner command into one command per file.
+export const shQuote = (s) => `'${s.replaceAll("'", `'\\''`)}'`;
+export const timeWrap = (cmd, mac) =>
+  `/usr/bin/time ${mac ? '-l' : "-f 'RSSKB %M'"} bash -c ${shQuote(cmd)}`;
+
+export function timeOnce(cmd, dir) {
   // Peak RSS via /usr/bin/time: -l on macOS (bytes), -f %M on Linux (KB).
   const mac = process.platform === 'darwin';
-  const wrapped = mac
-    ? `/usr/bin/time -l bash -c ${JSON.stringify(cmd)}`
-    : `/usr/bin/time -f 'RSSKB %M' bash -c ${JSON.stringify(cmd)}`;
+  const wrapped = timeWrap(cmd, mac);
   const t0 = process.hrtime.bigint();
   const r = sh(wrapped, dir, toolsEnv());
   const s = Number(process.hrtime.bigint() - t0) / 1e9;

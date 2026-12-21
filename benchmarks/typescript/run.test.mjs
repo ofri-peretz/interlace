@@ -12,6 +12,7 @@ import {
   stats,
   passed,
   parity,
+  timeOnce,
 } from './run.mjs';
 
 const cats = categories();
@@ -174,4 +175,21 @@ test('a formatter is compared with the incumbent output, only on the listed file
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a timed command reaches the inner shell unexpanded, so a file list stays one command', () => {
+  const r = timeOnce(`printf '%s,' $(printf 'a\\nb\\n')`, tmpdir());
+  assert.equal(r.status, 0);
+  assert.ok(r.out.startsWith('a,b,'), r.out);
+});
+
+test('the CI loop restores the corpus before each category and runs install last', () => {
+  const wf = readFileSync(
+    join(import.meta.dirname, '../../.github/workflows/typescript-benchmarks.yml'),
+    'utf8',
+  );
+  const loop = wf.match(/for c in ([a-z ]+); do\n(.*)\n/);
+  assert.ok(loop, 'category loop not found');
+  assert.equal(loop[1].split(' ').at(-1), 'install');
+  assert.match(loop[2], /git -C corpus checkout -q -- \./);
 });
