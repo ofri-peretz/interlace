@@ -1,0 +1,110 @@
+{
+  "category": "lsp",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "shape": "single project",
+  "loc": {
+    "files": 16917,
+    "lines": 5842435
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "tsc-ls",
+      "version": "7.1.2",
+      "cold": {
+        "median": 0.043,
+        "min": 0.041,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.044,
+        "min": 0.041,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.043,
+        "min": 0.04,
+        "n": 5
+      },
+      "rssMB": 50,
+      "incremental": "yes"
+    },
+    {
+      "contender": "tsgo-ls",
+      "version": "7.0.0-dev.20260707.2",
+      "cold": {
+        "median": 0.043,
+        "min": 0.041,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.043,
+        "min": 0.043,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.043,
+        "min": 0.041,
+        "n": 5
+      },
+      "rssMB": 51,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Nightly build."
+    },
+    {
+      "contender": "biome-ls",
+      "version": "2.6.11",
+      "cold": {
+        "median": 0.049,
+        "min": 0.049,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.049,
+        "min": 0.048,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.05,
+        "min": 0.049,
+        "n": 5
+      },
+      "rssMB": 48,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Publishes lint and format diagnostics only, not type errors: compared on its own row."
+    },
+    {
+      "contender": "oxc-ls",
+      "version": "1.98.0",
+      "cold": {
+        "median": 0.042,
+        "min": 0.04,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.052,
+        "min": 0.046,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.048,
+        "min": 0.043,
+        "n": 5
+      },
+      "rssMB": 61,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Lint diagnostics only."
+    }
+  ]
+}

@@ -9,42 +9,42 @@
       "version": "3.10.3",
       "pass": false,
       "status": 2,
-      "identicalShare": 0.1879
+      "identicalShare": null
     },
     {
       "contender": "biome",
       "version": "2.6.11",
       "pass": false,
       "status": 1,
-      "identicalShare": 0.3329
+      "identicalShare": null
     },
     {
       "contender": "oxfmt",
       "version": "0.83.0",
       "pass": false,
       "status": 2,
-      "identicalShare": 0.2028
+      "identicalShare": null
     },
     {
       "contender": "dprint",
       "version": "0.67.1",
       "pass": false,
-      "status": 11,
-      "identicalShare": 1
+      "status": 1,
+      "identicalShare": null
     },
     {
       "contender": "bun-fmt",
       "version": "1.4.5",
       "pass": false,
       "status": 2,
-      "identicalShare": 0.2028
+      "identicalShare": null
     },
     {
       "contender": "deno-fmt",
       "version": "2.9.9",
       "pass": false,
       "status": 1,
-      "identicalShare": 0.1511
+      "identicalShare": null
     }
   ]
 }

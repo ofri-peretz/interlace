@@ -7,8 +7,8 @@
     {
       "contender": "vitest",
       "version": "5.1.2",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
@@ -21,15 +21,15 @@
     {
       "contender": "bun-test",
       "version": "1.4.5",
-      "pass": false,
-      "status": null,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
       "contender": "node-test",
       "version": "24",
       "pass": false,
-      "status": 124,
+      "status": 1,
       "strict": false
     }
   ]

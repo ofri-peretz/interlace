@@ -11,7 +11,7 @@
   "date": "2026-12-21",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,17 +20,17 @@
       "contender": "swc",
       "version": "0.8.2",
       "cold": {
-        "median": 0.583,
-        "min": 0.581,
+        "median": 0.375,
+        "min": 0.365,
         "n": 5
       },
       "warm": {
-        "median": 0.585,
-        "min": 0.575,
+        "median": 0.371,
+        "min": 0.369,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 186,
+      "rssMB": 187,
       "incremental": "no",
       "star": true,
       "footnote": "Declaration emit is experimental and needs isolatedDeclarations. No incremental mode: the warm column repeats a cold run."
@@ -39,13 +39,13 @@
       "contender": "babel",
       "version": "8.1.8",
       "cold": {
-        "median": 0.201,
-        "min": 0.199,
+        "median": 0.13,
+        "min": 0.128,
         "n": 5
       },
       "warm": {
-        "median": 0.201,
-        "min": 0.2,
+        "median": 0.133,
+        "min": 0.131,
         "n": 5
       },
       "oneFile": null,

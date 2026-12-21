@@ -1,0 +1,128 @@
+{
+  "category": "bundle",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "vite",
+      "version": "8.4.4",
+      "cold": {
+        "median": 0.23,
+        "min": 0.224,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.235,
+        "min": 0.226,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 237,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Built in library mode from fixtures/vite.bench.config.mjs: the corpus has no Vite app, so Vite bundles the same entry as the others."
+    },
+    {
+      "contender": "rolldown",
+      "version": "1.5.1",
+      "cold": {
+        "median": 0.157,
+        "min": 0.144,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.15,
+        "min": 0.141,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 207,
+      "incremental": "no"
+    },
+    {
+      "contender": "esbuild-bundle",
+      "version": "0.28.2",
+      "cold": {
+        "median": 0.055,
+        "min": 0.054,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.056,
+        "min": 0.054,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 63,
+      "incremental": "no"
+    },
+    {
+      "contender": "rspack",
+      "version": "2.3.7",
+      "cold": {
+        "median": 0.348,
+        "min": 0.308,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.342,
+        "min": 0.307,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 172,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Built from fixtures/rspack.bench.config.mjs (production mode, ES module output); the corpus has no Rspack config."
+    },
+    {
+      "contender": "bun-build",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.04,
+        "min": 0.037,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.042,
+        "min": 0.04,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 61,
+      "incremental": "no"
+    },
+    {
+      "contender": "parcel",
+      "version": "2.16.4",
+      "cold": {
+        "median": 1.372,
+        "min": 1.312,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.696,
+        "min": 0.676,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 536,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Run through its API (fixtures/parcel-bench.mjs) with one minified ES module target: the CLI builds the corpus package.json targets instead. @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
+    }
+  ]
+}

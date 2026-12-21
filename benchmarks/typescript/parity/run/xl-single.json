@@ -1,0 +1,36 @@
+{
+  "category": "run",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "node",
+      "version": "24",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "tsx",
+      "version": "4.23.16",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "bun-run",
+      "version": "1.4.5",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "deno-run",
+      "version": "2.9.9",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    }
+  ]
+}

@@ -20,63 +20,63 @@
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 20.247,
-        "min": 19.954,
+        "median": 20.311,
+        "min": 19.673,
         "n": 5
       },
       "warm": {
-        "median": 0.092,
-        "min": 0.088,
+        "median": 0.09,
+        "min": 0.087,
         "n": 5
       },
       "oneFile": {
-        "median": 20.384,
-        "min": 19.436,
+        "median": 20.053,
+        "min": 19.869,
         "n": 5
       },
-      "rssMB": 996,
+      "rssMB": 1086,
       "incremental": "yes"
     },
     {
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 2.445,
-        "min": 2.419,
+        "median": 2.424,
+        "min": 2.405,
         "n": 5
       },
       "warm": {
-        "median": 0.086,
-        "min": 0.082,
+        "median": 0.082,
+        "min": 0.08,
         "n": 5
       },
       "oneFile": {
-        "median": 2.435,
-        "min": 2.404,
+        "median": 2.392,
+        "min": 2.378,
         "n": 5
       },
-      "rssMB": 360,
+      "rssMB": 347,
       "incremental": "yes"
     },
     {
       "contender": "swc",
       "version": "0.8.2",
       "cold": {
-        "median": 0.14,
-        "min": 0.133,
+        "median": 0.136,
+        "min": 0.131,
         "n": 5
       },
       "warm": {
-        "median": 0.139,
-        "min": 0.135,
+        "median": 0.142,
+        "min": 0.136,
         "n": 5
       },
       "oneFile": {
-        "median": 0.139,
+        "median": 0.14,
         "min": 0.132,
         "n": 5
       },
-      "rssMB": 120,
+      "rssMB": 121,
       "incremental": "no",
       "star": true,
       "footnote": "Declaration emit is experimental and needs isolatedDeclarations. No incremental mode: the warm column repeats a cold run."

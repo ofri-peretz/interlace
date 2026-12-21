@@ -1,0 +1,90 @@
+{
+  "category": "run",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "node",
+      "version": "24",
+      "cold": {
+        "median": 0.053,
+        "min": 0.049,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.058,
+        "min": 0.054,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 64,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Erasable syntax only: enums and namespaces need --experimental-transform-types."
+    },
+    {
+      "contender": "tsx",
+      "version": "4.23.16",
+      "cold": {
+        "median": 0.097,
+        "min": 0.094,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.099,
+        "min": 0.094,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 60,
+      "incremental": "no"
+    },
+    {
+      "contender": "bun-run",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.01,
+        "min": 0.01,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.01,
+        "min": 0.009,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 27,
+      "incremental": "no"
+    },
+    {
+      "contender": "deno-run",
+      "version": "2.9.9",
+      "cold": {
+        "median": 0.024,
+        "min": 0.023,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.027,
+        "min": 0.023,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 37,
+      "incremental": "no"
+    }
+  ]
+}
