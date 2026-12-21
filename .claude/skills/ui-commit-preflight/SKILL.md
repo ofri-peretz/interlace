@@ -1,6 +1,6 @@
 ---
 name: ui-commit-preflight
-description: What to run and write before committing a packages/ui change. Use right before git commit.
+description: What to run and write before committing a packages/ui change. Use before every git commit that touches packages/ui.
 ---
 
 # Commit preflight
