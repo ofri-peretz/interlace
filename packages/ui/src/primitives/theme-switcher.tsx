@@ -76,7 +76,7 @@ import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
 import { useTheme, type SchemePreference } from '../lib/use-theme.js';
-import type { ThemeName } from '../lib/theme-tokens.js';
+import { isThemeName } from '../lib/theme-tokens.js';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -137,7 +137,8 @@ const themeSwitcherVariants = cva(
 );
 
 interface ThemeSwitcherProps
-  extends Omit<React.ComponentProps<typeof DropdownMenuTrigger>, 'render'>,
+  extends
+    Omit<React.ComponentProps<typeof DropdownMenuTrigger>, 'render'>,
     VariantProps<typeof themeSwitcherVariants> {
   /** Accessible name for the trigger. Default: `'Theme'`. */
   label?: string;
@@ -148,23 +149,10 @@ interface ThemeSwitcherProps
 }
 
 const ThemeSwitcher = React.forwardRef<HTMLButtonElement, ThemeSwitcherProps>(
-  function ThemeSwitcher(
-    { className, size, label = 'Theme', align = 'end', side, ...props },
-    ref,
-  ) {
-    const {
-      theme,
-      setTheme,
-      scheme,
-      schemePreference,
-      setScheme,
-      themes,
-      mounted,
-    } = useTheme();
+  function ThemeSwitcher({ className, size, label = 'Theme', align = 'end', side, ...props }, ref) {
+    const { theme, setTheme, scheme, schemePreference, setScheme, themes, mounted } = useTheme();
 
-    const active = SCHEME_OPTIONS.find(
-      (option) => option.value === schemePreference,
-    );
+    const active = SCHEME_OPTIONS.find((option) => option.value === schemePreference);
     // `??` rather than `!`: an unknown preference must still render an icon.
     const TriggerIcon = active?.Icon ?? SunIcon;
     const activeTheme = themes.find((entry) => entry.name === theme);
@@ -186,9 +174,7 @@ const ThemeSwitcher = React.forwardRef<HTMLButtonElement, ThemeSwitcherProps>(
           {...props}
         >
           <TriggerIcon aria-hidden="true" className="size-4" />
-          <span className="hidden xs:inline">
-            {activeTheme ? activeTheme.label : label}
-          </span>
+          <span className="hidden xs:inline">{activeTheme ? activeTheme.label : label}</span>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
@@ -200,7 +186,9 @@ const ThemeSwitcher = React.forwardRef<HTMLButtonElement, ThemeSwitcherProps>(
           <DropdownMenuLabel>Theme</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={theme}
-            onValueChange={(value: ThemeName) => setTheme(value)}
+            onValueChange={(value) => {
+              if (isThemeName(value)) setTheme(value);
+            }}
           >
             {themes.map((entry) => (
               <DropdownMenuRadioItem
@@ -225,18 +213,17 @@ const ThemeSwitcher = React.forwardRef<HTMLButtonElement, ThemeSwitcherProps>(
           <DropdownMenuLabel>Appearance</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={schemePreference}
-            onValueChange={(value: SchemePreference) => setScheme(value)}
+            onValueChange={(value) => {
+              const option = SCHEME_OPTIONS.find((o) => o.value === value);
+              if (option) setScheme(option.value);
+            }}
           >
             {SCHEME_OPTIONS.map((option) => (
               <DropdownMenuRadioItem
                 key={option.value}
                 data-slot="theme-switcher-item"
                 value={option.value}
-                aria-current={
-                  mounted && option.value === schemePreference
-                    ? 'true'
-                    : undefined
-                }
+                aria-current={mounted && option.value === schemePreference ? 'true' : undefined}
               >
                 <option.Icon aria-hidden="true" className="size-4" />
                 {option.label}
@@ -250,11 +237,10 @@ const ThemeSwitcher = React.forwardRef<HTMLButtonElement, ThemeSwitcherProps>(
 );
 ThemeSwitcher.displayName = 'ThemeSwitcher';
 
-interface ThemeSchemeToggleProps
-  extends Omit<
-    React.ComponentProps<typeof Toggle>,
-    'pressed' | 'defaultPressed' | 'onPressedChange' | 'value'
-  > {
+interface ThemeSchemeToggleProps extends Omit<
+  React.ComponentProps<typeof Toggle>,
+  'pressed' | 'defaultPressed' | 'onPressedChange' | 'value'
+> {
   /** Accessible name. Default: `'Dark mode'`. */
   label?: string;
 }
@@ -268,37 +254,34 @@ interface ThemeSchemeToggleProps
  * `ThemeSwitcher` — which is why the two ship together and why this one
  * writes an explicit preference rather than pretending to be neutral.
  */
-const ThemeSchemeToggle = React.forwardRef<
-  HTMLButtonElement,
-  ThemeSchemeToggleProps
->(function ThemeSchemeToggle({ className, label = 'Dark mode', ...props }, ref) {
-  const { scheme, setScheme } = useTheme();
-  const dark = scheme === 'dark';
+const ThemeSchemeToggle = React.forwardRef<HTMLButtonElement, ThemeSchemeToggleProps>(
+  function ThemeSchemeToggle({ className, label = 'Dark mode', ...props }, ref) {
+    const { scheme, setScheme } = useTheme();
+    const dark = scheme === 'dark';
 
-  return (
-    <Toggle
-      ref={ref}
-      data-slot="theme-scheme-toggle"
-      data-min-viewport={String(MIN_VIEWPORT)}
-      aria-label={label}
-      // Base UI projects this onto `aria-pressed` — the correct ARIA for a
-      // two-state button (a switch role would demand on/off semantics the
-      // user never sees).
-      pressed={dark}
-      onPressedChange={(pressed: boolean) =>
-        setScheme(pressed ? 'dark' : 'light')
-      }
-      className={cn('size-control p-0', className)}
-      {...props}
-    >
-      {dark ? (
-        <MoonIcon aria-hidden="true" className="size-4" />
-      ) : (
-        <SunIcon aria-hidden="true" className="size-4" />
-      )}
-    </Toggle>
-  );
-});
+    return (
+      <Toggle
+        ref={ref}
+        data-slot="theme-scheme-toggle"
+        data-min-viewport={String(MIN_VIEWPORT)}
+        aria-label={label}
+        // Base UI projects this onto `aria-pressed` — the correct ARIA for a
+        // two-state button (a switch role would demand on/off semantics the
+        // user never sees).
+        pressed={dark}
+        onPressedChange={(pressed: boolean) => setScheme(pressed ? 'dark' : 'light')}
+        className={cn('size-control p-0', className)}
+        {...props}
+      >
+        {dark ? (
+          <MoonIcon aria-hidden="true" className="size-4" />
+        ) : (
+          <SunIcon aria-hidden="true" className="size-4" />
+        )}
+      </Toggle>
+    );
+  },
+);
 ThemeSchemeToggle.displayName = 'ThemeSchemeToggle';
 
 export { ThemeSwitcher, ThemeSchemeToggle, themeSwitcherVariants };
