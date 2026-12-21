@@ -755,3 +755,16 @@ test('excuse comments: eslint-disable, ts-ignore and "workaround" never grow', (
     `${hits.length} excuse comments > ${EXCUSES_MAX}. Fix the cause instead:\n${hits.slice(EXCUSES_MAX).join('\n')}`,
   );
 });
+
+import { drift } from './repo-baseline.mjs';
+
+test('repo baseline names each missing setting, nothing when on baseline', () => {
+  const ok = { autoMergeAllowed: true, deleteBranchOnMerge: true, label: { name: 'needs-ofri' } };
+  assert.deepEqual(drift(ok), []);
+  assert.deepEqual(drift({ ...ok, autoMergeAllowed: false, label: null }), [
+    'allow_auto_merge',
+    'label',
+  ]);
+  assert.deepEqual(drift({ ...ok, deleteBranchOnMerge: false }), ['delete_branch_on_merge']);
+  assert.deepEqual(drift({ ...ok, autoMergeAllowed: false, isPrivate: true }), []);
+});
