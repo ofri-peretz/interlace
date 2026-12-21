@@ -10,31 +10,31 @@
   "env": "ci",
   "date": "2026-12-21",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "swc",
       "version": "0.8.2",
       "cold": {
-        "median": 0.159,
-        "min": 0.155,
+        "median": 0.12,
+        "min": 0.116,
         "n": 5
       },
       "warm": {
-        "median": 0.165,
-        "min": 0.153,
+        "median": 0.119,
+        "min": 0.114,
         "n": 5
       },
       "oneFile": {
-        "median": 0.163,
-        "min": 0.158,
+        "median": 0.123,
+        "min": 0.12,
         "n": 5
       },
-      "rssMB": 122,
+      "rssMB": 121,
       "incremental": "no",
       "star": true,
       "footnote": "Declaration emit is experimental and needs isolatedDeclarations. No incremental mode: the warm column repeats a cold run."

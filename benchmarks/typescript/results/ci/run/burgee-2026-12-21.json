@@ -1,0 +1,106 @@
+{
+  "category": "run",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "shape": "monorepo",
+  "loc": {
+    "files": 3798,
+    "lines": 541354
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "node",
+      "version": "24",
+      "cold": {
+        "median": 0.057,
+        "min": 0.055,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.063,
+        "min": 0.054,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.059,
+        "min": 0.055,
+        "n": 5
+      },
+      "rssMB": 64,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Erasable syntax only: enums and namespaces need --experimental-transform-types."
+    },
+    {
+      "contender": "tsx",
+      "version": "4.23.16",
+      "cold": {
+        "median": 0.103,
+        "min": 0.099,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.106,
+        "min": 0.104,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.106,
+        "min": 0.105,
+        "n": 5
+      },
+      "rssMB": 60,
+      "incremental": "no"
+    },
+    {
+      "contender": "bun-run",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.009,
+        "min": 0.008,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.009,
+        "min": 0.007,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.007,
+        "min": 0.006,
+        "n": 5
+      },
+      "rssMB": 26,
+      "incremental": "no"
+    },
+    {
+      "contender": "deno-run",
+      "version": "2.9.9",
+      "cold": {
+        "median": 0.021,
+        "min": 0.019,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.02,
+        "min": 0.02,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.022,
+        "min": 0.02,
+        "n": 5
+      },
+      "rssMB": 37,
+      "incremental": "no"
+    }
+  ]
+}

@@ -14,15 +14,15 @@
     {
       "contender": "nx",
       "version": "24.1.1",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
       "contender": "moon",
       "version": "2.6.10",
       "pass": false,
-      "status": 2,
+      "status": 1,
       "strict": false
     },
     {

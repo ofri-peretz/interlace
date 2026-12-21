@@ -7,29 +7,29 @@
     {
       "contender": "node",
       "version": "24",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
       "contender": "tsx",
       "version": "4.23.16",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
       "contender": "bun-run",
       "version": "1.4.5",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
       "contender": "deno-run",
       "version": "2.9.9",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     }
   ]
