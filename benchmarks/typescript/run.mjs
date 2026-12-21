@@ -20,6 +20,7 @@ import {
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { gzipSync } from 'node:zlib';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -58,6 +59,7 @@ export function validate(cats = categories(), results = loadResults(), parity = 
         !x.gaps?.some((g) => /warm|incremental|cache/i.test(g)) &&
         c.category !== 'run' &&
         c.category !== 'bundle' &&
+        c.category !== 'minify' &&
         !x.status
       )
         errs.push(`${at}: incremental "no" needs a footnote saying what the warm column shows`);
@@ -298,6 +300,18 @@ function time(cat, corpus, dir, rounds) {
     .filter((row) => row.cold); // every cold round failed: no row, not a row of crashes
 }
 
+// What a bundler or minifier wrote: its JavaScript's size, and whether Node can parse it.
+export function outputSize(outDir) {
+  const files = globSync('**/*.{js,mjs}', { cwd: outDir }).map((f) => join(outDir, f));
+  if (!files.length) return null;
+  const code = files.map((f) => readFileSync(f));
+  return {
+    rawBytes: code.reduce((n, b) => n + b.length, 0),
+    gzipBytes: code.reduce((n, b) => n + gzipSync(b).length, 0),
+    parses: files.every((f) => spawnSync(process.execPath, ['--check', f]).status === 0),
+  };
+}
+
 // ---------- parity ----------
 // A category with a file list (format) runs on the files it names, not on whatever `.` holds:
 // corpora keep deliberately broken fixtures, and no formatter should be timed on those.
@@ -394,13 +408,16 @@ export function parity(cat, corpus, dir) {
     // exit (and lsp until the JSON-RPC client lands): exit 0 on the clean corpus.
     // ponytail: exit-code parity only; the per-category stricter parity in the spec replaces this per category.
     for (const x of xs) {
+      rmSync(join(dir, '.bench-out'), { recursive: true, force: true });
       const r = run(x);
+      const out = r.status === 0 ? outputSize(join(dir, '.bench-out')) : null;
       records.push({
         contender: x.id,
         version: x.version,
-        pass: r.status === 0,
+        pass: r.status === 0 && out?.parses !== false,
         status: r.status,
         strict: false,
+        ...(out && { rawBytes: out.rawBytes, gzipBytes: out.gzipBytes }),
       });
     }
   }

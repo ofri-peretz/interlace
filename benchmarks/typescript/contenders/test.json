@@ -5,7 +5,7 @@
   "measures": "Wall time of the corpus's own test suite, cold and in watch-free re-run.",
   "parity": {
     "kind": "exit",
-    "note": "Each runner runs the tests of burgee's linegauge package (1,457 tests), which uses no Vitest-only API (vi.mock, vi.fn, ...), and must exit 0. The other packages and the root scripts suite are left out for every runner."
+    "note": "Each runner runs the tests of burgee's linegauge package (1,439 tests), which uses no `vi` API (vi.mock, vi.fn, ...), and must exit 0. They pass `expect` a second, message argument, which only Vitest, Rstest and Bun accept. Its check.test.ts (18 tests) is left out for every runner: it imports modules from disk mid-test, which depends on the runner's module loader. The other packages and the root scripts suite are left out too."
   },
   "contenders": [
     {
@@ -19,8 +19,8 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "cd packages/linegauge && vitest run",
-          "warm": "cd packages/linegauge && vitest run --changed"
+          "cold": "cd packages/linegauge && vitest run --exclude '**/check.test.ts'",
+          "warm": "cd packages/linegauge && vitest run --exclude '**/check.test.ts' --changed"
         }
       },
       "gaps": []
@@ -42,6 +42,7 @@
       },
       "gaps": [
         "Runs through @swc/jest: transpile only, as Vitest does.",
+        "`expect(value, message)`: Jest takes one argument, so the harness drops the message. `it(name, options, fn)` is mapped to Jest's own argument order.",
         "`vitest` imports resolve to Jest's own globals, and ESM-only dependencies are transpiled to CommonJS by the harness config."
       ],
       "extraPackages": {
@@ -59,7 +60,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "bun test packages/linegauge"
+          "cold": "bun test packages/linegauge --path-ignore-patterns '**/check.test.ts'"
         }
       },
       "gaps": [
@@ -86,6 +87,48 @@
         "node:test has no `expect` and does not resolve `vitest` imports: the tests import Vitest, so it fails parity until a port exists.",
         "No incremental mode: the warm column repeats a cold run."
       ]
+    },
+    {
+      "id": "rstest",
+      "name": "Rstest",
+      "package": "@rstest/core",
+      "version": "0.12.6",
+      "bin": "rstest",
+      "description": "A test runner from the Rspack team with a Jest-compatible API.",
+      "unique": "Bundles the tests with Rspack before running them, so tests build the way the app does.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "cd packages/linegauge && rstest run -c {fixtures}/rstest.bench.config.mjs"
+        }
+      },
+      "gaps": [
+        "`vitest` imports resolve to @rstest/core through a one-line shim, because the names match.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    },
+    {
+      "id": "mocha",
+      "name": "Mocha",
+      "package": "mocha",
+      "version": "12.0.3",
+      "bin": "mocha",
+      "description": "The long-standing Node test runner: it runs tests and leaves assertions to other libraries.",
+      "unique": "Runs every file in one process by default, with no bundler or transform of its own.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "cd packages/linegauge && node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/check.test.ts' 'src/**/*.test.ts'"
+        }
+      },
+      "gaps": [
+        "TypeScript is stripped by tsx, assertions come from Jest's `expect` (without Vitest's message argument), and a small shim adds the `.each` helpers and the `it(name, options, fn)` form Mocha lacks.",
+        "All files share one process, with no isolation between them, unlike Vitest and Jest.",
+        "No incremental mode: the warm column repeats a cold run."
+      ],
+      "extraPackages": {
+        "expect": "30.5.2"
+      }
     }
   ]
 }

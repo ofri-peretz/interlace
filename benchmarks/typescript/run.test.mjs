@@ -13,6 +13,7 @@ import {
   passed,
   parity,
   timeOnce,
+  outputSize,
 } from './run.mjs';
 
 const cats = categories();
@@ -192,4 +193,21 @@ test('the CI loop restores the corpus before each category and runs install last
   assert.ok(loop, 'category loop not found');
   assert.equal(loop[1].split(' ').at(-1), 'install');
   assert.match(loop[2], /git -C corpus checkout -q -- \./);
+});
+
+test('output size counts only JavaScript and flags output that does not parse', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bench-out-'));
+  try {
+    assert.equal(outputSize(dir), null);
+    writeFileSync(join(dir, 'a.js'), 'export const a = 1;\n');
+    writeFileSync(join(dir, 'a.js.map'), '{}');
+    const ok = outputSize(dir);
+    assert.equal(ok.rawBytes, 20);
+    assert.ok(ok.gzipBytes > 0);
+    assert.equal(ok.parses, true);
+    writeFileSync(join(dir, 'b.mjs'), 'export const = ;');
+    assert.equal(outputSize(dir).parses, false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
