@@ -1,0 +1,85 @@
+{
+  "category": "emit",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "shape": "monorepo",
+  "loc": {
+    "files": 8583,
+    "lines": 952446
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "tsc",
+      "version": "7.1.2",
+      "cold": {
+        "median": 17.316,
+        "min": 17.221,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.077,
+        "min": 0.073,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 17.327,
+        "min": 17.107,
+        "n": 5
+      },
+      "rssMB": 1023,
+      "incremental": "yes"
+    },
+    {
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "cold": {
+        "median": 2.118,
+        "min": 2.076,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.073,
+        "min": 0.069,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 2.107,
+        "min": 2.073,
+        "n": 5
+      },
+      "rssMB": 380,
+      "incremental": "yes"
+    },
+    {
+      "contender": "swc",
+      "version": "0.8.2",
+      "cold": {
+        "median": 0.121,
+        "min": 0.117,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.126,
+        "min": 0.121,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.12,
+        "min": 0.114,
+        "n": 5
+      },
+      "rssMB": 120,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Declaration emit is experimental and needs isolatedDeclarations. No incremental mode: the warm column repeats a cold run."
+    }
+  ]
+}
