@@ -1,6 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validate, categories, parseDiagnostics, compareDiagnostics, stats } from './run.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  validate,
+  categories,
+  parseDiagnostics,
+  compareDiagnostics,
+  stats,
+  passed,
+  parity,
+} from './run.mjs';
 
 const cats = categories();
 const row = (over = {}) => ({
@@ -71,4 +83,37 @@ test('diagnostics parse the same from tsc and bun output, and a missed planted e
 
 test('median of an even count averages the middle two', () => {
   assert.deepEqual(stats([4, 1, 3, 2]), { median: 2.5, min: 1, n: 4 });
+});
+
+test('a failed timing round is dropped, and no rounds at all give no stats', () => {
+  assert.deepEqual(passed({ s: 1.5, status: 0 }, 'x'), [1.5]);
+  assert.deepEqual(passed({ s: 0.1, status: 1 }, 'x'), []);
+  assert.equal(stats([]), null);
+});
+
+test('a formatter that crashes fails share-identical parity', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'parity-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    writeFileSync(join(dir, 'a.ts'), 'export const a = 1;\n');
+    execFileSync('git', ['add', '.'], { cwd: dir });
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x'], {
+      cwd: dir,
+    });
+    const fmt = (id, write) => ({ id, version: '1', commands: { repo: { cold: 'true', write } } });
+    const cat = {
+      parity: { kind: 'share-identical' },
+      contenders: [fmt('ok', 'true'), fmt('crash', 'exit 3')],
+    };
+    const records = parity(cat, { mode: 'repo', targets: ['.'] }, dir);
+    assert.deepEqual(
+      records.map((r) => [r.contender, r.pass]),
+      [
+        ['ok', true],
+        ['crash', false],
+      ],
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

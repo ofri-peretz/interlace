@@ -191,7 +191,15 @@ function timeOnce(cmd, dir) {
   return { s, rssMB, status: r.status, out: r.stdout + r.stderr };
 }
 
+// A round whose tool exited non-zero is dropped, not timed: a crash must not enter the median.
+export const passed = (sample, label) => {
+  if (sample.status === 0) return [sample.s];
+  console.error(`dropped a failed round: ${label} exited ${sample.status}`);
+  return [];
+};
+
 export const stats = (xs) => {
+  if (!xs.length) return null;
   const a = [...xs].sort((p, q) => p - q),
     n = a.length;
   const median = n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
@@ -225,10 +233,10 @@ function time(cat, corpus, dir, rounds) {
       rmSync(join(dir, '.bench-cache'), { recursive: true, force: true });
       mkdirSync(join(dir, '.bench-cache'), { recursive: true });
       const cold = timeOnce(expand(c.cold, corpus, dir), dir);
-      a.cold.push(cold.s);
-      a.rss = Math.max(a.rss, cold.rssMB ?? 0);
+      a.cold.push(...passed(cold, `${x.id} cold, round ${r}`));
+      if (cold.status === 0) a.rss = Math.max(a.rss, cold.rssMB ?? 0);
       const warmCmd = expand(c.warm ?? c.cold, corpus, dir);
-      a.warm.push(timeOnce(warmCmd, dir).s);
+      a.warm.push(...passed(timeOnce(warmCmd, dir), `${x.id} warm, round ${r}`));
       if (edit) {
         let src;
         try {
@@ -238,33 +246,35 @@ function time(cat, corpus, dir, rounds) {
           continue; // the corpus has no edit file: the one-file column stays empty
         }
         writeFileSync(edit, `${src}\nexport const __benchEdit = 1;\n`);
-        a.oneFile.push(timeOnce(warmCmd, dir).s);
+        a.oneFile.push(...passed(timeOnce(warmCmd, dir), `${x.id} one-file, round ${r}`));
         git(['checkout', '--', corpus.editFile], dir);
       }
     }
   }
-  return xs.map((x) => {
-    const a = acc[x.id];
-    const row = {
-      contender: x.id,
-      version: x.version,
-      cold: stats(a.cold),
-      warm: stats(a.warm),
-      oneFile: a.oneFile.length ? stats(a.oneFile) : null,
-      rssMB: a.rss || null,
-      incremental: x.incremental,
-    };
-    // A gap may name the corpus mode it applies to: "build: ..." shows only on build-mode corpora.
-    const gaps = (x.gaps ?? [])
-      .filter((g) => !/^(build|project|repo): /.test(g) || g.startsWith(`${corpus.mode}: `))
-      .map((g) => g.replace(/^(build|project|repo): /, ''));
-    if (gaps.length) Object.assign(row, { star: true, footnote: gaps.join(' ') });
-    return row;
-  });
+  return xs
+    .map((x) => {
+      const a = acc[x.id];
+      const row = {
+        contender: x.id,
+        version: x.version,
+        cold: stats(a.cold),
+        warm: stats(a.warm),
+        oneFile: stats(a.oneFile),
+        rssMB: a.rss || null,
+        incremental: x.incremental,
+      };
+      // A gap may name the corpus mode it applies to: "build: ..." shows only on build-mode corpora.
+      const gaps = (x.gaps ?? [])
+        .filter((g) => !/^(build|project|repo): /.test(g) || g.startsWith(`${corpus.mode}: `))
+        .map((g) => g.replace(/^(build|project|repo): /, ''));
+      if (gaps.length) Object.assign(row, { star: true, footnote: gaps.join(' ') });
+      return row;
+    })
+    .filter((row) => row.cold); // every cold round failed: no row, not a row of crashes
 }
 
 // ---------- parity ----------
-function parity(cat, corpus, dir) {
+export function parity(cat, corpus, dir) {
   const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus));
   const run = (x) => sh(expand(commandsFor(x, corpus).cold, corpus, dir), dir, toolsEnv());
   const records = [];
@@ -324,7 +334,7 @@ function parity(cat, corpus, dir) {
     const total = git(['ls-files'], dir).stdout.trim().split('\n').length;
     for (const x of xs) {
       const w = commandsFor(x, corpus).write;
-      sh(expand(w, corpus, dir), dir, toolsEnv());
+      const wr = sh(expand(w, corpus, dir), dir, toolsEnv());
       const changed = sh('git diff --name-only', dir)
         .stdout.trim()
         .split('\n')
@@ -333,7 +343,8 @@ function parity(cat, corpus, dir) {
       records.push({
         contender: x.id,
         version: x.version,
-        pass: true,
+        pass: wr.status === 0, // a formatter that crashed changed nothing; that is not 100% identical
+        status: wr.status,
         identicalShare: +((total - changed) / total).toFixed(4),
       });
     }
@@ -368,7 +379,7 @@ function install() {
     join(HERE, '.tools', 'package.json'),
     JSON.stringify({ private: true, dependencies: deps }, null, 2),
   );
-  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts=false'], {
+  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund'], {
     cwd: join(HERE, '.tools'),
     stdio: 'inherit',
   });
