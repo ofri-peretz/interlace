@@ -1,0 +1,80 @@
+{
+  "category": "tasks",
+  "title": "Monorepo task runners",
+  "incumbent": "turbo",
+  "measures": "Wall time of build+typecheck+test across the workspace: cold, fully cached, and after editing one package.",
+  "parity": {
+    "kind": "exit",
+    "note": "Same set of tasks run on the edited-package case, and the same exit code."
+  },
+  "contenders": [
+    {
+      "id": "turbo",
+      "name": "Turborepo",
+      "package": "turbo",
+      "version": "2.11.17",
+      "bin": "turbo",
+      "description": "Vercel's Rust task runner, used by both monorepo corpora.",
+      "unique": "Content-hash caching with a remote cache option and minimal config.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "turbo run typecheck test --force",
+          "warm": "turbo run typecheck test"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "nx",
+      "name": "Nx",
+      "package": "nx",
+      "version": "24.1.1",
+      "bin": "nx",
+      "description": "Nrwl's task runner and build system.",
+      "unique": "Project graph inference, affected commands and distributed task execution.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "nx run-many -t typecheck test --skip-nx-cache",
+          "warm": "nx run-many -t typecheck test"
+        }
+      },
+      "gaps": ["Inferred targets from package.json scripts; no Nx plugins added."]
+    },
+    {
+      "id": "moon",
+      "name": "moon",
+      "package": "@moonrepo/cli",
+      "version": "2.6.10",
+      "bin": "moon",
+      "description": "A Rust task runner with toolchain management.",
+      "unique": "Pins Node and package-manager versions per project.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "moon run :typecheck :test -u",
+          "warm": "moon run :typecheck :test"
+        }
+      },
+      "gaps": ["Needs a .moon/workspace.yml; the harness writes a minimal one."]
+    },
+    {
+      "id": "lage",
+      "name": "Lage",
+      "package": "lage",
+      "version": "2.17.2",
+      "bin": "lage",
+      "description": "Microsoft's JavaScript task runner.",
+      "unique": "Pipeline config in one file, scoped runs by dependency graph.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "lage typecheck test --reset-cache",
+          "warm": "lage typecheck test"
+        }
+      },
+      "gaps": ["Needs a lage.config.js; the harness writes one mirroring turbo.json."]
+    }
+  ]
+}

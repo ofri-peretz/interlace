@@ -1,0 +1,85 @@
+{
+  "category": "typecheck",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "shape": "monorepo",
+  "loc": {
+    "files": 3798,
+    "lines": 541354
+  },
+  "env": "local",
+  "date": "2026-12-20",
+  "machine": {
+    "os": "darwin 25.2.0",
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "memGB": 48
+  },
+  "rows": [
+    {
+      "contender": "tsc",
+      "version": "7.1.2",
+      "cold": {
+        "median": 4.152,
+        "min": 3.801,
+        "n": 5
+      },
+      "warm": {
+        "median": 4.23,
+        "min": 4.015,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 4.588,
+        "min": 3.549,
+        "n": 5
+      },
+      "rssMB": 100,
+      "incremental": "yes"
+    },
+    {
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "cold": {
+        "median": 3.583,
+        "min": 3.202,
+        "n": 5
+      },
+      "warm": {
+        "median": 3.415,
+        "min": 3.203,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 3.687,
+        "min": 3.114,
+        "n": 5
+      },
+      "rssMB": 56,
+      "incremental": "yes"
+    },
+    {
+      "contender": "bun",
+      "version": "1.4.5",
+      "cold": {
+        "median": 3.039,
+        "min": 2.775,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.827,
+        "min": 2.308,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 2.697,
+        "min": 2.298,
+        "n": 5
+      },
+      "rssMB": 110,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No incremental mode: the warm and one-file columns show a cold run."
+    }
+  ]
+}

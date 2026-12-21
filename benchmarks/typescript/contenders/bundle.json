@@ -1,0 +1,112 @@
+{
+  "category": "bundle",
+  "title": "Bundlers and minifiers",
+  "incumbent": "vite",
+  "measures": "Production build time of the app corpus and of esbuild's three.js x10 input; bundle size (raw and gzip) beside the time.",
+  "parity": {
+    "kind": "exit",
+    "note": "The built app passes the same smoke test (loads, renders, no console errors). Size is reported, never used to rank."
+  },
+  "contenders": [
+    {
+      "id": "vite",
+      "name": "Vite 8 (Rolldown)",
+      "package": "vite",
+      "version": "8.4.4",
+      "bin": "vite",
+      "description": "Vite's production build, which uses Rolldown from version 8.",
+      "unique": "The dev server most new apps start with; one bundler for dev and build.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "vite build"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "rolldown",
+      "name": "Rolldown",
+      "package": "rolldown",
+      "version": "1.5.1",
+      "bin": "rolldown",
+      "description": "A Rust bundler with Rollup's API, from the Vite team.",
+      "unique": "Rollup plugin compatibility at native speed.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "rolldown -c"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "esbuild-bundle",
+      "name": "esbuild",
+      "package": "esbuild",
+      "version": "0.28.2",
+      "bin": "esbuild",
+      "description": "esbuild as a bundler.",
+      "unique": "The speed reference for bundling; small API.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "esbuild src/main.ts --bundle --minify --outdir=.bench-out"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "rspack",
+      "name": "Rspack 2",
+      "package": "@rspack/cli",
+      "version": "2.3.7",
+      "bin": "rspack",
+      "description": "A Rust bundler compatible with webpack's config and loaders.",
+      "unique": "Drop-in for webpack setups.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "rspack build"
+        }
+      },
+      "gaps": [],
+      "extraPackages": {
+        "@rspack/core": "2.3.7"
+      }
+    },
+    {
+      "id": "bun-build",
+      "name": "Bun build",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Bun's built-in bundler.",
+      "unique": "Nothing to install for Bun users.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "bun build src/main.ts --minify --outdir .bench-out"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "parcel",
+      "name": "Parcel",
+      "package": "parcel",
+      "version": "2.16.4",
+      "bin": "parcel",
+      "description": "A zero-config bundler with a Rust core.",
+      "unique": "Works from an HTML entry with no config.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "parcel build index.html --no-cache",
+          "warm": "parcel build index.html"
+        }
+      },
+      "gaps": []
+    }
+  ]
+}

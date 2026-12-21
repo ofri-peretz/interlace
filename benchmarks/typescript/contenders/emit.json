@@ -1,0 +1,130 @@
+{
+  "category": "emit",
+  "title": "Transpile and .d.ts emit",
+  "incumbent": "tsc",
+  "measures": "Wall time to turn the corpus's TypeScript into JavaScript and declaration files.",
+  "parity": {
+    "kind": "exit",
+    "note": "Exit 0 and the corpus's tests pass on the emitted JavaScript; .d.ts output is diffed against tsc's after normalizing whitespace. A tool that emits no .d.ts gets *."
+  },
+  "contenders": [
+    {
+      "id": "tsc",
+      "name": "tsc --declaration",
+      "package": "typescript",
+      "version": "7.1.2",
+      "bin": "tsc",
+      "description": "The reference emitter: JavaScript and .d.ts from the full type checker.",
+      "unique": "The only emitter that can infer any declaration, because it type-checks first.",
+      "incremental": "yes",
+      "commands": {
+        "build": {
+          "cold": "tsc -b {target} --force",
+          "warm": "tsc -b {target}"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "tsrs",
+      "name": "tsrs emit",
+      "package": "tsrs",
+      "version": "7.1.0",
+      "bin": "tsrs",
+      "description": "tsrs writing JavaScript and declarations after its check.",
+      "unique": "Same inputs and flags as tsc, in Rust.",
+      "incremental": "yes",
+      "commands": {
+        "build": {
+          "cold": "tsrs -b {target} --force",
+          "warm": "tsrs -b {target}"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "oxc-transform",
+      "name": "oxc-transform (isolatedDeclarations)",
+      "package": "oxc-transform",
+      "version": "0.163.0",
+      "bin": "node",
+      "description": "oxc's transformer, which strips types and writes .d.ts per file without a checker.",
+      "unique": "Per-file .d.ts in parallel, possible when the code satisfies isolatedDeclarations.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node scripts/oxc-emit.mjs"
+        }
+      },
+      "gaps": [
+        "Needs isolatedDeclarations: corpus files without explicit return types are counted and footnoted.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    },
+    {
+      "id": "swc",
+      "name": "swc",
+      "package": "@swc/cli",
+      "version": "0.8.2",
+      "bin": "swc",
+      "description": "A Rust transpiler used by Next.js and others.",
+      "unique": "Very fast per-file type stripping, with an experimental .d.ts emitter.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "swc src -d .bench-out --strip-leading-paths"
+        }
+      },
+      "gaps": [
+        "Declaration emit is experimental and needs isolatedDeclarations.",
+        "No incremental mode: the warm column repeats a cold run."
+      ],
+      "extraPackages": {
+        "@swc/core": "1.16.32"
+      }
+    },
+    {
+      "id": "esbuild",
+      "name": "esbuild",
+      "package": "esbuild",
+      "version": "0.28.2",
+      "bin": "esbuild",
+      "description": "A Go bundler and transpiler.",
+      "unique": "Type stripping only, extremely fast; never writes .d.ts.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "esbuild $(git ls-files 'src/**/*.ts') --outdir=.bench-out"
+        }
+      },
+      "gaps": [
+        "Writes no .d.ts: it does less work than tsc.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    },
+    {
+      "id": "babel",
+      "name": "Babel 8",
+      "package": "@babel/cli",
+      "version": "8.1.8",
+      "bin": "babel",
+      "description": "The JavaScript compiler most build tools grew up on, with a TypeScript preset.",
+      "unique": "Plugin ecosystem for any syntax transform.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "babel src -d .bench-out --extensions .ts,.tsx --presets @babel/preset-typescript"
+        }
+      },
+      "gaps": [
+        "Writes no .d.ts.",
+        "Const enums and decorator metadata need extra plugins.",
+        "No incremental mode: the warm column repeats a cold run."
+      ],
+      "extraPackages": {
+        "@babel/core": "8.1.9",
+        "@babel/preset-typescript": "8.1.8"
+      }
+    }
+  ]
+}

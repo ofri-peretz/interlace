@@ -1,0 +1,95 @@
+{
+  "category": "lsp",
+  "title": "Editor speed (language servers)",
+  "incumbent": "tsc-ls",
+  "measures": "Time from opening a file to the first diagnostics, and from an edit to updated diagnostics, on a fixed list of files per corpus. A small stdio JSON-RPC client drives each server.",
+  "parity": {
+    "kind": "lsp",
+    "note": "The diagnostics a server publishes match the type-check parity record for those files."
+  },
+  "contenders": [
+    {
+      "id": "tsc-ls",
+      "name": "TypeScript 7.1 language server",
+      "package": "typescript",
+      "version": "7.1.2",
+      "bin": "tsc",
+      "description": "The language server shipped with TypeScript 7, speaking LSP.",
+      "unique": "What VS Code uses by default from 7.0.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "tsc --lsp --stdio"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "tsgo-ls",
+      "name": "tsgo --lsp",
+      "package": "@typescript/native-preview",
+      "version": "7.0.0-dev.20260707.2",
+      "bin": "tsgo",
+      "description": "The nightly native language server.",
+      "unique": "Next release's editor behaviour today.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "tsgo --lsp --stdio"
+        }
+      },
+      "gaps": ["Nightly build."]
+    },
+    {
+      "id": "biome-ls",
+      "name": "Biome LSP",
+      "package": "@biomejs/biome",
+      "version": "2.6.11",
+      "bin": "biome",
+      "description": "Biome's server for format and lint diagnostics.",
+      "unique": "Shown for lint-diagnostic latency, not type errors.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "biome lsp-proxy"
+        }
+      },
+      "gaps": [
+        "Publishes lint and format diagnostics only, not type errors: compared on its own row."
+      ]
+    },
+    {
+      "id": "oxc-ls",
+      "name": "oxc language server",
+      "package": "oxlint",
+      "version": "1.98.0",
+      "bin": "oxlint",
+      "description": "oxlint's editor server.",
+      "unique": "Lint diagnostics at oxlint speed in the editor.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "oxlint --lsp"
+        }
+      },
+      "gaps": ["Lint diagnostics only."]
+    },
+    {
+      "id": "tsrs-ls",
+      "name": "tsrs",
+      "package": "tsrs",
+      "version": "7.1.0",
+      "bin": "tsrs",
+      "description": "tsrs has no language server.",
+      "unique": "Listed so readers know it was considered.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "true"
+        }
+      },
+      "gaps": ["Not offered: tsrs ships no language server."],
+      "status": "not-offered"
+    }
+  ]
+}

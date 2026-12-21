@@ -1,0 +1,141 @@
+{
+  "category": "typecheck",
+  "title": "Type checking",
+  "incumbent": "tsc",
+  "measures": "Wall time to check every project of the corpus: cold (no cache), warm (nothing changed) and after one edited file. Peak memory beside it.",
+  "parity": {
+    "kind": "diagnostics",
+    "note": "Same set of file(line,col) TSxxxx diagnostics as tsc 7.1, on the corpus and again with fixtures/planted-errors.ts copied in."
+  },
+  "contenders": [
+    {
+      "id": "tsc",
+      "name": "TypeScript 7.1 (tsc)",
+      "package": "typescript",
+      "version": "7.1.2",
+      "bin": "tsc",
+      "description": "Microsoft's compiler, ported from TypeScript to Go in 7.0. The reference every other checker is graded against.",
+      "unique": "Defines what correct means. Native, multi-threaded since 7.0, with --incremental and project references.",
+      "incremental": "yes",
+      "commands": {
+        "build": {
+          "cold": "tsc -b {target} --force",
+          "warm": "tsc -b {target}"
+        },
+        "project": {
+          "cold": "tsc -p {target} --noEmit",
+          "warm": "tsc -p {target} --noEmit --incremental --tsBuildInfoFile .bench-cache/{n}.tsbuildinfo"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "tsgo",
+      "name": "tsgo (native preview)",
+      "package": "@typescript/native-preview",
+      "version": "7.0.0-dev.20260707.2",
+      "bin": "tsgo",
+      "description": "The nightly build of the same Go port, published before each stable release.",
+      "unique": "Shows what the next tsc release will do, weeks ahead. Same flags as tsc.",
+      "incremental": "yes",
+      "commands": {
+        "build": {
+          "cold": "tsgo -b {target} --force",
+          "warm": "tsgo -b {target}"
+        },
+        "project": {
+          "cold": "tsgo -p {target} --noEmit",
+          "warm": "tsgo -p {target} --noEmit --incremental --tsBuildInfoFile .bench-cache/{n}.tsbuildinfo"
+        }
+      },
+      "gaps": [
+        "Nightly: the pinned build can differ from tsc 7.1.2 in diagnostics; the parity record says where."
+      ]
+    },
+    {
+      "id": "tsrs",
+      "name": "tsrs",
+      "package": "tsrs",
+      "version": "7.1.0",
+      "bin": "tsrs",
+      "description": "A Rust port of the TypeScript checker built on oxc, tracking tsc 7.1 behaviour.",
+      "unique": "Rust and the oxc parser; reports itself as TypeScript 7.1.2 and accepts tsc's flags.",
+      "incremental": "yes",
+      "commands": {
+        "build": {
+          "cold": "tsrs -b {target} --force",
+          "warm": "tsrs -b {target}"
+        },
+        "project": {
+          "cold": "tsrs -p {target} --noEmit",
+          "warm": "tsrs -p {target} --noEmit --incremental --tsBuildInfoFile .bench-cache/{n}.tsbuildinfo"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "tsc-rs",
+      "name": "tsc-rs",
+      "package": "tsc-rs",
+      "version": "0.8.0",
+      "bin": "tsc-rs",
+      "description": "An independent Rust type checker for TypeScript, separate from oxc.",
+      "unique": "Its own checker implementation rather than a port, so it disagrees with tsc where its model differs.",
+      "incremental": "no",
+      "commands": {
+        "build": {
+          "cold": "tsc-rs -b {target}"
+        },
+        "project": {
+          "cold": "tsc-rs -p {target} --noEmit"
+        }
+      },
+      "gaps": [
+        "Binaries for Linux x64 and macOS arm64 only.",
+        "No incremental mode: the warm and one-file columns show a cold run."
+      ]
+    },
+    {
+      "id": "bun",
+      "name": "bun check",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Type checking built into the Bun runtime, reading the same tsconfig files.",
+      "unique": "No extra install when Bun is already your runtime; checks without writing any output.",
+      "incremental": "no",
+      "commands": {
+        "build": {
+          "cold": "bun check -b -p {target} --no-script --no-pretty --all"
+        },
+        "project": {
+          "cold": "bun check -p {target} --no-script --no-pretty --all"
+        }
+      },
+      "gaps": [
+        "build: Build mode writes no declaration files, while tsc -b and tsrs -b must (tsc rejects -b --noEmit with TS6310), so it does less work there.",
+        "No incremental mode: the warm and one-file columns show a cold run."
+      ]
+    },
+    {
+      "id": "deno",
+      "name": "deno check",
+      "package": "deno",
+      "version": "2.9.9",
+      "bin": "deno",
+      "description": "Type checking built into the Deno runtime.",
+      "unique": "Checks the module graph Deno would run, including URL and npm: imports, with its own cache.",
+      "incremental": "yes",
+      "commands": {
+        "project": {
+          "cold": "deno check --reload --config {target} .",
+          "warm": "deno check --config {target} ."
+        }
+      },
+      "gaps": [
+        "No project-references build mode: build-mode corpora are checked as one project.",
+        "Reads compilerOptions from the tsconfig but resolves modules Deno's way, so path mappings can differ."
+      ]
+    }
+  ]
+}

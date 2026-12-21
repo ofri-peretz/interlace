@@ -1,0 +1,469 @@
+#!/usr/bin/env node
+// Benchmark runner for typescript.benchmarks.ofriperetz.dev. Stdlib only.
+//
+//   node run.mjs --validate
+//   node run.mjs --install                                   # pinned tools into .tools/
+//   node run.mjs --category typecheck --corpus burgee --dir <checkout> --parity
+//   node run.mjs --category typecheck --corpus burgee --dir <checkout> --rounds 8 --env ci
+//   node run.mjs --loc <dir>
+import { spawnSync } from 'node:child_process';
+import {
+  readFileSync,
+  writeFileSync,
+  readdirSync,
+  mkdirSync,
+  existsSync,
+  copyFileSync,
+  rmSync,
+  globSync,
+} from 'node:fs';
+import { join, dirname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
+export const categories = () =>
+  readdirSync(join(HERE, 'contenders'))
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => read(join(HERE, 'contenders', f)));
+export const corpora = () => read(join(HERE, 'corpora.json')).corpora;
+
+// ---------- validate: every claim on the site has its backing ----------
+const PARITY_KINDS = new Set(['diagnostics', 'share-identical', 'planted', 'exit', 'lsp']);
+export function validate(cats = categories(), results = loadResults(), parity = loadParity()) {
+  const errs = [];
+  for (const c of cats) {
+    if (!PARITY_KINDS.has(c.parity?.kind))
+      errs.push(`${c.category}: parity.kind must be one of ${[...PARITY_KINDS]}`);
+    if (!c.contenders.some((x) => x.id === c.incumbent))
+      errs.push(`${c.category}: incumbent ${c.incumbent} is not a contender`);
+    for (const x of c.contenders) {
+      const at = `${c.category}/${x.id}`;
+      for (const k of ['name', 'package', 'version', 'description', 'unique'])
+        if (!x[k]) errs.push(`${at}: missing ${k}`);
+      if (!['yes', 'no'].includes(x.incremental))
+        errs.push(`${at}: incremental must be "yes" or "no"`);
+      if (!x.commands || !Object.values(x.commands).some((m) => m.cold))
+        errs.push(`${at}: no cold command`);
+      if (
+        x.incremental === 'yes' &&
+        c.category !== 'lsp' &&
+        !x.status &&
+        !Object.values(x.commands).some((m) => m.warm)
+      )
+        errs.push(`${at}: incremental "yes" needs a warm command`);
+      if (
+        x.incremental === 'no' &&
+        !x.gaps?.some((g) => /warm|incremental|cache/i.test(g)) &&
+        c.category !== 'run' &&
+        c.category !== 'bundle' &&
+        !x.status
+      )
+        errs.push(`${at}: incremental "no" needs a footnote saying what the warm column shows`);
+    }
+  }
+  for (const r of results) {
+    const cat = cats.find((c) => c.category === r.category);
+    if (!cat) {
+      errs.push(`${r.file}: unknown category ${r.category}`);
+      continue;
+    }
+    for (const row of r.rows) {
+      const at = `${r.file}: ${row.contender}`;
+      const x = cat.contenders.find((c) => c.id === row.contender);
+      if (!x) {
+        errs.push(`${at}: not a contender`);
+        continue;
+      }
+      if (row.version !== x.version)
+        errs.push(`${at}: version ${row.version} is not the pinned ${x.version}`);
+      if (
+        !parity.some(
+          (p) =>
+            p.category === r.category &&
+            p.corpus === r.corpus &&
+            p.contender === row.contender &&
+            p.pass,
+        )
+      )
+        errs.push(`${at}: published without a passing parity record for ${r.corpus}`);
+      if (row.star && !row.footnote) errs.push(`${at}: * without a footnote`);
+    }
+  }
+  return errs;
+}
+
+function loadJsonDir(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true })
+    .filter((f) => String(f).endsWith('.json'))
+    .map((f) => ({ ...read(join(dir, f)), file: join(relative(HERE, dir), String(f)) }));
+}
+export const loadResults = () => loadJsonDir(join(HERE, 'results'));
+export const loadParity = () =>
+  loadJsonDir(join(HERE, 'parity')).flatMap((p) =>
+    p.records.map((r) => ({ ...r, category: p.category, corpus: p.corpus })),
+  );
+
+// ---------- lines of code ----------
+const CODE = /\.(c|m)?[jt]sx?$/;
+export function loc(dir) {
+  const files = git(['ls-files'], dir)
+    .stdout.split('\n')
+    .filter((f) => CODE.test(f) && !f.endsWith('.d.ts'));
+  let lines = 0;
+  for (const f of files) {
+    try {
+      lines += readFileSync(join(dir, f), 'utf8').split('\n').length;
+    } catch {
+      /* submodule or deleted */
+    }
+  }
+  return { files: files.length, lines };
+}
+
+// ---------- diagnostics parity ----------
+// Both forms: `file(1,2): error TS1` (--pretty false, CI) and `file:1:2 - error TS1` (pretty, a TTY or FORCE_COLOR).
+const DIAG = /^(.+?)(?:\((\d+),(\d+)\):|:(\d+):(\d+) -) error (TS\d+)/;
+export const parseDiagnostics = (text) =>
+  [
+    ...new Set(
+      text
+        .replace(/\x1b\[[0-9;]*m/g, '')
+        // bun check without a TTY: <error file="a.ts" line="1" column="2" code="TS1">
+        .replace(
+          /<error file="([^"]+)" line="(\d+)" column="(\d+)" code="(TS\d+)">/g,
+          '$1($2,$3): error $4',
+        )
+        .split('\n')
+        .map((l) => l.trim().match(DIAG))
+        .filter(Boolean)
+        .map((m) => `${m[1].replace(/\\/g, '/')}(${m[2] ?? m[4]},${m[3] ?? m[5]}) ${m[6]}`),
+    ),
+  ].sort();
+
+export function compareDiagnostics(expected, actual) {
+  const a = new Set(actual),
+    e = new Set(expected);
+  return { missing: expected.filter((d) => !a.has(d)), extra: actual.filter((d) => !e.has(d)) };
+}
+
+// ---------- commands ----------
+const OPTS = { encoding: 'utf8', maxBuffer: 1 << 28 };
+const git = (args, cwd) => spawnSync('git', args, { cwd, ...OPTS });
+// A contender's command is a shell line from the committed contenders/*.json ($(...), &&), never user input.
+function sh(cmd, cwd, env = process.env) {
+  // eslint-disable-next-line node-security/no-dynamic-command-string -- the command is committed config (contenders/*.json, corpora.json) reviewed in PRs; it needs a shell for $(...) and &&.
+  return spawnSync('bash', ['-c', cmd], { cwd, env, ...OPTS });
+}
+function expand(cmd, corpus, dir) {
+  const targets = corpus.targets
+    .flatMap((t) => (t.includes('*') ? globSync(t, { cwd: dir }) : [t]))
+    .filter(Boolean);
+  if (!cmd.includes('{target}')) return cmd;
+  // ponytail: targets run one after another, as a CI job would; parallel targets if a corpus needs it.
+  return targets
+    .map((t, n) => cmd.replaceAll('{target}', t).replaceAll('{n}', String(n)))
+    .join(' ; ');
+}
+function commandsFor(x, corpus) {
+  return x.commands[corpus.mode] ?? x.commands.project ?? x.commands.repo;
+}
+const toolsEnv = () => ({
+  ...process.env,
+  PATH: `${join(HERE, '.tools', 'node_modules', '.bin')}:${process.env.PATH}`,
+});
+
+function timeOnce(cmd, dir) {
+  // Peak RSS via /usr/bin/time: -l on macOS (bytes), -f %M on Linux (KB).
+  const mac = process.platform === 'darwin';
+  const wrapped = mac
+    ? `/usr/bin/time -l bash -c ${JSON.stringify(cmd)}`
+    : `/usr/bin/time -f 'RSSKB %M' bash -c ${JSON.stringify(cmd)}`;
+  const t0 = process.hrtime.bigint();
+  const r = sh(wrapped, dir, toolsEnv());
+  const s = Number(process.hrtime.bigint() - t0) / 1e9;
+  const m = mac
+    ? r.stderr.match(/(\d+)\s+maximum resident set size/)
+    : r.stderr.match(/RSSKB (\d+)/);
+  const rssMB = m ? Math.round(Number(m[1]) / (mac ? 1 << 20 : 1024)) : null;
+  return { s, rssMB, status: r.status, out: r.stdout + r.stderr };
+}
+
+// A round whose tool exited non-zero is dropped, not timed: a crash must not enter the median.
+export const passed = (sample, label) => {
+  if (sample.status === 0) return [sample.s];
+  console.error(`dropped a failed round: ${label} exited ${sample.status}`);
+  return [];
+};
+
+export const stats = (xs) => {
+  if (!xs.length) return null;
+  const a = [...xs].sort((p, q) => p - q),
+    n = a.length;
+  const median = n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+  return { median: +median.toFixed(3), min: +a[0].toFixed(3), n };
+};
+
+// Interleaved rounds, order rotated each round, so machine-load drift hits every contender alike.
+function time(cat, corpus, dir, rounds) {
+  // Only tools whose output matched the incumbent on this corpus are timed: run --parity first.
+  const ok = new Set(
+    loadParity()
+      .filter((p) => p.category === cat.category && p.corpus === corpus.id && p.pass)
+      .map((p) => p.contender),
+  );
+  const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus) && ok.has(x.id));
+  if (!xs.length) {
+    console.error(
+      `no contender passed parity for ${cat.category}/${corpus.id}; run --parity first`,
+    );
+    process.exit(2);
+  }
+  const acc = Object.fromEntries(
+    xs.map((x) => [x.id, { cold: [], warm: [], oneFile: [], rss: 0 }]),
+  );
+  const edit = corpus.editFile && join(dir, corpus.editFile);
+  for (let r = 0; r < rounds; r++) {
+    for (let k = 0; k < xs.length; k++) {
+      const x = xs[(k + r) % xs.length],
+        c = commandsFor(x, corpus),
+        a = acc[x.id];
+      rmSync(join(dir, '.bench-cache'), { recursive: true, force: true });
+      mkdirSync(join(dir, '.bench-cache'), { recursive: true });
+      const cold = timeOnce(expand(c.cold, corpus, dir), dir);
+      a.cold.push(...passed(cold, `${x.id} cold, round ${r}`));
+      if (cold.status === 0) a.rss = Math.max(a.rss, cold.rssMB ?? 0);
+      const warmCmd = expand(c.warm ?? c.cold, corpus, dir);
+      a.warm.push(...passed(timeOnce(warmCmd, dir), `${x.id} warm, round ${r}`));
+      if (edit) {
+        let src;
+        try {
+          src = readFileSync(edit, 'utf8');
+        } catch (e) {
+          if (e.code !== 'ENOENT') throw e;
+          continue; // the corpus has no edit file: the one-file column stays empty
+        }
+        writeFileSync(edit, `${src}\nexport const __benchEdit = 1;\n`);
+        a.oneFile.push(...passed(timeOnce(warmCmd, dir), `${x.id} one-file, round ${r}`));
+        git(['checkout', '--', corpus.editFile], dir);
+      }
+    }
+  }
+  return xs
+    .map((x) => {
+      const a = acc[x.id];
+      const row = {
+        contender: x.id,
+        version: x.version,
+        cold: stats(a.cold),
+        warm: stats(a.warm),
+        oneFile: stats(a.oneFile),
+        rssMB: a.rss || null,
+        incremental: x.incremental,
+      };
+      // A gap may name the corpus mode it applies to: "build: ..." shows only on build-mode corpora.
+      const gaps = (x.gaps ?? [])
+        .filter((g) => !/^(build|project|repo): /.test(g) || g.startsWith(`${corpus.mode}: `))
+        .map((g) => g.replace(/^(build|project|repo): /, ''));
+      if (gaps.length) Object.assign(row, { star: true, footnote: gaps.join(' ') });
+      return row;
+    })
+    .filter((row) => row.cold); // every cold round failed: no row, not a row of crashes
+}
+
+// ---------- parity ----------
+export function parity(cat, corpus, dir) {
+  const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus));
+  const run = (x) => sh(expand(commandsFor(x, corpus).cold, corpus, dir), dir, toolsEnv());
+  const records = [];
+  if (cat.parity.kind === 'diagnostics') {
+    const planted = join(dir, dirname(corpus.editFile ?? 'src/x.ts'), '__planted__.ts');
+    const pass = (withPlanted) => {
+      if (withPlanted) copyFileSync(join(HERE, 'fixtures', 'planted-errors.ts'), planted);
+      try {
+        return Object.fromEntries(
+          xs.map((x) => {
+            const r = run(x);
+            return [x.id, parseDiagnostics(r.stdout + r.stderr)];
+          }),
+        );
+      } finally {
+        rmSync(planted, { force: true });
+      }
+    };
+    const clean = pass(false),
+      dirty = pass(true);
+    for (const x of xs) {
+      const a = compareDiagnostics(clean[cat.incumbent], clean[x.id]);
+      const b = compareDiagnostics(dirty[cat.incumbent], dirty[x.id]);
+      const plantedFound = dirty[x.id].filter((d) => d.includes('__planted__')).length;
+      records.push({
+        contender: x.id,
+        version: x.version,
+        pass:
+          !a.missing.length &&
+          !a.extra.length &&
+          !b.missing.length &&
+          !b.extra.length &&
+          plantedFound > 0,
+        clean: a,
+        planted: b,
+        plantedFound,
+      });
+    }
+  } else if (cat.parity.kind === 'planted') {
+    const planted = join(dir, '__planted_lint__.ts');
+    copyFileSync(join(HERE, 'fixtures', 'planted-lint.ts'), planted);
+    try {
+      for (const x of xs) {
+        const r = run(x);
+        const found = (r.stdout + r.stderr).includes('__planted_lint__');
+        records.push({
+          contender: x.id,
+          version: x.version,
+          pass: found && r.status !== 0,
+          status: r.status,
+        });
+      }
+    } finally {
+      rmSync(planted, { force: true });
+    }
+  } else if (cat.parity.kind === 'share-identical') {
+    const total = git(['ls-files'], dir).stdout.trim().split('\n').length;
+    for (const x of xs) {
+      const w = commandsFor(x, corpus).write;
+      const wr = sh(expand(w, corpus, dir), dir, toolsEnv());
+      const changed = sh('git diff --name-only', dir)
+        .stdout.trim()
+        .split('\n')
+        .filter(Boolean).length;
+      sh('git checkout -- .', dir);
+      records.push({
+        contender: x.id,
+        version: x.version,
+        pass: wr.status === 0, // a formatter that crashed changed nothing; that is not 100% identical
+        status: wr.status,
+        identicalShare: +((total - changed) / total).toFixed(4),
+      });
+    }
+  } else {
+    // exit (and lsp until the JSON-RPC client lands): exit 0 on the clean corpus.
+    // ponytail: exit-code parity only; the per-category stricter parity in the spec replaces this per category.
+    for (const x of xs) {
+      const r = run(x);
+      records.push({
+        contender: x.id,
+        version: x.version,
+        pass: r.status === 0,
+        status: r.status,
+        strict: false,
+      });
+    }
+  }
+  return records;
+}
+
+// ---------- install pinned tools ----------
+function install() {
+  const deps = {};
+  for (const c of categories())
+    for (const x of c.contenders) {
+      if (x.status || ['bun', 'deno', 'node', 'npm'].includes(x.package)) continue;
+      deps[x.package] = x.version;
+      Object.assign(deps, x.extraPackages ?? {});
+    }
+  mkdirSync(join(HERE, '.tools'), { recursive: true });
+  writeFileSync(
+    join(HERE, '.tools', 'package.json'),
+    JSON.stringify({ private: true, dependencies: deps }, null, 2),
+  );
+  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund'], {
+    cwd: join(HERE, '.tools'),
+    stdio: 'inherit',
+  });
+  process.exit(r.status ?? 1);
+}
+
+// ---------- CLI ----------
+function arg(name, def) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i < 0 ? def : process.argv[i + 1];
+}
+const has = (name) => process.argv.includes(`--${name}`);
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (has('validate')) {
+    const errs = validate();
+    for (const e of errs) console.error(`✗ ${e}`);
+    console.log(
+      errs.length
+        ? `${errs.length} problem(s)`
+        : `ok: ${categories().length} categories, ${loadResults().length} result file(s)`,
+    );
+    process.exit(errs.length ? 1 : 0);
+  }
+  if (has('install')) install();
+  if (has('loc')) {
+    console.log(JSON.stringify(loc(arg('loc'))));
+    process.exit(0);
+  }
+  const cat = categories().find((c) => c.category === arg('category'));
+  const corpus = corpora().find((c) => c.id === arg('corpus'));
+  const dir = arg('dir');
+  if (!cat || !corpus || !dir) {
+    console.error('need --category, --corpus and --dir (or --validate / --install / --loc)');
+    process.exit(2);
+  }
+  // Parity and timing write into the checkout and restore with git checkout: never on uncommitted work.
+  if (sh('git status --porcelain --untracked-files=no', dir).stdout.trim()) {
+    console.error(`${dir} has uncommitted changes; use a clean checkout of ${corpus.sha}`);
+    process.exit(2);
+  }
+  const date = arg('date', new Date().toISOString().slice(0, 10));
+  if (has('parity')) {
+    const records = parity(cat, corpus, dir);
+    const out = join(HERE, 'parity', cat.category, `${corpus.id}.json`);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(
+      out,
+      JSON.stringify(
+        { category: cat.category, corpus: corpus.id, sha: corpus.sha, date, records },
+        null,
+        2,
+      ) + '\n',
+    );
+    for (const r of records) console.log(`${r.pass ? '✓' : '✗'} ${r.contender}`);
+    process.exit(records.some((r) => r.contender === cat.incumbent && !r.pass) ? 1 : 0);
+  }
+  const env = arg('env', 'local');
+  const rows = time(cat, corpus, dir, Number(arg('rounds', 5)));
+  const out = join(HERE, 'results', env, cat.category, `${corpus.id}-${date}.json`);
+  mkdirSync(dirname(out), { recursive: true });
+  const machine = {
+    os: `${os.platform()} ${os.release()}`,
+    cpu: os.cpus()[0]?.model,
+    cores: os.cpus().length,
+    memGB: Math.round(os.totalmem() / 2 ** 30),
+  };
+  writeFileSync(
+    out,
+    JSON.stringify(
+      {
+        category: cat.category,
+        corpus: corpus.id,
+        sha: corpus.sha,
+        shape: corpus.shape,
+        loc: loc(dir),
+        env,
+        date,
+        machine,
+        rows,
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  console.log(`wrote ${relative(process.cwd(), out)}`);
+}

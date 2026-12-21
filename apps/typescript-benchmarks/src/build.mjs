@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// Static site for typescript.benchmarks.ofriperetz.dev, built from the committed benchmark JSON.
+// One page per category, type check as the landing page. No dependencies.
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  categories,
+  corpora,
+  loadResults,
+  loadParity,
+  validate,
+} from '../../../benchmarks/typescript/run.mjs';
+
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const errs = validate();
+if (errs.length) {
+  console.error(errs.join('\n'));
+  process.exit(1);
+}
+
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+  );
+const cats = categories().sort((a, b) =>
+  a.category === 'typecheck' ? -1 : b.category === 'typecheck' ? 1 : 0,
+);
+const page = (c) => (c.category === 'typecheck' ? 'index.html' : `${c.category}.html`);
+const s = (x) => (x == null ? '—' : `${x.median.toFixed(2)}s`);
+const results = loadResults(),
+  parity = loadParity(),
+  corp = corpora();
+
+function table(c, r) {
+  const notes = [];
+  const rows = [...r.rows]
+    .sort((a, b) => a.cold.median - b.cold.median)
+    .map((row) => {
+      const x = c.contenders.find((y) => y.id === row.contender);
+      const inc = results
+        .find(
+          (q) =>
+            q.category === c.category &&
+            q.corpus === r.corpus &&
+            q.rows.some((z) => z.contender === c.incumbent),
+        )
+        ?.rows.find((z) => z.contender === c.incumbent);
+      const ratio =
+        inc && row.contender !== c.incumbent
+          ? ` <small>(${(inc.cold.median / row.cold.median).toFixed(1)}×)</small>`
+          : '';
+      let mark = '';
+      if (row.star) {
+        notes.push(
+          `<li id="n-${r.corpus}-${row.contender}">${esc(x.name)}: ${esc(row.footnote)}</li>`,
+        );
+        mark = `<a href="#n-${r.corpus}-${row.contender}">*</a>`;
+      }
+      const p = parity.find(
+        (q) => q.category === c.category && q.corpus === r.corpus && q.contender === row.contender,
+      );
+      const extra =
+        p?.identicalShare != null ? `${(p.identicalShare * 100).toFixed(1)}% same as Prettier` : '';
+      return `<tr><th scope="row">${esc(x.name)}${mark}</th><td>${esc(row.version)}</td><td>${s(row.cold)}${ratio}</td><td>${x.incremental === 'yes' ? s(row.warm) : 'no'}</td><td>${x.incremental === 'yes' ? s(row.oneFile) : 'no'}</td><td>${row.rssMB ?? '—'} MB</td><td>${extra}</td></tr>`;
+    });
+  const k = corp.find((q) => q.id === r.corpus);
+  return `<section><h3>${esc(k?.name ?? r.corpus)} <small>${esc(r.shape ?? k?.shape)} · ${r.loc?.lines?.toLocaleString('en')} lines in ${r.loc?.files?.toLocaleString('en')} files · <code>${esc(r.sha?.slice(0, 10))}</code></small></h3>
+<p><small>${esc(r.env === 'ci' ? 'CI' : 'Local')} · ${esc(r.machine?.cpu)} · ${r.machine?.cores} cores · ${esc(r.date)} · median of ${r.rows[0]?.cold.n} interleaved rounds</small></p>
+<table><thead><tr><th>Tool</th><th>Version</th><th>Cold</th><th>Warm</th><th>One file edited</th><th>Peak memory</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
+${notes.length ? `<ol class="notes">${notes.join('')}</ol>` : ''}</section>`;
+}
+
+function render(c) {
+  const mine = results
+    .filter((r) => r.category === c.category)
+    .sort((a, b) => (a.env === b.env ? 0 : a.env === 'ci' ? -1 : 1));
+  const nav = cats
+    .map((x) => `<a href="${page(x)}"${x === c ? ' aria-current="page"' : ''}>${esc(x.title)}</a>`)
+    .join('');
+  const cards = c.contenders
+    .map(
+      (x) =>
+        `<article><h3>${esc(x.name)} <small>${esc(x.package)}@${esc(x.version)}</small></h3><p>${esc(x.description)}</p><p><strong>What sets it apart:</strong> ${esc(x.unique)}</p><p>Incremental: <strong>${x.incremental}</strong>${x.status ? ` · <em>${esc(x.status)}</em>` : ''}</p>${x.gaps.length ? `<ul>${x.gaps.map((g) => `<li>${esc(g.replace(/^(build|project|repo): /, (_, m) => `${m} mode: `))}</li>`).join('')}</ul>` : ''}</article>`,
+    )
+    .join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.title)} · TypeScript toolchain benchmarks</title><style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:0 auto;padding:1rem;color:#111;background:#fff}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1rem}nav a[aria-current]{font-weight:700}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #ddd}
+.wrap{overflow-x:auto}article{border:1px solid #ddd;border-radius:6px;padding:.75rem 1rem;margin:.75rem 0}.notes{font-size:.9rem}
+@media (prefers-color-scheme:dark){body{background:#111;color:#eee}th,td,article{border-color:#333}a{color:#8cf}}
+</style></head><body><header><p><strong>TypeScript toolchain benchmarks</strong></p><nav>${nav}</nav></header><main>
+<h1>${esc(c.title)}</h1><p>${esc(c.measures)}</p><p><strong>Same result as ${esc(c.contenders.find((x) => x.id === c.incumbent).name)}:</strong> ${esc(c.parity.note)} A tool is only listed for a codebase where that check passed.</p>
+<h2>Results</h2>${mine.length ? mine.map((r) => `<div class="wrap">${table(c, r)}</div>`).join('') : '<p>No results yet: the first CI run publishes them.</p>'}
+<h2>The tools</h2>${cards}</main>
+<footer><p><small>Every number comes from <code>benchmarks/typescript/run.mjs</code> in <a href="https://github.com/ofri-peretz/interlace">ofri-peretz/interlace</a>; <a data-cta="primary" href="https://github.com/ofri-peretz/interlace/tree/main/benchmarks/typescript">rerun it to check one</a>.</small></p></footer></body></html>`;
+}
+
+mkdirSync(OUT, { recursive: true });
+for (const c of cats) writeFileSync(join(OUT, page(c)), render(c));
+console.log(`built ${cats.length} pages into ${OUT}`);

@@ -1,0 +1,116 @@
+{
+  "category": "install",
+  "title": "Package managers",
+  "incumbent": "npm",
+  "measures": "Wall time of a clean install from the corpus's lockfile (cold cache) and with a warm cache. Measured in CI only, so the network is the same for everyone.",
+  "parity": {
+    "kind": "exit",
+    "note": "The installed tree has the same name@version set as npm's (npm ls --all, normalized), and the corpus's type check still passes."
+  },
+  "contenders": [
+    {
+      "id": "npm",
+      "name": "npm",
+      "package": "npm",
+      "version": "11.6.2",
+      "bin": "npm",
+      "description": "Node's bundled package manager.",
+      "unique": "Always there; the lockfile the corpora commit.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "npm ci --ignore-scripts --cache .bench-cache/npm-empty",
+          "warm": "npm ci --ignore-scripts"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "package": "pnpm",
+      "version": "12.30.1",
+      "bin": "pnpm",
+      "description": "A content-addressed store with symlinked node_modules.",
+      "unique": "Strict dependency isolation and a global store.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "pnpm import && pnpm install --frozen-lockfile --ignore-scripts --store-dir .bench-cache/pnpm-empty",
+          "warm": "pnpm install --frozen-lockfile --ignore-scripts"
+        }
+      },
+      "gaps": ["Imports npm's lockfile first; the import time is excluded and shown separately."]
+    },
+    {
+      "id": "yarn",
+      "name": "Yarn 4",
+      "package": "@yarnpkg/cli-dist",
+      "version": "4.19.0",
+      "bin": "yarn",
+      "description": "Yarn Berry with node_modules linker.",
+      "unique": "Plug'n'Play and zero-installs when enabled; node_modules linker here for parity.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "yarn install --mode=skip-build",
+          "warm": "yarn install --mode=skip-build"
+        }
+      },
+      "gaps": ["Converts npm's lockfile on first run; excluded from timing."]
+    },
+    {
+      "id": "bun-install",
+      "name": "bun install",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Bun's package manager.",
+      "unique": "Reads package-lock.json directly; native code throughout.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "bun install --frozen-lockfile --ignore-scripts --no-cache",
+          "warm": "bun install --frozen-lockfile --ignore-scripts"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "vlt",
+      "name": "vlt",
+      "package": "vlt",
+      "version": "1.10.1",
+      "bin": "vlt",
+      "description": "A package manager from npm's former maintainers.",
+      "unique": "Graph-first install with queryable dependency selectors.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "vlt install",
+          "warm": "vlt install"
+        }
+      },
+      "gaps": ["Lockfile conversion excluded from timing."]
+    },
+    {
+      "id": "aube",
+      "name": "aube",
+      "package": "aube",
+      "version": "0.0.1",
+      "bin": "aube",
+      "description": "A new package manager published to npm.",
+      "unique": "Listed so readers know it was considered.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "aube install"
+        }
+      },
+      "gaps": [
+        "Skipped: version 0.0.1 is a placeholder with no install command; revisit when it ships."
+      ],
+      "status": "skipped"
+    }
+  ]
+}
