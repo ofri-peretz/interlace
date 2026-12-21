@@ -20,18 +20,18 @@
       "contender": "node",
       "version": "24",
       "cold": {
-        "median": 0.065,
-        "min": 0.062,
+        "median": 0.078,
+        "min": 0.077,
         "n": 5
       },
       "warm": {
-        "median": 0.067,
-        "min": 0.064,
+        "median": 0.083,
+        "min": 0.082,
         "n": 5
       },
       "oneFile": {
-        "median": 0.065,
-        "min": 0.063,
+        "median": 0.089,
+        "min": 0.086,
         "n": 5
       },
       "rssMB": 64,
@@ -43,18 +43,18 @@
       "contender": "tsx",
       "version": "4.23.16",
       "cold": {
-        "median": 0.124,
-        "min": 0.119,
+        "median": 0.156,
+        "min": 0.153,
         "n": 5
       },
       "warm": {
-        "median": 0.12,
-        "min": 0.12,
+        "median": 0.159,
+        "min": 0.157,
         "n": 5
       },
       "oneFile": {
-        "median": 0.125,
-        "min": 0.124,
+        "median": 0.164,
+        "min": 0.157,
         "n": 5
       },
       "rssMB": 61,
@@ -64,18 +64,18 @@
       "contender": "bun-run",
       "version": "1.4.5",
       "cold": {
-        "median": 0.011,
-        "min": 0.011,
+        "median": 0.014,
+        "min": 0.012,
         "n": 5
       },
       "warm": {
-        "median": 0.011,
-        "min": 0.009,
+        "median": 0.012,
+        "min": 0.012,
         "n": 5
       },
       "oneFile": {
-        "median": 0.01,
-        "min": 0.009,
+        "median": 0.012,
+        "min": 0.011,
         "n": 5
       },
       "rssMB": 28,
@@ -85,18 +85,18 @@
       "contender": "deno-run",
       "version": "2.9.9",
       "cold": {
-        "median": 0.03,
-        "min": 0.027,
+        "median": 0.034,
+        "min": 0.033,
         "n": 5
       },
       "warm": {
-        "median": 0.028,
-        "min": 0.028,
+        "median": 0.038,
+        "min": 0.035,
         "n": 5
       },
       "oneFile": {
-        "median": 0.029,
-        "min": 0.027,
+        "median": 0.036,
+        "min": 0.034,
         "n": 5
       },
       "rssMB": 37,

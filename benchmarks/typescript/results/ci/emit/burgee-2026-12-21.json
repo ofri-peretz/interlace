@@ -10,28 +10,28 @@
   "env": "ci",
   "date": "2026-12-21",
   "machine": {
-    "os": "linux 7.0.0-1018-aws",
-    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
-    "memGB": 15
+    "memGB": 16
   },
   "rows": [
     {
       "contender": "swc",
       "version": "0.8.2",
       "cold": {
-        "median": 0.12,
-        "min": 0.116,
+        "median": 0.141,
+        "min": 0.137,
         "n": 5
       },
       "warm": {
-        "median": 0.119,
-        "min": 0.114,
+        "median": 0.148,
+        "min": 0.142,
         "n": 5
       },
       "oneFile": {
-        "median": 0.123,
-        "min": 0.12,
+        "median": 0.147,
+        "min": 0.143,
         "n": 5
       },
       "rssMB": 121,

@@ -14,8 +14,8 @@
     {
       "contender": "nx",
       "version": "24.1.1",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
