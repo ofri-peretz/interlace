@@ -1,0 +1,101 @@
+{
+  "category": "typecheck",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "tsc",
+      "version": "7.1.2",
+      "pass": true,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "pass": true,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "pass": true,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "tsc-rs",
+      "version": "0.8.0",
+      "pass": true,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "bun",
+      "version": "1.4.5",
+      "pass": true,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "deno",
+      "version": "2.9.9",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [
+          "packages/eslint-devkit/src/__planted__.ts(1,14) TS2322",
+          "packages/eslint-devkit/src/__planted__.ts(11,33) TS2344",
+          "packages/eslint-devkit/src/__planted__.ts(13,3) TS2339",
+          "packages/eslint-devkit/src/__planted__.ts(15,3) TS2322",
+          "packages/eslint-devkit/src/__planted__.ts(5,3) TS2345",
+          "packages/eslint-devkit/src/__planted__.ts(7,18) TS2532",
+          "packages/eslint-devkit/src/__planted__.ts(8,19) TS7006",
+          "packages/eslint-devkit/src/__planted__.ts(9,27) TS2339"
+        ],
+        "extra": []
+      },
+      "plantedFound": 0
+    }
+  ]
+}
