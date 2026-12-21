@@ -153,9 +153,22 @@ export function compareDiagnostics(expected, actual) {
 const OPTS = { encoding: 'utf8', maxBuffer: 1 << 28 };
 const git = (args, cwd) => spawnSync('git', args, { cwd, ...OPTS });
 // A contender's command is a shell line from the committed contenders/*.json ($(...), &&), never user input.
-function sh(cmd, cwd, env = process.env) {
+// A command that outlives the cap (a test that never exits) is killed and counts as a failed round.
+const CAP_S = Number(process.env.BENCH_CMD_TIMEOUT ?? 900);
+const HAS_TIMEOUT = spawnSync('timeout', ['--version']).status === 0;
+export function sh(cmd, cwd, env = process.env) {
+  // GNU timeout signals the whole process group, so children (bun, esbuild) die with the shell.
+  const [bin, args] = HAS_TIMEOUT
+    ? ['timeout', ['-k', '10', String(CAP_S), 'bash', '-c', cmd]]
+    : ['bash', ['-c', cmd]];
   // eslint-disable-next-line node-security/no-dynamic-command-string -- the command is committed config (contenders/*.json, corpora.json) reviewed in PRs; it needs a shell for $(...) and &&.
-  return spawnSync('bash', ['-c', cmd], { cwd, env, ...OPTS });
+  return spawnSync(bin, args, {
+    cwd,
+    env,
+    ...OPTS,
+    timeout: (CAP_S + 20) * 1000,
+    killSignal: 'SIGKILL',
+  });
 }
 function expand(cmd, corpus, dir) {
   const targets = corpus.targets
@@ -172,6 +185,7 @@ function commandsFor(x, corpus) {
 }
 const toolsEnv = () => ({
   ...process.env,
+  CI: 'true', // no runner falls into watch mode
   PATH: `${join(HERE, '.tools', 'node_modules', '.bin')}:${process.env.PATH}`,
 });
 
