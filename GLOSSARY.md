@@ -65,6 +65,11 @@ A scheduled task that reads one outside source (a top-six source in `RESOURCES.m
 for each change worth taking. A **Scout** then turns the issue into a PR.
 _Avoid_: Scout (for the part that reads the source), crawler
 
+**Sync PR**:
+A PR the skills repository opens in another repo to bring its skills, hookset version and shared CI checks
+up to the current release. It never edits that repo's own `CLAUDE.md` or the skills it wrote.
+_Avoid_: Rollout, bump PR
+
 **Skill eval**:
 A fixed set of prompts run against a skill: trigger cases (should it load?) and task cases (deterministic
 checks on the transcript). Its pass rate is a **Ratchet**, so a change to the skill may not lower it.
