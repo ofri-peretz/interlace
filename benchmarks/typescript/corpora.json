@@ -67,7 +67,7 @@
     {
       "id": "app-vite-react",
       "shape": "app",
-      "description": "Bundle corpus: a pinned Vite React app plus esbuild's three.js x10 benchmark input. Only the bundle category uses it.",
+      "description": "Bundle corpus: three.js at a pinned commit, built from its src/Three.js entry. Only the bundle, install and editor categories use it.",
       "repo": "https://github.com/mrdoob/three.js",
       "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
       "mode": "repo",

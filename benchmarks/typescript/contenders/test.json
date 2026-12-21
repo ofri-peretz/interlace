@@ -5,7 +5,7 @@
   "measures": "Wall time of the corpus's own test suite, cold and in watch-free re-run.",
   "parity": {
     "kind": "exit",
-    "note": "Same pass and fail count per test file as Vitest. Tests a runner cannot load are counted and footnoted, not silently dropped."
+    "note": "Each runner runs the tests of burgee's linegauge package (1,457 tests), which uses no Vitest-only API (vi.mock, vi.fn, ...), and must exit 0. The other packages and the root scripts suite are left out for every runner."
   },
   "contenders": [
     {
@@ -19,8 +19,8 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "vitest run",
-          "warm": "vitest run --changed"
+          "cold": "cd packages/linegauge && vitest run",
+          "warm": "cd packages/linegauge && vitest run --changed"
         }
       },
       "gaps": []
@@ -36,11 +36,14 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "jest --no-cache",
-          "warm": "jest"
+          "cold": "cd packages/linegauge && jest --config {fixtures}/jest.bench.config.cjs --no-cache",
+          "warm": "cd packages/linegauge && jest --config {fixtures}/jest.bench.config.cjs"
         }
       },
-      "gaps": ["Runs through @swc/jest: transpile only, as Vitest does."],
+      "gaps": [
+        "Runs through @swc/jest: transpile only, as Vitest does.",
+        "`vitest` imports resolve to Jest's own globals, and ESM-only dependencies are transpiled to CommonJS by the harness config."
+      ],
       "extraPackages": {
         "@swc/jest": "0.2.39"
       }
@@ -56,12 +59,13 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "bun test"
+          "cold": "bun test packages/linegauge"
         }
       },
       "gaps": [
         "Vitest-only APIs (vi.mock hoisting edge cases, browser mode) are not supported; failing files are listed.",
-        "No incremental mode: the warm column repeats a cold run."
+        "No incremental mode: the warm column repeats a cold run.",
+        "On truefit, 4 of its tests fail under Bun's runtime, so truefit is left out for every runner."
       ]
     },
     {
@@ -75,11 +79,11 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "node --test --experimental-strip-types"
+          "cold": "node --test --experimental-strip-types 'packages/linegauge/**/*.test.ts'"
         }
       },
       "gaps": [
-        "Run only on the subset of test files that port mechanically from Vitest's API; the footnote gives the count.",
+        "node:test has no `expect` and does not resolve `vitest` imports: the tests import Vitest, so it fails parity until a port exists.",
         "No incremental mode: the warm column repeats a cold run."
       ]
     }

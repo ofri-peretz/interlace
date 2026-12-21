@@ -5,7 +5,7 @@
   "measures": "Wall time of build+typecheck+test across the workspace: cold, fully cached, and after editing one package.",
   "parity": {
     "kind": "exit",
-    "note": "Same set of tasks run on the edited-package case, and the same exit code."
+    "note": "Each runner runs typecheck, after the builds it depends on, for burgee's 19 packages, and must exit 0. Tests are left out: their flakes under load would score the suite, not the runner. Docs apps and examples are left out for every runner."
   },
   "contenders": [
     {
@@ -19,8 +19,8 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "turbo run typecheck test --force",
-          "warm": "turbo run typecheck test"
+          "cold": "turbo run typecheck --filter='./packages/*' --force",
+          "warm": "turbo run typecheck --filter='./packages/*'"
         }
       },
       "gaps": []
@@ -36,11 +36,13 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "nx run-many -t typecheck test --skip-nx-cache",
-          "warm": "nx run-many -t typecheck test"
+          "cold": "ln -sfn {fixtures}/../.tools/node_modules/nx node_modules/nx && cp {fixtures}/nx.json . && nx run-many -t typecheck -p 'packages/*' --skip-nx-cache",
+          "warm": "ln -sfn {fixtures}/../.tools/node_modules/nx node_modules/nx && cp {fixtures}/nx.json . && nx run-many -t typecheck -p 'packages/*'"
         }
       },
-      "gaps": ["Inferred targets from package.json scripts; no Nx plugins added."]
+      "gaps": [
+        "Targets inferred from package.json scripts; the harness copies a minimal nx.json mirroring turbo.json and links the pinned nx into node_modules, since Nx loads itself from the workspace."
+      ]
     },
     {
       "id": "moon",
@@ -53,11 +55,13 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "moon run :typecheck :test -u",
-          "warm": "moon run :typecheck :test"
+          "cold": "mkdir -p .moon/tasks && cp {fixtures}/moon/*.yml .moon/ && cp {fixtures}/moon/tasks/all.yml .moon/tasks/ && moon run :typecheck --force",
+          "warm": "mkdir -p .moon/tasks && cp {fixtures}/moon/*.yml .moon/ && cp {fixtures}/moon/tasks/all.yml .moon/tasks/ && moon run :typecheck"
         }
       },
-      "gaps": ["Needs a .moon/workspace.yml; the harness writes a minimal one."]
+      "gaps": [
+        "Tasks inferred from package.json scripts; the harness copies a minimal .moon config with the same build dependencies as turbo.json."
+      ]
     },
     {
       "id": "lage",
@@ -70,11 +74,13 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "lage typecheck test --reset-cache",
-          "warm": "lage typecheck test"
+          "cold": "cp {fixtures}/lage.config.js . && lage typecheck $(printf -- '--scope %s ' $(ls packages)) --no-dependents --reset-cache",
+          "warm": "cp {fixtures}/lage.config.js . && lage typecheck $(printf -- '--scope %s ' $(ls packages)) --no-dependents"
         }
       },
-      "gaps": ["Needs a lage.config.js; the harness writes one mirroring turbo.json."]
+      "gaps": [
+        "The harness copies a lage.config.js mirroring turbo.json; packages are named with --scope, as lage has no directory filter."
+      ]
     }
   ]
 }

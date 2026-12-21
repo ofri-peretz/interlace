@@ -1,0 +1,6 @@
+# Same graph as burgee's turbo.json: typecheck and test need this project's and its dependencies' builds.
+tasks:
+  typecheck:
+    deps: ['~:build', '^:build']
+  test:
+    deps: ['~:build', '^:build']

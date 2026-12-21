@@ -1,0 +1,8 @@
+{
+  "$comment": "Minimal Nx workspace mirroring burgee's turbo.json: targets come from package.json scripts.",
+  "targetDefaults": {
+    "build": { "dependsOn": ["^build"], "cache": true },
+    "typecheck": { "dependsOn": ["build", "^build"], "cache": true },
+    "test": { "dependsOn": ["build", "^build"], "cache": true }
+  }
+}

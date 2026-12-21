@@ -2,10 +2,10 @@
   "category": "format",
   "title": "Formatting",
   "incumbent": "prettier",
-  "measures": "Wall time of a --check pass over the corpus's own file list (cold), and of a second pass where the tool has a cache (warm).",
+  "measures": "Wall time of a --check pass over the corpus's tracked JS/TS source (vendored code and test fixtures left out), on a tree already in the tool's own style (cold), and with the tool's cache (warm).",
   "parity": {
     "kind": "share-identical",
-    "note": "Each formatter writes over a Prettier-clean checkout; the record is the share of files left byte-identical to Prettier. Shown beside the time, never hidden."
+    "note": "Prettier writes the corpus's source files first; each other formatter then writes over that, and the record is the share of files it leaves byte-identical to Prettier. Shown beside the time, never hidden."
   },
   "contenders": [
     {
@@ -19,9 +19,9 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "prettier --check . --no-cache",
-          "warm": "prettier --check . --cache",
-          "write": "prettier --write ."
+          "cold": "prettier --check --no-cache {files}",
+          "warm": "prettier --check --cache {files}",
+          "write": "prettier --write {files}"
         }
       },
       "gaps": []
@@ -37,8 +37,8 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "biome format .",
-          "write": "biome format --write ."
+          "cold": "biome format {files}",
+          "write": "biome format --write {files}"
         }
       },
       "gaps": [
@@ -57,8 +57,8 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "oxfmt --check .",
-          "write": "oxfmt ."
+          "cold": "oxfmt --check {files}",
+          "write": "oxfmt {files}"
         }
       },
       "gaps": ["Pre-1.0.", "No cache: warm equals cold."]
@@ -74,13 +74,13 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "dprint check --incremental=false",
-          "warm": "dprint check",
-          "write": "dprint fmt --incremental=false"
+          "cold": "dprint check --config {fixtures}/dprint.json --incremental=false {files}",
+          "warm": "dprint check --config {fixtures}/dprint.json {files}",
+          "write": "dprint fmt --config {fixtures}/dprint.json --incremental=false {files}"
         }
       },
       "gaps": [
-        "Needs a dprint.json naming its plugins; the harness writes one with the TypeScript, JSON and Markdown plugins.",
+        "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted).",
         "Default style differs from Prettier, so the identical share is low by design."
       ]
     },
@@ -95,8 +95,8 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "bun fmt --check .",
-          "write": "bun fmt ."
+          "cold": "bun fmt --check {files}",
+          "write": "bun fmt {files}"
         }
       },
       "gaps": ["No cache: warm equals cold."]
@@ -112,12 +112,24 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "DENO_DIR=.bench-cache/deno deno fmt --check --no-config .",
-          "write": "deno fmt --no-config .",
-          "warm": "deno fmt --check --no-config ."
+          "cold": "DENO_DIR=.bench-cache/deno deno fmt --check --no-config {files}",
+          "warm": "deno fmt --check --no-config {files}",
+          "write": "deno fmt --no-config {files}"
         }
       },
       "gaps": ["dprint's style, not Prettier's: the identical share is low by design."]
     }
+  ],
+  "files": [
+    "*.ts",
+    "*.tsx",
+    "*.mts",
+    "*.cts",
+    "*.js",
+    "*.mjs",
+    "*.cjs",
+    ":!:**/vendor/**",
+    ":!:**/__fixtures__/**",
+    ":!:**/fixtures/**"
   ]
 }

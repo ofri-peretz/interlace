@@ -5,7 +5,7 @@
   "measures": "Production build time of the app corpus and of esbuild's three.js x10 input; bundle size (raw and gzip) beside the time.",
   "parity": {
     "kind": "exit",
-    "note": "The built app passes the same smoke test (loads, renders, no console errors). Size is reported, never used to rank."
+    "note": "Every bundler builds three.js from src/Three.js into one minified ES module; parity is a clean exit. Size is reported, never used to rank."
   },
   "contenders": [
     {
@@ -19,10 +19,12 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "vite build"
+          "cold": "BENCH_ENTRY=src/Three.js vite build -c {fixtures}/vite.bench.config.mjs"
         }
       },
-      "gaps": []
+      "gaps": [
+        "Built in library mode from fixtures/vite.bench.config.mjs: the corpus has no Vite app, so Vite bundles the same entry as the others."
+      ]
     },
     {
       "id": "rolldown",
@@ -35,7 +37,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "rolldown -c"
+          "cold": "rolldown src/Three.js --minify -d .bench-out"
         }
       },
       "gaps": []
@@ -51,7 +53,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "esbuild src/main.ts --bundle --minify --outdir=.bench-out"
+          "cold": "esbuild src/Three.js --bundle --minify --format=esm --outdir=.bench-out"
         }
       },
       "gaps": []
@@ -67,10 +69,12 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "rspack build"
+          "cold": "BENCH_ENTRY=src/Three.js rspack build -c {fixtures}/rspack.bench.config.mjs"
         }
       },
-      "gaps": [],
+      "gaps": [
+        "Built from fixtures/rspack.bench.config.mjs (production mode, ES module output); the corpus has no Rspack config."
+      ],
       "extraPackages": {
         "@rspack/core": "2.3.7"
       }
@@ -86,7 +90,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "bun build src/main.ts --minify --outdir .bench-out"
+          "cold": "bun build src/Three.js --minify --outdir .bench-out"
         }
       },
       "gaps": []
@@ -102,11 +106,16 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "parcel build index.html --no-cache",
-          "warm": "parcel build index.html"
+          "cold": "node {fixtures}/parcel-bench.mjs src/Three.js",
+          "warm": "node {fixtures}/parcel-bench.mjs src/Three.js --cache"
         }
       },
-      "gaps": []
+      "gaps": [
+        "Run through its API (fixtures/parcel-bench.mjs) with one minified ES module target: the CLI builds the corpus package.json targets instead. @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
+      ],
+      "overrides": {
+        "@lezer/lr": "1.4.13"
+      }
     }
   ]
 }

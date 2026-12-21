@@ -1,0 +1,5 @@
+# Minimal moon workspace: every package is a project; tasks come from package.json scripts.
+projects:
+  - 'packages/*'
+vcs:
+  defaultBranch: 'main'
