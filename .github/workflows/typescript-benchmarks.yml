@@ -83,8 +83,10 @@ jobs:
       - name: Parity, then timing, per category
         run: |
           # install runs last: it rewrites lockfiles and node_modules, which every other category needs as committed.
-          for c in typecheck format lint emit test run tasks lsp bundle install; do
+          for c in typecheck format lint emit test run tasks lsp bundle minify install; do
             git -C corpus checkout -q -- .
+            # pnpm's task runner copies this in; left behind, it would steer later categories.
+            rm -f corpus/pnpm-workspace.yaml
             node benchmarks/typescript/run.mjs --category $c --corpus ${{ matrix.corpus }} --dir corpus --parity || { echo "::warning::$c parity: incumbent failed on ${{ matrix.corpus }}"; continue; }
             node benchmarks/typescript/run.mjs --category $c --corpus ${{ matrix.corpus }} --dir corpus --rounds 5 --env ci || echo "::warning::$c timing skipped on ${{ matrix.corpus }}"
           done
