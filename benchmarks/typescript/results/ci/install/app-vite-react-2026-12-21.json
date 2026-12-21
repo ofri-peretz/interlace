@@ -11,7 +11,7 @@
   "date": "2026-12-21",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,34 +20,34 @@
       "contender": "npm",
       "version": "11.6.2",
       "cold": {
-        "median": 19.815,
-        "min": 19.731,
+        "median": 12.878,
+        "min": 12.656,
         "n": 5
       },
       "warm": {
-        "median": 3.998,
-        "min": 3.994,
+        "median": 2.348,
+        "min": 2.228,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 581,
+      "rssMB": 548,
       "incremental": "yes"
     },
     {
       "contender": "pnpm",
       "version": "12.30.1",
       "cold": {
-        "median": 1.03,
-        "min": 0.994,
+        "median": 0.834,
+        "min": 0.831,
         "n": 5
       },
       "warm": {
-        "median": 0.543,
-        "min": 0.322,
+        "median": 0.52,
+        "min": 0.336,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 591,
+      "rssMB": 584,
       "incremental": "yes",
       "star": true,
       "footnote": "Imports npm's lockfile first; the import time is excluded and shown separately."
@@ -56,30 +56,30 @@
       "contender": "bun-install",
       "version": "1.4.5",
       "cold": {
-        "median": 0.083,
-        "min": 0.023,
+        "median": 0.067,
+        "min": 0.016,
         "n": 5
       },
       "warm": {
-        "median": 0.016,
-        "min": 0.014,
+        "median": 0.014,
+        "min": 0.013,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 120,
+      "rssMB": 124,
       "incremental": "yes"
     },
     {
       "contender": "vlt",
       "version": "1.10.1",
       "cold": {
-        "median": 0.656,
-        "min": 0.297,
+        "median": 0.513,
+        "min": 0.233,
         "n": 5
       },
       "warm": {
-        "median": 0.288,
-        "min": 0.284,
+        "median": 0.214,
+        "min": 0.2,
         "n": 5
       },
       "oneFile": null,

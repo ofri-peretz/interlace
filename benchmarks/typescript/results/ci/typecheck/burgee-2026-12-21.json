@@ -10,52 +10,52 @@
   "env": "ci",
   "date": "2026-12-21",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 4.764,
-        "min": 4.754,
+        "median": 3.409,
+        "min": 3.379,
         "n": 5
       },
       "warm": {
-        "median": 5.12,
-        "min": 5.083,
+        "median": 3.671,
+        "min": 3.607,
         "n": 5
       },
       "oneFile": {
-        "median": 2.735,
-        "min": 2.714,
+        "median": 1.947,
+        "min": 1.937,
         "n": 5
       },
-      "rssMB": 259,
+      "rssMB": 257,
       "incremental": "yes"
     },
     {
       "contender": "tsgo",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 7.257,
-        "min": 7.125,
+        "median": 5.242,
+        "min": 5.216,
         "n": 5
       },
       "warm": {
-        "median": 7.326,
-        "min": 7.305,
+        "median": 5.383,
+        "min": 5.345,
         "n": 5
       },
       "oneFile": {
-        "median": 3.279,
-        "min": 3.258,
+        "median": 2.388,
+        "min": 2.373,
         "n": 5
       },
-      "rssMB": 534,
+      "rssMB": 530,
       "incremental": "yes",
       "star": true,
       "footnote": "Nightly: the pinned build can differ from tsc 7.1.2 in diagnostics; the parity record says where."
@@ -64,39 +64,39 @@
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 2.442,
-        "min": 2.429,
+        "median": 1.78,
+        "min": 1.737,
         "n": 5
       },
       "warm": {
-        "median": 2.523,
-        "min": 2.486,
+        "median": 1.807,
+        "min": 1.801,
         "n": 5
       },
       "oneFile": {
-        "median": 1.549,
-        "min": 1.534,
+        "median": 1.103,
+        "min": 1.088,
         "n": 5
       },
-      "rssMB": 120,
+      "rssMB": 122,
       "incremental": "yes"
     },
     {
       "contender": "bun",
       "version": "1.4.5",
       "cold": {
-        "median": 2.081,
-        "min": 2.07,
+        "median": 1.453,
+        "min": 1.443,
         "n": 5
       },
       "warm": {
-        "median": 2.088,
-        "min": 2.079,
+        "median": 1.455,
+        "min": 1.44,
         "n": 5
       },
       "oneFile": {
-        "median": 2.085,
-        "min": 2.068,
+        "median": 1.451,
+        "min": 1.435,
         "n": 5
       },
       "rssMB": 141,

@@ -1,0 +1,36 @@
+{
+  "category": "run",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "node",
+      "version": "24",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "tsx",
+      "version": "4.23.16",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "bun-run",
+      "version": "1.4.5",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "deno-run",
+      "version": "2.9.9",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    }
+  ]
+}
