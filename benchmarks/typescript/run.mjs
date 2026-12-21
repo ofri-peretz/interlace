@@ -379,7 +379,8 @@ function install() {
     join(HERE, '.tools', 'package.json'),
     JSON.stringify({ private: true, dependencies: deps }, null, 2),
   );
-  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund'], {
+  // typescript-eslint pins a typescript peer below 7; the lint footnote says so.
+  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund', '--legacy-peer-deps'], {
     cwd: join(HERE, '.tools'),
     stdio: 'inherit',
   });
