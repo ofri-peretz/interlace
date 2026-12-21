@@ -117,3 +117,17 @@ test('a formatter that crashes fails share-identical parity', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a command that outlives the cap is killed and fails', () => {
+  const t = Date.now();
+  const r = execFileSync(
+    process.execPath,
+    [
+      '-e',
+      `import(${JSON.stringify(new URL('./run.mjs', import.meta.url).href)}).then((m) => console.log(m.sh('sleep 30', '.').status === 0 ? 'ok' : 'killed'))`,
+    ],
+    { env: { ...process.env, BENCH_CMD_TIMEOUT: '1' }, encoding: 'utf8' },
+  );
+  assert.equal(r.trim(), 'killed');
+  assert.ok(Date.now() - t < 25_000, 'killed near the cap, not after sleep finished');
+});

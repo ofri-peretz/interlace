@@ -59,7 +59,7 @@
       "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
       "shape": "single project",
       "description": "VS Code 1.151.0: one very large project, the size where a checker's parallelism shows.",
-      "setup": "npm ci --ignore-scripts",
+      "setup": "npx -y pnpm@12.26.0 install --frozen-lockfile --ignore-scripts",
       "mode": "project",
       "targets": ["src/tsconfig.json"],
       "editFile": "src/vs/base/common/strings.ts"
