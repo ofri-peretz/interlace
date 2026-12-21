@@ -171,6 +171,10 @@ export function sh(cmd, cwd, env = process.env) {
   });
 }
 function expand(cmd, corpus, dir) {
+  // {fixtures}: this folder's fixtures (hello.ts, tool configs); {files}: the category's file list.
+  cmd = cmd
+    .replaceAll('{fixtures}', join(HERE, 'fixtures'))
+    .replaceAll('{files}', '$(cat .bench-files)');
   const targets = corpus.targets
     .flatMap((t) => (t.includes('*') ? globSync(t, { cwd: dir }) : [t]))
     .filter(Boolean);
@@ -246,6 +250,8 @@ function time(cat, corpus, dir, rounds) {
         a = acc[x.id];
       rmSync(join(dir, '.bench-cache'), { recursive: true, force: true });
       mkdirSync(join(dir, '.bench-cache'), { recursive: true });
+      // A formatter is timed checking a tree in its own style, as CI runs it; restored below.
+      if (c.write) sh(expand(c.write, corpus, dir), dir, toolsEnv());
       const cold = timeOnce(expand(c.cold, corpus, dir), dir);
       a.cold.push(...passed(cold, `${x.id} cold, round ${r}`));
       if (cold.status === 0) a.rss = Math.max(a.rss, cold.rssMB ?? 0);
@@ -263,6 +269,7 @@ function time(cat, corpus, dir, rounds) {
         a.oneFile.push(...passed(timeOnce(warmCmd, dir), `${x.id} one-file, round ${r}`));
         git(['checkout', '--', corpus.editFile], dir);
       }
+      if (c.write) git(['checkout', '--', '.'], dir);
     }
   }
   return xs
@@ -288,7 +295,15 @@ function time(cat, corpus, dir, rounds) {
 }
 
 // ---------- parity ----------
+// A category with a file list (format) runs on the files it names, not on whatever `.` holds:
+// corpora keep deliberately broken fixtures, and no formatter should be timed on those.
+export function writeFileList(cat, dir) {
+  if (cat.files)
+    writeFileSync(join(dir, '.bench-files'), git(['ls-files', '--', ...cat.files], dir).stdout);
+}
+
 export function parity(cat, corpus, dir) {
+  writeFileList(cat, dir);
   const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus));
   const run = (x) => sh(expand(commandsFor(x, corpus).cold, corpus, dir), dir, toolsEnv());
   const records = [];
@@ -345,10 +360,18 @@ export function parity(cat, corpus, dir) {
       rmSync(planted, { force: true });
     }
   } else if (cat.parity.kind === 'share-identical') {
-    const total = git(['ls-files'], dir).stdout.trim().split('\n').length;
+    const total = (
+      cat.files ? git(['ls-files', '--', ...cat.files], dir) : git(['ls-files'], dir)
+    ).stdout
+      .trim()
+      .split('\n').length;
+    // The baseline is the incumbent's own output, staged in the index: corpora are not
+    // Prettier-clean, so "identical" means identical to what Prettier writes, not to HEAD.
+    const write = (x) => sh(expand(commandsFor(x, corpus).write, corpus, dir), dir, toolsEnv());
+    const base = write(cat.contenders.find((x) => x.id === cat.incumbent));
+    sh('git add -u', dir);
     for (const x of xs) {
-      const w = commandsFor(x, corpus).write;
-      const wr = sh(expand(w, corpus, dir), dir, toolsEnv());
+      const wr = x.id === cat.incumbent ? base : write(x);
       const changed = sh('git diff --name-only', dir)
         .stdout.trim()
         .split('\n')
@@ -359,9 +382,10 @@ export function parity(cat, corpus, dir) {
         version: x.version,
         pass: wr.status === 0, // a formatter that crashed changed nothing; that is not 100% identical
         status: wr.status,
-        identicalShare: +((total - changed) / total).toFixed(4),
+        identicalShare: wr.status === 0 ? +((total - changed) / total).toFixed(4) : null,
       });
     }
+    sh('git reset -q --hard', dir); // back to the pinned sha
   } else {
     // exit (and lsp until the JSON-RPC client lands): exit 0 on the clean corpus.
     // ponytail: exit-code parity only; the per-category stricter parity in the spec replaces this per category.
@@ -382,16 +406,18 @@ export function parity(cat, corpus, dir) {
 // ---------- install pinned tools ----------
 function install() {
   const deps = {};
+  const overrides = {};
   for (const c of categories())
     for (const x of c.contenders) {
       if (x.status || ['bun', 'deno', 'node', 'npm'].includes(x.package)) continue;
       deps[x.package] = x.version;
       Object.assign(deps, x.extraPackages ?? {});
+      Object.assign(overrides, x.overrides ?? {}); // a transitive pin a tool needs; its gap says why
     }
   mkdirSync(join(HERE, '.tools'), { recursive: true });
   writeFileSync(
     join(HERE, '.tools', 'package.json'),
-    JSON.stringify({ private: true, dependencies: deps }, null, 2),
+    JSON.stringify({ private: true, dependencies: deps, overrides }, null, 2),
   );
   // typescript-eslint pins a typescript peer below 7; the lint footnote says so.
   const r = spawnSync('npm', ['install', '--no-audit', '--no-fund', '--legacy-peer-deps'], {
@@ -437,6 +463,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   const date = arg('date', new Date().toISOString().slice(0, 10));
+  writeFileList(cat, dir);
   if (has('parity')) {
     const records = parity(cat, corpus, dir);
     const out = join(HERE, 'parity', cat.category, `${corpus.id}.json`);

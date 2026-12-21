@@ -19,7 +19,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "node scripts/hello.ts"
+          "cold": "node {fixtures}/hello.ts"
         }
       },
       "gaps": ["Erasable syntax only: enums and namespaces need --experimental-transform-types."]
@@ -35,7 +35,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "tsx scripts/hello.ts"
+          "cold": "tsx {fixtures}/hello.ts"
         }
       },
       "gaps": []
@@ -51,7 +51,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "bun scripts/hello.ts"
+          "cold": "bun {fixtures}/hello.ts"
         }
       },
       "gaps": []
@@ -67,7 +67,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "deno run -A scripts/hello.ts"
+          "cold": "deno run -A {fixtures}/hello.ts"
         }
       },
       "gaps": []

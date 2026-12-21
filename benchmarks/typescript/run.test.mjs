@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -102,6 +102,7 @@ test('a formatter that crashes fails share-identical parity', () => {
     });
     const fmt = (id, write) => ({ id, version: '1', commands: { repo: { cold: 'true', write } } });
     const cat = {
+      incumbent: 'ok',
       parity: { kind: 'share-identical' },
       contenders: [fmt('ok', 'true'), fmt('crash', 'exit 3')],
     };
@@ -130,4 +131,47 @@ test('a command that outlives the cap is killed and fails', () => {
   );
   assert.equal(r.trim(), 'killed');
   assert.ok(Date.now() - t < 25_000, 'killed near the cap, not after sleep finished');
+});
+
+test('a formatter is compared with the incumbent output, only on the listed files', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'parity-'));
+  const git = (...args) => execFileSync('git', args, { cwd: dir });
+  try {
+    git('init', '-q');
+    mkdirSync(join(dir, 'vendor'));
+    writeFileSync(join(dir, 'a.ts'), 'a\n');
+    writeFileSync(join(dir, 'b.ts'), 'b\n');
+    writeFileSync(join(dir, 'vendor/broken.ts'), '{\n');
+    git('add', '.');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x');
+    // Each "formatter" rewrites every listed file with its own style; {fixtures} must expand.
+    const fmt = (id, style) => ({
+      id,
+      version: '1',
+      commands: {
+        repo: {
+          cold: 'true',
+          write: `test -f {fixtures}/hello.ts && for f in {files}; do echo ${style} > $f; done`,
+        },
+      },
+    });
+    const cat = {
+      incumbent: 'prettier',
+      files: ['*.ts', ':!:vendor/**'],
+      parity: { kind: 'share-identical' },
+      contenders: [fmt('prettier', 'P'), fmt('same', 'P'), fmt('other', 'O')],
+    };
+    const records = parity(cat, { mode: 'repo', targets: ['.'] }, dir);
+    assert.deepEqual(
+      records.map((r) => [r.contender, r.pass, r.identicalShare]),
+      [
+        ['prettier', true, 1],
+        ['same', true, 1],
+        ['other', true, 0],
+      ],
+    );
+    assert.equal(readFileSync(join(dir, 'vendor/broken.ts'), 'utf8'), '{\n'); // never handed to a formatter
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

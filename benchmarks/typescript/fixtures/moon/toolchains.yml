@@ -1,0 +1,5 @@
+javascript:
+  packageManager: 'npm'
+  inferTasksFromScripts: true
+node: {}
+npm: {}
