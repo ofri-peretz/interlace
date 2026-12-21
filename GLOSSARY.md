@@ -175,6 +175,27 @@ _Avoid_: Stat, fact, evidence claim
 The tool a package replaces (commander, chalk, eslint-plugin-import), graded by its own tests.
 _Avoid_: Competitor, original, community plugin
 
+**Contender**:
+A tool timed against an **Incumbent** on the benchmark site (tsrs, Biome, oxlint).
+_Avoid_: Competitor, alternative
+
+**Corpus**:
+A codebase pinned to a commit that every **Contender** runs on, labelled with its shape and lines of code.
+_Avoid_: Fixture repo, sample, test project
+
+**Cold run**:
+A timed run with no cache, build info or output from an earlier run on disk.
+_Avoid_: Clean build, fresh run
+
+**Warm run**:
+A timed rerun with the previous run's cache in place, with no change or one edited file.
+_Avoid_: Incremental build (say which: no change or one file)
+
+**Parity record**:
+The stored comparison of a **Contender**'s diagnostics or output with the **Incumbent**'s on one **Corpus**,
+required before its time is published.
+_Avoid_: Compat check, conformance
+
 **Drop-in**:
 A package that replaces its **Incumbent** with no code change.
 _Avoid_: Compatible, alternative
