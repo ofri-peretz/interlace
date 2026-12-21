@@ -1,0 +1,123 @@
+{
+  "category": "format",
+  "title": "Formatting",
+  "incumbent": "prettier",
+  "measures": "Wall time of a --check pass over the corpus's own file list (cold), and of a second pass where the tool has a cache (warm).",
+  "parity": {
+    "kind": "share-identical",
+    "note": "Each formatter writes over a Prettier-clean checkout; the record is the share of files left byte-identical to Prettier. Shown beside the time, never hidden."
+  },
+  "contenders": [
+    {
+      "id": "prettier",
+      "name": "Prettier",
+      "package": "prettier",
+      "version": "3.10.3",
+      "bin": "prettier",
+      "description": "The opinionated JavaScript formatter most repos use, written in JavaScript.",
+      "unique": "The style everyone else copies; plugins cover many languages.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "prettier --check . --no-cache",
+          "warm": "prettier --check . --cache",
+          "write": "prettier --write ."
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "biome",
+      "name": "Biome",
+      "package": "@biomejs/biome",
+      "version": "2.6.11",
+      "bin": "biome",
+      "description": "A Rust toolchain that formats and lints JS, TS, JSON and CSS in one binary.",
+      "unique": "Formatter aims at Prettier compatibility; one config file for format and lint.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "biome format .",
+          "write": "biome format --write ."
+        }
+      },
+      "gaps": [
+        "No cache: warm equals cold.",
+        "Formats only the languages it supports; other files are counted as not identical."
+      ]
+    },
+    {
+      "id": "oxfmt",
+      "name": "oxfmt",
+      "package": "oxfmt",
+      "version": "0.83.0",
+      "bin": "oxfmt",
+      "description": "The oxc project's formatter, written in Rust.",
+      "unique": "Prettier-compatible output from the oxc parser, the same one oxlint uses.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "oxfmt --check .",
+          "write": "oxfmt ."
+        }
+      },
+      "gaps": ["Pre-1.0.", "No cache: warm equals cold."]
+    },
+    {
+      "id": "dprint",
+      "name": "dprint",
+      "package": "dprint",
+      "version": "0.67.1",
+      "bin": "dprint",
+      "description": "A pluggable Rust formatting platform; each language is a Wasm plugin.",
+      "unique": "Incremental by default and very configurable; its TypeScript plugin is its own style, not Prettier's.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "dprint check --incremental=false",
+          "warm": "dprint check",
+          "write": "dprint fmt --incremental=false"
+        }
+      },
+      "gaps": [
+        "Needs a dprint.json naming its plugins; the harness writes one with the TypeScript, JSON and Markdown plugins.",
+        "Default style differs from Prettier, so the identical share is low by design."
+      ]
+    },
+    {
+      "id": "bun-fmt",
+      "name": "bun fmt",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "The formatter built into Bun.",
+      "unique": "Nothing to install for Bun users; covers JS, TS, CSS, HTML, JSON, YAML and Markdown.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "bun fmt --check .",
+          "write": "bun fmt ."
+        }
+      },
+      "gaps": ["No cache: warm equals cold."]
+    },
+    {
+      "id": "deno-fmt",
+      "name": "deno fmt",
+      "package": "deno",
+      "version": "2.9.9",
+      "bin": "deno",
+      "description": "The formatter built into Deno, based on dprint's plugins.",
+      "unique": "Zero config inside Deno projects.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "DENO_DIR=.bench-cache/deno deno fmt --check --no-config .",
+          "write": "deno fmt --no-config .",
+          "warm": "deno fmt --check --no-config ."
+        }
+      },
+      "gaps": ["dprint's style, not Prettier's: the identical share is low by design."]
+    }
+  ]
+}

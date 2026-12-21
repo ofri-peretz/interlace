@@ -1,0 +1,77 @@
+{
+  "corpora": [
+    {
+      "id": "burgee",
+      "repo": "https://github.com/ofri-peretz/burgee",
+      "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+      "shape": "monorepo",
+      "description": "npm workspaces + turbo, 10 packages, Vitest, small per-package projects.",
+      "setup": "npm ci --ignore-scripts && npx turbo run build --filter='./packages/*'",
+      "mode": "project",
+      "targets": ["packages/*/tsconfig.json"],
+      "editFile": "packages/burgee/src/index.ts",
+      "tests": "npx vitest run"
+    },
+    {
+      "id": "interlace-eslint",
+      "repo": "https://github.com/ofri-peretz/eslint",
+      "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+      "shape": "monorepo",
+      "description": "npm workspaces + turbo, 36 TypeScript projects in one build graph, 1,721 test files.",
+      "setup": "npm ci --ignore-scripts",
+      "mode": "build",
+      "targets": ["tsconfig.solution.json"],
+      "editFile": "packages/eslint-devkit/src/index.ts",
+      "tests": "npx vitest run"
+    },
+    {
+      "id": "polyrepo-set",
+      "shape": "polyrepo",
+      "description": "Five separate single-package repos checked one after another, the way a team with many small repos runs CI.",
+      "members": [
+        {
+          "repo": "https://github.com/ofri-peretz/subagent-gateway",
+          "sha": "124a7548398ad685c82698bc37a7257d446f3331"
+        },
+        {
+          "repo": "https://github.com/vercel/ms",
+          "sha": "4ff48cec099f0514c3e9bbca18706c9c21122bfb"
+        },
+        {
+          "repo": "https://github.com/sindresorhus/ky",
+          "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a"
+        },
+        {
+          "repo": "https://github.com/sindresorhus/got",
+          "sha": "4167819633e1f340d1279e35a9996676dcbbc35f"
+        },
+        {
+          "repo": "https://github.com/date-fns/date-fns",
+          "sha": "a9739fb3e5384a810e90d7376446f6d84ecc5029"
+        }
+      ],
+      "mode": "project",
+      "targets": ["tsconfig.json"]
+    },
+    {
+      "id": "xl-single",
+      "repo": "https://github.com/microsoft/vscode",
+      "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+      "shape": "single project",
+      "description": "VS Code 1.151.0: one very large project, the size where a checker's parallelism shows.",
+      "setup": "npm ci --ignore-scripts",
+      "mode": "project",
+      "targets": ["src/tsconfig.json"],
+      "editFile": "src/vs/base/common/strings.ts"
+    },
+    {
+      "id": "app-vite-react",
+      "shape": "app",
+      "description": "Bundle corpus: a pinned Vite React app plus esbuild's three.js x10 benchmark input. Only the bundle category uses it.",
+      "repo": "https://github.com/mrdoob/three.js",
+      "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+      "mode": "repo",
+      "targets": ["."]
+    }
+  ]
+}

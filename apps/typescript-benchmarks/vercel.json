@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node src/build.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true
+}

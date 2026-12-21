@@ -1,0 +1,106 @@
+name: typescript-benchmarks
+
+# Weekly: every category on every pinned corpus, on the standard runner, then a PR with the new
+# parity and result JSON. The site (apps/typescript-benchmarks) is built from what that PR merges.
+# A tool is timed only where its output matched the incumbent's (run.mjs --parity first).
+
+on:
+  schedule:
+    - cron: '23 4 * * 0'
+  workflow_dispatch:
+  pull_request:
+    paths: ['benchmarks/typescript/**', 'apps/typescript-benchmarks/**', '.github/workflows/typescript-benchmarks.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          sparse-checkout: |
+            benchmarks/typescript
+            apps/typescript-benchmarks
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version: 24
+      - run: node --test benchmarks/typescript/run.test.mjs
+      - run: node benchmarks/typescript/run.mjs --validate
+      - run: node apps/typescript-benchmarks/src/build.mjs
+
+  bench:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        # ponytail: polyrepo-set (5 repos) is not in the matrix yet; it needs a per-member checkout loop.
+        corpus: [burgee, interlace-eslint, xl-single, app-vite-react]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          sparse-checkout: benchmarks/typescript
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version: 24
+      - name: Install bun, deno and the pinned tools
+        run: |
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
+          curl -fsSL https://deno.land/install.sh | sh -s v2.9.9
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          node benchmarks/typescript/run.mjs --install
+      - name: Check out the corpus at its pinned sha
+        run: |
+          read -r repo sha setup < <(node -e '
+            const c = require("./benchmarks/typescript/corpora.json").corpora.find((x) => x.id === process.argv[1]);
+            console.log(c.repo, c.sha, c.setup ?? "true")' "${{ matrix.corpus }}")
+          git init -q corpus && cd corpus
+          git fetch -q --depth 1 "$repo" "$sha" && git checkout -q FETCH_HEAD
+          bash -c "$setup"
+      - name: Parity, then timing, per category
+        run: |
+          for c in typecheck format lint emit test run install tasks lsp bundle; do
+            node benchmarks/typescript/run.mjs --category $c --corpus ${{ matrix.corpus }} --dir corpus --parity || { echo "::warning::$c parity: incumbent failed on ${{ matrix.corpus }}"; continue; }
+            node benchmarks/typescript/run.mjs --category $c --corpus ${{ matrix.corpus }} --dir corpus --rounds 5 --env ci || echo "::warning::$c timing skipped on ${{ matrix.corpus }}"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bench-${{ matrix.corpus }}
+          path: |
+            benchmarks/typescript/parity/
+            benchmarks/typescript/results/
+
+  publish:
+    needs: bench
+    if: always() && needs.bench.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: bench-*
+          path: benchmarks/typescript
+          merge-multiple: true
+      - run: node benchmarks/typescript/run.mjs --validate
+      - name: Open a results PR
+        run: |
+          git add benchmarks/typescript
+          git diff --cached --quiet && { echo "no new results"; exit 0; }
+          b="bench/typescript-$(date -u +%F)"
+          git switch -c "$b"
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "chore(typescript-benchmarks): results $(date -u +%F)" -m "Verified-by: run.mjs --validate in CI"
+          git push -u origin "$b"
+          gh pr create --title "chore(typescript-benchmarks): results $(date -u +%F)" --body "Weekly run of .github/workflows/typescript-benchmarks.yml (run ${{ github.run_id }}). Validated by \`run.mjs --validate\`."

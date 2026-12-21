@@ -1,0 +1,76 @@
+{
+  "category": "run",
+  "title": "Running TypeScript directly",
+  "incumbent": "node",
+  "measures": "Startup to exit of a hello-world .ts and of each corpus's CLI entry point.",
+  "parity": {
+    "kind": "exit",
+    "note": "Same stdout and exit code as Node's type stripping."
+  },
+  "contenders": [
+    {
+      "id": "node",
+      "name": "Node type stripping",
+      "package": "node",
+      "version": "24",
+      "bin": "node",
+      "description": "Node.js running .ts files by erasing types, no flags needed since 23.6.",
+      "unique": "The default runtime; nothing to install.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node scripts/hello.ts"
+        }
+      },
+      "gaps": ["Erasable syntax only: enums and namespaces need --experimental-transform-types."]
+    },
+    {
+      "id": "tsx",
+      "name": "tsx",
+      "package": "tsx",
+      "version": "4.23.16",
+      "bin": "tsx",
+      "description": "A Node loader that transpiles TypeScript with esbuild.",
+      "unique": "Full TypeScript syntax on plain Node, including enums and paths.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "tsx scripts/hello.ts"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "bun-run",
+      "name": "Bun",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "The Bun runtime, which runs TypeScript natively.",
+      "unique": "Fastest startup of the group; its own Node-compatible APIs.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "bun scripts/hello.ts"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "deno-run",
+      "name": "Deno",
+      "package": "deno",
+      "version": "2.9.9",
+      "bin": "deno",
+      "description": "The Deno runtime, which runs TypeScript natively.",
+      "unique": "Permissions model and npm: specifiers.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "deno run -A scripts/hello.ts"
+        }
+      },
+      "gaps": []
+    }
+  ]
+}

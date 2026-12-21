@@ -1,0 +1,109 @@
+{
+  "category": "lint",
+  "title": "Linting",
+  "incumbent": "eslint",
+  "measures": "Wall time to lint the corpus with the recommended rule set of each tool, and with type-aware rules where the tool has them. Rule counts are shown beside the time, because tools that run fewer rules do less work.",
+  "parity": {
+    "kind": "planted",
+    "note": "Each linter must report the violations in fixtures/planted-lint.ts (debugger, == null misuse, unused variable, floating promise). A linter that misses one is published with *."
+  },
+  "contenders": [
+    {
+      "id": "eslint",
+      "name": "ESLint 10 + typescript-eslint",
+      "package": "eslint",
+      "version": "10.17.0",
+      "bin": "eslint",
+      "extraPackages": {
+        "typescript-eslint": "8.76.0"
+      },
+      "description": "The JavaScript linter, with typescript-eslint for TypeScript syntax and type-aware rules.",
+      "unique": "The largest rule and plugin ecosystem; type-aware rules through the TypeScript program.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "eslint . --no-cache",
+          "warm": "eslint . --cache --cache-location .bench-cache/eslint"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "oxlint",
+      "name": "oxlint + tsgolint",
+      "package": "oxlint",
+      "version": "1.98.0",
+      "bin": "oxlint",
+      "extraPackages": {
+        "oxlint-tsgolint": "7.1.2000"
+      },
+      "description": "The oxc project's Rust linter, with type-aware rules through tsgolint, which runs on the TypeScript 7 Go checker.",
+      "unique": "Ports of the most used ESLint rules running in parallel; type-aware rules without a JavaScript TypeScript program.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "oxlint --type-aware ."
+        }
+      },
+      "gaps": [
+        "Runs the rules it has ported; ESLint plugins it has not ported are not run.",
+        "No cache: warm equals cold."
+      ]
+    },
+    {
+      "id": "biome-lint",
+      "name": "Biome lint",
+      "package": "@biomejs/biome",
+      "version": "2.6.11",
+      "bin": "biome",
+      "description": "Biome's linter, sharing a parser and config with its formatter.",
+      "unique": "Rules inspired by ESLint, typescript-eslint and others under one binary.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "biome lint ."
+        }
+      },
+      "gaps": [
+        "Type-aware rules are limited to Biome's own type inference, not the TypeScript checker.",
+        "No cache: warm equals cold."
+      ]
+    },
+    {
+      "id": "deno-lint",
+      "name": "deno lint",
+      "package": "deno",
+      "version": "2.9.9",
+      "bin": "deno",
+      "description": "The linter built into Deno.",
+      "unique": "Zero config, with a JavaScript plugin API.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "DENO_DIR=.bench-cache/deno deno lint --no-config .",
+          "warm": "deno lint --no-config ."
+        }
+      },
+      "gaps": ["No type-aware rules."]
+    },
+    {
+      "id": "tsrs-lint",
+      "name": "tsrs-lint",
+      "package": "tsrs",
+      "version": "7.1.0",
+      "bin": "tsrs-lint",
+      "description": "The linter shipped with tsrs, running type-aware rules on tsrs's own checker.",
+      "unique": "Type-aware lint and type check from one Rust program.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "tsrs-lint ."
+        }
+      },
+      "gaps": [
+        "Small rule set compared with ESLint's.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    }
+  ]
+}

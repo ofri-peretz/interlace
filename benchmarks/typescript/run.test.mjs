@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validate, categories, parseDiagnostics, compareDiagnostics, stats } from './run.mjs';
+
+const cats = categories();
+const row = (over = {}) => ({
+  contender: 'tsrs',
+  version: '7.1.0',
+  cold: { median: 1, min: 1, n: 1 },
+  ...over,
+});
+const result = (rows) => [{ file: 'r.json', category: 'typecheck', corpus: 'burgee', rows }];
+const pass = [{ category: 'typecheck', corpus: 'burgee', contender: 'tsrs', pass: true }];
+
+test('the committed contenders, results and parity records validate', () => {
+  assert.deepEqual(validate(), []);
+});
+
+test('a result without a passing parity record is refused', () => {
+  assert.match(validate(cats, result([row()]), []).join('\n'), /without a passing parity record/);
+  assert.match(
+    validate(cats, result([row()]), [{ ...pass[0], pass: false }]).join('\n'),
+    /without a passing parity record/,
+  );
+  assert.deepEqual(validate(cats, result([row()]), pass), []);
+});
+
+test('a * without a footnote is refused', () => {
+  assert.match(
+    validate(cats, result([row({ star: true })]), pass).join('\n'),
+    /\* without a footnote/,
+  );
+});
+
+test('a version other than the pinned one is refused', () => {
+  assert.match(
+    validate(cats, result([row({ version: '7.0.0' })]), pass).join('\n'),
+    /not the pinned/,
+  );
+});
+
+test('a contender missing its description or parity kind is refused', () => {
+  const broken = structuredClone(cats);
+  delete broken[0].contenders[0].unique;
+  broken[0].parity.kind = 'vibes';
+  const errs = validate(broken, [], []).join('\n');
+  assert.match(errs, /missing unique/);
+  assert.match(errs, /parity.kind/);
+});
+
+test('diagnostics parse the same from tsc and bun output, and a missed planted error shows', () => {
+  const tsc =
+    'src/a.ts(1,14): error TS2322: Type string is not assignable.\nsrc/a.ts(3,3): error TS2345: nope';
+  const bun = 'src\\a.ts(1,14): error TS2322: Type string is not assignable.';
+  const t = parseDiagnostics(tsc),
+    b = parseDiagnostics(bun);
+  assert.deepEqual(t, ['src/a.ts(1,14) TS2322', 'src/a.ts(3,3) TS2345']);
+  assert.deepEqual(compareDiagnostics(t, b), { missing: ['src/a.ts(3,3) TS2345'], extra: [] });
+  assert.deepEqual(
+    parseDiagnostics('<error file="src/a.ts" line="1" column="14" code="TS2322">\nmsg\n</error>'),
+    ['src/a.ts(1,14) TS2322'],
+  );
+  // tsc's coloured TTY form parses to the same key.
+  assert.deepEqual(
+    parseDiagnostics(
+      '\x1b[96msrc/a.ts\x1b[0m:\x1b[93m1\x1b[0m:\x1b[93m14\x1b[0m - \x1b[91merror\x1b[0m\x1b[90m TS2322: \x1b[0mx',
+    ),
+    ['src/a.ts(1,14) TS2322'],
+  );
+});
+
+test('median of an even count averages the middle two', () => {
+  assert.deepEqual(stats([4, 1, 3, 2]), { median: 2.5, min: 1, n: 4 });
+});

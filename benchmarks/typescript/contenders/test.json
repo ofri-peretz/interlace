@@ -1,0 +1,87 @@
+{
+  "category": "test",
+  "title": "Test runners",
+  "incumbent": "vitest",
+  "measures": "Wall time of the corpus's own test suite, cold and in watch-free re-run.",
+  "parity": {
+    "kind": "exit",
+    "note": "Same pass and fail count per test file as Vitest. Tests a runner cannot load are counted and footnoted, not silently dropped."
+  },
+  "contenders": [
+    {
+      "id": "vitest",
+      "name": "Vitest",
+      "package": "vitest",
+      "version": "5.1.2",
+      "bin": "vitest",
+      "description": "The Vite-native test runner the corpora already use.",
+      "unique": "Jest-compatible API with Vite's transform pipeline and native ESM.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "vitest run",
+          "warm": "vitest run --changed"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "jest",
+      "name": "Jest 30",
+      "package": "jest",
+      "version": "30.5.2",
+      "bin": "jest",
+      "description": "Meta's test runner, the API Vitest copies.",
+      "unique": "The most widely deployed runner; here with @swc/jest for TypeScript.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "jest --no-cache",
+          "warm": "jest"
+        }
+      },
+      "gaps": ["Runs through @swc/jest: transpile only, as Vitest does."],
+      "extraPackages": {
+        "@swc/jest": "0.2.39"
+      }
+    },
+    {
+      "id": "bun-test",
+      "name": "bun test",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Bun's built-in Jest-compatible runner.",
+      "unique": "No transform step and no install: TypeScript runs directly in Bun.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "bun test"
+        }
+      },
+      "gaps": [
+        "Vitest-only APIs (vi.mock hoisting edge cases, browser mode) are not supported; failing files are listed.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    },
+    {
+      "id": "node-test",
+      "name": "node:test",
+      "package": "node",
+      "version": "24",
+      "bin": "node",
+      "description": "Node's built-in test runner with type stripping.",
+      "unique": "Nothing to install at all.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node --test --experimental-strip-types"
+        }
+      },
+      "gaps": [
+        "Run only on the subset of test files that port mechanically from Vitest's API; the footnote gives the count.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    }
+  ]
+}
