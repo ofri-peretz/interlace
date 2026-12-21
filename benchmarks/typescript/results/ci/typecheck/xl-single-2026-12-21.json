@@ -11,7 +11,7 @@
   "date": "2026-12-21",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,42 +20,42 @@
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 34.266,
-        "min": 32.559,
+        "median": 27.99,
+        "min": 27.182,
         "n": 5
       },
       "warm": {
-        "median": 35.397,
-        "min": 34.597,
+        "median": 30.247,
+        "min": 29.185,
         "n": 5
       },
       "oneFile": {
-        "median": 41.941,
-        "min": 41.597,
+        "median": 35.824,
+        "min": 34.659,
         "n": 5
       },
-      "rssMB": 7583,
+      "rssMB": 7626,
       "incremental": "yes"
     },
     {
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 10.863,
-        "min": 10.803,
+        "median": 8.625,
+        "min": 8.328,
         "n": 5
       },
       "warm": {
-        "median": 11.16,
-        "min": 11.138,
+        "median": 9.023,
+        "min": 8.644,
         "n": 5
       },
       "oneFile": {
-        "median": 13.286,
-        "min": 13.135,
+        "median": 10.685,
+        "min": 10.518,
         "n": 5
       },
-      "rssMB": 2607,
+      "rssMB": 2611,
       "incremental": "yes"
     }
   ]

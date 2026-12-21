@@ -1,0 +1,36 @@
+{
+  "category": "lsp",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "tsc-ls",
+      "version": "7.1.2",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "tsgo-ls",
+      "version": "7.0.0-dev.20260707.2",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "biome-ls",
+      "version": "2.6.11",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "oxc-ls",
+      "version": "1.98.0",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    }
+  ]
+}

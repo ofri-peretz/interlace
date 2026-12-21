@@ -11,7 +11,7 @@
   "date": "2026-12-21",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,18 +20,18 @@
       "contender": "node",
       "version": "24",
       "cold": {
-        "median": 0.076,
-        "min": 0.074,
+        "median": 0.065,
+        "min": 0.063,
         "n": 5
       },
       "warm": {
-        "median": 0.085,
-        "min": 0.081,
+        "median": 0.069,
+        "min": 0.064,
         "n": 5
       },
       "oneFile": {
-        "median": 0.086,
-        "min": 0.081,
+        "median": 0.067,
+        "min": 0.066,
         "n": 5
       },
       "rssMB": 64,
@@ -43,18 +43,18 @@
       "contender": "tsx",
       "version": "4.23.16",
       "cold": {
-        "median": 0.139,
-        "min": 0.136,
+        "median": 0.116,
+        "min": 0.111,
         "n": 5
       },
       "warm": {
-        "median": 0.148,
-        "min": 0.142,
+        "median": 0.121,
+        "min": 0.12,
         "n": 5
       },
       "oneFile": {
-        "median": 0.146,
-        "min": 0.141,
+        "median": 0.119,
+        "min": 0.117,
         "n": 5
       },
       "rssMB": 60,
@@ -64,29 +64,29 @@
       "contender": "bun-run",
       "version": "1.4.5",
       "cold": {
-        "median": 0.01,
+        "median": 0.011,
         "min": 0.01,
         "n": 5
       },
       "warm": {
-        "median": 0.01,
+        "median": 0.011,
         "min": 0.01,
         "n": 5
       },
       "oneFile": {
-        "median": 0.011,
+        "median": 0.012,
         "min": 0.011,
         "n": 5
       },
-      "rssMB": 30,
+      "rssMB": 26,
       "incremental": "no"
     },
     {
       "contender": "deno-run",
       "version": "2.9.9",
       "cold": {
-        "median": 0.029,
-        "min": 0.027,
+        "median": 0.031,
+        "min": 0.028,
         "n": 5
       },
       "warm": {
@@ -95,11 +95,11 @@
         "n": 5
       },
       "oneFile": {
-        "median": 0.031,
-        "min": 0.029,
+        "median": 0.028,
+        "min": 0.027,
         "n": 5
       },
-      "rssMB": 36,
+      "rssMB": 35,
       "incremental": "no"
     }
   ]

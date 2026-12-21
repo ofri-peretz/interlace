@@ -10,31 +10,31 @@
   "env": "ci",
   "date": "2026-12-21",
   "machine": {
-    "os": "linux 7.0.0-1018-aws",
-    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
-    "memGB": 15
+    "memGB": 16
   },
   "rows": [
     {
       "contender": "eslint",
       "version": "10.17.0",
       "cold": {
-        "median": 77.645,
-        "min": 74.896,
+        "median": 91.31,
+        "min": 89.545,
         "n": 5
       },
       "warm": {
-        "median": 76.546,
-        "min": 74.688,
+        "median": 91.307,
+        "min": 88.224,
         "n": 5
       },
       "oneFile": {
-        "median": 1.785,
-        "min": 1.735,
+        "median": 2.247,
+        "min": 2.204,
         "n": 5
       },
-      "rssMB": 2727,
+      "rssMB": 2730,
       "incremental": "yes",
       "star": true,
       "footnote": "typescript-eslint 8.76.0 declares a typescript peer below 6.1; it is installed beside TypeScript 7.1.2 with --legacy-peer-deps."
