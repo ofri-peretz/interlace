@@ -1,0 +1,137 @@
+{
+  "category": "typecheck",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "tsc",
+      "version": "7.1.2",
+      "pass": true,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": [
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(893,29) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(894,32) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(902,40) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(932,31) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(934,39) TS2345"
+        ]
+      },
+      "planted": {
+        "missing": [],
+        "extra": [
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(893,29) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(894,32) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(902,40) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(932,31) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(934,39) TS2345"
+        ]
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "pass": true,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [],
+        "extra": []
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "tsc-rs",
+      "version": "0.8.0",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": [
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(893,29) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(894,32) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(902,40) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(932,31) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(934,39) TS2345"
+        ]
+      },
+      "planted": {
+        "missing": [],
+        "extra": [
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(893,29) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(894,32) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(902,40) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(932,31) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(934,39) TS2345"
+        ]
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "bun",
+      "version": "1.4.5",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": [
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(893,29) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(894,32) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(902,40) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(932,31) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(934,39) TS2345"
+        ]
+      },
+      "planted": {
+        "missing": [],
+        "extra": [
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(893,29) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(894,32) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(902,40) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(932,31) TS2345",
+          "src/vs/workbench/contrib/sessions/test/browser/chatView/chatViewOpenInChatPart.test.ts(934,39) TS2345"
+        ]
+      },
+      "plantedFound": 8
+    },
+    {
+      "contender": "deno",
+      "version": "2.9.9",
+      "pass": false,
+      "clean": {
+        "missing": [],
+        "extra": []
+      },
+      "planted": {
+        "missing": [
+          "src/vs/base/common/__planted__.ts(1,14) TS2322",
+          "src/vs/base/common/__planted__.ts(11,33) TS2344",
+          "src/vs/base/common/__planted__.ts(13,3) TS2339",
+          "src/vs/base/common/__planted__.ts(15,3) TS2322",
+          "src/vs/base/common/__planted__.ts(5,3) TS2345",
+          "src/vs/base/common/__planted__.ts(7,18) TS2532",
+          "src/vs/base/common/__planted__.ts(8,19) TS7006",
+          "src/vs/base/common/__planted__.ts(9,27) TS2339"
+        ],
+        "extra": []
+      },
+      "plantedFound": 0
+    }
+  ]
+}

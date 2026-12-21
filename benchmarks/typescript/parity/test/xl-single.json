@@ -1,0 +1,36 @@
+{
+  "category": "test",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "date": "2026-12-21",
+  "records": [
+    {
+      "contender": "vitest",
+      "version": "5.1.2",
+      "pass": false,
+      "status": 124,
+      "strict": false
+    },
+    {
+      "contender": "jest",
+      "version": "30.5.2",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "bun-test",
+      "version": "1.4.5",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "node-test",
+      "version": "24",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    }
+  ]
+}

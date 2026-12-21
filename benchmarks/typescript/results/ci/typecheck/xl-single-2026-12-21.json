@@ -1,0 +1,62 @@
+{
+  "category": "typecheck",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "shape": "single project",
+  "loc": {
+    "files": 16917,
+    "lines": 5842435
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "tsc",
+      "version": "7.1.2",
+      "cold": {
+        "median": 22.134,
+        "min": 21.185,
+        "n": 5
+      },
+      "warm": {
+        "median": 23.648,
+        "min": 21.46,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 27.341,
+        "min": 26.926,
+        "n": 5
+      },
+      "rssMB": 7617,
+      "incremental": "yes"
+    },
+    {
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "cold": {
+        "median": 7.197,
+        "min": 7.024,
+        "n": 5
+      },
+      "warm": {
+        "median": 7.438,
+        "min": 7.235,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 8.939,
+        "min": 8.432,
+        "n": 5
+      },
+      "rssMB": 2619,
+      "incremental": "yes"
+    }
+  ]
+}
