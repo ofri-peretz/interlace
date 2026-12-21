@@ -1,0 +1,75 @@
+{
+  "category": "tasks",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "shape": "monorepo",
+  "loc": {
+    "files": 8583,
+    "lines": 952446
+  },
+  "env": "ci",
+  "date": "2026-12-21",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "turbo",
+      "version": "2.11.17",
+      "cold": {
+        "median": 231.79,
+        "min": 227.305,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.769,
+        "min": 0.741,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 606,
+      "incremental": "yes"
+    },
+    {
+      "contender": "nx",
+      "version": "24.1.1",
+      "cold": {
+        "median": 264.604,
+        "min": 263.293,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.108,
+        "min": 1.075,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 640,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Targets inferred from package.json scripts; the harness copies a minimal nx.json mirroring turbo.json and links the pinned nx into node_modules, since Nx loads itself from the workspace."
+    },
+    {
+      "contender": "lage",
+      "version": "2.17.2",
+      "cold": {
+        "median": 299.533,
+        "min": 292.932,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.965,
+        "min": 1.889,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 665,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "The harness copies a lage.config.js mirroring turbo.json; packages are named with --scope, as lage has no directory filter."
+    }
+  ]
+}

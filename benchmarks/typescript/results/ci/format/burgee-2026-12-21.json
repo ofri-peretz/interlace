@@ -10,10 +10,57 @@
   "env": "ci",
   "date": "2026-12-21",
   "machine": {
-    "os": "linux 7.0.0-1018-aws",
-    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
-    "memGB": 15
+    "memGB": 16
   },
-  "rows": []
+  "rows": [
+    {
+      "contender": "dprint",
+      "version": "0.67.1",
+      "cold": {
+        "median": 0.733,
+        "min": 0.73,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.134,
+        "min": 0.127,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.134,
+        "min": 0.127,
+        "n": 5
+      },
+      "rssMB": 83,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted). Default style differs from Prettier, so the identical share is low by design."
+    },
+    {
+      "contender": "deno-fmt",
+      "version": "2.9.9",
+      "cold": {
+        "median": 2.402,
+        "min": 2.316,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.281,
+        "min": 0.277,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.277,
+        "min": 0.268,
+        "n": 5
+      },
+      "rssMB": 521,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "dprint's style, not Prettier's: the identical share is low by design."
+    }
+  ]
 }

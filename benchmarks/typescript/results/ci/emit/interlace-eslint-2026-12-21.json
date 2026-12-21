@@ -20,60 +20,60 @@
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 20.311,
-        "min": 19.673,
+        "median": 26.482,
+        "min": 26.027,
         "n": 5
       },
       "warm": {
-        "median": 0.09,
-        "min": 0.087,
+        "median": 0.113,
+        "min": 0.112,
         "n": 5
       },
       "oneFile": {
-        "median": 20.053,
-        "min": 19.869,
+        "median": 26.596,
+        "min": 25.562,
         "n": 5
       },
-      "rssMB": 1086,
+      "rssMB": 1014,
       "incremental": "yes"
     },
     {
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 2.424,
-        "min": 2.405,
+        "median": 3.121,
+        "min": 3.1,
         "n": 5
       },
       "warm": {
-        "median": 0.082,
-        "min": 0.08,
+        "median": 0.104,
+        "min": 0.1,
         "n": 5
       },
       "oneFile": {
-        "median": 2.392,
-        "min": 2.378,
+        "median": 3.077,
+        "min": 3.041,
         "n": 5
       },
-      "rssMB": 347,
+      "rssMB": 344,
       "incremental": "yes"
     },
     {
       "contender": "swc",
       "version": "0.8.2",
       "cold": {
-        "median": 0.136,
-        "min": 0.131,
+        "median": 0.18,
+        "min": 0.171,
         "n": 5
       },
       "warm": {
-        "median": 0.142,
-        "min": 0.136,
+        "median": 0.182,
+        "min": 0.177,
         "n": 5
       },
       "oneFile": {
-        "median": 0.14,
-        "min": 0.132,
+        "median": 0.178,
+        "min": 0.176,
         "n": 5
       },
       "rssMB": 121,

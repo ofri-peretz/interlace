@@ -10,52 +10,52 @@
   "env": "ci",
   "date": "2026-12-21",
   "machine": {
-    "os": "linux 7.0.0-1018-aws",
-    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
-    "memGB": 15
+    "memGB": 16
   },
   "rows": [
     {
       "contender": "vitest",
       "version": "5.1.2",
       "cold": {
-        "median": 2.041,
-        "min": 2.029,
+        "median": 2.452,
+        "min": 2.4,
         "n": 5
       },
       "warm": {
-        "median": 0.359,
-        "min": 0.353,
+        "median": 0.441,
+        "min": 0.422,
         "n": 5
       },
       "oneFile": {
-        "median": 0.359,
-        "min": 0.354,
+        "median": 0.44,
+        "min": 0.43,
         "n": 5
       },
-      "rssMB": 179,
+      "rssMB": 178,
       "incremental": "yes"
     },
     {
       "contender": "bun-test",
       "version": "1.4.5",
       "cold": {
-        "median": 1.015,
-        "min": 0.987,
+        "median": 1.208,
+        "min": 1.19,
         "n": 5
       },
       "warm": {
-        "median": 1.016,
-        "min": 0.99,
+        "median": 1.213,
+        "min": 1.191,
         "n": 5
       },
       "oneFile": {
-        "median": 1.015,
-        "min": 1.007,
+        "median": 1.22,
+        "min": 1.217,
         "n": 5
       },
-      "rssMB": 149,
+      "rssMB": 172,
       "incremental": "no",
       "star": true,
       "footnote": "Vitest-only APIs (vi.mock hoisting edge cases, browser mode) are not supported; failing files are listed. No incremental mode: the warm column repeats a cold run. On truefit, 4 of its tests fail under Bun's runtime, so truefit is left out for every runner."

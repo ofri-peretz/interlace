@@ -11,7 +11,7 @@
   "date": "2026-12-21",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,17 +20,17 @@
       "contender": "vite",
       "version": "8.4.4",
       "cold": {
-        "median": 0.23,
-        "min": 0.224,
+        "median": 0.273,
+        "min": 0.268,
         "n": 5
       },
       "warm": {
-        "median": 0.235,
-        "min": 0.226,
+        "median": 0.274,
+        "min": 0.267,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 237,
+      "rssMB": 239,
       "incremental": "no",
       "star": true,
       "footnote": "Built in library mode from fixtures/vite.bench.config.mjs: the corpus has no Vite app, so Vite bundles the same entry as the others."
@@ -39,30 +39,30 @@
       "contender": "rolldown",
       "version": "1.5.1",
       "cold": {
-        "median": 0.157,
-        "min": 0.144,
+        "median": 0.173,
+        "min": 0.165,
         "n": 5
       },
       "warm": {
-        "median": 0.15,
-        "min": 0.141,
+        "median": 0.171,
+        "min": 0.165,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 207,
+      "rssMB": 211,
       "incremental": "no"
     },
     {
       "contender": "esbuild-bundle",
       "version": "0.28.2",
       "cold": {
-        "median": 0.055,
-        "min": 0.054,
+        "median": 0.067,
+        "min": 0.066,
         "n": 5
       },
       "warm": {
-        "median": 0.056,
-        "min": 0.054,
+        "median": 0.067,
+        "min": 0.067,
         "n": 5
       },
       "oneFile": null,
@@ -73,17 +73,17 @@
       "contender": "rspack",
       "version": "2.3.7",
       "cold": {
-        "median": 0.348,
-        "min": 0.308,
+        "median": 0.42,
+        "min": 0.386,
         "n": 5
       },
       "warm": {
-        "median": 0.342,
-        "min": 0.307,
+        "median": 0.407,
+        "min": 0.376,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 172,
+      "rssMB": 174,
       "incremental": "no",
       "star": true,
       "footnote": "Built from fixtures/rspack.bench.config.mjs (production mode, ES module output); the corpus has no Rspack config."
@@ -92,13 +92,13 @@
       "contender": "bun-build",
       "version": "1.4.5",
       "cold": {
-        "median": 0.04,
-        "min": 0.037,
+        "median": 0.049,
+        "min": 0.047,
         "n": 5
       },
       "warm": {
-        "median": 0.042,
-        "min": 0.04,
+        "median": 0.047,
+        "min": 0.042,
         "n": 5
       },
       "oneFile": null,
@@ -109,17 +109,17 @@
       "contender": "parcel",
       "version": "2.16.4",
       "cold": {
-        "median": 1.372,
-        "min": 1.312,
+        "median": 1.925,
+        "min": 1.627,
         "n": 5
       },
       "warm": {
-        "median": 0.696,
-        "min": 0.676,
+        "median": 0.487,
+        "min": 0.478,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 536,
+      "rssMB": 528,
       "incremental": "yes",
       "star": true,
       "footnote": "Run through its API (fixtures/parcel-bench.mjs) with one minified ES module target: the CLI builds the corpus package.json targets instead. @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
