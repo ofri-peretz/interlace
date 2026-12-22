@@ -2,28 +2,63 @@
   "category": "emit",
   "title": "Transpile and .d.ts emit",
   "incumbent": "tsc",
-  "measures": "Wall time to turn the corpus's TypeScript into JavaScript and declaration files.",
+  "measures": "Time to turn the same list of .ts files into .js files, without type checking.",
   "parity": {
-    "kind": "exit",
-    "note": "Exit 0 and the corpus's tests pass on the emitted JavaScript; .d.ts output is diffed against tsc's after normalizing whitespace. A tool that emits no .d.ts gets *."
+    "kind": "emitted",
+    "sets": {
+      "js": {
+        "title": "JavaScript only",
+        "ext": [".js"]
+      },
+      "dts": {
+        "title": "JavaScript and .d.ts",
+        "ext": [".js", ".d.ts"]
+      }
+    },
+    "note": "Every tool gets the same file list and must exit 0 with every expected output file written. The contents are not compared: each tool prints code its own way."
   },
   "contenders": [
     {
       "id": "tsc",
-      "name": "tsc --declaration",
+      "name": "tsc",
       "package": "typescript",
       "version": "7.1.2",
       "bin": "tsc",
-      "description": "The reference emitter: JavaScript and .d.ts from the full type checker.",
-      "unique": "The only emitter that can infer any declaration, because it type-checks first.",
-      "incremental": "yes",
+      "description": "The TypeScript compiler, here with --noCheck so it only writes files.",
+      "unique": "Can infer any declaration, including ones with no written type.",
+      "incremental": "no",
       "commands": {
-        "build": {
-          "cold": "tsc -b {target} --force",
-          "warm": "tsc -b {target}"
+        "js": {
+          "cold": "tsc --ignoreConfig --noCheck --noResolve --target esnext --module esnext --outDir .bench-out --rootDir . {files}"
+        },
+        "dts": {
+          "cold": "tsc --ignoreConfig --noCheck --declaration --target esnext --module nodenext --strict --types node --skipLibCheck --outDir .bench-out --rootDir . {files}"
         }
       },
-      "gaps": []
+      "gaps": [
+        "Incremental builds need a project, not a file list; the type check page times them."
+      ]
+    },
+    {
+      "id": "tsgo",
+      "name": "tsgo (native preview)",
+      "package": "@typescript/native-preview",
+      "version": "7.0.0-dev.20260707.2",
+      "bin": "tsgo",
+      "description": "The nightly build of the same Go port, published before each stable release.",
+      "unique": "Shows what the next tsc release will do, weeks ahead. Same flags as tsc.",
+      "incremental": "no",
+      "commands": {
+        "js": {
+          "cold": "tsgo --ignoreConfig --noCheck --noResolve --target esnext --module esnext --outDir .bench-out --rootDir . {files}"
+        },
+        "dts": {
+          "cold": "tsgo --ignoreConfig --noCheck --declaration --target esnext --module nodenext --strict --types node --skipLibCheck --outDir .bench-out --rootDir . {files}"
+        }
+      },
+      "gaps": [
+        "Incremental builds need a project, not a file list; the type check page times them."
+      ]
     },
     {
       "id": "tsrs",
@@ -33,14 +68,18 @@
       "bin": "tsrs",
       "description": "tsrs writing JavaScript and declarations after its check.",
       "unique": "Same inputs and flags as tsc, in Rust.",
-      "incremental": "yes",
+      "incremental": "no",
       "commands": {
-        "build": {
-          "cold": "tsrs -b {target} --force",
-          "warm": "tsrs -b {target}"
+        "js": {
+          "cold": "tsrs --ignoreConfig --noCheck --noResolve --target esnext --module esnext --outDir .bench-out --rootDir . {files}"
+        },
+        "dts": {
+          "cold": "tsrs --ignoreConfig --noCheck --declaration --target esnext --module nodenext --strict --types node --skipLibCheck --outDir .bench-out --rootDir . {files}"
         }
       },
-      "gaps": []
+      "gaps": [
+        "Incremental builds need a project, not a file list; the type check page times them."
+      ]
     },
     {
       "id": "oxc-transform",
@@ -52,12 +91,16 @@
       "unique": "Per-file .d.ts in parallel, possible when the code satisfies isolatedDeclarations.",
       "incremental": "no",
       "commands": {
-        "repo": {
-          "cold": "node scripts/oxc-emit.mjs"
+        "js": {
+          "cold": "node {fixtures}/emit-lib.mjs oxc .bench-out {files}"
+        },
+        "dts": {
+          "cold": "node {fixtures}/emit-lib.mjs oxc .bench-out --dts {files}"
         }
       },
       "gaps": [
-        "Needs isolatedDeclarations: corpus files without explicit return types are counted and footnoted.",
+        "A library with no command: run by a 30-line Node script, whose start-up is in the time.",
+        "dts: needs isolatedDeclarations, so it fails on a codebase with exports that have no written type.",
         "No incremental mode: the warm column repeats a cold run."
       ]
     },
@@ -69,19 +112,19 @@
       "bin": "swc",
       "description": "A Rust transpiler used by Next.js and others.",
       "unique": "Very fast per-file type stripping, with an experimental .d.ts emitter.",
+      "extraPackages": {
+        "@swc/core": "1.16.32"
+      },
       "incremental": "no",
       "commands": {
-        "repo": {
-          "cold": "swc src -d .bench-out --strip-leading-paths"
+        "js": {
+          "cold": "swc {files} -d .bench-out"
         }
       },
       "gaps": [
-        "Declaration emit is experimental and needs isolatedDeclarations.",
+        "Writes no .d.ts here: its declaration output is experimental.",
         "No incremental mode: the warm column repeats a cold run."
-      ],
-      "extraPackages": {
-        "@swc/core": "1.16.32"
-      }
+      ]
     },
     {
       "id": "esbuild",
@@ -93,14 +136,27 @@
       "unique": "Type stripping only, extremely fast; never writes .d.ts.",
       "incremental": "no",
       "commands": {
-        "repo": {
-          "cold": "esbuild $(git ls-files 'src/**/*.ts') --outdir=.bench-out"
+        "js": {
+          "cold": "esbuild {files} --outdir=.bench-out --outbase=."
         }
       },
-      "gaps": [
-        "Writes no .d.ts: it does less work than tsc.",
-        "No incremental mode: the warm column repeats a cold run."
-      ]
+      "gaps": ["Writes no .d.ts.", "No incremental mode: the warm column repeats a cold run."]
+    },
+    {
+      "id": "bun-emit",
+      "name": "bun build --no-bundle",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Bun's transpiler, run on files without bundling them.",
+      "unique": "The same transpiler that runs TypeScript directly in the Bun runtime.",
+      "incremental": "no",
+      "commands": {
+        "js": {
+          "cold": "bun build --no-bundle {files} --outdir .bench-out --root ."
+        }
+      },
+      "gaps": ["Writes no .d.ts.", "No incremental mode: the warm column repeats a cold run."]
     },
     {
       "id": "babel",
@@ -110,21 +166,22 @@
       "bin": "babel",
       "description": "The JavaScript compiler most build tools grew up on, with a TypeScript preset.",
       "unique": "Plugin ecosystem for any syntax transform.",
-      "incremental": "no",
-      "commands": {
-        "repo": {
-          "cold": "babel src -d .bench-out --extensions .ts,.tsx --presets @babel/preset-typescript"
-        }
-      },
-      "gaps": [
-        "Writes no .d.ts.",
-        "Const enums and decorator metadata need extra plugins.",
-        "No incremental mode: the warm column repeats a cold run."
-      ],
       "extraPackages": {
         "@babel/core": "8.1.9",
         "@babel/preset-typescript": "8.1.8"
-      }
+      },
+      "incremental": "no",
+      "commands": {
+        "js": {
+          "cold": "node {fixtures}/emit-lib.mjs babel .bench-out {files}"
+        }
+      },
+      "gaps": [
+        "Run by a 30-line Node script: its command writes same-named files over each other when given a file list.",
+        "Writes no .d.ts.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
     }
-  ]
+  ],
+  "files": ["packages/*/src/**/*.ts", "src/vs/**/*.ts", ":!:**/*.d.ts"]
 }

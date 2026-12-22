@@ -29,7 +29,7 @@ const cats = categories().sort((a, b) =>
   a.category === 'typecheck' ? -1 : b.category === 'typecheck' ? 1 : 0,
 );
 const page = (c) => (c.category === 'typecheck' ? 'index.html' : `${c.category}.html`);
-const s = (x) => (x == null ? '—' : `${x.median.toFixed(2)}s`);
+const s = (x) => (x == null ? '—' : `${x.median.toFixed(x.median < 1 ? 3 : 2)}s`);
 const results = loadResults(),
   parity = loadParity(),
   corp = corpora();

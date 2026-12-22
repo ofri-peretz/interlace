@@ -333,6 +333,78 @@ test('a command name two pinned packages share belongs to the tool being measure
   }
 });
 
+test('a command that times itself is reported by its own numbers, not its wall time', () => {
+  const self = 'sleep 0.3; echo "BENCH_S 1.5"; echo "BENCH_EDIT_S 0.128"; echo "BENCH_RSS_MB 101"';
+  const { s, editS, rssMB } = timeOnce(self, '.');
+  assert.deepEqual({ s, editS, rssMB }, { s: 1.5, editS: 0.128, rssMB: 101 });
+  assert.equal(timeOnce('true', '.').editS, null);
+});
+
+test('a language server is timed on the error it reports, and one that stays silent fails', () => {
+  const server = (id, arg = '') => ({
+    id,
+    commands: {
+      types: {
+        cold: `BENCH_LSP_LIMIT_S=2 node {fixtures}/lsp-driver.mjs {editFile} node {fixtures}/lsp-fake.mjs ${arg}`,
+      },
+    },
+  });
+  const cat = {
+    category: 'fake',
+    parity: { kind: 'lsp', sets: { types: { title: 'Types' } } },
+    contenders: [server('answers'), server('silent', 'silent')],
+  };
+  inRepo((dir) => {
+    writeFileSync(join(dir, 'a.ts'), 'export {};\n');
+    execFileSync('git', ['add', '.'], { cwd: dir });
+    const corpus = { ...repoCorpus, editFile: 'a.ts' };
+    assert.deepEqual(
+      parity(cat, corpus, dir).map((r) => [r.set, r.contender, r.pass]),
+      [
+        ['types', 'answers', true],
+        ['types', 'silent', false],
+      ],
+    );
+    const [row] = time(cat, corpus, dir, 2, 'types', new Set(['answers']));
+    assert.equal(row.oneFile.n, 2); // the edits the driver timed, not two more server starts
+    assert.ok(row.oneFile.median < row.cold.median);
+  });
+});
+
+test("an emitter passes a set only when it writes every listed file in that set's formats", () => {
+  const writes = (...names) => ({
+    cold: `mkdir -p .bench-out/src; ${names.map((n) => `echo x > .bench-out/src/${n}`).join('; ')}`,
+  });
+  const cat = {
+    category: 'fake',
+    files: ['*.ts'],
+    parity: { kind: 'emitted', sets: { js: { ext: ['.js'] }, dts: { ext: ['.js', '.d.ts'] } } },
+    contenders: [
+      {
+        id: 'both',
+        commands: { js: writes('a.js', 'b.js'), dts: writes('a.js', 'b.js', 'a.d.ts', 'b.d.ts') },
+      },
+      { id: 'skips-one', commands: { js: writes('a.js') } },
+      { id: 'no-types', commands: { dts: writes('a.js', 'b.js') } },
+    ],
+  };
+  const records = inRepo((dir) => {
+    mkdirSync(join(dir, 'src'));
+    for (const f of ['a.ts', 'b.ts']) writeFileSync(join(dir, 'src', f), 'export {}');
+    execFileSync('git', ['add', '.'], { cwd: dir });
+    return parity(cat, repoCorpus, dir);
+  });
+  assert.deepEqual(
+    records.map((r) => [r.set, r.contender, r.pass]),
+    [
+      ['js', 'both', true],
+      ['js', 'skips-one', false],
+      ['dts', 'both', true],
+      ['dts', 'no-types', false],
+    ],
+  );
+});
+
 test('an install tool starts from an empty tree, with its lockfile made off the clock', () => {
   const dir = mkdtempSync(join(tmpdir(), 'install-'));
   const git = (...args) => execFileSync('git', args, { cwd: dir });

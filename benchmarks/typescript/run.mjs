@@ -32,7 +32,14 @@ export const categories = () =>
 export const corpora = () => read(join(HERE, 'corpora.json')).corpora;
 
 // ---------- validate: every claim on the site has its backing ----------
-const PARITY_KINDS = new Set(['diagnostics', 'share-identical', 'planted', 'exit', 'lsp']);
+const PARITY_KINDS = new Set([
+  'diagnostics',
+  'share-identical',
+  'planted',
+  'emitted',
+  'exit',
+  'lsp',
+]);
 export function validate(cats = categories(), results = loadResults(), parity = loadParity()) {
   const errs = [];
   for (const c of cats) {
@@ -184,7 +191,8 @@ function expand(cmd, corpus, dir) {
   // {fixtures}: this folder's fixtures (hello.ts, tool configs); {files}: the category's file list.
   cmd = cmd
     .replaceAll('{fixtures}', join(HERE, 'fixtures'))
-    .replaceAll('{files}', '$(cat .bench-files)');
+    .replaceAll('{files}', '$(cat .bench-files)')
+    .replaceAll('{editFile}', corpus.editFile ?? 'src/Three.js');
   const targets = corpus.targets
     .flatMap((t) => (t.includes('*') ? globSync(t, { cwd: dir }) : [t]))
     .filter(Boolean);
@@ -222,7 +230,16 @@ export function timeOnce(cmd, dir) {
     ? r.stderr.match(/(\d+)\s+maximum resident set size/)
     : r.stderr.match(/RSSKB (\d+)/);
   const rssMB = m ? Math.round(Number(m[1]) / (mac ? 1 << 20 : 1024)) : null;
-  return { s, rssMB, status: r.status, out: r.stdout + r.stderr };
+  // A driver that starts a server times the server itself and prints what it measured.
+  const own = (k) => r.stdout.match(new RegExp(`^BENCH_${k} ([\\d.]+)$`, 'm'))?.[1];
+  const num = (v, or) => (v === undefined ? or : Number(v));
+  return {
+    s: num(own('S'), s),
+    editS: num(own('EDIT_S'), null),
+    rssMB: num(own('RSS_MB'), rssMB),
+    status: r.status,
+    out: r.stdout + r.stderr,
+  };
 }
 
 // A round whose tool exited non-zero is dropped, not timed: a crash must not enter the median.
@@ -253,7 +270,7 @@ export function settle(write, check, dir) {
   return false;
 }
 
-const GAP_SCOPE = /^(build|project|repo|syntax|typed): /;
+const GAP_SCOPE = /^(build|project|repo|syntax|typed|js|dts|types|rules): /;
 
 // Interleaved rounds, order rotated each round, so machine-load drift hits every contender alike.
 // Only tools whose output matched the incumbent on this corpus are timed: run --parity first.
@@ -306,8 +323,10 @@ export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpu
         sh(warmCmd, dir, toolsEnv());
       }
       reset();
-      a.warm.push(...passed(timeOnce(warmCmd, dir), `${x.id} warm, round ${r}`, x.okExit));
-      if (edit) {
+      const warm = timeOnce(warmCmd, dir);
+      a.warm.push(...passed(warm, `${x.id} warm, round ${r}`, x.okExit));
+      if (warm.status === 0 && warm.editS != null) a.oneFile.push(warm.editS);
+      else if (edit) {
         let src;
         try {
           src = readFileSync(edit, 'utf8');
@@ -450,6 +469,29 @@ export function parity(cat, corpus, dir) {
     } finally {
       rmSync(planted, { force: true });
     }
+  } else if (cat.parity.kind === 'emitted') {
+    const files = git(['ls-files', '--', ...cat.files], dir)
+      .stdout.split('\n')
+      .filter(Boolean);
+    const out = join(dir, '.bench-out');
+    for (const [set, { ext }] of Object.entries(cat.parity.sets)) {
+      for (const x of cat.contenders.filter((x) => !x.status && commandsFor(x, corpus, set))) {
+        rmSync(out, { recursive: true, force: true });
+        const r = sh(expand(commandsFor(x, corpus, set).cold, corpus, dir), dir, toolsEnv());
+        const missing = files.flatMap((f) =>
+          ext.map((e) => f.replace(/\.ts$/, e)).filter((f) => !existsSync(join(out, f))),
+        );
+        records.push({
+          set,
+          contender: x.id,
+          version: x.version,
+          pass: r.status === 0 && files.length > 0 && !missing.length,
+          status: r.status,
+          files: files.length,
+          missing: missing.length,
+        });
+      }
+    }
   } else if (cat.parity.kind === 'share-identical') {
     const total = (
       cat.files ? git(['ls-files', '--', ...cat.files], dir) : git(['ls-files'], dir)
@@ -477,8 +519,17 @@ export function parity(cat, corpus, dir) {
       });
     }
     sh('git reset -q --hard', dir); // back to the pinned sha
+  } else if (cat.parity.kind === 'lsp') {
+    // The driver exits 0 only when the server reported the planted error, before and after an edit.
+    for (const set of Object.keys(cat.parity.sets)) {
+      for (const x of cat.contenders.filter((x) => !x.status && commandsFor(x, corpus, set))) {
+        const r = timeOnce(expand(commandsFor(x, corpus, set).cold, corpus, dir), dir);
+        const pass = r.status === 0 && r.editS != null;
+        records.push({ set, contender: x.id, version: x.version, pass, status: r.status });
+      }
+    }
   } else {
-    // exit (and lsp until the JSON-RPC client lands): exit 0 on the clean corpus.
+    // exit: exit 0 on the clean corpus.
     // ponytail: exit-code parity only; the per-category stricter parity in the spec replaces this per category.
     for (const x of xs) {
       rmSync(join(dir, '.bench-out'), { recursive: true, force: true });
