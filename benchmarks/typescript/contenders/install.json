@@ -138,5 +138,13 @@
       "status": "skipped"
     }
   ],
-  "reset": "find . -name node_modules -prune -exec rm -rf {} +; git checkout -q -- ."
+  "reset": "find . -name node_modules -prune -exec rm -rf {} +; git checkout -q -- .",
+  "locks": [
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "vlt-lock.json",
+    "deno.lock"
+  ]
 }
