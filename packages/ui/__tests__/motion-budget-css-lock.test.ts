@@ -32,17 +32,17 @@ const walk = (dir: string): string[] =>
 
 /** `--duration-*` token values, read from the stylesheet. */
 const tokens = new Map(
-  [...readFileSync(join(STYLES, 'structure/motion.css'), 'utf8').matchAll(/--duration-([a-z]+):\s*(\d+)ms/g)].map(
-    (m) => [m[1], Number(m[2])] as const,
-  ),
+  [
+    ...readFileSync(join(STYLES, 'structure/motion.css'), 'utf8').matchAll(
+      /--duration-([a-z]+):\s*(\d+)ms/g,
+    ),
+  ].map((m) => [m[1], Number(m[2])] as const),
 );
 
 /** Entries over the ceiling on purpose, by `file: token`. Each carries its reason. */
 const ALLOWED: Record<string, string> = {
-  'patterns/social-sign-in.tsx: medium': 'pre-existing: 250ms entry, unreviewed against the 200ms ceiling',
-  'patterns/setup-checklist.tsx: medium': 'pre-existing: 250ms zoom-in tick, unreviewed against the 200ms ceiling',
-  'patterns/install-prompt.tsx: medium': 'pre-existing: 250ms entry of a bottom sheet, unreviewed against the 200ms ceiling',
-  'primitives/sheet.tsx: medium': 'pre-existing: 250ms sheet slide, unreviewed against the 200ms ceiling',
+  'patterns/install-prompt.tsx: medium': 'a bottom sheet: the timing table gives sheets 250ms',
+  'primitives/sheet.tsx: medium': 'a sheet: the timing table gives sheets 250ms',
 };
 
 /** Every violation found in one file's source (comments removed). */
@@ -50,7 +50,9 @@ const violations = (source: string): string[] => {
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const out: string[] = [];
   for (const [, , classes] of code.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g)) {
-    for (const m of classes.matchAll(/(?<![\w-])(?:[^\s]*:)?delay-(?:(\d+)|\[(\d+)ms\])(?![\w-])/g)) {
+    for (const m of classes.matchAll(
+      /(?<![\w-])(?:[^\s]*:)?delay-(?:(\d+)|\[(\d+)ms\])(?![\w-])/g,
+    )) {
       if (Number(m[1] ?? m[2]) > STAGGER_MS) out.push(`delay ${m[0]} > ${STAGGER_MS}ms`);
     }
     if (!/(?<![\w-])(?:[^\s]*:)?animate-in(?![\w-])/.test(classes)) continue;
@@ -67,9 +69,13 @@ describe('css motion budget', () => {
   });
 
   it('catches an over-budget stagger and an over-budget entry', () => {
-    expect(violations('const a = "animate-in delay-200 duration-(--duration-base)";')).toEqual(['delay delay-200 > 150ms']);
+    expect(violations('const a = "animate-in delay-200 duration-(--duration-base)";')).toEqual([
+      'delay delay-200 > 150ms',
+    ]);
     expect(violations('const a = "[&>*]:delay-[300ms]";')).toHaveLength(1);
-    expect(violations('const a = "animate-in duration-(--duration-slow)";')).toEqual(['entry duration: slow']);
+    expect(violations('const a = "animate-in duration-(--duration-slow)";')).toEqual([
+      'entry duration: slow',
+    ]);
     expect(violations('const a = "transition-transform duration-(--duration-slow)";')).toEqual([]);
   });
 

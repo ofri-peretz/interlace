@@ -56,12 +56,11 @@ import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 
 export interface FlipGroupProps extends React.ComponentPropsWithoutRef<'div'> {
-  /** Milliseconds each glide takes. @default 400 */
+  /** Milliseconds each glide takes. A new item fades in over 200 at most. @default 400 */
   duration?: number;
   /** Replace the rendered element, e.g. `<ul />` or `<ol />`, so the group is the list itself. */
   render?: useRender.RenderProp;
 }
-
 
 function items(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>('[data-flip-id]'));
@@ -96,7 +95,13 @@ export function FlipGroup({ duration = 400, render, className, ...props }: FlipG
       const to = now.get(id)!;
       const from = before.get(id);
       if (!from) {
-        glides.current.set(id, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing: motionEase(el, 'move') }));
+        glides.current.set(
+          id,
+          el.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: Math.min(duration, 200),
+            easing: motionEase(el, 'enter'),
+          }),
+        );
         continue;
       }
       const dx = from.left - to.left;

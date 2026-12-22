@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — SplitText
@@ -44,44 +44,41 @@
  * | R26  | A11y from native el     | the heading keeps its role; text read once            |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { canObserveIntersection, onceInView } from "../lib/observe.js";
-import { useReducedMotion } from "../lib/use-reduced-motion.js";
-import { motionEase } from "../lib/motion-token.js";
+import { cn } from '../lib/cn.js';
+import { canObserveIntersection, onceInView } from '../lib/observe.js';
+import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 
 const FROM = {
   fade: { opacity: 0 },
-  rise: { opacity: 0, transform: "translateY(0.35em)" },
-  blur: { opacity: 0, filter: "blur(0.25em)" },
+  rise: { opacity: 0, transform: 'translateY(0.35em)' },
+  blur: { opacity: 0, filter: 'blur(0.25em)' },
 } as const satisfies Record<string, Keyframe>;
 
 const TO = {
   fade: { opacity: 1 },
-  rise: { opacity: 1, transform: "none" },
-  blur: { opacity: 1, filter: "none" },
+  rise: { opacity: 1, transform: 'none' },
+  blur: { opacity: 1, filter: 'none' },
 } as const satisfies Record<keyof typeof FROM, Keyframe>;
 
 export type SplitTextEffect = keyof typeof FROM;
 
-type SplitTextElement = "h1" | "h2" | "h3" | "h4" | "p" | "span";
+type SplitTextElement = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span';
 
-export interface SplitTextProps extends Omit<
-  React.HTMLAttributes<HTMLElement>,
-  "children"
-> {
+export interface SplitTextProps extends Omit<React.HTMLAttributes<HTMLElement>, 'children'> {
   /** The text. A plain string, so it can be split and read whole. */
   children: string;
   /** The element to render; a heading keeps its heading role. @default 'span' */
   as?: SplitTextElement;
   /** Arrive a word at a time, or a letter at a time. @default 'word' */
-  by?: "word" | "letter";
+  by?: 'word' | 'letter';
   /** How each piece arrives. Every effect fades; `rise` also lifts, `blur` sharpens. @default 'rise' */
   effect?: SplitTextEffect;
-  /** Milliseconds between one piece and the next. @default by === 'word' ? 80 : 30 */
+  /** Milliseconds between one piece and the next. By default the pieces share a 150ms window. */
   step?: number;
-  /** Milliseconds each piece takes to arrive. @default 500 */
+  /** Milliseconds each piece takes to arrive. @default 200 */
   duration?: number;
   /** Milliseconds to wait after the line enters the viewport. @default 0 */
   delay?: number;
@@ -89,8 +86,8 @@ export interface SplitTextProps extends Omit<
 
 /** One grapheme segmenter for the module, where the platform has one. */
 const GRAPHEMES =
-  typeof Intl !== "undefined" && "Segmenter" in Intl
-    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
     : null;
 
 /** Letters, keeping emoji and combining marks whole where the platform can. */
@@ -99,22 +96,21 @@ function letters(word: string): string[] {
   return Array.from(word);
 }
 
-const PIECE = "inline-block whitespace-pre";
+const PIECE = 'inline-block whitespace-pre';
 
 export function SplitText({
   children,
-  as: Tag = "span",
-  by = "word",
-  effect = "rise",
+  as: Tag = 'span',
+  by = 'word',
+  effect = 'rise',
   step,
-  duration = 500,
+  duration = 200,
   delay = 0,
   className,
   ...props
 }: SplitTextProps) {
   const reduced = useReducedMotion();
   const ref = React.useRef<HTMLElement>(null);
-  const gap = step ?? (by === "word" ? 80 : 30);
   const words = children.split(/(\s+)/);
 
   // Before paint: hide the pieces, so they can arrive instead of flashing.
@@ -122,28 +118,27 @@ export function SplitText({
     const el = ref.current;
     if (!el) return;
     // ENG-88: no motion, same end state.
-    if (reduced || typeof el.animate !== "function" || !canObserveIntersection()) {
-      el.dataset.revealed = "true";
+    if (reduced || typeof el.animate !== 'function' || !canObserveIntersection()) {
+      el.dataset.revealed = 'true';
       return;
     }
     // Once played, a prop change (or a Fast Refresh) never plays it again.
     if (el.dataset.revealed) return;
-    const pieces = Array.from(
-      el.querySelectorAll<HTMLElement>('[data-slot="split-text-piece"]'),
-    );
-    for (const piece of pieces) piece.style.opacity = "0";
+    const pieces = Array.from(el.querySelectorAll<HTMLElement>('[data-slot="split-text-piece"]'));
+    for (const piece of pieces) piece.style.opacity = '0';
 
     const stop = onceInView(
       el,
       () => {
-        el.dataset.revealed = "true";
+        el.dataset.revealed = 'true';
+        const gap = step ?? 150 / pieces.length;
         pieces.forEach((piece, i) => {
-          piece.style.opacity = "";
+          piece.style.opacity = '';
           piece.animate([FROM[effect], TO[effect]], {
             duration,
             delay: delay + i * gap,
             easing: motionEase(piece, 'enter'),
-            fill: "backwards",
+            fill: 'backwards',
           });
         });
       },
@@ -153,11 +148,11 @@ export function SplitText({
     return () => {
       stop();
       for (const piece of pieces) {
-        piece.style.opacity = "";
+        piece.style.opacity = '';
         for (const a of piece.getAnimations?.() ?? []) a.cancel();
       }
     };
-  }, [reduced, effect, duration, delay, gap, by, children]);
+  }, [reduced, effect, duration, delay, step, by, children]);
 
   return (
     <Tag
@@ -170,9 +165,9 @@ export function SplitText({
       <span className="sr-only">{children}</span>
       <span data-slot="split-text-visual" aria-hidden="true">
         {words.map((word, w) => {
-          if (word === "") return null;
+          if (word === '') return null;
           if (/^\s+$/.test(word)) return word;
-          if (by === "word") {
+          if (by === 'word') {
             return (
               <span key={w} data-slot="split-text-piece" className={PIECE}>
                 {word}

@@ -18,6 +18,10 @@
 import { act, render } from '@testing-library/react';
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FlipGroup } from '../src/effects/flip-group.js';
+import { Reveal } from '../src/effects/reveal.js';
+import { SplitText } from '../src/effects/split-text.js';
+import { StaggerList } from '../src/effects/stagger-list.js';
 import { InstallHero } from '../src/patterns/install-hero.js';
 import { LogoStrip } from '../src/patterns/logo-strip.js';
 import { MetricBand } from '../src/patterns/metric-band.js';
@@ -30,19 +34,35 @@ const STAGGER_TOTAL_MAX_MS = 150;
 const BLOCKS: Array<{ name: string; element: () => React.ReactElement }> = [
   {
     name: 'install-hero',
-    element: () => <InstallHero headline="Ship it" command="npx interlace-ui init" docsHref="/docs" />,
+    element: () => (
+      <InstallHero headline="Ship it" command="npx interlace-ui init" docsHref="/docs" />
+    ),
   },
   {
     name: 'terminal-replay',
     element: () => (
       <TerminalReplay
         stepDelay={500}
-        steps={[{ prompt: 'npm i', output: 'added 1 package' }, { prompt: 'npm test' }, { prompt: 'npm run build' }]}
+        steps={[
+          { prompt: 'npm i', output: 'added 1 package' },
+          { prompt: 'npm test' },
+          { prompt: 'npm run build' },
+        ]}
       />
     ),
   },
   { name: 'logo-strip', element: () => <LogoStrip logos={[{ name: 'Acme', src: '/acme.svg' }]} /> },
-  { name: 'metric-band', element: () => <MetricBand metrics={[{ value: '40%', label: 'fewer incidents' }, { value: '2s', label: 'builds' }]} /> },
+  {
+    name: 'metric-band',
+    element: () => (
+      <MetricBand
+        metrics={[
+          { value: '40%', label: 'fewer incidents' },
+          { value: '2s', label: 'builds' },
+        ]}
+      />
+    ),
+  },
 ];
 
 type Call = { duration: number; delay: number };
@@ -68,7 +88,12 @@ beforeEach(() => {
   proto.animate = function animate(_frames: unknown, options?: number | KeyframeAnimationOptions) {
     const o = typeof options === 'number' ? { duration: options } : (options ?? {});
     calls.push({ duration: Number(o.duration ?? 0), delay: Number(o.delay ?? 0) });
-    return { cancel() {}, finish() {}, finished: Promise.resolve(), onfinish: null } as unknown as Animation;
+    return {
+      cancel() {},
+      finish() {},
+      finished: Promise.resolve(),
+      onfinish: null,
+    } as unknown as Animation;
   };
 });
 
@@ -91,12 +116,14 @@ async function breaches(element: React.ReactElement, reduce: boolean): Promise<s
     });
   }
   view.unmount();
-  if (reduce) return calls.length ? [`${calls.length} animation(s) started under reduced motion`] : [];
+  if (reduce)
+    return calls.length ? [`${calls.length} animation(s) started under reduced motion`] : [];
   const out = calls
     .filter((c) => c.duration > ENTRY_MAX_MS)
     .map((c) => `a ${c.duration}ms animation (budget ${ENTRY_MAX_MS}ms)`);
   const stagger = calls.reduce((sum, c) => sum + c.delay, 0);
-  if (stagger > STAGGER_TOTAL_MAX_MS) out.push(`stagger delays total ${stagger}ms (budget ${STAGGER_TOTAL_MAX_MS}ms)`);
+  if (stagger > STAGGER_TOTAL_MAX_MS)
+    out.push(`stagger delays total ${stagger}ms (budget ${STAGGER_TOTAL_MAX_MS}ms)`);
   return out;
 }
 
@@ -112,11 +139,68 @@ describe('motion budget lock', () => {
 
   it('catches a planted 600ms fade, in both modes (the lock still bites)', async () => {
     expect(await breaches(<SlowFade />, false)).toEqual(['a 600ms animation (budget 200ms)']);
-    expect(await breaches(<SlowFade />, true)).toEqual(['1 animation(s) started under reduced motion']);
+    expect(await breaches(<SlowFade />, true)).toEqual([
+      '1 animation(s) started under reduced motion',
+    ]);
   });
 
   it('terminal-replay is measured: it animates each step through element.animate', async () => {
     await breaches(BLOCKS.find((b) => b.name === 'terminal-replay')!.element(), false);
     expect(calls.length).toBe(3);
+  });
+});
+
+/**
+ * The arrival effects at their defaults. Their stagger grows with the content,
+ * so what is budgeted is the window: the last piece's delay, whatever the count.
+ */
+describe('arrival effects at their defaults', () => {
+  const words = 'one two three four five six seven eight nine ten';
+  const EFFECTS: Array<[string, number, React.ReactElement]> = [
+    ['Reveal', 1, <Reveal>One</Reveal>],
+    ['SplitText by word', 10, <SplitText>{words}</SplitText>],
+    ['SplitText by letter', 39, <SplitText by="letter">{words}</SplitText>],
+    [
+      'StaggerList',
+      10,
+      <StaggerList>
+        {words.split(' ').map((w) => (
+          <span key={w}>{w}</span>
+        ))}
+      </StaggerList>,
+    ],
+  ];
+
+  it.each(EFFECTS)('%s: entry ≤ 200ms, stagger window ≤ 150ms', (_name, pieces, element) => {
+    stubMotion(false);
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private fire: (entries: unknown[]) => void) {}
+        observe(target: Element) {
+          this.fire([{ isIntersecting: true, intersectionRatio: 1, target }]);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    render(element);
+    expect(calls.length).toBeGreaterThanOrEqual(pieces);
+    expect(Math.max(...calls.map((c) => c.duration))).toBeLessThanOrEqual(ENTRY_MAX_MS);
+    expect(Math.max(...calls.map((c) => c.delay))).toBeLessThanOrEqual(STAGGER_TOTAL_MAX_MS);
+  });
+
+  it('FlipGroup: a new item fades in ≤ 200ms, however long the glide', () => {
+    stubMotion(false);
+    const list = (ids: string[]) => (
+      <FlipGroup duration={520}>
+        {ids.map((id) => (
+          <div key={id} data-flip-id={id} />
+        ))}
+      </FlipGroup>
+    );
+    const { rerender } = render(list(['a']));
+    rerender(list(['a', 'b']));
+    expect(calls.map((c) => c.duration)).toEqual([ENTRY_MAX_MS]);
   });
 });

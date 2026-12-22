@@ -22,7 +22,7 @@ const meta: Meta<typeof Toolbar> = {
     docs: {
       description: {
         component:
-          'A row of controls that is one stop in the Tab order. Tab enters it on the control you used last and the next Tab leaves it; inside, the arrow keys move between controls, Home and End jump to the ends, and focus wraps. Use it for a formatting bar, the bulk actions above a table, or a player\'s controls, so a keyboard user does not Tab through every button to get past it. A disabled button stays reachable so its label can still be read.',
+          "A row of controls that is one stop in the Tab order. Tab enters it on the control you used last and the next Tab leaves it; inside, the arrow keys move between controls, Home and End jump to the ends, and focus wraps. Use it for a formatting bar, the bulk actions above a table, or a player's controls, so a keyboard user does not Tab through every button to get past it. A disabled button stays reachable so its label can still be read.",
       },
     },
   },
@@ -32,12 +32,20 @@ const meta: Meta<typeof Toolbar> = {
       options: ['horizontal', 'vertical'],
       description:
         'Which arrow keys move focus: Left and Right for a horizontal bar, Up and Down for a vertical one.',
-      table: { type: { summary: "'horizontal' | 'vertical'" }, defaultValue: { summary: 'horizontal' }, category: 'Behavior' },
+      table: {
+        type: { summary: "'horizontal' | 'vertical'" },
+        defaultValue: { summary: 'horizontal' },
+        category: 'Behavior',
+      },
     },
     loopFocus: {
       control: 'boolean',
       description: 'Wrap from the last control to the first, and back.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'true' }, category: 'Behavior' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'true' },
+        category: 'Behavior',
+      },
     },
   },
 };
@@ -95,7 +103,8 @@ export const KeyboardFlow: Story = {
   ),
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
-    const name = () => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent;
+    const name = () =>
+      document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent;
     canvas.getByRole('button', { name: 'Before' }).focus();
 
     await step('Tab enters the toolbar on its first control', async () => {
@@ -141,13 +150,27 @@ export const KeyboardFlow: Story = {
 
 /** Up and Down move focus in a vertical bar; the rules turn horizontal. */
 export const Vertical: Story = {
-  render: () => <EditorBar orientation="vertical" className="border-border w-fit rounded-lg border p-1" />,
+  render: () => (
+    <EditorBar orientation="vertical" className="border-border w-fit rounded-lg border p-1" />
+  ),
 };
 
 /**
  * A search field joins the roving order. It goes last: Left and Right move
  * the caret inside it, so the arrows only leave it at the ends of the text.
  */
+/** A disabled field dims like a disabled button, and still takes focus so the row stays walkable. */
+export const DisabledInput: Story = {
+  render: () => (
+    <Toolbar aria-label="Table actions" className="border-border rounded-lg border p-1">
+      <ToolbarButton variant="outline" size="sm" disabled>
+        Export
+      </ToolbarButton>
+      <ToolbarInput aria-label="Filter rows" placeholder="Filter rows" disabled />
+    </Toolbar>
+  ),
+};
+
 export const WithInputAndLink: Story = {
   render: () => (
     <Toolbar aria-label="Table actions" className="border-border rounded-lg border p-1">
@@ -166,7 +189,8 @@ export const WithInputAndLink: Story = {
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('textbox', { name: 'Filter rows' }) as HTMLInputElement;
-    const name = () => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent;
+    const name = () =>
+      document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent;
 
     await step('End reaches the field from a button', async () => {
       canvas.getByRole('button', { name: 'Export' }).focus();
