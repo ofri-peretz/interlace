@@ -11,11 +11,29 @@ import {
   type RoomTransport,
 } from '@interlace/ui/games/room-model';
 import { seededRandom } from '@interlace/ui/games/group-model';
-import { breakoutsEvent, broadcast, openBreakouts, recallBreakouts } from '@interlace/ui/games/breakout-model';
+import {
+  breakoutsEvent,
+  broadcast,
+  openBreakouts,
+  recallBreakouts,
+} from '@interlace/ui/games/breakout-model';
 import { withRtl } from '@/decorators';
 
 // Invented players. A fixed clock and a seeded split keep the picture the same every run.
-const NAMES = ['Avery', 'Blake', 'Casey', 'Drew', 'Emery', 'Finley', 'Gray', 'Harper', 'Indigo', 'Jules', 'Kai', 'Lane'];
+const NAMES = [
+  'Avery',
+  'Blake',
+  'Casey',
+  'Drew',
+  'Emery',
+  'Finley',
+  'Gray',
+  'Harper',
+  'Indigo',
+  'Jules',
+  'Kai',
+  'Lane',
+];
 const HOST = 'host';
 const NOW = 1_700_000_000_000;
 const now = () => NOW + 150_000;
@@ -33,7 +51,7 @@ function openRoom(message?: string): RoomState {
   let state = openBreakouts(room.players, {
     groups: 3,
     seconds: 600,
-    names: ['Lake', 'River', 'Harbour'],
+    names: ['Lint', 'Build', 'Release'],
     now: NOW,
     random: seededRandom(6),
   })!;
@@ -57,7 +75,11 @@ const meta = {
       },
     },
   },
-  args: { room: openRoom('Wrap up in two minutes and pick one thing to share.'), send: () => {}, now },
+  args: {
+    room: openRoom('Wrap up in two minutes and pick one thing to share.'),
+    send: () => {},
+    now,
+  },
   render: (args) => (
     <div className="max-w-content">
       <BreakoutHost {...args} />
@@ -86,7 +108,16 @@ export const Recalled: Story = {
   args: {
     room: (() => {
       const room = openRoom();
-      return applyRoomEvent(room, breakoutsEvent(recallBreakouts(openBreakouts(room.players, { groups: 3, now: NOW, random: seededRandom(6) })!, NOW + 1)), HOST);
+      return applyRoomEvent(
+        room,
+        breakoutsEvent(
+          recallBreakouts(
+            openBreakouts(room.players, { groups: 3, now: NOW, random: seededRandom(6) })!,
+            NOW + 1,
+          ),
+        ),
+        HOST,
+      );
     })(),
   },
 };
@@ -95,12 +126,18 @@ export const Recalled: Story = {
 export const Card: Story = {
   render: () => (
     <div className="max-w-96">
-      <BreakoutCard room={openRoom('Wrap up in two minutes and pick one thing to share.')} selfId="p1" now={now} />
+      <BreakoutCard
+        room={openRoom('Wrap up in two minutes and pick one thing to share.')}
+        selfId="p1"
+        now={now}
+      />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Wrap up in two minutes and pick one thing to share.')).toBeTruthy();
+    await expect(
+      canvas.getByText('Wrap up in two minutes and pick one thing to share.'),
+    ).toBeTruthy();
   },
 };
 
@@ -117,7 +154,10 @@ export const CardTimeUp: Story = {
 export const CardRecalled: Story = {
   render: () => {
     const room = openRoom();
-    const state = recallBreakouts(openBreakouts(room.players, { groups: 3, now: NOW, random: seededRandom(6) })!, NOW + 1);
+    const state = recallBreakouts(
+      openBreakouts(room.players, { groups: 3, now: NOW, random: seededRandom(6) })!,
+      NOW + 1,
+    );
     return (
       <div className="max-w-96">
         <BreakoutCard room={applyRoomEvent(room, breakoutsEvent(state), HOST)} selfId="p1" />
@@ -134,7 +174,13 @@ function Host({ transport }: { transport: RoomTransport }) {
   if (!room) return null;
   return (
     <section aria-label="Host screen">
-      <BreakoutHost room={room} send={send} now={clock} random={seededRandom(2)} defaultGroups={2} />
+      <BreakoutHost
+        room={room}
+        send={send}
+        now={clock}
+        random={seededRandom(2)}
+        defaultGroups={2}
+      />
     </section>
   );
 }
@@ -148,7 +194,11 @@ function Phone({ transport }: { transport: RoomTransport }) {
       {joined ? (
         <BreakoutCard room={room} selfId="p0" now={clock} />
       ) : (
-        <button type="button" className="bg-primary text-primary-foreground rounded-lg px-4 py-2" onClick={() => send({ type: 'join', playerId: 'p0', name: 'Avery' })}>
+        <button
+          type="button"
+          className="bg-primary text-primary-foreground rounded-lg px-4 py-2"
+          onClick={() => send({ type: 'join', playerId: 'p0', name: 'Avery' })}
+        >
           Join as Avery
         </button>
       )}
@@ -181,7 +231,9 @@ export const Journey: Story = {
     });
     await step('the host opens groups', async () => {
       await userEvent.click(await host().findByRole('button', { name: 'Open breakouts' }, wait));
-      await expect(await phone().findByRole('heading', { name: /^You are in Group \d$/ }, wait)).toBeTruthy();
+      await expect(
+        await phone().findByRole('heading', { name: /^You are in Group \d$/ }, wait),
+      ).toBeTruthy();
     });
     await step('a message reaches the phone', async () => {
       await userEvent.type(host().getByLabelText('Message to every group'), 'Two minutes left');

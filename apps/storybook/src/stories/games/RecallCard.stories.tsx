@@ -7,11 +7,11 @@ import { withRtl } from '@/decorators';
 const ANSWER = (
   <div className="grid gap-2 text-sm leading-relaxed">
     <p>
-      It sounds the fog signal at a fixed interval, so ships can tell this light from the next one along the coast
-      by its rhythm.
+      It reports one parse error with its line and column, and runs no rules on that file, so the
+      syntax has to be fixed first.
     </p>
     <a href="#source" className="text-primary underline underline-offset-4">
-      Coastal signals handbook, chapter 3
+      Rule authoring handbook, chapter 3
     </a>
   </div>
 );
@@ -33,7 +33,7 @@ const meta = {
       },
     },
   },
-  args: { prompt: 'What does a lighthouse keeper do when fog rolls in?', answer: ANSWER },
+  args: { prompt: 'What does a linter do when a file does not parse?', answer: ANSWER },
   argTypes: {
     revealed: { control: 'boolean', table: { category: 'State' } },
     rating: { control: 'text', table: { category: 'State' } },
@@ -73,7 +73,10 @@ export const Interaction: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Show the answer' }));
     await expect(canvas.getByRole('region', { name: 'The answer' })).toHaveFocus();
     await userEvent.click(canvas.getByRole('button', { name: /I had it/ }));
-    await expect(canvas.getByRole('button', { name: /I had it/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByRole('button', { name: /I had it/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   },
 };
 

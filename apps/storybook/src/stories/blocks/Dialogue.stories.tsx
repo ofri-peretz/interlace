@@ -3,7 +3,13 @@ import { Dialogue } from '@interlace/ui/patterns/dialogue';
 import { Citation } from '@interlace/ui/patterns/citation';
 
 // Placeholder source: fictional publisher, example.com URL.
-const SOURCE = [{ publisher: 'City notice', url: 'https://example.com/notice', quote: 'Closed 3 March, reopened 14 April.' }];
+const SOURCE = [
+  {
+    publisher: 'Example Lint changelog',
+    url: 'https://example.com/lint/changelog',
+    quote: 'Off from 3 March, back on 14 April.',
+  },
+];
 
 const meta = {
   title: 'Blocks/Dialogue',
@@ -37,13 +43,13 @@ const meta = {
   render: (args) => (
     <div className="max-w-prose">
       <Dialogue {...args}>
-        <Dialogue.Turn speaker="Resident">Why was the bridge closed for so long?</Dialogue.Turn>
-        <Dialogue.Turn speaker="City office" side="end">
-          It was six weeks. Here is the notice we published.
+        <Dialogue.Turn speaker="Developer">Why was the rule off for so long?</Dialogue.Turn>
+        <Dialogue.Turn speaker="Maintainer" side="end">
+          It was six weeks. Here is the changelog we published.
         </Dialogue.Turn>
-        <Dialogue.Turn speaker="Resident">My neighbour said it was months.</Dialogue.Turn>
-        <Dialogue.Turn speaker="City office" side="end">
-          It felt like months. Here is the date it closed and the date it opened.
+        <Dialogue.Turn speaker="Developer">My teammate said it was months.</Dialogue.Turn>
+        <Dialogue.Turn speaker="Maintainer" side="end">
+          It felt like months. Here is the release that removed it and the one that restored it.
         </Dialogue.Turn>
       </Dialogue>
     </div>
@@ -61,20 +67,22 @@ export const Transcript: Story = {
   render: (args) => (
     <div className="max-w-prose space-y-4">
       <Dialogue {...args}>
-        <Dialogue.Turn speaker="Neighbour">Why was the bridge closed for so long?</Dialogue.Turn>
+        <Dialogue.Turn speaker="Teammate">Why was the rule off for so long?</Dialogue.Turn>
         <Dialogue.Turn speaker="You" side="end" tone="inverse">
           <Citation marker="chip" sources={SOURCE}>
             Six weeks, from March to April.
           </Citation>{' '}
-          It felt longer because the detour was slow.
+          It felt longer because the workaround was slow.
         </Dialogue.Turn>
-        <Dialogue.Turn speaker="Neighbour">So who&apos;s right?</Dialogue.Turn>
+        <Dialogue.Turn speaker="Teammate">So who&apos;s right?</Dialogue.Turn>
         <Dialogue.Turn speaker="You" side="end" tone="inverse">
-          The dates are on the notice. How it felt is still argued.
+          The dates are in the changelog. How it felt is still argued.
         </Dialogue.Turn>
       </Dialogue>
       <Dialogue.Suggestions>
-        <Dialogue.Suggestion href="#next">They might ask: &quot;Will it close again?&quot;</Dialogue.Suggestion>
+        <Dialogue.Suggestion href="#next">
+          They might ask: &quot;Will it be switched off again?&quot;
+        </Dialogue.Suggestion>
         <Dialogue.Suggestion href="#sources">See all 3 sources</Dialogue.Suggestion>
       </Dialogue.Suggestions>
     </div>

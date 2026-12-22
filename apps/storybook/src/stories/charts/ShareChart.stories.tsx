@@ -3,7 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { ShareChart, type ShareCategory, type ShareRow } from '@interlace/ui/charts/share-chart';
 import { withRtl } from '@/decorators';
 
-// An invented survey: "The new bridge has made my commute easier."
+// An invented survey: "The new preset has made code review easier."
 const AGREEMENT: ShareCategory[] = [
   { id: 'sd', label: 'Strongly disagree' },
   { id: 'd', label: 'Disagree' },
@@ -13,27 +13,31 @@ const AGREEMENT: ShareCategory[] = [
 ];
 
 const BY_DISTRICT: ShareRow[] = [
-  { label: 'North bank', values: { sd: 6, d: 10, n: 18, a: 38, sa: 28 }, note: '412 residents' },
-  { label: 'South bank', values: { sd: 9, d: 14, n: 22, a: 33, sa: 22 }, note: '388 residents' },
-  { label: 'Old town', values: { sd: 18, d: 24, n: 25, a: 21, sa: 12 }, note: '290 residents' },
-  { label: 'Harbour', values: { sd: 27, d: 26, n: 19, a: 17, sa: 11 }, note: '205 residents' },
-  { label: 'Hill quarter', values: { sd: 12, d: 19, n: 31, a: 24, sa: 14 }, note: '173 residents' },
+  { label: 'Platform', values: { sd: 6, d: 10, n: 18, a: 38, sa: 28 }, note: '412 developers' },
+  { label: 'Web', values: { sd: 9, d: 14, n: 22, a: 33, sa: 22 }, note: '388 developers' },
+  { label: 'Mobile', values: { sd: 18, d: 24, n: 25, a: 21, sa: 12 }, note: '290 developers' },
+  { label: 'Data', values: { sd: 27, d: 26, n: 19, a: 17, sa: 11 }, note: '205 developers' },
+  {
+    label: 'Infrastructure',
+    values: { sd: 12, d: 19, n: 31, a: 24, sa: 14 },
+    note: '173 developers',
+  },
 ];
 
-// An invented count: how residents get to work.
+// An invented count: how findings were closed.
 const MODES: ShareCategory[] = [
-  { id: 'walk', label: 'Walk' },
-  { id: 'bike', label: 'Bike' },
-  { id: 'bus', label: 'Bus' },
-  { id: 'car', label: 'Car' },
+  { id: 'auto', label: 'Autofix' },
+  { id: 'hand', label: 'By hand' },
+  { id: 'off', label: 'Disabled' },
+  { id: 'open', label: 'Open' },
   { id: 'other', label: 'Other', tone: 'neutral' },
 ];
 
 const BY_YEAR: ShareRow[] = [
-  { label: '2019', values: { walk: 1840, bike: 920, bus: 2610, car: 4380, other: 250 } },
-  { label: '2021', values: { walk: 2010, bike: 1330, bus: 2240, car: 4120, other: 300 } },
-  { label: '2023', values: { walk: 2150, bike: 1790, bus: 2480, car: 3320, other: 260 } },
-  { label: '2025', values: { walk: 2280, bike: 2210, bus: 2690, car: 2560, other: 260 } },
+  { label: '2019', values: { auto: 1840, hand: 920, off: 2610, open: 4380, other: 250 } },
+  { label: '2021', values: { auto: 2010, hand: 1330, off: 2240, open: 4120, other: 300 } },
+  { label: '2023', values: { auto: 2150, hand: 1790, off: 2480, open: 3320, other: 260 } },
+  { label: '2025', values: { auto: 2280, hand: 2210, off: 2690, open: 2560, other: 260 } },
 ];
 
 const meta = {
@@ -46,7 +50,7 @@ const meta = {
       description: {
         component:
           'How a whole splits into parts, one bar per row, on one shared scale.\n\n' +
-          '**Stacked** for parts with no direction (how people get to work). **Diverging** for an ordered scale with two ends (disagree to agree): one side runs to the start of a shared zero line, the other to the end, a `neutral` category straddles it, and each side\'s total is printed at its end.\n\n' +
+          "**Stacked** for parts with no direction (how findings get closed). **Diverging** for an ordered scale with two ends (disagree to agree): one side runs to the start of a shared zero line, the other to the end, a `neutral` category straddles it, and each side's total is printed at its end.\n\n" +
           '**Shares, not raw numbers.** Each value is divided by its row\'s total (the sum, or `total`), so counts and percentages both work, and a row can keep a "no answer" gap honest with `total: 100`.\n\n' +
           '**Colour is never the only channel.** The legend names every category in order, each row carries a sentence with every share, and a table of values sits behind the picture (`showTable` shows it).\n\n' +
           '**Pointing at a category.** Hover a segment or a legend entry, or focus one, to dim the rest and print that share on every row; click to pin it.\n\n' +
@@ -61,25 +65,47 @@ const meta = {
     layout: 'diverging',
     neutral: 'n',
     sideLabels: ['Disagree', 'Agree'],
-    label: '"The new bridge has made my commute easier", by district',
+    label: '"The new preset has made code review easier", by team',
   },
   argTypes: {
     categories: {
       control: 'object',
-      description: 'The parts in order: `{ id, label, tone? }`. For `diverging`, from one end of the scale to the other.',
+      description:
+        'The parts in order: `{ id, label, tone? }`. For `diverging`, from one end of the scale to the other.',
       table: { type: { summary: 'readonly ShareCategory[]' }, category: 'Data' },
     },
     rows: {
       control: 'object',
-      description: 'One bar per row: `{ label, values, total?, note? }`. `values` maps category ids to numbers; shares are of `total`, or of the sum.',
+      description:
+        'One bar per row: `{ label, values, total?, note? }`. `values` maps category ids to numbers; shares are of `total`, or of the sum.',
       table: { type: { summary: 'readonly ShareRow[]' }, category: 'Data' },
     },
-    layout: { control: 'inline-radio', options: ['stacked', 'diverging'], table: { category: 'Layout' } },
-    neutral: { control: 'text', description: 'Diverging: the middle category, across the zero line.', table: { category: 'Layout' } },
-    split: { control: 'number', description: 'Diverging without a neutral: categories on the start side.', table: { category: 'Layout' } },
-    poles: { control: 'object', description: 'Diverging: the tones of the two ends.', table: { category: 'Layout' } },
+    layout: {
+      control: 'inline-radio',
+      options: ['stacked', 'diverging'],
+      table: { category: 'Layout' },
+    },
+    neutral: {
+      control: 'text',
+      description: 'Diverging: the middle category, across the zero line.',
+      table: { category: 'Layout' },
+    },
+    split: {
+      control: 'number',
+      description: 'Diverging without a neutral: categories on the start side.',
+      table: { category: 'Layout' },
+    },
+    poles: {
+      control: 'object',
+      description: 'Diverging: the tones of the two ends.',
+      table: { category: 'Layout' },
+    },
     sideLabels: { control: 'object', table: { category: 'Content' } },
-    order: { control: 'inline-radio', options: ['given', 'descending'], table: { category: 'Layout' } },
+    order: {
+      control: 'inline-radio',
+      options: ['given', 'descending'],
+      table: { category: 'Layout' },
+    },
     sortBy: { control: 'text', table: { category: 'Layout' } },
     label: { control: 'text', table: { category: 'Content' } },
     locale: { control: 'text', table: { category: 'Content' } },
@@ -101,9 +127,11 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvasElement.querySelectorAll('[data-slot="share-chart-row"]')).toHaveLength(5);
-    await expect(canvas.getByText(/^North bank: Strongly disagree 6%/)).toBeTruthy();
+    await expect(canvas.getByText(/^Platform: Strongly disagree 6%/)).toBeTruthy();
     await userEvent.click(canvas.getByRole('button', { name: 'Strongly agree' }));
-    await expect(canvas.getByRole('button', { name: 'Strongly agree' }).getAttribute('aria-pressed')).toBe('true');
+    await expect(
+      canvas.getByRole('button', { name: 'Strongly agree' }).getAttribute('aria-pressed'),
+    ).toBe('true');
   },
 };
 
@@ -121,7 +149,7 @@ export const Stacked: Story = {
     layout: 'stacked',
     neutral: undefined,
     sideLabels: undefined,
-    label: 'How residents get to work',
+    label: 'How findings were closed',
   },
   render: Default.render,
 };

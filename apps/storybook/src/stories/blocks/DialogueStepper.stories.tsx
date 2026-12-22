@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { Dialogue } from '@interlace/ui/patterns/dialogue';
-import { DialogueChoice, DialogueChoices, DialogueStep, DialogueStepper } from '@interlace/ui/patterns/dialogue-stepper';
+import {
+  DialogueChoice,
+  DialogueChoices,
+  DialogueStep,
+  DialogueStepper,
+} from '@interlace/ui/patterns/dialogue-stepper';
 
 const meta = {
   title: 'Blocks/DialogueStepper',
@@ -38,7 +43,7 @@ const meta = {
     <div className="max-w-prose">
       <DialogueStepper {...args} start="open">
         <DialogueStep id="open" aria-label="The question">
-          <Dialogue.Turn speaker="Neighbour">Why was the bridge closed for so long?</Dialogue.Turn>
+          <Dialogue.Turn speaker="Teammate">Why was the rule off for so long?</Dialogue.Turn>
           <DialogueChoices>
             <DialogueChoice next="answer">What do I say?</DialogueChoice>
             <DialogueChoice next="months">They might say it was months</DialogueChoice>
@@ -46,25 +51,25 @@ const meta = {
         </DialogueStep>
         <DialogueStep id="answer" aria-label="The answer">
           <Dialogue.Turn speaker="You" side="end" tone="inverse">
-            Six weeks, from March to April. The notice has both dates.
+            Six weeks, from March to April. The changelog has both dates.
           </Dialogue.Turn>
           <DialogueChoices>
             <DialogueChoice next="why">They might ask why</DialogueChoice>
           </DialogueChoices>
         </DialogueStep>
         <DialogueStep id="months" aria-label="A different memory">
-          <Dialogue.Turn speaker="Neighbour">My cousin said it was months.</Dialogue.Turn>
+          <Dialogue.Turn speaker="Teammate">My reviewer said it was months.</Dialogue.Turn>
           <Dialogue.Turn speaker="You" side="end" tone="inverse">
-            It felt like months, because the detour was slow. The dates say six weeks.
+            It felt like months, because the workaround was slow. The dates say six weeks.
           </Dialogue.Turn>
           <DialogueChoices>
             <DialogueChoice next="why">So why so slow?</DialogueChoice>
           </DialogueChoices>
         </DialogueStep>
         <DialogueStep id="why" aria-label="The reason">
-          <Dialogue.Turn speaker="Neighbour">Why did it take six weeks?</Dialogue.Turn>
+          <Dialogue.Turn speaker="Teammate">Why did it take six weeks?</Dialogue.Turn>
           <Dialogue.Turn speaker="You" side="end" tone="inverse">
-            The bearings under the deck were replaced, and the parts came from abroad.
+            The type check behind the rule was rewritten, and it waited on a parser release.
           </Dialogue.Turn>
         </DialogueStep>
       </DialogueStepper>

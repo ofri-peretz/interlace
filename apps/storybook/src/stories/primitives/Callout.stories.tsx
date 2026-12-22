@@ -85,11 +85,7 @@ export const Variants: Story = {
     return (
       <div className="flex w-[640px] max-w-full flex-col gap-6">
         {tones.map((tone) => (
-          <Callout
-            key={`${tone}-titled`}
-            tone={tone}
-            title={`tone="${tone}" (titled)`}
-          >
+          <Callout key={`${tone}-titled`} tone={tone} title={`tone="${tone}" (titled)`}>
             {copy[tone]}
           </Callout>
         ))}
@@ -119,10 +115,10 @@ export const Kicker: Story = {
           /* Arabic for "note" */
         }
       >
-        Line 4 is about the city&apos;s own mistake. Say it before someone else does.
+        Line 4 is our own false positive. Say it before someone else does.
       </Callout>
       <Callout tone="info" kicker="In short">
-        The bridge reopened on Monday, and traffic should be normal by Friday.
+        Handled promises are no longer reported, so the disable comments can go.
       </Callout>
     </div>
   ),
@@ -139,10 +135,10 @@ export const OnABrandBand: Story = {
     <Section tone="brand" spacing="tight">
       <div className="flex max-w-prose flex-col gap-6">
         <Callout tone="highlight" kicker="In short">
-          The bridge reopened on Monday, and traffic should be normal by Friday.
+          Handled promises are no longer reported, so the disable comments can go.
         </Callout>
-        <Callout tone="info" title="Detour">
-          Until then, take the north crossing.
+        <Callout tone="info" title="Still on 2.3?">
+          Turn the rule off until you upgrade.
         </Callout>
       </div>
     </Section>
@@ -159,8 +155,7 @@ export const RTL: Story = {
   args: {
     tone: 'warn',
     title: 'تنبيه',
-    children:
-      'هذا التحذير يتدفق من اليمين إلى اليسار؛ يجب أن ينعكس الأيقونة والحدود تلقائياً.',
+    children: 'هذا التحذير يتدفق من اليمين إلى اليسار؛ يجب أن ينعكس الأيقونة والحدود تلقائياً.',
   },
   decorators: [withRtl],
 };
@@ -174,8 +169,8 @@ export const BelowMinViewport: Story = {
   render: () => (
     <div data-interlace-dev style={{ width: MIN_VIEWPORT - 1 }}>
       <Callout tone="warn" title={`< ${MIN_VIEWPORT}px — dev outline`}>
-        Below MIN_VIEWPORT — preflight flags the container in dev; the
-        callout itself still reflows and stays readable.
+        Below MIN_VIEWPORT — preflight flags the container in dev; the callout itself still reflows
+        and stays readable.
       </Callout>
     </div>
   ),

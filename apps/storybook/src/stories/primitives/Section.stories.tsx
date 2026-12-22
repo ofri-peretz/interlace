@@ -213,7 +213,7 @@ export const BrandBandWithOverlap: Story = {
       <Section as="header" tone="brand" spacing="tight">
         <p className="text-sm font-semibold tracking-widest uppercase">The claim</p>
         <h1 className="font-heading mt-3 text-4xl font-bold tracking-tight">
-          &quot;The bridge was closed for months.&quot;
+          &quot;The rule was off for months.&quot;
         </h1>
       </Section>
       <Section overlap="md" spacing="tight">
@@ -222,7 +222,8 @@ export const BrandBandWithOverlap: Story = {
             <CardTitle>Say it straight</CardTitle>
           </CardHeader>
           <CardContent>
-            It was six weeks, from 3 March to 14 April. It felt longer because the detour was slow.
+            It was six weeks, from 3 March to 14 April. It felt longer because the workaround was
+            slow.
           </CardContent>
         </Card>
       </Section>
@@ -256,9 +257,9 @@ export const DeepBandInDark: Story = {
 };
 
 const TOPICS = [
-  { value: 'roads', label: 'Roads and bridges' },
-  { value: 'parks', label: 'Parks' },
-  { value: 'water', label: 'Water' },
+  { value: 'rules', label: 'Rules and presets' },
+  { value: 'builds', label: 'Builds' },
+  { value: 'releases', label: 'Releases' },
 ];
 
 /**
@@ -281,7 +282,7 @@ export const FieldsOnBrandBand: Story = {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="band-question">Your question</Label>
-          <Textarea id="band-question" placeholder="Ask anything about the works." />
+          <Textarea id="band-question" placeholder="Ask anything about the release." />
         </div>
         <div className="flex items-center gap-2">
           <Checkbox id="band-updates" />

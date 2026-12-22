@@ -5,40 +5,40 @@ import { DotPlot, type DotRow } from '@interlace/ui/charts/dot-plot';
 import { TimeSlider, type TimeFrame } from '@interlace/ui/charts/time-slider';
 import { withRtl } from '@/decorators';
 
-// An invented travel survey: how residents of three districts get to work, every other year.
+// An invented count: how findings were closed in three repositories, every other year.
 const MODES: ShareCategory[] = [
-  { id: 'walk', label: 'Walk or cycle' },
-  { id: 'transit', label: 'Bus or train' },
-  { id: 'car', label: 'Car' },
+  { id: 'auto', label: 'Autofix' },
+  { id: 'hand', label: 'Fixed by hand' },
+  { id: 'open', label: 'Left open' },
 ];
 
 const YEARS = [2016, 2018, 2020, 2022, 2024] as const;
 
 const SURVEY: Record<number, ShareRow[]> = {
   2016: [
-    { label: 'Old Town', values: { walk: 31, transit: 38, car: 31 } },
-    { label: 'Riverside', values: { walk: 18, transit: 34, car: 48 } },
-    { label: 'Hillcrest', values: { walk: 9, transit: 22, car: 69 } },
+    { label: 'web-app', values: { auto: 31, hand: 38, open: 31 } },
+    { label: 'api-server', values: { auto: 18, hand: 34, open: 48 } },
+    { label: 'cli', values: { auto: 9, hand: 22, open: 69 } },
   ],
   2018: [
-    { label: 'Old Town', values: { walk: 34, transit: 38, car: 28 } },
-    { label: 'Riverside', values: { walk: 21, transit: 36, car: 43 } },
-    { label: 'Hillcrest', values: { walk: 11, transit: 24, car: 65 } },
+    { label: 'web-app', values: { auto: 34, hand: 38, open: 28 } },
+    { label: 'api-server', values: { auto: 21, hand: 36, open: 43 } },
+    { label: 'cli', values: { auto: 11, hand: 24, open: 65 } },
   ],
   2020: [
-    { label: 'Old Town', values: { walk: 42, transit: 29, car: 29 } },
-    { label: 'Riverside', values: { walk: 27, transit: 27, car: 46 } },
-    { label: 'Hillcrest', values: { walk: 14, transit: 17, car: 69 } },
+    { label: 'web-app', values: { auto: 42, hand: 29, open: 29 } },
+    { label: 'api-server', values: { auto: 27, hand: 27, open: 46 } },
+    { label: 'cli', values: { auto: 14, hand: 17, open: 69 } },
   ],
   2022: [
-    { label: 'Old Town', values: { walk: 44, transit: 33, car: 23 } },
-    { label: 'Riverside', values: { walk: 30, transit: 33, car: 37 } },
-    { label: 'Hillcrest', values: { walk: 17, transit: 25, car: 58 } },
+    { label: 'web-app', values: { auto: 44, hand: 33, open: 23 } },
+    { label: 'api-server', values: { auto: 30, hand: 33, open: 37 } },
+    { label: 'cli', values: { auto: 17, hand: 25, open: 58 } },
   ],
   2024: [
-    { label: 'Old Town', values: { walk: 47, transit: 35, car: 18 } },
-    { label: 'Riverside', values: { walk: 33, transit: 36, car: 31 } },
-    { label: 'Hillcrest', values: { walk: 21, transit: 29, car: 50 } },
+    { label: 'web-app', values: { auto: 47, hand: 35, open: 18 } },
+    { label: 'api-server', values: { auto: 33, hand: 36, open: 31 } },
+    { label: 'cli', values: { auto: 21, hand: 29, open: 50 } },
   ],
 };
 
@@ -65,7 +65,7 @@ const meta = {
     labels: { slider: 'Year' },
     children: (frame: TimeFrame, _index: number) => (
       <ShareChart
-        label={`How residents get to work, ${frame} (invented data)`}
+        label={`How findings were closed, ${frame} (invented data)`}
         categories={MODES}
         rows={SURVEY[frame as number] ?? []}
         locale="en-US"
@@ -91,7 +91,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A stacked share chart stepped through five survey years. */
+/** A stacked share chart stepped through five counted years. */
 export const Default: Story = {};
 
 /** Home jumps to the first year; the thumb speaks the year. */
@@ -110,17 +110,20 @@ export const Keyboard: Story = {
 /** Opens on the first year; play loops. */
 export const Looping: Story = { args: { defaultValue: 0, loop: true, frameDuration: 800 } };
 
-// The same survey as dots, one district per row, a single series per year.
+// The same count as dots, one repository per row, a single series per year.
 const DOT_ROWS = (year: number): DotRow[] =>
-  (SURVEY[year] ?? []).map((row) => ({ label: row.label, values: { walk: (row.values.walk ?? 0) / 100 } }));
+  (SURVEY[year] ?? []).map((row) => ({
+    label: row.label,
+    values: { auto: (row.values.auto ?? 0) / 100 },
+  }));
 
 /** Any chart goes inside: a dot plot with a fixed axis, so the dots move against it. */
 export const WithDotPlot: Story = {
   args: {
     children: (frame) => (
       <DotPlot
-        label={`Walk or cycle to work, ${frame} (invented data)`}
-        series={[{ id: 'walk', label: 'Walk or cycle' }]}
+        label={`Findings closed by autofix, ${frame} (invented data)`}
+        series={[{ id: 'auto', label: 'Autofix' }]}
         rows={DOT_ROWS(frame as number)}
         domain={[0, 0.5]}
         format={{ style: 'percent', maximumFractionDigits: 0 }}
@@ -137,7 +140,7 @@ export const Seasons: Story = {
     labels: { slider: 'Season' },
     children: (frame, index) => (
       <ShareChart
-        label={`How residents get to work, ${frame} (invented data)`}
+        label={`How findings were closed, ${frame} (invented data)`}
         categories={MODES}
         rows={SURVEY[YEARS[index + 1] ?? 2024] ?? []}
         locale="en-US"

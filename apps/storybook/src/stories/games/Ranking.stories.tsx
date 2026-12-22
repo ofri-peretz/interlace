@@ -7,19 +7,19 @@ import { withRtl } from '@/decorators';
 
 // Neutral options, so the demo makes no claim about anyone.
 const OPTIONS = [
-  { id: 'market', label: 'A food market' },
-  { id: 'beach', label: 'The beach' },
-  { id: 'museum', label: 'A museum' },
-  { id: 'hike', label: 'A desert hike' },
-  { id: 'concert', label: 'A live concert' },
+  { id: 'tests', label: 'Faster tests' },
+  { id: 'errors', label: 'Clearer error messages' },
+  { id: 'docs', label: 'Better docs' },
+  { id: 'deps', label: 'Fewer dependencies' },
+  { id: 'plugin', label: 'A new editor plugin' },
 ];
 const IDS = OPTIONS.map((o) => o.id);
 const ROOM: Record<string, string[]> = {
-  a: ['market', 'beach', 'concert', 'museum', 'hike'],
-  b: ['beach', 'market', 'hike', 'concert', 'museum'],
-  c: ['hike', 'market', 'museum', 'beach', 'concert'],
-  d: ['market', 'concert', 'beach', 'hike', 'museum'],
-  e: ['museum', 'market', 'beach', 'concert', 'hike'],
+  a: ['tests', 'errors', 'plugin', 'docs', 'deps'],
+  b: ['errors', 'tests', 'deps', 'plugin', 'docs'],
+  c: ['deps', 'tests', 'docs', 'errors', 'plugin'],
+  d: ['tests', 'plugin', 'errors', 'deps', 'docs'],
+  e: ['docs', 'tests', 'errors', 'plugin', 'deps'],
 };
 
 const meta = {
@@ -38,7 +38,7 @@ const meta = {
     },
   },
   args: {
-    question: 'On a first visit, what would you want to do first?',
+    question: 'What should the team improve first?',
     options: OPTIONS,
     seed: 'demo',
     onSend: fn(),
@@ -61,10 +61,10 @@ export const Keyboard: Story = {
   args: { defaultOrder: IDS },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    canvas.getByRole('button', { name: /^A desert hike, 4 of 5/ }).focus();
+    canvas.getByRole('button', { name: /^Fewer dependencies, 4 of 5/ }).focus();
     await userEvent.keyboard('{Home}');
     await userEvent.click(canvas.getByRole('button', { name: 'Send my order' }));
-    await expect(args.onSend).toHaveBeenCalledWith(['hike', 'market', 'beach', 'museum', 'concert']);
+    await expect(args.onSend).toHaveBeenCalledWith(['deps', 'tests', 'errors', 'docs', 'plugin']);
   },
 };
 
@@ -79,10 +79,13 @@ export const RoomResults: Story = {
           type="button"
           className="justify-self-start text-sm underline"
           onClick={() =>
-            setRoom((r) => ({ ...r, [`n${Object.keys(r).length}`]: ['concert', 'hike', 'museum', 'beach', 'market'] }))
+            setRoom((r) => ({
+              ...r,
+              [`n${Object.keys(r).length}`]: ['plugin', 'deps', 'docs', 'errors', 'tests'],
+            }))
           }
         >
-          Someone puts the concert first
+          Someone puts the plugin first
         </button>
         <RankResults items={items} options={OPTIONS} size="stage" locale="en-US" />
       </div>
