@@ -53,10 +53,10 @@
  * | R25  | Server component            | no hooks → no `'use client'`                          |
  */
 
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import * as React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
 
-import { cn } from "../lib/cn.js";
+import { cn } from '../lib/cn.js';
 
 /**
  * The eyebrow row's own alignment, keyed by the same `align` variant as the
@@ -65,93 +65,93 @@ import { cn } from "../lib/cn.js";
  * main-axis placement, so the row needs `justify-*` stated for it.
  */
 const sectionHeaderEyebrowVariants = cva(
-  "text-caption text-primary font-semibold mb-4 flex items-center",
+  'text-caption text-primary font-mono font-medium uppercase tracking-wider mb-4 flex items-center',
   {
     variants: {
       align: {
-        center: "justify-center",
-        start: "justify-start",
+        center: 'justify-center',
+        start: 'justify-start',
       },
     },
     defaultVariants: {
-      align: "center",
+      align: 'center',
     },
   },
 );
 
 /** The pill: a quiet outlined chip around the eyebrow, Untitled-style section label. */
 const EYEBROW_PILL =
-  "border-border bg-muted/60 text-foreground inline-flex items-center gap-2 rounded-full border px-4 py-2 font-medium";
+  'border-border bg-muted/60 text-foreground inline-flex items-center gap-2 rounded-full border px-4 py-2 font-medium';
 
-const sectionHeaderVariants = cva("", {
+const sectionHeaderVariants = cva('', {
   variants: {
     align: {
-      center: "text-center [&_p]:mx-auto",
-      start: "text-start",
+      center: 'text-center [&_p]:mx-auto',
+      start: 'text-start',
     },
     spacing: {
       // Fractions of the section rhythm, so the gap under the header grows
       // with the band's own padding: 38 → 64px and 48 → 72px.
-      md: "mb-[calc(var(--spacing-section-tight)*0.8)]",
-      lg: "mb-[calc(var(--spacing-section-comfortable)*0.75)]",
+      md: 'mb-[calc(var(--spacing-section-tight)*0.8)]',
+      lg: 'mb-[calc(var(--spacing-section-comfortable)*0.75)]',
       // No margin, for a header inside a Stack that already owns the gap:
       // a margin there doubles it, and the header floats away from its aside.
-      none: "",
+      none: '',
     },
   },
   defaultVariants: {
-    align: "center",
-    spacing: "lg",
+    align: 'center',
+    spacing: 'lg',
   },
 });
 
-const sectionHeaderTitleVariants = cva("font-heading font-bold text-balance", {
+const sectionHeaderTitleVariants = cva('font-heading font-bold text-balance', {
   variants: {
     size: {
       // text-section floors at 28px, under the 32px where tracking-display starts.
-      default: "text-section tracking-heading mb-4",
-      display: "text-display tracking-display mb-6",
+      default: 'text-section tracking-heading mb-4',
+      display: 'text-display tracking-display mb-6',
     },
   },
   defaultVariants: {
-    size: "default",
+    size: 'default',
   },
 });
 
 // The tagline steps at md on purpose: body-sized text stays off the fluid
 // scale (see fluid-type-lock), only headings glide.
 const TAGLINE = {
-  default: "text-base md:text-lg",
-  display: "text-lg md:text-xl",
+  default: 'text-base md:text-lg',
+  display: 'text-lg md:text-xl',
 } as const;
 
 interface SectionHeaderProps
   extends
-    Omit<React.ComponentProps<"div">, "title">,
+    Omit<React.ComponentProps<'div'>, 'title'>,
     VariantProps<typeof sectionHeaderVariants>,
     VariantProps<typeof sectionHeaderTitleVariants> {
   /** Small label above the title: a section number, a word, a chip. */
   eyebrow?: React.ReactNode;
   /** `plain` sets the eyebrow as small primary-coloured text; `pill` puts it in an outlined chip. @default 'plain' */
-  eyebrowStyle?: "plain" | "pill";
+  eyebrowStyle?: 'plain' | 'pill';
   /** The heading. */
   title: React.ReactNode;
   /** Optional subhead paragraph. */
   tagline?: React.ReactNode;
   /** Heading level. Defaults to h2 (page-level h1 lives in the hero). */
-  as?: "h1" | "h2" | "h3";
+  as?: 'h1' | 'h2' | 'h3';
 }
 
 function SectionHeader({
   className,
   eyebrow,
-  eyebrowStyle = "plain",
+  eyebrowStyle = 'plain',
   title,
   tagline,
   align,
   spacing,
   size,
-  as: Heading = "h2",
+  as: Heading = 'h2',
   ...props
 }: SectionHeaderProps) {
   return (
@@ -163,29 +163,19 @@ function SectionHeader({
       {...props}
     >
       {eyebrow ? (
-        <div
-          data-slot="section-header-eyebrow"
-          className={sectionHeaderEyebrowVariants({ align })}
-        >
-          {eyebrowStyle === "pill" ? (
-            <span className={EYEBROW_PILL}>{eyebrow}</span>
-          ) : (
-            eyebrow
-          )}
+        <div data-slot="section-header-eyebrow" className={sectionHeaderEyebrowVariants({ align })}>
+          {eyebrowStyle === 'pill' ? <span className={EYEBROW_PILL}>{eyebrow}</span> : eyebrow}
         </div>
       ) : null}
-      <Heading
-        data-slot="section-header-title"
-        className={sectionHeaderTitleVariants({ size })}
-      >
+      <Heading data-slot="section-header-title" className={sectionHeaderTitleVariants({ size })}>
         {title}
       </Heading>
       {tagline ? (
         <p
           data-slot="section-header-tagline"
           className={cn(
-            "text-muted-foreground max-w-prose text-pretty",
-            TAGLINE[size ?? "default"],
+            'text-muted-foreground max-w-prose text-pretty',
+            TAGLINE[size ?? 'default'],
           )}
         >
           {tagline}

@@ -108,7 +108,8 @@ export type StepNavProps = Omit<React.ComponentProps<'nav'>, 'children'> & {
 
 const ROW: Record<StepNavStatus, string> = {
   upcoming: 'border-border',
-  current: 'border-primary bg-card',
+  current:
+    "border-border bg-card relative after:pointer-events-none after:absolute after:inset-x-(--radius) after:bottom-0 after:border-t-2 after:border-strand-a after:content-['']",
   complete: 'border-border',
   skipped: 'border-border border-dashed',
 };
@@ -179,7 +180,10 @@ export function StepNav({ steps, onStepChange, labels, className, ...props }: St
                 <button
                   type="button"
                   data-slot="step-nav-step"
-                  className={cn(stepClass, 'hover:bg-muted focus-visible:bg-muted motion-safe:active:scale-[0.97] transition-[background-color,border-color,color,scale] cursor-pointer')}
+                  className={cn(
+                    stepClass,
+                    'hover:bg-muted focus-visible:bg-muted motion-safe:active:scale-[0.97] transition-[background-color,border-color,color,scale] cursor-pointer',
+                  )}
                   onClick={() => onStepChange?.(step.id)}
                 >
                   {inner}

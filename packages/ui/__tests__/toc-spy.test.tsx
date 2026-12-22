@@ -44,7 +44,17 @@ beforeEach(() => {
   tops = {};
   HTMLElement.prototype.getBoundingClientRect = function () {
     const top = tops[this.id] ?? 0;
-    return { top, bottom: top + 20, left: 0, right: 0, width: 0, height: 20, x: 0, y: top, toJSON() {} };
+    return {
+      top,
+      bottom: top + 20,
+      left: 0,
+      right: 0,
+      width: 0,
+      height: 20,
+      x: 0,
+      y: top,
+      toJSON() {},
+    };
   };
   Element.prototype.scrollIntoView = vi.fn();
 });
@@ -66,12 +76,16 @@ describe('Toc scroll-spy', () => {
 
     scrollTo({ closing: -300, bearings: 100, detour: 600, reopening: 1200 });
     await waitFor(() =>
-      expect(screen.getByRole('link', { name: 'The bearings' }).getAttribute('aria-current')).toBe('location'),
+      expect(screen.getByRole('link', { name: 'The bearings' }).getAttribute('aria-current')).toBe(
+        'location',
+      ),
     );
     // Between headings the section stays current: no blank gap.
     scrollTo({ closing: -700, bearings: -300, detour: 400, reopening: 1000 });
     await waitFor(() =>
-      expect(screen.getByRole('link', { name: 'The bearings' }).getAttribute('aria-current')).toBe('location'),
+      expect(screen.getByRole('link', { name: 'The bearings' }).getAttribute('aria-current')).toBe(
+        'location',
+      ),
     );
     expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
   });
@@ -88,6 +102,7 @@ describe('Toc scroll-spy', () => {
     await waitFor(() => expect(track.hasAttribute('data-placed')).toBe(true));
     expect(track.style.getPropertyValue('--toc-h')).toMatch(/px$/);
     const indicator = container.querySelector<HTMLElement>('[data-slot="toc-indicator"]')!;
+    expect(indicator.className).toContain('bg-strand-a');
     expect(indicator.getAttribute('aria-hidden')).toBe('true');
     // The slide is motion-safe only: reduced motion moves it without a glide.
     expect(indicator.className).not.toMatch(/(^|\s)transition-/);
@@ -103,10 +118,14 @@ describe('Toc scroll-spy', () => {
       </>,
     );
     act(() => fireEvent.click(screen.getByRole('link', { name: 'Reopening' })));
-    expect(screen.getByRole('link', { name: 'Reopening' }).getAttribute('aria-current')).toBe('location');
+    expect(screen.getByRole('link', { name: 'Reopening' }).getAttribute('aria-current')).toBe(
+      'location',
+    );
     // Mid-scroll the detour crosses the line; the pick still holds.
     scrollTo({ closing: -900, bearings: -500, detour: 0, reopening: 600 });
-    expect(screen.getByRole('link', { name: 'Reopening' }).getAttribute('aria-current')).toBe('location');
+    expect(screen.getByRole('link', { name: 'Reopening' }).getAttribute('aria-current')).toBe(
+      'location',
+    );
     expect(document.activeElement).toBe(document.getElementById('reopening'));
   });
 
@@ -126,7 +145,9 @@ describe('Toc scroll-spy', () => {
       );
       scrollTo(tops);
       await waitFor(() =>
-        expect(screen.getByRole('link', { name: 'Reopening' }).getAttribute('aria-current')).toBe('location'),
+        expect(screen.getByRole('link', { name: 'Reopening' }).getAttribute('aria-current')).toBe(
+          'location',
+        ),
       );
     } finally {
       delete (doc as unknown as Record<string, unknown>).scrollHeight;
@@ -159,7 +180,8 @@ describe('Toc folding', () => {
         <Headings list={long} />
       </>,
     );
-    const item = (id: string) => container.querySelector<HTMLElement>(`[data-slot="toc-item"][data-id="${id}"]`)!;
+    const item = (id: string) =>
+      container.querySelector<HTMLElement>(`[data-slot="toc-item"][data-id="${id}"]`)!;
     await waitFor(() => expect(item('s1').hasAttribute('data-active')).toBe(true));
     expect(item('s1a').hasAttribute('data-collapsed')).toBe(false);
     expect(item('s0a').hasAttribute('data-collapsed')).toBe(true);
@@ -178,7 +200,9 @@ describe('Toc folding', () => {
 
   it('folds a short list when told to always', () => {
     const { container } = render(<Toc items={items} collapse="always" />);
-    expect(container.querySelector('[data-id="bearings"]')!.hasAttribute('data-collapsed')).toBe(true);
+    expect(container.querySelector('[data-id="bearings"]')!.hasAttribute('data-collapsed')).toBe(
+      true,
+    );
   });
 });
 
@@ -194,7 +218,9 @@ describe('TocBar', () => {
     expect(screen.getByRole('button', { name: 'On this page' })).toBeTruthy();
     scrollTo({ closing: -900, bearings: -500, detour: 100, reopening: 700 });
     await waitFor(() => expect(screen.getByRole('button', { name: /The detour/ })).toBeTruthy());
-    expect(screen.getByRole('button', { name: /^On this page/ }).getAttribute('aria-haspopup')).toBe('dialog');
+    expect(
+      screen.getByRole('button', { name: /^On this page/ }).getAttribute('aria-haspopup'),
+    ).toBe('dialog');
   });
 
   it('opens the list in a sheet that closes on a pick, with focus on the heading', async () => {

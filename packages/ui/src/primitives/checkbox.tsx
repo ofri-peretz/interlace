@@ -92,7 +92,13 @@ const Checkbox = React.forwardRef<
     >
       <BaseCheckbox.Indicator
         data-slot="checkbox-indicator"
-        className="flex items-center justify-center text-current transition-none"
+        // The tick is drawn, not swapped in: lucide's check is 22.6 units long, so a
+        // 24-unit dash covers it. Base UI marks the first frame `data-starting-style`.
+        className={cn(
+          'flex items-center justify-center text-current transition-none [&_path]:[stroke-dasharray:24]',
+          'motion-safe:[&_path]:transition-[stroke-dashoffset] motion-safe:[&_path]:duration-(--duration-base) motion-safe:[&_path]:ease-enter',
+          'motion-safe:data-starting-style:[&_path]:[stroke-dashoffset:24]',
+        )}
       >
         {props.indeterminate ? (
           <MinusIcon className="size-3.5" />

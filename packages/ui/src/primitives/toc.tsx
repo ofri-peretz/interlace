@@ -176,7 +176,8 @@ function useTocSpy(items: TocItem[]): Spy {
       }
 
       const firstTop = tops[0]! + window.scrollY - line;
-      const progress = maxScroll > firstTop ? clamp01((window.scrollY - firstTop) / (maxScroll - firstTop)) : 1;
+      const progress =
+        maxScroll > firstTop ? clamp01((window.scrollY - firstTop) / (maxScroll - firstTop)) : 1;
       let sectionProgress = 0;
       if (index >= 0) {
         const start = tops[index]!;
@@ -317,8 +318,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
 
     const owner = React.useMemo(() => sectionOf(items), [items]);
     const folds =
-      collapse === 'always' ||
-      (collapse === 'auto' && items.length > COLLAPSE_AUTO_ABOVE);
+      collapse === 'always' || (collapse === 'auto' && items.length > COLLAPSE_AUTO_ABOVE);
     const openSection = activeId ? owner.get(activeId) : undefined;
 
     // Place the marker and the fill. Positions are measured, so they are
@@ -344,7 +344,10 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
         track.style.setProperty('--toc-y', `${top}px`);
         track.style.setProperty('--toc-h', `${height}px`);
         track.style.setProperty('--toc-hr', `${rail > 0 ? height / rail : 0}`);
-        track.style.setProperty('--toc-read', `${rail > 0 ? (top + height * sectionProgress) / rail : 0}`);
+        track.style.setProperty(
+          '--toc-read',
+          `${rail > 0 ? (top + height * sectionProgress) / rail : 0}`,
+        );
         track.setAttribute('data-placed', '');
         // Keep the current entry in view when the rail scrolls on its own.
         const scroller = track.closest<HTMLElement>('[data-toc-scroller]');
@@ -383,10 +386,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
         {...rest}
       >
         {title ? (
-          <p
-            data-slot="toc-title"
-            className="text-foreground mb-4 ps-4 text-caption font-medium"
-          >
+          <p data-slot="toc-title" className="text-foreground mb-4 ps-4 text-caption font-medium">
             {title}
           </p>
         ) : null}
@@ -407,7 +407,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
             aria-hidden
             data-slot="toc-indicator"
             className={cn(
-              'bg-primary pointer-events-none absolute -start-px top-0 w-0.5 rounded-full opacity-0',
+              'bg-strand-a pointer-events-none absolute -start-px top-0 w-0.5 rounded-full opacity-0',
               'h-full origin-top scale-y-(--toc-hr,0) translate-y-(--toc-y,0px) group-data-[placed]/toc:opacity-100',
               'motion-safe:transition-[translate,scale,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
             )}
@@ -519,12 +519,7 @@ export function TocBar({
   };
 
   return (
-    <div
-      ref={barRef}
-      data-slot="toc-bar"
-      className={cn('relative', className)}
-      {...rest}
-    >
+    <div ref={barRef} data-slot="toc-bar" className={cn('relative', className)} {...rest}>
       <Drawer open={open} onOpenChange={setOpen} onOpenChangeComplete={handleOpenChangeComplete}>
         <DrawerTrigger
           data-slot="toc-bar-trigger"
