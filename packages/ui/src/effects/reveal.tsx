@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — Reveal
@@ -39,46 +39,46 @@
  * | R26  | A11y from native el     | plain content; focus reveals at once                  |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { canObserveIntersection, observeIntersection } from "../lib/observe.js";
-import { listen } from "../lib/events.js";
-import { useReducedMotion } from "../lib/use-reduced-motion.js";
-import { motionEase } from "../lib/motion-token.js";
+import { cn } from '../lib/cn.js';
+import { canObserveIntersection, observeIntersection } from '../lib/observe.js';
+import { listen } from '../lib/events.js';
+import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { motionEase } from '../lib/motion-token.js';
 
 /** Where each effect starts from. Every one ends at the element's own style. */
 const FROM = {
   fade: { opacity: 0 },
-  rise: { opacity: 0, transform: "translateY(1rem)" },
-  blur: { opacity: 0, filter: "blur(0.5rem)" },
-  scale: { opacity: 0, transform: "scale(0.96)" },
+  rise: { opacity: 0, transform: 'translateY(1rem)' },
+  blur: { opacity: 0, filter: 'blur(0.5rem)' },
+  scale: { opacity: 0, transform: 'scale(0.96)' },
 } as const satisfies Record<string, Keyframe>;
 
 const TO = {
   fade: { opacity: 1 },
-  rise: { opacity: 1, transform: "none" },
-  blur: { opacity: 1, filter: "none" },
-  scale: { opacity: 1, transform: "none" },
+  rise: { opacity: 1, transform: 'none' },
+  blur: { opacity: 1, filter: 'none' },
+  scale: { opacity: 1, transform: 'none' },
 } as const satisfies Record<keyof typeof FROM, Keyframe>;
 
 export type RevealEffect = keyof typeof FROM;
 
-export interface RevealProps extends React.ComponentPropsWithoutRef<"div"> {
+export interface RevealProps extends React.ComponentPropsWithoutRef<'div'> {
   /** How the block arrives. Every effect fades; `rise` also lifts, `blur` sharpens, `scale` grows. @default 'rise' */
   effect?: RevealEffect;
   /** Milliseconds to wait after the block enters the viewport. Use it to sequence a few siblings. @default 0 */
   delay?: number;
-  /** Milliseconds the arrival takes. @default 600 */
+  /** Milliseconds the arrival takes. @default 200 */
   duration?: number;
   /** How much of the block must be visible before it arrives, from 0 to 1. @default 0.2 */
   amount?: number;
 }
 
 export function Reveal({
-  effect = "rise",
+  effect = 'rise',
   delay = 0,
-  duration = 600,
+  duration = 200,
   amount = 0.2,
   className,
   children,
@@ -92,29 +92,29 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
     // ENG-88: no motion, same end state.
-    if (reduced || typeof el.animate !== "function" || !canObserveIntersection()) {
-      el.dataset.revealed = "true";
+    if (reduced || typeof el.animate !== 'function' || !canObserveIntersection()) {
+      el.dataset.revealed = 'true';
       return;
     }
     // Once played, a prop change (or a Fast Refresh) never plays it again.
     if (el.dataset.revealed) return;
-    el.style.opacity = "0";
+    el.style.opacity = '0';
 
     let stopIo = () => {};
     const reveal = (wait: number) => {
       if (el.dataset.revealed) return;
-      el.dataset.revealed = "true";
+      el.dataset.revealed = 'true';
       stopIo();
-      el.style.opacity = "";
+      el.style.opacity = '';
       el.animate([FROM[effect], TO[effect]], {
         duration,
         delay: wait,
         easing: motionEase(el, 'enter'),
-        fill: "backwards",
+        fill: 'backwards',
       });
     };
     const onFocus = () => reveal(0);
-    const offFocus = listen(el, "focusin", onFocus);
+    const offFocus = listen(el, 'focusin', onFocus);
 
     stopIo = observeIntersection(
       el,
@@ -127,19 +127,13 @@ export function Reveal({
     return () => {
       stopIo();
       offFocus();
-      el.style.opacity = "";
+      el.style.opacity = '';
       for (const a of el.getAnimations?.() ?? []) a.cancel();
     };
   }, [reduced, effect, delay, duration, amount]);
 
   return (
-    <div
-      ref={ref}
-      data-slot="reveal"
-      data-effect={effect}
-      className={cn(className)}
-      {...props}
-    >
+    <div ref={ref} data-slot="reveal" data-effect={effect} className={cn(className)} {...props}>
       {children}
     </div>
   );

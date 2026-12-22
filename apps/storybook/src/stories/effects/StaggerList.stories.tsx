@@ -16,10 +16,24 @@ const meta: Meta<typeof StaggerList> = {
     },
   },
   argTypes: {
-    as: { control: 'inline-radio', options: ['ul', 'ol'], table: { defaultValue: { summary: 'ul' } } },
-    step: { control: { type: 'number', min: 0, step: 10 }, table: { defaultValue: { summary: '90' } } },
-    duration: { control: { type: 'number', min: 0, step: 20 }, table: { defaultValue: { summary: '420' } } },
-    gap: { control: 'inline-radio', options: ['none', 'sm', 'md', 'lg'], table: { defaultValue: { summary: 'md' } } },
+    as: {
+      control: 'inline-radio',
+      options: ['ul', 'ol'],
+      table: { defaultValue: { summary: 'ul' } },
+    },
+    step: {
+      control: { type: 'number', min: 0, step: 10 },
+      table: { defaultValue: { summary: '150 / items' } },
+    },
+    duration: {
+      control: { type: 'number', min: 0, step: 20 },
+      table: { defaultValue: { summary: '200' } },
+    },
+    gap: {
+      control: 'inline-radio',
+      options: ['none', 'sm', 'md', 'lg'],
+      table: { defaultValue: { summary: 'md' } },
+    },
   },
   args: {
     children: [
@@ -34,11 +48,15 @@ const meta: Meta<typeof StaggerList> = {
   // frame from the middle of a fade). Under reduced motion there is no reveal:
   // the items are simply there, and none is ever marked revealed.
   play: async ({ canvasElement }) => {
-    const items = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot="stagger-list-item"]')];
+    const items = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-slot="stagger-list-item"]'),
+    ];
     await expect(items.length).toBeGreaterThan(0);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduced) {
-      await waitFor(() => expect(items.every((item) => item.dataset.revealed === 'true')).toBe(true));
+      await waitFor(() =>
+        expect(items.every((item) => item.dataset.revealed === 'true')).toBe(true),
+      );
       await Promise.all(items.flatMap((item) => item.getAnimations()).map((a) => a.finished));
     }
     for (const item of items) await expect(getComputedStyle(item).opacity).toBe('1');

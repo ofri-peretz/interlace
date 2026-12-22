@@ -21,9 +21,18 @@ const meta: Meta<typeof Reveal> = {
       options: ['fade', 'rise', 'blur', 'scale'],
       table: { defaultValue: { summary: 'rise' } },
     },
-    delay: { control: { type: 'number', min: 0, step: 50 }, table: { defaultValue: { summary: '0' } } },
-    duration: { control: { type: 'number', min: 0, step: 50 }, table: { defaultValue: { summary: '600' } } },
-    amount: { control: { type: 'range', min: 0, max: 1, step: 0.05 }, table: { defaultValue: { summary: '0.2' } } },
+    delay: {
+      control: { type: 'number', min: 0, step: 50 },
+      table: { defaultValue: { summary: '0' } },
+    },
+    duration: {
+      control: { type: 'number', min: 0, step: 50 },
+      table: { defaultValue: { summary: '200' } },
+    },
+    amount: {
+      control: { type: 'range', min: 0, max: 1, step: 0.05 },
+      table: { defaultValue: { summary: '0.2' } },
+    },
   },
   // Every block on screen arrives and ends fully visible, so the accessibility
   // scan reads the page as people will, not a frame from the middle of a fade.
@@ -53,7 +62,9 @@ export const Default: Story = {
   args: { effect: 'rise' },
   render: (args) => (
     <Reveal {...args}>
-      <Panel title="A block that arrives">It fades in and lifts a little the first time it scrolls into view.</Panel>
+      <Panel title="A block that arrives">
+        It fades in and lifts a little the first time it scrolls into view.
+      </Panel>
     </Reveal>
   ),
 };
