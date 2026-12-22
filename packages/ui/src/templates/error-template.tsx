@@ -36,10 +36,7 @@ interface ErrorTemplateProps extends Omit<React.ComponentProps<'main'>, 'title'>
   actions?: React.ReactNode;
 }
 
-const DEFAULTS: Record<
-  ErrorVariant,
-  { code: string; title: string; description: string }
-> = {
+const DEFAULTS: Record<ErrorVariant, { code: string; title: string; description: string }> = {
   '404': {
     code: '404',
     title: 'Page not found',
@@ -54,9 +51,8 @@ const DEFAULTS: Record<
   },
   '503': {
     code: '503',
-    title: 'We\'ll be right back',
-    description:
-      'The site is undergoing maintenance. Please check back in a few minutes.',
+    title: "We'll be right back",
+    description: 'The site is undergoing maintenance. Please check back in a few minutes.',
   },
   generic: {
     code: '!',
@@ -77,38 +73,28 @@ function ErrorTemplate({
   const fallback = DEFAULTS[variant];
   return (
     <main
+      id="main"
+      tabIndex={-1}
       data-slot="error-template"
       data-min-viewport={String(MIN_VIEWPORT)}
       data-variant={variant}
-      className={cn(
-        'bg-background flex min-h-screen items-center justify-center py-16',
-        className,
-      )}
+      className={cn('bg-background flex min-h-screen items-center justify-center py-16', className)}
       {...props}
     >
       <Container size="prose">
         <SectionBoundary name="error-body" skeletonVariant="card">
           <Stack gap="lg" align="center" className="text-center">
-            <div
-              aria-hidden
-              className="text-primary font-body text-h1 font-bold tracking-display"
-            >
+            <div aria-hidden className="text-primary font-body text-h1 font-bold tracking-display">
               {statusCode ?? fallback.code}
             </div>
             <Typography variant="h2" as="h1" className="text-balance">
               {title ?? fallback.title}
             </Typography>
-            <Typography
-              variant="long"
-              tone="muted"
-              className="max-w-prose"
-            >
+            <Typography variant="long" tone="muted" className="max-w-prose">
               {description ?? fallback.description}
             </Typography>
             {actions ? (
-              <div className="mt-6 flex flex-col items-center gap-4 xs:flex-row">
-                {actions}
-              </div>
+              <div className="mt-6 flex flex-col items-center gap-4 xs:flex-row">{actions}</div>
             ) : null}
           </Stack>
         </SectionBoundary>
@@ -128,10 +114,7 @@ ErrorTemplate.displayName = 'ErrorTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function ErrorTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function ErrorTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="error-template-skeleton"
@@ -139,10 +122,7 @@ function ErrorTemplateSkeleton({
       role="status"
       aria-busy="true"
       aria-label="Loading…"
-      className={cn(
-        'bg-background flex min-h-screen items-center justify-center py-16',
-        className,
-      )}
+      className={cn('bg-background flex min-h-screen items-center justify-center py-16', className)}
       {...props}
     >
       <Container size="prose">

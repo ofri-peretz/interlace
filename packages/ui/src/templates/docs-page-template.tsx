@@ -55,10 +55,7 @@ function DocsPageTemplate({
     <div
       data-slot="docs-page-template"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn(
-        'bg-background text-foreground flex min-h-screen flex-col',
-        className,
-      )}
+      className={cn('bg-background text-foreground flex min-h-screen flex-col', className)}
       {...props}
     >
       <Topbar {...topbar} />
@@ -75,7 +72,7 @@ function DocsPageTemplate({
           </aside>
         ) : null}
 
-        <main className="flex-1 px-6 py-16">
+        <main id="main" tabIndex={-1} className="flex-1 px-6 py-16">
           <SectionBoundary name="docs-body" skeletonVariant="prose">
             <Container size="prose">
               <Prose>{body}</Prose>
@@ -84,10 +81,7 @@ function DocsPageTemplate({
         </main>
 
         {toc ? (
-          <aside
-            className="hidden w-64 shrink-0 px-6 py-16 xl:block"
-            aria-label={tocLabel}
-          >
+          <aside className="hidden w-64 shrink-0 px-6 py-16 xl:block" aria-label={tocLabel}>
             <SectionBoundary name="docs-toc" skeletonVariant="text">
               {toc}
             </SectionBoundary>
@@ -135,17 +129,10 @@ function DocsPageTemplateSkeleton({
       role="status"
       aria-busy="true"
       aria-label="Loading page…"
-      className={cn(
-        'bg-background text-foreground flex min-h-screen flex-col',
-        className,
-      )}
+      className={cn('bg-background text-foreground flex min-h-screen flex-col', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <div className="flex flex-1">
         {sidebar ? (
           <div className="border-border hidden w-64 shrink-0 border-e p-6 md:block">

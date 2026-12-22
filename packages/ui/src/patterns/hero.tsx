@@ -94,7 +94,7 @@ export function Hero({
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
         'py-section-comfortable relative isolate w-full',
-        media ? 'grid gap-10 lg:grid-cols-2 lg:items-center' : '',
+        media ? 'grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center' : '',
         className,
       )}
       {...props}

@@ -6,6 +6,8 @@ import { CTASection } from '@interlace/ui/patterns/cta-section';
 import { Button } from '@interlace/ui/button';
 import { Container } from '@interlace/ui/container';
 import { Shield, Zap, Heart } from 'lucide-react';
+import { BrandLogo } from '@interlace/ui/patterns/brand-logo';
+import { TerminalReplay } from '@interlace/ui/patterns/terminal-replay';
 import { withRtl } from '@/decorators';
 
 const meta: Meta<typeof LandingTemplate> = {
@@ -69,12 +71,8 @@ export default meta;
 type Story = StoryObj<typeof LandingTemplate>;
 
 const logo = (
-  <a href="/" className="flex items-center gap-2 font-semibold">
-    <span
-      aria-hidden
-      className="inline-block size-6 rounded-lg bg-linear-to-br from-primary to-chart-2"
-    />
-    <span>Interlace</span>
+  <a href="/">
+    <BrandLogo />
   </a>
 );
 
@@ -93,8 +91,8 @@ export const Default: Story = {
       <Container size="content">
         <Hero
           eyebrow="Open source · MIT"
-          headline="The DS for shipping pages fast"
-          body="Production-grade React primitives, patterns, and templates. R1-R26 enforced, WCAG 2.2 AA hard-gated, shadcn-compatible."
+          headline="Catch it in the editor, not in review"
+          body="Lint rules that name the bug, point at the line and hand you the fix. No account, no server, no config to babysit."
           actions={
             <>
               <Button size="lg">Get started</Button>
@@ -103,31 +101,45 @@ export const Default: Story = {
               </Button>
             </>
           }
+          media={
+            <TerminalReplay
+              data-testid="landing-terminal"
+              title="~/app"
+              steps={[
+                { prompt: 'npx eslint .', output: 'src/validate.ts:2  no-eval', exitCode: 1 },
+                { prompt: 'npx eslint . --fix', output: '1 problem fixed', exitCode: 0 },
+              ]}
+            />
+          }
         />
       </Container>
     ),
     features: (
       <FeatureGrid
-        title="Built for production"
+        title="Built to be checked"
         features={[
           {
             icon: <Shield className="size-6" />,
-            title: 'A11y first',
-            description: 'WCAG 2.2 AA hard gate.',
+            title: 'Explains itself',
+            description: 'Every report links the rule, the CWE and a fixed example.',
           },
           {
             icon: <Zap className="size-6" />,
             title: 'Fast',
-            description: 'RSC-friendly, streams per section.',
+            description: 'Runs where your linter already runs, on changed files only.',
           },
-          { icon: <Heart className="size-6" />, title: 'Open', description: 'MIT licensed.' },
+          {
+            icon: <Heart className="size-6" />,
+            title: 'Open',
+            description: 'MIT licensed, with the benchmark in the repo.',
+          },
         ]}
       />
     ),
     cta: (
       <CTASection
-        title="Ready to ship?"
-        description="Install the DS and start shipping today."
+        title="Run it on your repo"
+        description="One dev dependency. Remove it with one command."
         actions={<Button size="lg">Get started</Button>}
       />
     ),

@@ -57,15 +57,12 @@ function SettingsTemplate({
     <div
       data-slot="settings-template"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn(
-        'bg-background text-foreground flex min-h-screen flex-col',
-        className,
-      )}
+      className={cn('bg-background text-foreground flex min-h-screen flex-col', className)}
       {...props}
     >
       <Topbar {...topbar} />
 
-      <main className="flex-1 py-16">
+      <main id="main" tabIndex={-1} className="flex-1 py-16">
         <Container size="content">
           <Stack gap="lg">
             <Typography variant="h2" as="h1" className="text-balance">
@@ -73,22 +70,16 @@ function SettingsTemplate({
             </Typography>
 
             <div className="flex flex-col gap-10 md:flex-row">
-              <nav
-                aria-label={navLabel}
-                className="md:w-56 md:shrink-0"
-              >
+              <nav aria-label={navLabel} className="md:w-56 md:shrink-0">
                 <ul className="-m-2 flex gap-2 overflow-x-auto p-2 md:flex-col md:gap-2">
                   {sections.map((section) => (
                     <li key={section.id}>
                       <a
                         href={section.href}
-                        aria-current={
-                          activeSection === section.id ? 'page' : undefined
-                        }
+                        aria-current={activeSection === section.id ? 'page' : undefined}
                         className={cn(
                           'text-muted-foreground hover:text-foreground hover:bg-muted block rounded-lg px-4 py-2 text-sm transition-colors',
-                          activeSection === section.id &&
-                            'bg-muted text-foreground font-semibold',
+                          activeSection === section.id && 'bg-muted text-foreground font-semibold',
                         )}
                       >
                         {section.label}
@@ -99,10 +90,7 @@ function SettingsTemplate({
               </nav>
 
               <div className="flex-1">
-                <SectionBoundary
-                  name={`settings-${activeSection}`}
-                  skeletonVariant="card"
-                >
+                <SectionBoundary name={`settings-${activeSection}`} skeletonVariant="card">
                   {children}
                 </SectionBoundary>
               </div>
@@ -125,10 +113,7 @@ SettingsTemplate.displayName = 'SettingsTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function SettingsTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function SettingsTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="settings-template-skeleton"
@@ -136,17 +121,10 @@ function SettingsTemplateSkeleton({
       role="status"
       aria-busy="true"
       aria-label="Loading settings…"
-      className={cn(
-        'bg-background text-foreground flex min-h-screen flex-col',
-        className,
-      )}
+      className={cn('bg-background text-foreground flex min-h-screen flex-col', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <Container size="content">
         <Stack gap="lg" className="py-16">
           <Skeleton variant="page-header" label={null} />
