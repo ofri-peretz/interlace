@@ -10,52 +10,52 @@
   "env": "ci",
   "date": "2026-12-21",
   "machine": {
-    "os": "linux 7.0.0-1018-aws",
-    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
-    "memGB": 15
+    "memGB": 16
   },
   "rows": [
     {
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 3.409,
-        "min": 3.379,
+        "median": 4.247,
+        "min": 4.204,
         "n": 5
       },
       "warm": {
-        "median": 3.671,
-        "min": 3.607,
+        "median": 4.551,
+        "min": 4.508,
         "n": 5
       },
       "oneFile": {
-        "median": 1.947,
-        "min": 1.937,
+        "median": 2.452,
+        "min": 2.433,
         "n": 5
       },
-      "rssMB": 257,
+      "rssMB": 253,
       "incremental": "yes"
     },
     {
       "contender": "tsgo",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 5.242,
-        "min": 5.216,
+        "median": 6.514,
+        "min": 6.46,
         "n": 5
       },
       "warm": {
-        "median": 5.383,
-        "min": 5.345,
+        "median": 6.556,
+        "min": 6.396,
         "n": 5
       },
       "oneFile": {
-        "median": 2.388,
-        "min": 2.373,
+        "median": 2.995,
+        "min": 2.938,
         "n": 5
       },
-      "rssMB": 530,
+      "rssMB": 534,
       "incremental": "yes",
       "star": true,
       "footnote": "Nightly: the pinned build can differ from tsc 7.1.2 in diagnostics; the parity record says where."
@@ -64,42 +64,42 @@
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 1.78,
-        "min": 1.737,
+        "median": 2.127,
+        "min": 2.057,
         "n": 5
       },
       "warm": {
-        "median": 1.807,
-        "min": 1.801,
+        "median": 2.188,
+        "min": 2.145,
         "n": 5
       },
       "oneFile": {
-        "median": 1.103,
-        "min": 1.088,
+        "median": 1.368,
+        "min": 1.325,
         "n": 5
       },
-      "rssMB": 122,
+      "rssMB": 118,
       "incremental": "yes"
     },
     {
       "contender": "bun",
       "version": "1.4.5",
       "cold": {
-        "median": 1.453,
-        "min": 1.443,
+        "median": 1.892,
+        "min": 1.836,
         "n": 5
       },
       "warm": {
-        "median": 1.455,
-        "min": 1.44,
+        "median": 1.898,
+        "min": 1.866,
         "n": 5
       },
       "oneFile": {
-        "median": 1.451,
-        "min": 1.435,
+        "median": 1.876,
+        "min": 1.862,
         "n": 5
       },
-      "rssMB": 141,
+      "rssMB": 142,
       "incremental": "no",
       "star": true,
       "footnote": "No incremental mode: the warm and one-file columns show a cold run."

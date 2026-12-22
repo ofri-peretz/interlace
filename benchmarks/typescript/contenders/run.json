@@ -71,6 +71,44 @@
         }
       },
       "gaps": []
+    },
+    {
+      "id": "ts-node",
+      "name": "ts-node",
+      "package": "ts-node",
+      "version": "10.9.2",
+      "bin": "ts-node",
+      "description": "The original way to run TypeScript in Node, through the TypeScript compiler.",
+      "unique": "Can type-check the program before running it, which no other tool here does.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "ts-node --skip-project --transpile-only --compiler typescript-6 -O '{\"module\":\"commonjs\",\"moduleResolution\":\"node10\",\"ignoreDeprecations\":\"6.0\"}' {fixtures}/hello.ts"
+        }
+      },
+      "gaps": [
+        "Runs on TypeScript 6.0.3: ts-node needs the JavaScript compiler API. Type checking is turned off, as no other tool here checks types.",
+        "Compiles to CommonJS, its default, while the other tools run the file as Node resolves it."
+      ],
+      "extraPackages": {
+        "typescript-6": "npm:typescript@6.0.3"
+      }
+    },
+    {
+      "id": "ts-blank-space",
+      "name": "ts-blank-space",
+      "package": "ts-blank-space",
+      "version": "0.10.1",
+      "bin": "ts-blank-space",
+      "description": "A type stripper from Bloomberg that replaces type annotations with spaces.",
+      "unique": "Line and column numbers stay the same, so it needs no source maps.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node --import {fixtures}/../.tools/node_modules/ts-blank-space/loader/register.js {fixtures}/hello.ts"
+        }
+      },
+      "gaps": ["Erasable syntax only, and it parses with its own TypeScript 6 copy, not 7.1."]
     }
   ]
 }
