@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — FlipCard
@@ -54,14 +54,14 @@
  * | R26  | A11y                    | a disclosure: `aria-expanded` + `aria-controls`, inert hidden face |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { after } from "../lib/timers.js";
+import { cn } from '../lib/cn.js';
+import { after } from '../lib/timers.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-type FlipCardProps = Omit<React.ComponentProps<"div">, "children"> & {
+type FlipCardProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   /** The side that asks: a claim, a question. */
   front: React.ReactNode;
   /** The side that answers. Links and other controls are fine here. */
@@ -78,16 +78,16 @@ type FlipCardProps = Omit<React.ComponentProps<"div">, "children"> & {
 };
 
 const FACE =
-  "bg-card text-card-foreground border-border relative col-start-1 row-start-1 flex flex-col rounded-xl border p-6 backface-hidden";
+  'bg-card text-card-foreground border-border relative col-start-1 row-start-1 flex flex-col rounded-xl border p-6 backface-hidden';
 
 const TOGGLE =
-  "text-primary focus-visible:outline-ring mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 noscript:hidden motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97]";
+  'text-primary mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 text-sm font-semibold underline-offset-4 hover:underline noscript:hidden motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97]';
 
 function FlipCard({
   front,
   back,
-  revealLabel = "Show answer",
-  returnLabel = "Show question",
+  revealLabel = 'Show answer',
+  returnLabel = 'Show question',
   flipped: flippedProp,
   defaultFlipped = false,
   onFlippedChange,
@@ -131,22 +131,19 @@ function FlipCard({
     <div
       data-slot="flip-card"
       data-min-viewport={String(MIN_VIEWPORT)}
-      data-flipped={flipped ? "" : undefined}
+      data-flipped={flipped ? '' : undefined}
       // h-full: in a grid row the card fills its cell, so cards with
       // different amounts of text line up. Outside a sized parent it is auto.
-      className={cn(
-        "group/flip h-full min-w-0 perspective-[1600px]",
-        className,
-      )}
+      className={cn('group/flip h-full min-w-0 perspective-[1600px]', className)}
       {...props}
     >
       <div
         data-slot="flip-card-inner"
         className={cn(
-          "relative grid h-full transform-3d",
-          "motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:ease-move",
-          "motion-safe:group-data-flipped/flip:rotate-y-180",
-          "noscript:gap-4 noscript:transform-none",
+          'relative grid h-full transform-3d',
+          'motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:ease-move',
+          'motion-safe:group-data-flipped/flip:rotate-y-180',
+          'noscript:gap-4 noscript:transform-none',
         )}
       >
         <div
@@ -154,8 +151,8 @@ function FlipCard({
           inert={hydrated && flipped ? true : undefined}
           className={cn(
             FACE,
-            "motion-reduce:transition-opacity motion-reduce:duration-(--duration-medium)",
-            "motion-reduce:group-data-flipped/flip:opacity-0",
+            'motion-reduce:transition-opacity motion-reduce:duration-(--duration-medium)',
+            'motion-reduce:group-data-flipped/flip:opacity-0',
           )}
         >
           {front}
@@ -170,6 +167,8 @@ function FlipCard({
             className={cn(
               TOGGLE,
               "after:absolute after:inset-0 after:rounded-xl after:content-['']",
+              // The whole face is the target, so the focus outline follows the face.
+              'focus-visible:outline-hidden focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring',
             )}
           >
             {revealLabel}
@@ -182,10 +181,10 @@ function FlipCard({
           inert={hydrated && !flipped ? true : undefined}
           className={cn(
             FACE,
-            "motion-safe:rotate-y-180",
-            "motion-reduce:opacity-0 motion-reduce:transition-opacity motion-reduce:duration-(--duration-medium)",
-            "motion-reduce:group-data-flipped/flip:opacity-100",
-            "noscript:row-start-2 noscript:rotate-none noscript:opacity-100",
+            'motion-safe:rotate-y-180',
+            'motion-reduce:opacity-0 motion-reduce:transition-opacity motion-reduce:duration-(--duration-medium)',
+            'motion-reduce:group-data-flipped/flip:opacity-100',
+            'noscript:row-start-2 noscript:rotate-none noscript:opacity-100',
           )}
         >
           {back}
@@ -196,7 +195,10 @@ function FlipCard({
             aria-expanded={flipped}
             aria-controls={backId}
             onClick={() => turn(false)}
-            className={TOGGLE}
+            className={cn(
+              TOGGLE,
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            )}
           >
             <span aria-hidden>↺</span>
             {returnLabel}
@@ -206,7 +208,7 @@ function FlipCard({
     </div>
   );
 }
-FlipCard.displayName = "FlipCard";
+FlipCard.displayName = 'FlipCard';
 
 export { FlipCard };
 export type { FlipCardProps };

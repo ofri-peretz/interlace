@@ -28,6 +28,7 @@ interface LandingTemplateProps extends React.ComponentProps<'div'> {
   /** Topbar props. */
   topbar: React.ComponentProps<typeof Topbar>;
   /** Hero section (consumer-supplied — pass the configured Hero pattern). */
+  /** Runs edge to edge, for a full-bleed hero. Put a plain `<Hero>` in a `<Container>`. */
   hero: React.ReactNode;
   /** Optional features section. */
   features?: React.ReactNode;
@@ -81,19 +82,13 @@ function LandingTemplate({
         {children}
 
         {features ? (
-          <SectionBoundary
-            name="landing-features"
-            skeletonVariant="article-card"
-          >
+          <SectionBoundary name="landing-features" skeletonVariant="article-card">
             {features}
           </SectionBoundary>
         ) : null}
 
         {testimonials ? (
-          <SectionBoundary
-            name="landing-testimonials"
-            skeletonVariant="article-card"
-          >
+          <SectionBoundary name="landing-testimonials" skeletonVariant="article-card">
             {testimonials}
           </SectionBoundary>
         ) : null}
@@ -133,10 +128,7 @@ LandingTemplate.displayName = 'LandingTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function LandingTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function LandingTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="landing-template-skeleton"
@@ -147,11 +139,7 @@ function LandingTemplateSkeleton({
       className={cn('bg-background text-foreground', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <Container size="content">
         <Stack gap="xl" className="py-16">
           <Skeleton variant="page-header" label={null} />
