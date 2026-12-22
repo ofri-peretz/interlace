@@ -2,11 +2,12 @@
   "category": "format",
   "title": "Formatting",
   "incumbent": "prettier",
-  "measures": "Wall time of a --check pass over the corpus's tracked JS/TS source (vendored code and test fixtures left out), on a tree already in the tool's own style (cold), and with the tool's cache (warm).",
+  "measures": "Wall time of a --check pass over the corpus's tracked JS/TS source (vendored code, test fixtures and files Prettier cannot parse left out), on a tree already in the tool's own style (cold), and with the tool's cache (warm).",
   "parity": {
     "kind": "share-identical",
     "note": "Prettier writes the corpus's source files first; each other formatter then writes over that, and the record is the share of files it leaves byte-identical to Prettier. Shown beside the time, never hidden."
   },
+  "unreadable": "prettier --check --no-cache {files}",
   "contenders": [
     {
       "id": "prettier",
@@ -37,13 +38,14 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "biome format {files}",
-          "write": "biome format --write {files}"
+          "cold": "biome format --skip-parse-errors {files}",
+          "write": "biome format --write --skip-parse-errors {files}"
         }
       },
       "gaps": [
         "No cache: warm equals cold.",
-        "Formats only the languages it supports; other files are counted as not identical."
+        "Formats only the languages it supports; other files are counted as not identical.",
+        "Skips a file it cannot parse: 4 of 8,558 on interlace-eslint, for a parameter decorator or a top-level return."
       ]
     },
     {
@@ -61,7 +63,11 @@
           "write": "oxfmt {files}"
         }
       },
-      "gaps": ["Pre-1.0.", "No cache: warm equals cold."]
+      "gaps": [
+        "Pre-1.0.",
+        "No cache: warm equals cold.",
+        "Does not read .prettierrc, so the identical share is low on a repo with its own Prettier settings."
+      ]
     },
     {
       "id": "dprint",
@@ -129,6 +135,7 @@
     "*.mjs",
     "*.cjs",
     ":!:**/vendor/**",
+    ":!:**/node_modules/**",
     ":!:**/__fixtures__/**",
     ":!:**/fixtures/**"
   ]

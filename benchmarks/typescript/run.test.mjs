@@ -32,6 +32,8 @@ import {
   stackParity,
   timeStacks,
   medianRound,
+  writeFileList,
+  incumbentPassed,
   sh,
 } from './run.mjs';
 
@@ -608,7 +610,7 @@ test("an emitter passes a set only when it writes every listed file in that set'
   );
 });
 
-test('an install tool starts from an empty tree, with its lockfile made off the clock', () => {
+test('an install tool starts from an empty tree, with its lockfile made off the clock', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'install-'));
   const git = (...args) => execFileSync('git', args, { cwd: dir });
   try {
@@ -635,6 +637,7 @@ test('an install tool starts from an empty tree, with its lockfile made off the 
         { id: 'does-nothing', commands: { repo: { cold: 'true' } } },
       ],
     };
+    const said = t.mock.method(console, 'error', () => {});
     const records = parity(cat, { id: 't', mode: 'repo', targets: [] }, dir);
     assert.deepEqual(
       records.map((r) => [r.contender, r.pass]),
@@ -643,6 +646,9 @@ test('an install tool starts from an empty tree, with its lockfile made off the 
         ['does-nothing', false],
       ],
     );
+    // A CI log must say why a tool is missing from the page.
+    assert.equal(said.mock.callCount(), 1);
+    assert.match(said.mock.calls[0].arguments[0], /does-nothing: exited 1\n[^]*not installed/);
     // Cold, warm: each starts without node_modules, or `good` would exit 1 and lose the round.
     const rows = time(
       cat,
@@ -657,6 +663,50 @@ test('an install tool starts from an empty tree, with its lockfile made off the 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("deno's lockfile is made with no other tool's lockfile in sight, and puts them back", () => {
+  const dir = mkdtempSync(join(tmpdir(), 'deno-'));
+  try {
+    const others = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock'];
+    for (const f of others) writeFileSync(join(dir, f), f);
+    const seen = `deno() { ls ${others.join(' ')} 2>/dev/null; touch deno.lock; }`;
+    const install = categories().find((c) => c.category === 'install');
+    const { lock } = install.contenders.find((x) => x.id === 'deno-install').commands.repo;
+    const r = sh(`${seen}; ${lock}`, dir);
+    assert.deepEqual([r.status, r.stdout], [0, '']);
+    for (const f of [...others, 'deno.lock']) assert.ok(existsSync(join(dir, f)), f);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a file the incumbent cannot parse is left out for every formatter', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'files-'));
+  const git = (...args) => execFileSync('git', args, { cwd: dir });
+  try {
+    git('init', '-q');
+    for (const f of ['a.ts', 'broken.ts', 'ugly.ts']) writeFileSync(join(dir, f), 'x\n');
+    git('add', '.');
+    const unreadable =
+      "echo '[error] broken.ts: SyntaxError: Unexpected token (1:1)'; echo '[warn] ugly.ts'; exit 2";
+    writeFileList({ files: ['*.ts'], unreadable }, dir);
+    assert.equal(readFileSync(join(dir, '.bench-files'), 'utf8'), 'a.ts\nugly.ts\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a linter that only found problems has not crashed', () => {
+  const { contenders } = categories().find((c) => c.category === 'lint');
+  for (const x of contenders) assert.deepEqual(x.okExit, [0, 1], x.id);
+});
+
+test('timing goes ahead when the incumbent passes any one rule set', () => {
+  const rec = (set, contender, pass) => ({ set, contender, pass });
+  const cat = { incumbent: 'eslint' };
+  assert.equal(incumbentPassed(cat, [rec('a', 'eslint', true), rec('b', 'eslint', false)]), true);
+  assert.equal(incumbentPassed(cat, [rec('a', 'eslint', false), rec('a', 'x', true)]), false);
 });
 
 test('a formatter is compared with the incumbent output, only on the listed files', () => {
@@ -727,10 +777,13 @@ test('CI runs every category once per corpus, from a clean tree, with install th
   // A corpus may track the file being removed (VS Code does), so the restore comes after it.
   const [, loop] = wf.match(/for c in \$CATEGORIES; do\n([\s\S]*?)\n +node /);
   assert.ok(
-    loop.indexOf('rm -f corpus/pnpm-workspace.yaml') <
-      loop.indexOf('git -C corpus checkout -q -- .'),
+    loop.indexOf('rm -f ../corpus/pnpm-workspace.yaml') <
+      loop.indexOf('git -C ../corpus checkout -q -- .'),
   );
-  assert.ok(loop.includes('rm -f corpus/pnpm-workspace.yaml'));
+  assert.ok(loop.includes('rm -f ../corpus/pnpm-workspace.yaml'));
+  // Inside this repo, Yarn takes our package.json for the corpus's project root and refuses.
+  assert.match(wf, /git init -q \.\.\/corpus && cd \.\.\/corpus/);
+  assert.ok([...wf.matchAll(/--dir (\S+)/g)].every((m) => m[1] === '../corpus'));
 });
 
 test('the one-file edit goes into a module, never a barrel a build may check', () => {

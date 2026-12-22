@@ -82,7 +82,8 @@ jobs:
           read -r repo sha setup < <(node -e '
             const c = require("./benchmarks/typescript/corpora.json").corpora.find((x) => x.id === process.argv[1]);
             console.log(c.repo, c.sha, c.setup ?? "true")' "${{ matrix.corpus }}")
-          git init -q corpus && cd corpus
+          # Outside this repo: inside it, Yarn takes our package.json for the corpus's project root.
+          git init -q ../corpus && cd ../corpus
           git fetch -q --depth 1 "$repo" "$sha" && git checkout -q FETCH_HEAD
           bash -c "$setup"
       - name: Parity, then timing, per category
@@ -92,10 +93,10 @@ jobs:
           for c in $CATEGORIES; do
             # pnpm's task runner copies this in; left behind, it would steer later categories.
             # Before the restore: a corpus that tracks its own (VS Code) gets it back.
-            rm -f corpus/pnpm-workspace.yaml
-            git -C corpus checkout -q -- .
-            node benchmarks/typescript/run.mjs --category "$c" --corpus ${{ matrix.corpus }} --dir corpus --parity || { echo "::warning::$c parity: incumbent failed on ${{ matrix.corpus }}"; continue; }
-            node benchmarks/typescript/run.mjs --category "$c" --corpus ${{ matrix.corpus }} --dir corpus --rounds 5 --env ci || echo "::warning::$c timing skipped on ${{ matrix.corpus }}"
+            rm -f ../corpus/pnpm-workspace.yaml
+            git -C ../corpus checkout -q -- .
+            node benchmarks/typescript/run.mjs --category "$c" --corpus ${{ matrix.corpus }} --dir ../corpus --parity || { echo "::warning::$c parity: incumbent failed on ${{ matrix.corpus }}"; continue; }
+            node benchmarks/typescript/run.mjs --category "$c" --corpus ${{ matrix.corpus }} --dir ../corpus --rounds 5 --env ci || echo "::warning::$c timing skipped on ${{ matrix.corpus }}"
           done
           # The other job owns the rest; its older committed files must not win the merge in publish.
           for d in benchmarks/typescript/parity/*/ benchmarks/typescript/results/ci/*/; do
