@@ -237,7 +237,7 @@ export function FlowField({
       stopIo();
       stopVisibility();
     };
-  }, [colorKey, particles, duration, follow, reduced]);
+  }, [colorKey, particles, duration, follow, reduced, gateRef]);
 
   return (
     <>

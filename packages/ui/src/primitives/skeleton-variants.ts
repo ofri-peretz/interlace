@@ -176,5 +176,5 @@ export const SKELETON_VARIANT_CLASSES: Record<SkeletonVariant, string> = {
   // block behind the parts.
   meter: 'w-full bg-transparent',
   'stat-strip': 'w-full bg-transparent',
-  sparkline: 'inline-block h-[22px] w-[90px] rounded-sm align-middle',
+  sparkline: 'inline-block h-5.5 w-22.5 rounded-sm align-middle',
 };

@@ -182,7 +182,12 @@ export interface PhotoItemProps {
   item: PhotoItem;
   index: number;
   total: number;
-  labels: Required<Pick<PhotoUploadLabels, 'crop' | 'retry' | 'cancel' | 'remove' | 'alt' | 'locationRemoved' | 'detailsRemoved'>>;
+  labels: Required<
+    Pick<
+      PhotoUploadLabels,
+      'crop' | 'retry' | 'cancel' | 'remove' | 'alt' | 'locationRemoved' | 'detailsRemoved'
+    >
+  >;
   actions: {
     crop?: () => void;
     retry?: () => void;
@@ -194,8 +199,10 @@ export interface PhotoItemProps {
   altText: boolean;
 }
 
-export interface PhotoUploadProps
-  extends Omit<React.ComponentPropsWithoutRef<'div'>, 'onChange' | 'defaultValue' | 'children'> {
+export interface PhotoUploadProps extends Omit<
+  React.ComponentPropsWithoutRef<'div'>,
+  'onChange' | 'defaultValue' | 'children'
+> {
   'data-testid': string;
   /** The whole backend surface. Required: the component has no default destination. */
   onUpload: PhotoUploader;
@@ -248,10 +255,20 @@ const STATUS_WORDS: Record<PhotoItem['status'], string> = {
   canceled: 'Canceled',
 };
 
-const wordsOf = (t: Text<[number, string]> | undefined, added: number, skipped: string, fallback: string) =>
-  typeof t === 'function' ? t(added, skipped) : (t ?? fallback);
+const wordsOf = (
+  t: Text<[number, string]> | undefined,
+  added: number,
+  skipped: string,
+  fallback: string,
+) => (typeof t === 'function' ? t(added, skipped) : (t ?? fallback));
 
-const STATE_OF = (items: readonly PhotoItem[], max: number, disabled: boolean, readOnly: boolean, online: boolean) => {
+const STATE_OF = (
+  items: readonly PhotoItem[],
+  max: number,
+  disabled: boolean,
+  readOnly: boolean,
+  online: boolean,
+) => {
   if (disabled) return 'disabled';
   if (readOnly) return 'read-only';
   if (!online) return 'offline-waiting';
@@ -265,7 +282,8 @@ const STATE_OF = (items: readonly PhotoItem[], max: number, disabled: boolean, r
 function DefaultItem({ item, index, total, labels, actions, message, altText }: PhotoItemProps) {
   const working = item.status === 'processing' || item.status === 'uploading';
   const removed = item.output?.metadataRemoved ?? [];
-  const Icon = item.status === 'done' ? CheckCircleIcon : item.status === 'error' ? AlertCircleIcon : null;
+  const Icon =
+    item.status === 'done' ? CheckCircleIcon : item.status === 'error' ? AlertCircleIcon : null;
   return (
     <li
       data-slot="photo-upload-item"
@@ -283,7 +301,11 @@ function DefaultItem({ item, index, total, labels, actions, message, altText }: 
           className="bg-muted aspect-square size-14 rounded-md object-cover"
         />
       ) : (
-        <span data-slot="photo-upload-thumb" className="bg-muted aspect-square size-14 rounded-md" aria-hidden="true" />
+        <span
+          data-slot="photo-upload-thumb"
+          className="bg-muted aspect-square size-14 rounded-md"
+          aria-hidden="true"
+        />
       )}
       <div className="grid min-w-0 gap-2">
         <div data-slot="photo-upload-meta" className="min-w-0 text-sm">
@@ -312,11 +334,19 @@ function DefaultItem({ item, index, total, labels, actions, message, altText }: 
         <p
           data-slot="photo-upload-message"
           role={item.status === 'error' ? 'alert' : undefined}
-          className={cn('flex items-center gap-2 text-sm', item.status === 'error' ? 'text-destructive' : 'text-muted-foreground')}
+          className={cn(
+            'flex items-center gap-2 text-sm',
+            item.status === 'error' ? 'text-destructive' : 'text-muted-foreground',
+          )}
         >
           {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0" /> : null}
-          {item.status === 'processing' || item.status === 'uploading' || item.status === 'reading' ? (
-            <LoaderCircleIcon aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
+          {item.status === 'processing' ||
+          item.status === 'uploading' ||
+          item.status === 'reading' ? (
+            <LoaderCircleIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 motion-safe:animate-spin"
+            />
           ) : null}
           <span>{message}</span>
         </p>
@@ -333,27 +363,51 @@ function DefaultItem({ item, index, total, labels, actions, message, altText }: 
         ) : null}
         <div data-slot="photo-upload-actions" className="flex flex-wrap gap-2">
           {actions.crop ? (
-            <Button type="button" variant="outline" size="sm" onClick={actions.crop} data-action="crop">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={actions.crop}
+              data-action="crop"
+            >
               <CropIcon aria-hidden="true" />
               {labels.crop}
               <span className="sr-only">{`: ${item.name}`}</span>
             </Button>
           ) : null}
           {actions.retry ? (
-            <Button type="button" variant="outline" size="sm" onClick={actions.retry} data-action="retry">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={actions.retry}
+              data-action="retry"
+            >
               <RotateCcwIcon aria-hidden="true" />
               {labels.retry}
               <span className="sr-only">{`: ${item.name}`}</span>
             </Button>
           ) : null}
           {actions.cancel ? (
-            <Button type="button" variant="ghost" size="sm" onClick={actions.cancel} data-action="cancel">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={actions.cancel}
+              data-action="cancel"
+            >
               {labels.cancel}
               <span className="sr-only">{`: ${item.name}`}</span>
             </Button>
           ) : null}
           {actions.remove ? (
-            <Button type="button" variant="ghost" size="sm" onClick={actions.remove} data-action="remove">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={actions.remove}
+              data-action="remove"
+            >
               <XIcon aria-hidden="true" />
               {labels.remove}
               <span className="sr-only">{`: ${item.name} (${index + 1} of ${total})`}</span>
@@ -404,7 +458,9 @@ function PhotoUpload({
   const controllers = React.useRef(new Map<string, AbortController>());
   const timers = React.useRef(new Set<() => void>());
   const live = React.useRef(true);
-  const [rejections, setRejections] = React.useState<{ added: number; skipped: string[] } | null>(null);
+  const [rejections, setRejections] = React.useState<{ added: number; skipped: string[] } | null>(
+    null,
+  );
   const [drag, setDrag] = React.useState<'idle' | 'over'>('idle');
   const online = useOnline();
   const wasOnline = React.useRef(true);
@@ -438,7 +494,12 @@ function PhotoUpload({
   const cropOpts = crop === false ? null : crop;
 
   const commit = React.useCallback(
-    (action: PhotoAction, reason: PhotoChangeDetails['reason'], id: string | null, rejected: PhotoChangeDetails['rejected'] = []) => {
+    (
+      action: PhotoAction,
+      reason: PhotoChangeDetails['reason'],
+      id: string | null,
+      rejected: PhotoChangeDetails['rejected'] = [],
+    ) => {
       const next = reduce(itemsRef.current, action);
       if (next === itemsRef.current && rejected.length === 0) return;
       itemsRef.current = next;
@@ -466,7 +527,11 @@ function PhotoUpload({
       controllers.current.set(id, controller);
       const { signal } = controller;
       const fail = (code: PhotoErrorCode, detail?: string) =>
-        commit({ type: 'failed', id, error: { code, retryable: code !== 'unsupported-format', detail } }, 'status', id);
+        commit(
+          { type: 'failed', id, error: { code, retryable: code !== 'unsupported-format', detail } },
+          'status',
+          id,
+        );
       commit({ type: 'reading', id }, 'status', id);
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
@@ -478,14 +543,14 @@ function PhotoUpload({
         const plan = planProcessing(header, processing, item.crop);
         const stripped = stripMetadata(bytes, type);
         const edge = processing === false ? Infinity : (processing?.maxEdge ?? 2048);
-        const hint = header.width && header.height ? { width: header.width, height: header.height } : undefined;
+        const hint =
+          header.width && header.height
+            ? { width: header.width, height: header.height }
+            : undefined;
         const decoded = await runtime.decode(new Blob([bytes as BlobPart], { type }), {
           maxEdge: plan.kind === 'strip-only' ? 320 : edge,
           signal,
-          hint:
-            hint && header.orientation >= 5
-              ? { width: hint.height, height: hint.width }
-              : hint,
+          hint: hint && header.orientation >= 5 ? { width: hint.height, height: hint.width } : hint,
         });
         if (signal.aborted) {
           if (decoded) runtime.dispose?.(decoded);
@@ -601,8 +666,10 @@ function PhotoUpload({
 
   // Uploads start when a slot is free, the network is up, and (manual) the person said go.
   React.useEffect(() => {
-    for (const id of nextToUpload(items, { concurrency, online, manual, released })) startUpload(id);
-    if (manual && released && !items.some((i) => i.status === 'ready' || i.status === 'uploading')) setReleased(false);
+    for (const id of nextToUpload(items, { concurrency, online, manual, released }))
+      startUpload(id);
+    if (manual && released && !items.some((i) => i.status === 'ready' || i.status === 'uploading'))
+      setReleased(false);
   }, [items, concurrency, online, manual, released, startUpload]);
 
   // Touch is read after mount, so the server and first client render agree.
@@ -610,7 +677,11 @@ function PhotoUpload({
 
   // One announcement per change, coalesced over 400 ms. Nothing on the first render.
   React.useEffect(() => {
-    const said = announcements(prev.current, items, { online, wasOnline: wasOnline.current, text: t.errors });
+    const said = announcements(prev.current, items, {
+      online,
+      wasOnline: wasOnline.current,
+      text: t.errors,
+    });
     prev.current = items;
     wasOnline.current = online;
     if (said.length === 0) return;
@@ -637,64 +708,71 @@ function PhotoUpload({
     };
   }, [runtime]);
 
-  const addFiles = React.useCallback(
-    async (list: File[]) => {
-      if (disabled || readOnly || list.length === 0) return;
-      const heads = await Promise.all(
-        list.map(async (f) => ({
-          name: f.name,
-          size: f.size,
-          lastModified: f.lastModified,
-          head: new Uint8Array(await f.slice(0, HEAD_BYTES).arrayBuffer()),
-        })),
-      );
-      const intake = planIntake(heads, itemsRef.current, { accept, maxFiles, maxFileBytes, maxPixels });
-      const made: PhotoItem[] = intake.accepted.map((a) => {
-        const f = list[a.index] as File;
-        const id = newId();
-        files.current.set(id, f);
-        return {
-          id,
-          name: f.name,
-          status: 'queued',
-          progress: 0,
-          attempt: 0,
-          source: { bytes: f.size, type: a.type, width: a.header.width, height: a.header.height },
-          output: null,
-          previewUrl: null,
-          alt: '',
-          crop: { rect: null, quarter: 0 },
-          error: null,
-          result: null,
-          fingerprint: fingerprintOf({ name: f.name, size: f.size, lastModified: f.lastModified }),
-        };
-      });
-      const rejected = intake.rejected.map((r) => ({ name: r.name, error: r.error }));
-      setRejections(
-        rejected.length || made.length
-          ? { added: made.length, skipped: [...new Set(rejected.map((r) => errorText(r.error.code)))] }
-          : null,
-      );
-      if (made.length > 0) commit({ type: 'add', items: made }, 'added', made[0]?.id ?? null, rejected);
-      else if (rejected.length > 0) {
-        onValueChange?.(itemsRef.current, { reason: 'rejected', id: null, rejected });
-      }
-      for (const m of made) {
-        if (cropOpts?.required) setCropping((c) => c ?? m.id);
-        else void process(m.id);
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accept, commit, cropOpts?.required, disabled, maxFileBytes, maxFiles, maxPixels, onValueChange, process, readOnly],
-  );
+  const addFiles = async (list: File[]) => {
+    if (disabled || readOnly || list.length === 0) return;
+    const heads = await Promise.all(
+      list.map(async (f) => ({
+        name: f.name,
+        size: f.size,
+        lastModified: f.lastModified,
+        head: new Uint8Array(await f.slice(0, HEAD_BYTES).arrayBuffer()),
+      })),
+    );
+    const intake = planIntake(heads, itemsRef.current, {
+      accept,
+      maxFiles,
+      maxFileBytes,
+      maxPixels,
+    });
+    const made: PhotoItem[] = intake.accepted.map((a) => {
+      const f = list[a.index] as File;
+      const id = newId();
+      files.current.set(id, f);
+      return {
+        id,
+        name: f.name,
+        status: 'queued',
+        progress: 0,
+        attempt: 0,
+        source: { bytes: f.size, type: a.type, width: a.header.width, height: a.header.height },
+        output: null,
+        previewUrl: null,
+        alt: '',
+        crop: { rect: null, quarter: 0 },
+        error: null,
+        result: null,
+        fingerprint: fingerprintOf({ name: f.name, size: f.size, lastModified: f.lastModified }),
+      };
+    });
+    const rejected = intake.rejected.map((r) => ({ name: r.name, error: r.error }));
+    setRejections(
+      rejected.length || made.length
+        ? {
+            added: made.length,
+            skipped: [...new Set(rejected.map((r) => errorText(r.error.code)))],
+          }
+        : null,
+    );
+    if (made.length > 0)
+      commit({ type: 'add', items: made }, 'added', made[0]?.id ?? null, rejected);
+    else if (rejected.length > 0) {
+      onValueChange?.(itemsRef.current, { reason: 'rejected', id: null, rejected });
+    }
+    for (const m of made) {
+      if (cropOpts?.required) setCropping((c) => c ?? m.id);
+      else void process(m.id);
+    }
+  };
 
   const onPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files ?? []);
     if (!name) e.target.value = '';
     void addFiles(picked);
   };
-  const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
-  const fullNow = items.filter((i) => i.status !== 'canceled' && i.status !== 'error').length >= maxFiles;
+  const hasFiles = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer?.types ?? []).includes('Files');
+  const fullNow =
+    items.filter((i) => i.status !== 'canceled' && i.status !== 'error').length >= maxFiles;
   const state = STATE_OF(items, maxFiles, disabled, readOnly, online);
   const interactive = !disabled && !readOnly;
 
@@ -721,7 +799,9 @@ function PhotoUpload({
   const messageOf = (item: PhotoItem) => {
     if (item.status === 'error' && item.error) {
       const why = errorText(item.error.code);
-      return item.error.detail && item.error.code === 'upload-failed' ? `${why}: ${item.error.detail}` : why;
+      return item.error.detail && item.error.code === 'upload-failed'
+        ? `${why}: ${item.error.detail}`
+        : why;
     }
     return t.status?.[item.status] ?? STATUS_WORDS[item.status];
   };
@@ -731,7 +811,9 @@ function PhotoUpload({
     commit({ type: 'crop', id, crop: next }, 'crop', id);
     const item = itemsRef.current.find((i) => i.id === id);
     if (item?.status === 'ready' || item?.status === 'error') {
-      itemsRef.current = itemsRef.current.map((i) => (i.id === id ? { ...i, status: 'queued', output: null, error: null } : i));
+      itemsRef.current = itemsRef.current.map((i) =>
+        i.id === id ? { ...i, status: 'queued', output: null, error: null } : i,
+      );
     }
     void process(id);
   };
@@ -748,7 +830,9 @@ function PhotoUpload({
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn('@container grid gap-4', className)}
       onPaste={(e) => {
-        const pasted = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith('image/'));
+        const pasted = Array.from(e.clipboardData?.files ?? []).filter((f) =>
+          f.type.startsWith('image/'),
+        );
         if (pasted.length > 0 && interactive) {
           e.preventDefault();
           void addFiles(pasted);
@@ -831,7 +915,11 @@ function PhotoUpload({
         </p>
       </div>
       {rejections && (rejections.skipped.length > 0 || rejections.added > 0) ? (
-        <p role="status" data-slot="photo-upload-rejections" className="text-muted-foreground text-sm">
+        <p
+          role="status"
+          data-slot="photo-upload-rejections"
+          className="text-muted-foreground text-sm"
+        >
           {rejections.skipped.length === 0
             ? null
             : wordsOf(
@@ -845,7 +933,10 @@ function PhotoUpload({
       {items.length > 0 ? (
         <ul data-slot="photo-upload-list" aria-label={words.label} className="grid gap-2">
           {items.map((item, index) => {
-            const canCrop = cropOpts && interactive && (item.status === 'ready' || item.status === 'error' || item.status === 'queued');
+            const canCrop =
+              cropOpts &&
+              interactive &&
+              (item.status === 'ready' || item.status === 'error' || item.status === 'queued');
             return (
               <Item
                 key={item.id}
@@ -874,15 +965,19 @@ function PhotoUpload({
                     item.status === 'error' && item.error?.retryable && interactive
                       ? () => {
                           commit({ type: 'retry', id: item.id }, 'retry', item.id);
-                          if (!itemsRef.current.find((i) => i.id === item.id)?.output) void process(item.id);
+                          if (!itemsRef.current.find((i) => i.id === item.id)?.output)
+                            void process(item.id);
                         }
                       : undefined,
                   cancel:
-                    interactive && ['queued', 'reading', 'processing', 'uploading'].includes(item.status)
+                    interactive &&
+                    ['queued', 'reading', 'processing', 'uploading'].includes(item.status)
                       ? () => cancel(item.id)
                       : undefined,
                   remove: interactive ? () => remove(item.id) : undefined,
-                  setAlt: interactive ? (alt) => commit({ type: 'alt', id: item.id, alt }, 'alt', item.id) : undefined,
+                  setAlt: interactive
+                    ? (alt) => commit({ type: 'alt', id: item.id, alt }, 'alt', item.id)
+                    : undefined,
                 }}
               />
             );
@@ -894,7 +989,12 @@ function PhotoUpload({
           {words.upload}
         </Button>
       ) : null}
-      <p data-slot="photo-upload-announce" aria-live="polite" aria-atomic="true" className="sr-only">
+      <p
+        data-slot="photo-upload-announce"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
         {announce}
       </p>
       {cropTarget && cropOpts !== null ? (
@@ -916,7 +1016,8 @@ function PhotoUpload({
             onCancel={() => {
               const id = cropTarget.id;
               setCropping(null);
-              if (cropOpts.required && cropTarget.status === 'queued' && !cropTarget.output) remove(id);
+              if (cropOpts.required && cropTarget.status === 'queued' && !cropTarget.output)
+                remove(id);
               cropButton.current?.focus();
             }}
           />

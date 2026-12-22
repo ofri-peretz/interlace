@@ -149,7 +149,7 @@ export function SkyBackdrop({
       );
     });
     return playWhileVisible(layer, animations, gateRef.current);
-  }, [moving, cloudList]);
+  }, [moving, cloudList, gateRef]);
 
   return (
     <div

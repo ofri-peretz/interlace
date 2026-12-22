@@ -65,7 +65,6 @@ import { rankInterest } from './interest-model.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-
 interface InterestSignalLabels {
   /** The button. It stays the same when pressed. @default 'I want more on this' */
   action?: string;
@@ -122,7 +121,10 @@ function InterestSignal({
     pressedHere.current = false;
     const el = iconRef.current;
     if (reduced || !el || typeof el.animate !== 'function') return;
-    el.animate([{ transform: 'scale(0.5)' }, { transform: 'scale(1)' }], { duration: motionDuration(el, 'medium'), easing: motionEase(el, 'enter') });
+    el.animate([{ transform: 'scale(0.5)' }, { transform: 'scale(1)' }], {
+      duration: motionDuration(el, 'medium'),
+      easing: motionEase(el, 'enter'),
+    });
   }, [pressed, reduced]);
 
   const toggle = () => {
@@ -132,7 +134,8 @@ function InterestSignal({
     onPressedChange?.(next);
   };
 
-  const others = typeof count === 'number' && Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+  const others =
+    typeof count === 'number' && Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
   const Icon = pressed ? Check : Plus;
 
   return (
@@ -154,7 +157,12 @@ function InterestSignal({
         onClick={toggle}
         className="rounded-full"
       >
-        <span ref={iconRef} data-slot="interest-signal-icon" aria-hidden="true" className="inline-flex">
+        <span
+          ref={iconRef}
+          data-slot="interest-signal-icon"
+          aria-hidden="true"
+          className="inline-flex"
+        >
           <Icon className="size-4" />
         </span>
         {labels?.action ?? 'I want more on this'}
@@ -164,9 +172,16 @@ function InterestSignal({
           {topic}
         </span>
       ) : null}
-      <p data-slot="interest-signal-status" aria-live="polite" className="text-muted-foreground text-sm empty:hidden">
+      <p
+        data-slot="interest-signal-status"
+        aria-live="polite"
+        className="text-muted-foreground text-sm empty:hidden"
+      >
         {pressed
-          ? [labels?.noted ?? 'Noted.', others ? (labels?.others ?? OTHERS)(others, nf.format(others)) : '']
+          ? [
+              labels?.noted ?? 'Noted.',
+              others ? (labels?.others ?? OTHERS)(others, nf.format(others)) : '',
+            ]
               .filter(Boolean)
               .join(' ')
           : ''}
@@ -248,17 +263,23 @@ function InterestBoard({
 
   React.useEffect(() => {
     if (!animate || reduced) return;
-    const bars = listRef.current?.querySelectorAll<HTMLElement>('[data-slot="interest-board-fill"]') ?? [];
+    const bars =
+      listRef.current?.querySelectorAll<HTMLElement>('[data-slot="interest-board-fill"]') ?? [];
     for (const el of bars) {
       if (typeof el.animate !== 'function') continue;
-      el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: motionDuration(el, 'slow'), easing: motionEase(el, 'enter') });
+      el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+        duration: motionDuration(el, 'slow'),
+        easing: motionEase(el, 'enter'),
+      });
     }
     // Mount only: a count that moves later should not redraw the whole board.
-    // eslint-disable-next-line react-features/hooks-exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const notes = [
-    rows.length === 0 && held === 0 && more === 0 ? (labels?.empty ?? 'No one has asked for more yet.') : '',
+    rows.length === 0 && held === 0 && more === 0
+      ? (labels?.empty ?? 'No one has asked for more yet.')
+      : '',
     held ? (labels?.held ?? HELD)(held, Math.max(1, Math.floor(minCount))) : '',
     more ? (labels?.more ?? MORE)(more) : '',
   ].filter(Boolean);
@@ -272,7 +293,11 @@ function InterestBoard({
       {...props}
     >
       {title ? (
-        <Heading id={headingId} data-slot="interest-board-title" className="font-heading text-lg font-semibold text-balance">
+        <Heading
+          id={headingId}
+          data-slot="interest-board-title"
+          className="font-heading text-lg font-semibold text-balance"
+        >
           {title}
         </Heading>
       ) : null}
@@ -289,10 +314,15 @@ function InterestBoard({
               <span data-slot="interest-board-label" className="min-w-0 font-medium text-pretty">
                 {labelOf.get(r.id)}
                 {r.mine ? (
-                  <span className="text-muted-foreground ms-2 text-xs font-normal">{labels?.mine ?? 'You asked'}</span>
+                  <span className="text-muted-foreground ms-2 text-xs font-normal">
+                    {labels?.mine ?? 'You asked'}
+                  </span>
                 ) : null}
               </span>
-              <span data-slot="interest-board-count" className="text-muted-foreground text-sm tabular-nums">
+              <span
+                data-slot="interest-board-count"
+                className="text-muted-foreground text-sm tabular-nums"
+              >
                 {(labels?.count ?? COUNT)(r.count, nf.format(r.count))}
               </span>
               <span
@@ -324,4 +354,10 @@ function InterestBoard({
 InterestBoard.displayName = 'InterestBoard';
 
 export { InterestSignal, InterestBoard };
-export type { InterestSignalProps, InterestSignalLabels, InterestBoardProps, InterestBoardLabels, InterestTopic };
+export type {
+  InterestSignalProps,
+  InterestSignalLabels,
+  InterestBoardProps,
+  InterestBoardLabels,
+  InterestTopic,
+};

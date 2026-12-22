@@ -106,7 +106,7 @@ export function GradientMesh({
     });
 
     return playWhileVisible(root, animations, gateRef.current);
-  }, [moving, palette.length]);
+  }, [moving, palette.length, gateRef]);
 
   return (
     <div

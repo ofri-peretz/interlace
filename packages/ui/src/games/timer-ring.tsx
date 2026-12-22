@@ -108,7 +108,8 @@ function TimerRing({
   const total = Math.max(1, seconds) * 1000;
   const leftMs = deadline === null || now === null ? total : Math.max(0, deadline - now);
   const left = Math.ceil(leftMs / 1000);
-  const state = deadline === null ? 'idle' : leftMs <= 0 ? 'done' : left <= lowAt ? 'low' : 'running';
+  const state =
+    deadline === null ? 'idle' : leftMs <= 0 ? 'done' : left <= lowAt ? 'low' : 'running';
   const words = {
     name: labels?.name ?? 'Time left',
     remaining: labels?.remaining ?? ((s: number) => `${s} seconds left`),
@@ -153,6 +154,7 @@ function TimerRing({
         setAnnounce(words.remaining(mark));
       }
     }
+    // The clock tick drives this; new label text must not repeat an announcement.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, deadline]);
 
@@ -188,7 +190,15 @@ function TimerRing({
       {...props}
     >
       <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90">
-        <circle data-slot="timer-ring-track" cx="24" cy="24" r={R} fill="none" strokeWidth="4" className="stroke-muted" />
+        <circle
+          data-slot="timer-ring-track"
+          cx="24"
+          cy="24"
+          r={R}
+          fill="none"
+          strokeWidth="4"
+          className="stroke-muted"
+        />
         <circle
           ref={arcRef}
           data-slot="timer-ring-arc"

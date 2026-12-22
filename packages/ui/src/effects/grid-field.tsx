@@ -172,7 +172,7 @@ export function GridField({
       }),
     );
     return playWhileVisible(svg, animations, gateRef.current);
-  }, [moving, cellsKey, seed, peak]);
+  }, [moving, cellsKey, seed, peak, gateRef]);
 
   React.useEffect(() => {
     const root = rootRef.current;
