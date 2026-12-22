@@ -551,7 +551,8 @@ export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpu
           if (e.code !== 'ENOENT') throw e;
           continue; // the corpus has no edit file: the one-file column stays empty
         }
-        writeFileSync(edit, `${src}\nexport const __benchEdit = 1;\n`);
+        // New content every time: a task runner would answer a repeated edit from its cache.
+        writeFileSync(edit, `${src}\nexport const __benchEdit = ${Date.now()};\n`);
         a.oneFile.push(...passed(timeOnce(warmCmd, dir), `${x.id} one-file, round ${r}`, x.okExit));
         git(['checkout', '--', corpus.editFile], dir);
       }
