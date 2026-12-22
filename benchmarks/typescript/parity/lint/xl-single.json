@@ -10,11 +10,7 @@
       "version": "10.17.0",
       "pass": true,
       "status": 1,
-      "lines": [
-        3,
-        4,
-        6
-      ]
+      "lines": [3, 4, 6]
     },
     {
       "set": "syntax",
@@ -22,11 +18,7 @@
       "version": "1.98.0",
       "pass": true,
       "status": 1,
-      "lines": [
-        3,
-        4,
-        6
-      ]
+      "lines": [3, 4, 6]
     },
     {
       "set": "syntax",
@@ -34,11 +26,7 @@
       "version": "2.6.11",
       "pass": true,
       "status": 1,
-      "lines": [
-        3,
-        4,
-        6
-      ]
+      "lines": [3, 4, 6]
     },
     {
       "set": "syntax",
@@ -46,11 +34,7 @@
       "version": "2.9.9",
       "pass": true,
       "status": 1,
-      "lines": [
-        3,
-        4,
-        6
-      ]
+      "lines": [3, 4, 6]
     },
     {
       "set": "typed",
@@ -66,9 +50,7 @@
       "version": "1.98.0",
       "pass": true,
       "status": 1,
-      "lines": [
-        5
-      ]
+      "lines": [5]
     },
     {
       "set": "typed",
@@ -76,9 +58,7 @@
       "version": "7.1.0",
       "pass": true,
       "status": 1,
-      "lines": [
-        5
-      ]
+      "lines": [5]
     }
   ]
 }
