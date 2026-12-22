@@ -16,7 +16,7 @@ const meta: Meta<typeof Distribution> = {
           'One quantity spread across a fixed set of bins — hours of the day, days of the week, cohorts, buckets — with an optional REFERENCE distribution drawn over it.\n\n' +
           '**Why not `TimeSeries` with three more props.** Its axis keys are `day(t)`, sorted: a calendar. Bins are names, and sorting `[Thu, Fri, Sat]` gives `[Fri, Sat, Thu]` — a week that does not exist. A line asserts the metric passed through every value between two samples, and between two hourly aggregates there is nothing to pass through. And `delta()` — first → last — is arithmetic performed on a circle when the axis is cyclical.\n\n' +
           '**The reference is the point.** A distribution alone answers "when did this happen". The question worth asking is "when did this happen *against what was available*". The gap between the bars and the step IS the finding.\n\n' +
-          '**One y domain, always.** Same rule as `TimeSeries`: two axes let an author slide one series against the other until they cross where the argument needs them to. So the reference must be in the same unit as the bars — usually both as shares of their own denominator. Converting is the caller\'s job, not a second axis.\n\n' +
+          "**One y domain, always.** Same rule as `TimeSeries`: two axes let an author slide one series against the other until they cross where the argument needs them to. So the reference must be in the same unit as the bars — usually both as shares of their own denominator. Converting is the caller's job, not a second axis.\n\n" +
           '**An unmeasured bin is not an empty bin.** This is where a bar chart is most dangerous: a bar of height zero and a bar that was never drawn are the same picture. A `null` bin therefore hatches — the same mark `not-counted` carries in `DataStateBadge` and `Meter` — and the accessible sentence counts the gaps out loud.\n\n' +
           '**The bar axis starts at zero and cannot be told not to.** On an axis starting at 3,412 a bar twice as long is a value 2.5% larger.',
       },
@@ -26,7 +26,7 @@ const meta: Meta<typeof Distribution> = {
     bins: {
       control: 'object',
       description:
-        '`{ label, v, note?, reference? }`, in the order they belong on the axis — that order IS the axis, and nothing here sorts it. `v: null` is a bin nobody measured and hatches rather than drawing a zero-length bar. `reference` lives on the bin rather than in a parallel array because a parallel array is a silent off-by-one: every bar would line up against its neighbour\'s reference.',
+        "`{ label, v, note?, reference? }`, in the order they belong on the axis — that order IS the axis, and nothing here sorts it. `v: null` is a bin nobody measured and hatches rather than drawing a zero-length bar. `reference` lives on the bin rather than in a parallel array because a parallel array is a silent off-by-one: every bar would line up against its neighbour's reference.",
       table: { type: { summary: 'readonly DistributionBin[]' }, category: 'Data' },
     },
     label: {
@@ -39,7 +39,11 @@ const meta: Meta<typeof Distribution> = {
       control: 'text',
       description:
         'Names the reference overlay, which is drawn whenever any bin carries a `reference`. An unnamed second series is a second line the reader cannot identify.',
-      table: { type: { summary: 'string' }, defaultValue: { summary: "'Reference'" }, category: 'Data' },
+      table: {
+        type: { summary: 'string' },
+        defaultValue: { summary: "'Reference'" },
+        category: 'Data',
+      },
     },
     unit: {
       control: 'text',
@@ -55,19 +59,31 @@ const meta: Meta<typeof Distribution> = {
       control: { type: 'range', min: 120, max: 480, step: 20 },
       description:
         'Drawing height in user units. The rendered width always follows the container (the plot is `viewBox`-sized), so this is really the aspect-ratio knob.',
-      table: { type: { summary: 'number' }, defaultValue: { summary: '220' }, category: 'Appearance' },
+      table: {
+        type: { summary: 'number' },
+        defaultValue: { summary: '220' },
+        category: 'Appearance',
+      },
     },
     showTable: {
       control: 'boolean',
       description:
         'Render the data table visibly instead of `sr-only`. It carries both series and both axis readings, so it is a lossless copy of the picture.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'Appearance' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+        category: 'Appearance',
+      },
     },
     loading: {
       control: 'boolean',
       description:
         'Reserve the chart box. Checked before every "nothing to draw" branch — "no bins" while the request is in flight is a claim the reader cannot check.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'State' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+        category: 'State',
+      },
     },
     error: {
       control: 'text',
@@ -90,8 +106,8 @@ export const AudienceClock: Story = {
     docs: {
       description: {
         story:
-          'Where the week\'s reading actually happened (bars) against how much of the readership was awake at that hour (step). The gap between them is the entire point: where the step is high and the bars are low is an unserved window.\n\n' +
-          'Both series are percentages, which is what lets them share one domain honestly. The bars are shares of the week\'s reading and sum to 100; the step is the share of readers awake at that hour and does not — those shares overlap. Saying so is the caller\'s job, and the reason the component refuses a second y axis.',
+          "Where the week's reading actually happened (bars) against how much of the readership was awake at that hour (step). The gap between them is the entire point: where the step is high and the bars are low is an unserved window.\n\n" +
+          "Both series are percentages, which is what lets them share one domain honestly. The bars are shares of the week's reading and sum to 100; the step is the share of readers awake at that hour and does not — those shares overlap. Saying so is the caller's job, and the reason the component refuses a second y axis.",
       },
     },
   },
@@ -165,9 +181,7 @@ export const UnmeasuredBins: Story = {
     const canvas = within(canvasElement);
 
     await step('the unmeasured slots are drawn, not skipped', async () => {
-      await expect(
-        canvasElement.querySelectorAll('[data-slot="distribution-gap"]').length,
-      ).toBe(2);
+      await expect(canvasElement.querySelectorAll('[data-slot="distribution-gap"]').length).toBe(2);
     });
 
     await step('and they are audible, not only visible', async () => {
@@ -327,14 +341,19 @@ export const MinViewport: Story = {
     docs: {
       description: {
         story:
-          'A 24-bin clock in a hard 320px box. The label row is one flex cell per bin, so a label stays centred under its own band at every width without an inline style, and below `sm` the MIDDLE labels drop — never an end, because the ends are the range.\n\n' +
+          'A 24-bin clock in a hard 320px box. The label row is one flex cell per bin, so a label stays centred under its own band at every width without an inline style, and when the chart is narrow the MIDDLE labels drop — never an end, because the ends are the range.\n\n' +
           'The `play` measures rendered boxes. jsdom reports every box as 0×0, so a unit test cannot tell whether two labels overlap; this is the only gate that can.',
       },
     },
   },
   decorators: [
     (Story) => (
-      <div style={{ width: 320, outline: '1px dashed color-mix(in oklch, currentColor 25%, transparent)' }}>
+      <div
+        style={{
+          width: 320,
+          outline: '1px dashed color-mix(in oklch, currentColor 25%, transparent)',
+        }}
+      >
         <Story />
       </div>
     ),
@@ -363,9 +382,9 @@ export const MinViewport: Story = {
     });
 
     await step('the labels are legible, not viewBox-scaled to 4px', async () => {
-      await expect(
-        Number.parseFloat(getComputedStyle(visible[0]).fontSize),
-      ).toBeGreaterThanOrEqual(11);
+      await expect(Number.parseFloat(getComputedStyle(visible[0]).fontSize)).toBeGreaterThanOrEqual(
+        11,
+      );
     });
 
     await step('nothing forces the page to scroll sideways', async () => {

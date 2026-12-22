@@ -33,13 +33,21 @@ const meta: Meta<typeof TimeSeries> = {
       control: 'object',
       description:
         'Further series drawn against the SAME axes — `{ points, label, unit }`, `label` required. Additive: `points` is still the single-series prop it always was, so no existing call site moves. Identity is a DASH PATTERN first and a `--chart-N` hue second, matched by the legend swatch, so two lines stay two lines in greyscale. Capped at five drawn series (the size of the palette); anything past that stays in the data table and the legend says how many.',
-      table: { type: { summary: 'readonly ComparisonSeries[]' }, defaultValue: { summary: '[]' }, category: 'Data' },
+      table: {
+        type: { summary: 'readonly ComparisonSeries[]' },
+        defaultValue: { summary: '[]' },
+        category: 'Data',
+      },
     },
     annotations: {
       control: 'object',
       description:
         'Marks drawn ON the curve — `{ t, label, kind }`. `kind` is one of `publish` / `release` / `action` and picks a SHAPE first (circle / diamond / triangle) and a hue second, so the distinction survives a greyscale print. An annotation whose day is not in `points` is skipped rather than snapped to a neighbour.',
-      table: { type: { summary: 'readonly Annotation[]' }, defaultValue: { summary: '[]' }, category: 'Data' },
+      table: {
+        type: { summary: 'readonly Annotation[]' },
+        defaultValue: { summary: '[]' },
+        category: 'Data',
+      },
     },
     label: {
       control: 'text',
@@ -56,19 +64,31 @@ const meta: Meta<typeof TimeSeries> = {
       control: { type: 'range', min: 120, max: 480, step: 20 },
       description:
         'Drawing height in user units. The rendered width always follows the container (the plot is `viewBox`-sized), so this is really the aspect ratio knob.',
-      table: { type: { summary: 'number' }, defaultValue: { summary: '220' }, category: 'Appearance' },
+      table: {
+        type: { summary: 'number' },
+        defaultValue: { summary: '220' },
+        category: 'Appearance',
+      },
     },
     showTable: {
       control: 'boolean',
       description:
         'Render the data table visibly under the chart instead of `sr-only`. A "show data" toggle beside a chart is a good default, not an admission.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'Appearance' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+        category: 'Appearance',
+      },
     },
     loading: {
       control: 'boolean',
       description:
         'Render a `<Skeleton variant="chart" />` at the same height the chart will occupy. Checked BEFORE the not-enough-data branch: "no data yet" while the request is still in flight is a different claim, and a wrong one.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'State' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+        category: 'State',
+      },
     },
     className: {
       control: 'text',
@@ -132,9 +152,7 @@ export const KeyboardCrosshair: Story = {
 
     await step('ArrowRight reads out a specific value', async () => {
       await userEvent.keyboard('{ArrowRight}');
-      await waitFor(() =>
-        expect(canvasElement.querySelector('output')?.textContent).toMatch(/\d/),
-      );
+      await waitFor(() => expect(canvasElement.querySelector('output')?.textContent).toMatch(/\d/));
     });
 
     await step('End jumps to the last observation', async () => {
@@ -277,7 +295,7 @@ export const RaggedDates: Story = {
     docs: {
       description: {
         story:
-          'The x axis is the UNION of every series\' days, not the first series\'. Letting series 0 own the axis is one line cheaper and drops every reading the others took on a day it missed — silently, and only in the picture, while the data table below still lists them. A chart that disagrees with its own table is worse than no chart.',
+          "The x axis is the UNION of every series' days, not the first series'. Letting series 0 own the axis is one line cheaper and drops every reading the others took on a day it missed — silently, and only in the picture, while the data table below still lists them. A chart that disagrees with its own table is worse than no chart.",
       },
     },
   },
@@ -356,7 +374,8 @@ export const NotEnoughData: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Says why it cannot plot. History cannot be back-filled, and an empty box reads as a bug.',
+        story:
+          'Says why it cannot plot. History cannot be back-filled, and an empty box reads as a bug.',
       },
     },
   },
@@ -423,7 +442,7 @@ export const MinViewportAxis: Story = {
     docs: {
       description: {
         story:
-          'The x axis at `MIN_VIEWPORT`. The labels are HTML at a real 12px — SVG text inside this `viewBox` paints at **4px** at this width, which is why the y labels shrink and these do not (the y scale survives in the readout row below, which is also HTML).\n\n' +
+          'Both scales at `MIN_VIEWPORT`. The labels are HTML at a real 12px: SVG text inside this `viewBox` paints at **4px** at this width.\n\n' +
           'The `play` measures the rendered boxes. jsdom reports every box as 0×0, so a unit test cannot tell whether two labels overlap; this is the only gate that can.',
       },
     },
@@ -432,7 +451,12 @@ export const MinViewportAxis: Story = {
     (Story) => (
       // Not Tailwind: the point of this story is a hard 320px box, and the
       // component must survive one whatever the surrounding viewport is.
-      <div style={{ width: 320, outline: '1px dashed color-mix(in oklch, currentColor 25%, transparent)' }}>
+      <div
+        style={{
+          width: 320,
+          outline: '1px dashed color-mix(in oklch, currentColor 25%, transparent)',
+        }}
+      >
         <Story />
       </div>
     ),
@@ -456,17 +480,27 @@ export const MinViewportAxis: Story = {
     });
 
     await step('the labels are legible, not viewBox-scaled to 4px', async () => {
-      await expect(
-        Number.parseFloat(getComputedStyle(visible[0]).fontSize),
-      ).toBeGreaterThanOrEqual(11);
+      await expect(Number.parseFloat(getComputedStyle(visible[0]).fontSize)).toBeGreaterThanOrEqual(
+        11,
+      );
     });
 
     await step('the first label starts where the plot does', async () => {
       const svg = canvasElement.querySelector('[data-slot="time-series-plot"]')!;
-      const plotBox = svg.getBoundingClientRect();
-      // PAD_LEFT is 44 of 900 user units; the row pads by the same fraction.
-      const expected = plotBox.left + (44 / 900) * plotBox.width;
-      await expect(Math.abs(visible[0].getBoundingClientRect().left - expected)).toBeLessThan(2);
+      const { left } = svg.getBoundingClientRect();
+      await expect(Math.abs(visible[0].getBoundingClientRect().left - left)).toBeLessThan(2);
+    });
+
+    await step('the y labels are legible and clear of each other', async () => {
+      const boxes = [...canvasElement.querySelectorAll('[data-slot="time-series-y-tick"]')].map(
+        (tick) => {
+          expect(Number.parseFloat(getComputedStyle(tick).fontSize)).toBeGreaterThanOrEqual(12);
+          return tick.getBoundingClientRect();
+        },
+      );
+      await expect(boxes.length).toBeGreaterThan(1);
+      for (const [i, box] of boxes.slice(1).entries())
+        await expect(boxes[i].top).toBeGreaterThanOrEqual(box.top + 12);
     });
 
     await step('nothing forces the page to scroll sideways', async () => {

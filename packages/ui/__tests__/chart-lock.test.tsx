@@ -93,5 +93,5 @@ it('HeroStrand keeps to a band as tall as its own viewBox, so it neither thicken
 
 it('StrandField insets its planes, so the tilt does not push a strand past the clip', () => {
   render(<StrandField data-testid="f" series={[{ id: 'a', label: 'A', points: DAYS }]} />);
-  expect(slot('strand-field-plane')[0].className).toContain('inset-x-1/12');
+  expect(slot('strand-field-plane')[0].className).toMatch(/(^|\s)start-1\/12 end-28(\s|$)/);
 });

@@ -44,19 +44,6 @@ const ALLOWED: Record<string, { classes: string[]; why: string }> = {
     classes: ['data-[side=left]:right-0', 'data-[side=right]:left-0'],
     why: 'Base UI reports the resolved physical side in `data-side`; the arrow sits on the opposite screen edge (logical sides use `data-[side=inline-*]`)',
   },
-  // Charts plot on an x axis that runs left to right in every script, as
-  // published charts in Hebrew and Arabic do, so the row of axis labels pads
-  // like the plot. Everything else in a chart (inline deltas, side panels)
-  // follows the reading direction; the whole folder used to be exempt, and a
-  // delta's glyph gap and a graph's detail border sat on the wrong side.
-  'charts/distribution.tsx': {
-    classes: ['pl-[4.889%]'],
-    why: 'the x-axis label row starts where the left-to-right plot does',
-  },
-  'charts/time-series.tsx': {
-    classes: ['pl-[4.889%]'],
-    why: 'the x-axis label row starts where the left-to-right plot does',
-  },
   'effects/sheen.tsx': {
     classes: ['left-0'],
     why: 'a decorative sweep that starts off-screen with `-translate-x-full`',

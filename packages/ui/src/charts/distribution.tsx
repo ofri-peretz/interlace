@@ -63,6 +63,7 @@
  *   <figure data-slot="distribution" data-min-viewport="320" data-peak-bin="14">
  *     <figcaption>{label}</figcaption>
  *     <ul data-slot="distribution-legend" />        // only with a reference
+ *     <span data-slot="distribution-y-tick" />      // HTML, beside the plot
  *     <svg data-slot="distribution-plot" role="img" tabIndex={0}>
  *       <rect data-slot="distribution-gap" />       // hatched: not measured
  *       <rect data-slot="distribution-bar" />       // observed
@@ -118,11 +119,13 @@ export const MIN_VIEWPORT = 320 as const;
 
 /** Internal drawing width in user units. The viewBox scales it to any container. */
 const W = 900;
-const PAD_LEFT = 44;
 const PAD_TOP = 14;
 
-/** `PAD_LEFT` as a percentage of `W`, so the HTML label row starts where the plot does. */
-const AXIS_PAD_LEFT = 'pl-[4.889%]';
+/**
+ * Below this height the middle y labels touch on a narrow plot, so only the two
+ * ends stay there. The ends are the range.
+ */
+const ROOMY_HEIGHT = 200;
 
 /**
  * At most eight x labels.
@@ -279,15 +282,16 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(fun
   const hasReference = peakBin(references) !== null;
 
   const plot = React.useMemo(
-    () => bandScales([values, references], W - PAD_LEFT, height, PAD_TOP),
+    () => bandScales([values, references], W, height, PAD_TOP),
     [values, references, height],
   );
-  const px = React.useCallback((slot: number) => PAD_LEFT + plot.x(slot), [plot]);
+  const px = React.useCallback((slot: number) => plot.x(slot), [plot]);
 
   const axisTicks = React.useMemo(
     () => ticks({ points: bins, min: plot.min, max: plot.max }, 4),
     [bins, plot],
   );
+  const yLabels = axisTicks.map((value) => number.format(Math.round(value)));
   const labelSlots = React.useMemo(() => axisSlots(bins.length, MAX_LABELS), [bins.length]);
   const labelPosition = React.useMemo(
     () => new Map(labelSlots.map((slot, index) => [slot, index])),
@@ -328,11 +332,11 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(fun
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = svgRef.current?.getBoundingClientRect();
     if (!box || box.width === 0) return;
-    const userX = ((event.clientX - box.left) / box.width) * W - PAD_LEFT;
+    const userX = ((event.clientX - box.left) / box.width) * W;
     // The pointer lands in a BAND, not near a vertex — `slotAt`, not
     // `nearestSlot`. A bar owns its whole band, and rounding to the closest
     // centre would highlight a bin the pointer is visibly not over.
-    move(slotAt(bins.length, userX, W - PAD_LEFT));
+    move(slotAt(bins.length, userX, W));
   };
 
   // Loading and error are resolved before every "there is nothing to draw"
@@ -493,53 +497,79 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(fun
         </ul>
       )}
 
-      <svg
-        ref={svgRef}
-        data-slot="distribution-plot"
-        viewBox={`0 0 ${W} ${height}`}
-        className={cn(
-          'block w-full touch-pan-y rounded-lg',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        )}
-        role="img"
-        aria-label={`${describeDistribution(bins, label, unit, words)}${
-          hasReference
-            ? ` ${describeDistribution(
-                bins.map((bin) => ({ label: bin.label, v: bin.reference ?? null })),
-                referenceName,
-                unit,
-                words,
-              )}`
-            : ''
-        } ${labels.instructions}`}
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => setCursor(null)}
-        onBlur={() => setCursor(null)}
-      >
-        <defs>
-          {/* The hatch, as SVG rather than the `HATCH_CLASS` background used
+      {/* The y scale and the plot share a row; the x scale sits under the plot
+          alone. Always left to right, like the drawing: in an RTL page the row
+          used to flip and print the last date under the first point. */}
+      <div className="@container grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-2" dir="ltr">
+        <div className="relative text-xs text-muted-foreground tabular-nums" aria-hidden>
+          {/* In flow, so the column is as wide as its longest label. */}
+          <span className="invisible">
+            {yLabels.reduce((a, b) => (b.length > a.length ? b : a), '')}
+          </span>
+          {axisTicks.map((value, index) => (
+            <span
+              key={value}
+              data-slot="distribution-y-tick"
+              className={cn(
+                'absolute end-0 -translate-y-1/2',
+                height < ROOMY_HEIGHT &&
+                  index > 0 &&
+                  index < axisTicks.length - 1 &&
+                  'hidden @md:inline',
+              )}
+              style={{ top: `${(plot.y(value) / height) * 100}%` }}
+            >
+              {yLabels[index]}
+            </span>
+          ))}
+        </div>
+        <svg
+          ref={svgRef}
+          data-slot="distribution-plot"
+          viewBox={`0 0 ${W} ${height}`}
+          className={cn(
+            'block w-full touch-pan-y overflow-visible rounded-lg',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          )}
+          role="img"
+          aria-label={`${describeDistribution(bins, label, unit, words)}${
+            hasReference
+              ? ` ${describeDistribution(
+                  bins.map((bin) => ({ label: bin.label, v: bin.reference ?? null })),
+                  referenceName,
+                  unit,
+                  words,
+                )}`
+              : ''
+          } ${labels.instructions}`}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onPointerMove={onPointerMove}
+          onPointerLeave={() => setCursor(null)}
+          onBlur={() => setCursor(null)}
+        >
+          <defs>
+            {/* The hatch, as SVG rather than the `HATCH_CLASS` background used
                 by `DataStateBadge`: a CSS background-image does not paint on an
                 SVG shape, so the vocabulary's mark has to be re-expressed in
                 the medium. Same angle, same token, same meaning. */}
-          <pattern
-            id={hatchId}
-            width={6}
-            height={6}
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <line x1={0} y1={0} x2={0} y2={6} className="stroke-viz-axis" strokeWidth={1} />
-          </pattern>
-        </defs>
+            <pattern
+              id={hatchId}
+              width={6}
+              height={6}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <line x1={0} y1={0} x2={0} y2={6} className="stroke-viz-axis" strokeWidth={1} />
+            </pattern>
+          </defs>
 
-        {axisTicks.map((value) => {
-          const y = plot.y(value);
-          return (
-            <g key={value}>
+          {axisTicks.map((value) => {
+            const y = plot.y(value);
+            return (
               <line
-                x1={PAD_LEFT}
+                key={value}
+                x1={0}
                 y1={y}
                 x2={W}
                 y2={y}
@@ -547,181 +577,169 @@ export const Distribution = React.forwardRef<HTMLElement, DistributionProps>(fun
                 strokeWidth={1}
                 aria-hidden
               />
-              <text
-                x={PAD_LEFT - 8}
-                y={y}
-                dominantBaseline="middle"
-                textAnchor="end"
-                className="fill-muted-foreground text-xs tabular-nums"
-                aria-hidden
-              >
-                {number.format(Math.round(value))}
-              </text>
-            </g>
-          );
-        })}
+            );
+          })}
 
-        <line
-          x1={PAD_LEFT}
-          y1={PAD_TOP}
-          x2={PAD_LEFT}
-          y2={plot.y(plot.min)}
-          className="stroke-viz-axis"
-          strokeWidth={1}
-          aria-hidden
-        />
-        {/* The baseline is ZERO, not the bottom of the box. On a bar chart
+          <line
+            x1={0}
+            y1={PAD_TOP}
+            x2={0}
+            y2={plot.y(plot.min)}
+            className="stroke-viz-axis"
+            strokeWidth={1}
+            aria-hidden
+          />
+          {/* The baseline is ZERO, not the bottom of the box. On a bar chart
               they are the same line only when the domain has no negatives, and
               drawing the box edge instead is how a negative bar ends up
               hanging off an axis it never crosses. */}
-        <line
-          data-slot="distribution-baseline"
-          x1={PAD_LEFT}
-          y1={plot.zero}
-          x2={W}
-          y2={plot.zero}
-          className="stroke-viz-axis"
-          strokeWidth={1}
-          aria-hidden
-        />
+          <line
+            data-slot="distribution-baseline"
+            x1={0}
+            y1={plot.zero}
+            x2={W}
+            y2={plot.zero}
+            className="stroke-viz-axis"
+            strokeWidth={1}
+            aria-hidden
+          />
 
-        {bins.map((bin, index) => {
-          const x = px(index) + (plot.band * (1 - BAR_WIDTH)) / 2;
-          const width = plot.band * BAR_WIDTH;
+          {bins.map((bin, index) => {
+            const x = px(index) + (plot.band * (1 - BAR_WIDTH)) / 2;
+            const width = plot.band * BAR_WIDTH;
 
-          // Not measured. A skipped bar and a zero bar are the same picture,
-          // so the slot says which one it is instead of staying blank.
-          if (bin.v === null) {
+            // Not measured. A skipped bar and a zero bar are the same picture,
+            // so the slot says which one it is instead of staying blank.
+            if (bin.v === null) {
+              return (
+                <rect
+                  key={bin.label}
+                  data-slot="distribution-gap"
+                  data-state="not-counted"
+                  x={px(index)}
+                  y={PAD_TOP}
+                  width={plot.band}
+                  height={Math.max(0, plot.y(plot.min) - PAD_TOP)}
+                  fill={`url(#${hatchId})`}
+                  aria-hidden
+                />
+              );
+            }
+
+            const y = plot.y(bin.v);
             return (
               <rect
                 key={bin.label}
-                data-slot="distribution-gap"
-                data-state="not-counted"
-                x={px(index)}
-                y={PAD_TOP}
-                width={plot.band}
-                height={Math.max(0, plot.y(plot.min) - PAD_TOP)}
-                fill={`url(#${hatchId})`}
+                data-slot="distribution-bar"
+                x={x}
+                y={Math.min(y, plot.zero)}
+                width={width}
+                height={Math.abs(plot.zero - y)}
+                rx={2}
+                className="fill-chart-1"
                 aria-hidden
               />
             );
-          }
+          })}
 
-          const y = plot.y(bin.v);
-          return (
-            <rect
-              key={bin.label}
-              data-slot="distribution-bar"
-              x={x}
-              y={Math.min(y, plot.zero)}
-              width={width}
-              height={Math.abs(plot.zero - y)}
-              rx={2}
-              className="fill-chart-1"
+          {referencePath && (
+            <path
+              data-slot="distribution-reference"
+              // The step lives in unshifted scale space, like the series paths
+              // in time-series.tsx, so one translate covers it and everything
+              // positioned with `px()` stays on the other side of that seam.
+              d={referencePath}
+              fill="none"
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeDasharray="6 4"
+              className="stroke-chart-2"
               aria-hidden
             />
-          );
-        })}
+          )}
 
-        {referencePath && (
-          <path
-            data-slot="distribution-reference"
-            // The step lives in unshifted scale space, like the series paths
-            // in time-series.tsx, so one translate covers it and everything
-            // positioned with `px()` stays on the other side of that seam.
-            transform={`translate(${PAD_LEFT} 0)`}
-            d={referencePath}
-            fill="none"
-            strokeWidth={2}
-            strokeLinejoin="round"
-            strokeDasharray="6 4"
-            className="stroke-chart-2"
-            aria-hidden
-          />
-        )}
+          {cursor !== null && (
+            <rect
+              data-slot="distribution-cursor"
+              x={px(cursor)}
+              y={PAD_TOP}
+              width={plot.band}
+              height={Math.max(0, plot.y(plot.min) - PAD_TOP)}
+              className="fill-viz-crosshair opacity-20"
+              aria-hidden
+            />
+          )}
+        </svg>
 
-        {cursor !== null && (
-          <rect
-            data-slot="distribution-cursor"
-            x={px(cursor)}
-            y={PAD_TOP}
-            width={plot.band}
-            height={Math.max(0, plot.y(plot.min) - PAD_TOP)}
-            className="fill-viz-crosshair opacity-20"
-            aria-hidden
-          />
-        )}
-      </svg>
-
-      {/* The x scale, in HTML at a real 12px. One cell per bin — including
+        {/* The x scale, in HTML at a real 12px. One cell per bin — including
             the unlabelled ones — because a flex row of equal cells is the only
             way to keep a label centred under its band at every width without
             an inline style. */}
-      <div
-        data-slot="distribution-axis"
-        aria-hidden
-        className={cn('flex text-xs text-muted-foreground tabular-nums', AXIS_PAD_LEFT)}
-      >
-        {bins.map((bin, index) => {
-          const position = labelPosition.get(index);
-          return (
-            <span
-              key={bin.label}
-              className={cn(
-                'flex min-w-0 flex-1',
-                // A label is wider than its cell on any dense axis — 24 bins
-                // at a 320 viewport gives each cell ~11px and "00:00" wants
-                // 30. Spilling over an EMPTY neighbouring cell is harmless;
-                // spilling outside the row is not, because it is what makes
-                // the page scroll sideways. So the two labels that can only
-                // spill outward are pinned to the edges instead — the same
-                // thing `TimeSeries` gets from `justify-between`. `justify-*`
-                // does the pinning: `text-end` alone cannot, because a word
-                // wider than its cell always overflows toward the end.
-                position === 0
-                  ? 'justify-start text-start'
-                  : position === labelSlots.length - 1
-                    ? 'justify-end text-end'
-                    : 'justify-center text-center',
-              )}
-            >
-              {position === undefined ? null : (
-                <span
-                  className={
-                    keepAtNarrow(position, labelSlots.length) ? undefined : 'hidden xs:inline'
-                  }
-                >
-                  {bin.label}
-                  {bin.note ? (
-                    // Hierarchy by WEIGHT, not by opacity.
-                    //
-                    // This was `opacity-70`, and opacity is the one way to
-                    // de-emphasise text that no token can protect you from:
-                    // `--muted-foreground` is 8.06:1 on white, and the same
-                    // colour at 70% composites to #827d77 — 4.07:1, under the
-                    // AA floor for 12px text. The token measured fine; the
-                    // rendered pixels did not, and only axe folding the
-                    // ancestor opacity into the computed value caught it.
-                    //
-                    // Sharper still: `bin.note` exists BECAUSE a timezone
-                    // toggle hides half the truth. Printing the second
-                    // reading and then dimming it below AA is the same
-                    // mistake wearing a different hat.
-                    <span className="block font-normal">{bin.note}</span>
-                  ) : null}
-                </span>
-              )}
-            </span>
-          );
-        })}
+        <div
+          data-slot="distribution-axis"
+          aria-hidden
+          className="col-start-2 flex text-xs text-muted-foreground tabular-nums"
+        >
+          {bins.map((bin, index) => {
+            const position = labelPosition.get(index);
+            return (
+              <span
+                key={bin.label}
+                className={cn(
+                  'flex min-w-0 flex-1',
+                  // A label is wider than its cell on any dense axis — 24 bins
+                  // at a 320 viewport gives each cell ~11px and "00:00" wants
+                  // 30. Spilling over an EMPTY neighbouring cell is harmless;
+                  // spilling outside the row is not, because it is what makes
+                  // the page scroll sideways. So the two labels that can only
+                  // spill outward are pinned to the edges instead — the same
+                  // thing `TimeSeries` gets from `justify-between`. `justify-*`
+                  // does the pinning: `text-end` alone cannot, because a word
+                  // wider than its cell always overflows toward the end.
+                  position === 0
+                    ? 'justify-start text-start'
+                    : position === labelSlots.length - 1
+                      ? 'justify-end text-end'
+                      : 'justify-center text-center',
+                )}
+              >
+                {position === undefined ? null : (
+                  <span
+                    className={
+                      keepAtNarrow(position, labelSlots.length) ? undefined : 'hidden @md:inline'
+                    }
+                  >
+                    {bin.label}
+                    {bin.note ? (
+                      // Hierarchy by WEIGHT, not by opacity.
+                      //
+                      // This was `opacity-70`, and opacity is the one way to
+                      // de-emphasise text that no token can protect you from:
+                      // `--muted-foreground` is 8.06:1 on white, and the same
+                      // colour at 70% composites to #827d77 — 4.07:1, under the
+                      // AA floor for 12px text. The token measured fine; the
+                      // rendered pixels did not, and only axe folding the
+                      // ancestor opacity into the computed value caught it.
+                      //
+                      // Sharper still: `bin.note` exists BECAUSE a timezone
+                      // toggle hides half the truth. Printing the second
+                      // reading and then dimming it below AA is the same
+                      // mistake wearing a different hat.
+                      <span className="block font-normal">{bin.note}</span>
+                    ) : null}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
       </div>
 
       <div
         data-slot="distribution-readout"
         className="flex flex-wrap items-baseline justify-between gap-x-4 text-xs text-muted-foreground tabular-nums"
       >
-        {/* Named, and in HTML at a real 12px: the y labels scale with the
-              svg, so on a phone this line is the only readable scale. */}
+        {/* The exact range: the y labels are rounded. */}
         <span aria-hidden>
           Axis {number.format(plot.min)} to {number.format(plot.max)}
         </span>
