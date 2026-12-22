@@ -72,19 +72,13 @@
  * tooltip — it names the date and every series' value at the crosshair, it is
  * fed by the same slot the arrow keys move, and there is exactly one of it.
  *
- * ## Legibility at 320 — why the x labels are HTML and the y labels are not
+ * ## Legibility at 320 — why both scales are HTML
  *
- * SVG text scales with the `viewBox`. At a 320 viewport the plot is 288px wide
- * against a 900-unit box, so `text-xs` inside the SVG paints at **4px** —
- * measured in Chrome, not reasoned about. The x labels are therefore real HTML
- * under the plot, where 12px means 12px, aligned to the plot by a percentage
- * pad that matches `PAD_LEFT`.
- *
- * The y labels stay in the SVG and do shrink with it; the y scale survives
- * because the readout row prints `min` and `max` as HTML at every width.
- * Moving them out needs a per-tick vertical offset, and percentage padding in
- * CSS resolves against *width* — that is a separate change, not a line of this
- * one.
+ * SVG text scales with the `viewBox`. At a 320 viewport `text-xs` inside the
+ * SVG paints at **4px** — measured in Chrome, not reasoned about. So both
+ * scales are real HTML, where 12px means 12px: the x labels in a row under the
+ * plot, the y labels in a column beside it, each placed at `plot.y / height`.
+ * The column is as wide as its longest label and the plot takes the rest.
  *
  * ## MIN_VIEWPORT — 320
  *
@@ -148,14 +142,13 @@ export { MIN_VIEWPORT, SERIES_STYLE, TIME_SERIES_LABELS, type TimeSeriesLabels }
 
 /** Internal drawing width in user units. The viewBox scales it to any container. */
 const W = 900;
-const PAD_LEFT = 44;
 const PAD_TOP = 14;
 
 /**
- * `PAD_LEFT` as a percentage of `W` (44 / 900), so the HTML x-axis row starts
- * exactly where the plot does at every width. The SVG scales; a px pad cannot.
+ * Below this height the middle y labels touch on a narrow plot, so only the two
+ * ends stay there. The ends are the range.
  */
-const AXIS_PAD_LEFT = 'pl-[4.889%]';
+const ROOMY_HEIGHT = 200;
 
 /**
  * How many series can be drawn at once.
@@ -336,7 +329,7 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(functio
     () =>
       plotScales(
         drawn.map((s) => s.points),
-        W - PAD_LEFT,
+        W,
         height - PAD_TOP,
         PAD_TOP,
         scale,
@@ -345,13 +338,14 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(functio
   );
   // Shift the plot right of the axis labels without threading an offset through
   // every scale call.
-  const px = React.useCallback((slot: number) => PAD_LEFT + plot.x(slot), [plot]);
+  const px = React.useCallback((slot: number) => plot.x(slot), [plot]);
 
   const line = linePath(plot.series[0]);
   const axisTicks = React.useMemo(
     () => ticks({ points: plot.keys, min: plot.min, max: plot.max }, 4, scale),
     [plot, scale],
   );
+  const yLabels = axisTicks.map((value) => number.format(Math.round(value)));
   const xSlots = React.useMemo(() => axisSlots(plot.keys.length), [plot]);
   const slotByDay = React.useMemo(() => new Map(plot.keys.map((key, slot) => [key, slot])), [plot]);
 
@@ -470,13 +464,13 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(functio
   const slotFrom = (event: React.PointerEvent<SVGSVGElement>): number | null => {
     const box = svgRef.current?.getBoundingClientRect();
     if (!box || box.width === 0) return null;
-    const userX = ((event.clientX - box.left) / box.width) * W - PAD_LEFT;
+    const userX = ((event.clientX - box.left) / box.width) * W;
     // `nearestSlot` clamps a number but propagates a non-number, and a NaN
     // slot renders as NaN in every x attribute it touches. This function
     // promises a slot OR null; returning NaN would break that promise at
     // every call site instead of here.
     if (!Number.isFinite(userX)) return null;
-    return nearestSlot(plot.keys.length, userX, W - PAD_LEFT);
+    return nearestSlot(plot.keys.length, userX, W);
   };
 
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
@@ -677,57 +671,83 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(functio
         </ul>
       )}
 
-      <svg
-        ref={svgRef}
-        data-slot="time-series-plot"
-        viewBox={`0 0 ${W} ${height}`}
-        className={cn(
-          'block w-full touch-pan-y rounded-lg',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        )}
-        role="img"
-        aria-label={`${drawn
-          .map((series) =>
-            describeSeries(series.points, series.label, {
-              summary: labels.summary,
-              locale,
-            }),
-          )
-          .join(' ')} ${labels.instructions}`}
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={() => setCursor(null)}
-        onBlur={() => setCursor(null)}
-      >
-        {/* The reveal clip. The rect is keyed by `geometry`, so a genuine
+      {/* The y scale and the plot share a row; the x scale sits under the plot
+          alone. Always left to right, like the drawing: in an RTL page the row
+          used to flip and print the last date under the first point. */}
+      <div className="@container grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-2" dir="ltr">
+        <div className="relative text-xs text-muted-foreground tabular-nums" aria-hidden>
+          {/* In flow, so the column is as wide as its longest label. */}
+          <span className="invisible">
+            {yLabels.reduce((a, b) => (b.length > a.length ? b : a), '')}
+          </span>
+          {axisTicks.map((value, index) => (
+            <span
+              key={value}
+              data-slot="time-series-y-tick"
+              className={cn(
+                'absolute end-0 -translate-y-1/2',
+                height < ROOMY_HEIGHT &&
+                  index > 0 &&
+                  index < axisTicks.length - 1 &&
+                  'hidden @md:inline',
+              )}
+              style={{ top: `${(plot.y(value) / height) * 100}%` }}
+            >
+              {yLabels[index]}
+            </span>
+          ))}
+        </div>
+        <svg
+          ref={svgRef}
+          data-slot="time-series-plot"
+          viewBox={`0 0 ${W} ${height}`}
+          className={cn(
+            'block w-full touch-pan-y overflow-visible rounded-lg',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          )}
+          role="img"
+          aria-label={`${drawn
+            .map((series) =>
+              describeSeries(series.points, series.label, {
+                summary: labels.summary,
+                locale,
+              }),
+            )
+            .join(' ')} ${labels.instructions}`}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerLeave={() => setCursor(null)}
+          onBlur={() => setCursor(null)}
+        >
+          {/* The reveal clip. The rect is keyed by `geometry`, so a genuine
             change of shape remounts it and the CSS animation runs again —
             no JS drives it. `origin-left` + `fill-box` anchor the scale to
             the rect's own left edge, wherever the referencing group sits. */}
-        <defs>
-          <clipPath id={clipId}>
-            <rect
-              key={geometry}
-              x={0}
-              y={0}
-              width={W}
-              height={height}
-              className="animate-weave-reveal origin-left [transform-box:fill-box]"
-            />
-          </clipPath>
-        </defs>
+          <defs>
+            <clipPath id={clipId}>
+              <rect
+                key={geometry}
+                x={0}
+                y={0}
+                width={W}
+                height={height}
+                className="animate-weave-reveal origin-left [transform-box:fill-box]"
+              />
+            </clipPath>
+          </defs>
 
-        {/* Grid + axis. Decorative weight for the lines, real contrast for the
+          {/* Grid + axis. Decorative weight for the lines, real contrast for the
             labels — the label is what tells you where zero is. Deliberately
             OUTSIDE the reveal clip: the scale is the stage, the series is
             the performance. */}
-        {axisTicks.map((value) => {
-          const y = plot.y(value);
-          return (
-            <g key={value}>
+          {axisTicks.map((value) => {
+            const y = plot.y(value);
+            return (
               <line
-                x1={PAD_LEFT}
+                key={value}
+                x1={0}
                 y1={y}
                 x2={W}
                 y2={y}
@@ -735,221 +755,210 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(functio
                 strokeWidth={1}
                 aria-hidden
               />
-              <text
-                x={PAD_LEFT - 8}
-                y={y}
-                dominantBaseline="middle"
-                textAnchor="end"
-                className="fill-muted-foreground text-xs tabular-nums"
-                aria-hidden
-              >
-                {number.format(Math.round(value))}
-              </text>
-            </g>
-          );
-        })}
-        <line
-          x1={PAD_LEFT}
-          y1={PAD_TOP}
-          x2={PAD_LEFT}
-          y2={height}
-          className="stroke-viz-axis"
-          strokeWidth={1}
-          aria-hidden
-        />
-
-        {/* The x axis: a baseline and a tick per labelled slot. The tick is what
-            makes the HTML label below it point at a position rather than float
-            in the general area — the labels themselves cannot live in here,
-            because SVG text at this viewBox paints 4px wide at a 320 viewport. */}
-        <line
-          x1={PAD_LEFT}
-          y1={height}
-          x2={W}
-          y2={height}
-          className="stroke-viz-axis"
-          strokeWidth={1}
-          aria-hidden
-        />
-        {xSlots.map((slot) => (
+            );
+          })}
           <line
-            key={`tick-${plot.keys[slot]}`}
-            data-slot="time-series-tick"
-            x1={px(slot)}
-            y1={height - 6}
-            x2={px(slot)}
+            x1={0}
+            y1={PAD_TOP}
+            x2={0}
             y2={height}
             className="stroke-viz-axis"
             strokeWidth={1}
             aria-hidden
           />
-        ))}
 
-        {/* The series paths are built in unshifted scale space, so they live in
+          {/* The x axis: a baseline and a tick per labelled slot. The tick is what
+            makes the HTML label below it point at a position rather than float
+            in the general area — the labels themselves cannot live in here,
+            because SVG text at this viewBox paints 4px wide at a 320 viewport. */}
+          <line
+            x1={0}
+            y1={height}
+            x2={W}
+            y2={height}
+            className="stroke-viz-axis"
+            strokeWidth={1}
+            aria-hidden
+          />
+          {xSlots.map((slot) => (
+            <line
+              key={`tick-${plot.keys[slot]}`}
+              data-slot="time-series-tick"
+              x1={px(slot)}
+              y1={height - 6}
+              x2={px(slot)}
+              y2={height}
+              className="stroke-viz-axis"
+              strokeWidth={1}
+              aria-hidden
+            />
+          ))}
+
+          {/* The series paths are built in unshifted scale space, so they live in
             one translated group. Everything outside this <g> — annotations,
             crosshair — positions with `px()`, which adds the same offset.
             Two ways to say "left edge" in one file is how coordinate bugs
             start; this is the seam between them. */}
-        <g transform={`translate(${PAD_LEFT} 0)`} clipPath={`url(#${clipId})`}>
-          {/* The area fill is a one-series affordance. Two translucent fills
+          <g clipPath={`url(#${clipId})`}>
+            {/* The area fill is a one-series affordance. Two translucent fills
               overlap into a third colour that belongs to neither series and
               reads as a value. */}
-          {drawn.length === 1 && (
-            <path
-              d={areaPath(plot.series[0], height)}
-              className="fill-chart-1 opacity-10"
-              aria-hidden
-            />
-          )}
-          {plot.series.map((series, index) => (
-            <path
-              key={`line-${named(drawn[index].label)}`}
-              d={linePath(series)}
-              fill="none"
-              strokeWidth={2}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              strokeDasharray={SERIES_STYLE[index].dash}
-              className={SERIES_STYLE[index].stroke}
-            />
-          ))}
-        </g>
+            {drawn.length === 1 && (
+              <path
+                d={areaPath(plot.series[0], height)}
+                className="fill-chart-1 opacity-10"
+                aria-hidden
+              />
+            )}
+            {plot.series.map((series, index) => (
+              <path
+                key={`line-${named(drawn[index].label)}`}
+                d={linePath(series)}
+                fill="none"
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                strokeDasharray={SERIES_STYLE[index].dash}
+                className={SERIES_STYLE[index].stroke}
+              />
+            ))}
+          </g>
 
-        {/* Annotations share the reveal clip, so a mark sweeps in with the
+          {/* Annotations share the reveal clip, so a mark sweeps in with the
             line it explains rather than floating over a not-yet-drawn one. */}
-        <g clipPath={`url(#${clipId})`}>
-          {annotations.map((annotation) => {
-            const index = slotByDay.get(day(annotation.t));
-            if (index == null) return null;
-            const kind: AnnotationKind = annotation.kind ?? 'action';
-            const mark = MARK[kind];
-            const x = px(index);
-            return (
-              <g key={`${annotation.t}-${annotation.label}`} data-annotation-kind={kind}>
-                <line
-                  x1={x}
-                  y1={PAD_TOP}
-                  x2={x}
-                  y2={height}
-                  className="stroke-viz-axis opacity-50"
-                  strokeWidth={1}
-                  strokeDasharray="3 3"
-                  aria-hidden
-                />
-                <path d={mark.d(x, PAD_TOP)} className={mark.className}>
-                  {/* `<title>` is the SVG-native tooltip AND accessible name for
+          <g clipPath={`url(#${clipId})`}>
+            {annotations.map((annotation) => {
+              const index = slotByDay.get(day(annotation.t));
+              if (index == null) return null;
+              const kind: AnnotationKind = annotation.kind ?? 'action';
+              const mark = MARK[kind];
+              const x = px(index);
+              return (
+                <g key={`${annotation.t}-${annotation.label}`} data-annotation-kind={kind}>
+                  <line
+                    x1={x}
+                    y1={PAD_TOP}
+                    x2={x}
+                    y2={height}
+                    className="stroke-viz-axis opacity-50"
+                    strokeWidth={1}
+                    strokeDasharray="3 3"
+                    aria-hidden
+                  />
+                  <path d={mark.d(x, PAD_TOP)} className={mark.className}>
+                    {/* `<title>` is the SVG-native tooltip AND accessible name for
                     the shape — no Popover needed for a label this short. */}
-                  <title>{`${day(annotation.t)} — ${kind}: ${annotation.label}`}</title>
-                </path>
-              </g>
-            );
-          })}
-        </g>
+                    <title>{`${day(annotation.t)} — ${kind}: ${annotation.label}`}</title>
+                  </path>
+                </g>
+              );
+            })}
+          </g>
 
-        {/* The crosshair GLIDES between slots: the group carries the x
+          {/* The crosshair GLIDES between slots: the group carries the x
             position as one transform, which CSS transitions between steps
             (a `line` x1/x2 is not a transitionable property; a transform
             is). 150ms trails the readout, which snaps — the readout is the
             record, the glide is the gesture, and the dot always LANDS on
             the true value. `motion-reduce` snaps the glyph too. */}
-        {/* The comparison band. Drawn BEFORE the crosshair so the crosshair
+          {/* The comparison band. Drawn BEFORE the crosshair so the crosshair
             stays readable on top of it, and `aria-hidden` because the readout
             below states the range in words — a shaded rectangle is not
             information a screen reader can use. */}
-        {anchor !== null && (
-          <g data-slot="time-series-range" aria-hidden>
-            {/* The band only exists once there is a second edge. The ANCHOR
+          {anchor !== null && (
+            <g data-slot="time-series-range" aria-hidden>
+              {/* The band only exists once there is a second edge. The ANCHOR
                 line is drawn regardless, and that is the point: a touch user
                 taps once, the pointer leaves, `cursor` goes null — and
                 without this the mark they just made would vanish with it,
                 leaving no sign the first tap registered. The state was always
                 kept; only the evidence was missing. */}
-            {rangeEnd !== null && (
-              <rect
-                x={Math.min(px(anchor), px(rangeEnd))}
-                y={PAD_TOP}
-                width={Math.abs(px(rangeEnd) - px(anchor))}
-                height={height - PAD_TOP}
-                className="fill-viz-crosshair opacity-10"
-              />
-            )}
-            {(rangeEnd === null ? [anchor] : [anchor, rangeEnd]).map((slot, index) => (
-              <line
-                key={`edge-${index === 0 ? 'anchor' : 'end'}`}
-                x1={px(slot)}
-                y1={PAD_TOP}
-                x2={px(slot)}
-                y2={height}
-                className="stroke-viz-crosshair opacity-60"
-                strokeWidth={1}
-                // The committed end is solid; a live preview is dashed, so a
-                // reader can tell a finished comparison from one in progress
-                // without reading the text.
-                strokeDasharray={index === 1 && fixed === null ? '3 3' : undefined}
-              />
-            ))}
-          </g>
-        )}
+              {rangeEnd !== null && (
+                <rect
+                  x={Math.min(px(anchor), px(rangeEnd))}
+                  y={PAD_TOP}
+                  width={Math.abs(px(rangeEnd) - px(anchor))}
+                  height={height - PAD_TOP}
+                  className="fill-viz-crosshair opacity-10"
+                />
+              )}
+              {(rangeEnd === null ? [anchor] : [anchor, rangeEnd]).map((slot, index) => (
+                <line
+                  key={`edge-${index === 0 ? 'anchor' : 'end'}`}
+                  x1={px(slot)}
+                  y1={PAD_TOP}
+                  x2={px(slot)}
+                  y2={height}
+                  className="stroke-viz-crosshair opacity-60"
+                  strokeWidth={1}
+                  // The committed end is solid; a live preview is dashed, so a
+                  // reader can tell a finished comparison from one in progress
+                  // without reading the text.
+                  strokeDasharray={index === 1 && fixed === null ? '3 3' : undefined}
+                />
+              ))}
+            </g>
+          )}
 
-        {cursor !== null && (
-          <g
-            aria-hidden
-            transform={`translate(${px(cursor)} 0)`}
-            className="transition-transform duration-(--duration-base) ease-enter motion-reduce:transition-none"
-          >
-            <line
-              x1={0}
-              y1={PAD_TOP}
-              x2={0}
-              y2={height}
-              className="stroke-viz-crosshair opacity-50"
-              strokeWidth={1}
-            />
-            {/* A dot per series that HAS a reading here. A series with a gap on
+          {cursor !== null && (
+            <g
+              aria-hidden
+              transform={`translate(${px(cursor)} 0)`}
+              className="transition-transform duration-(--duration-base) ease-enter motion-reduce:transition-none"
+            >
+              <line
+                x1={0}
+                y1={PAD_TOP}
+                x2={0}
+                y2={height}
+                className="stroke-viz-crosshair opacity-50"
+                strokeWidth={1}
+              />
+              {/* A dot per series that HAS a reading here. A series with a gap on
                 this day gets no dot rather than one parked on the line segment
                 that bridges the gap — that dot would be an invented value. */}
-            {plot.series.map((series, index) => {
-              const value = plot.at(index, cursor);
-              return value === null ? null : (
-                <circle
-                  key={`dot-${named(drawn[index].label)}`}
-                  cx={0}
-                  cy={plot.y(value)}
-                  r={4}
-                  className={cn(
-                    'stroke-background transition-[cy] duration-(--duration-base) ease-enter motion-reduce:transition-none',
-                    SERIES_STYLE[index].fill,
-                  )}
-                  strokeWidth={2}
-                />
-              );
-            })}
-          </g>
-        )}
-      </svg>
+              {plot.series.map((series, index) => {
+                const value = plot.at(index, cursor);
+                return value === null ? null : (
+                  <circle
+                    key={`dot-${named(drawn[index].label)}`}
+                    cx={0}
+                    cy={plot.y(value)}
+                    r={4}
+                    className={cn(
+                      'stroke-background transition-[cy] duration-(--duration-base) ease-enter motion-reduce:transition-none',
+                      SERIES_STYLE[index].fill,
+                    )}
+                    strokeWidth={2}
+                  />
+                );
+              })}
+            </g>
+          )}
+        </svg>
 
-      {/* The x scale, in HTML. Below `sm` only the ends and the midpoint are
+        {/* The x scale, in HTML. Below `sm` only the ends and the midpoint are
           rendered — `hidden` removes them from the flex row, so the survivors
           re-spread rather than leaving gaps where the dropped labels were. */}
-      <div
-        data-slot="time-series-axis"
-        aria-hidden
-        className={cn(
-          'flex justify-between text-xs text-muted-foreground tabular-nums',
-          AXIS_PAD_LEFT,
-        )}
-      >
-        {xSlots.map((slot, index) => (
-          <span
-            key={plot.keys[slot]}
-            className={keepAtNarrow(index, xSlots.length) ? undefined : 'hidden xs:inline'}
-          >
-            {/* MM-DD. The year is in the figcaption and the full ISO date is in
+        <div
+          data-slot="time-series-axis"
+          aria-hidden
+          className={cn(
+            'col-start-2 flex justify-between text-xs text-muted-foreground tabular-nums',
+          )}
+        >
+          {xSlots.map((slot, index) => (
+            <span
+              key={plot.keys[slot]}
+              className={keepAtNarrow(index, xSlots.length) ? undefined : 'hidden @md:inline'}
+            >
+              {/* MM-DD. The year is in the figcaption and the full ISO date is in
                 the readout and the table; repeating it here is 10 characters
                 per label, which is what makes five of them collide at 320. */}
-            {plot.keys[slot].slice(5)}
-          </span>
-        ))}
+              {plot.keys[slot].slice(5)}
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* The readout is both the tooltip and the live region. One element, so a
@@ -958,8 +967,7 @@ export const TimeSeries = React.forwardRef<HTMLElement, TimeSeriesProps>(functio
         data-slot="time-series-readout"
         className="flex flex-wrap items-baseline justify-between gap-x-4 text-xs text-muted-foreground tabular-nums"
       >
-        {/* Named, and in HTML at a real 12px: the y labels scale with the
-              svg, so on a phone this line is the only readable scale. */}
+        {/* The exact range: the y labels are rounded. */}
         <span aria-hidden>
           Axis {number.format(plot.min)} to {number.format(plot.max)}
         </span>

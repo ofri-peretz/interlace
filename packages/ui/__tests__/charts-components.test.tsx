@@ -54,19 +54,17 @@ const series = (...values: (number | null)[]): Point[] =>
 
 /** jsdom gives every element a 0×0 box, which would make pointer math a no-op. */
 function withLayout(width = 900) {
-  return vi
-    .spyOn(Element.prototype, 'getBoundingClientRect')
-    .mockReturnValue({
-      left: 0,
-      top: 0,
-      width,
-      height: 220,
-      right: width,
-      bottom: 220,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    } as DOMRect);
+  return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width,
+    height: 220,
+    right: width,
+    bottom: 220,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  } as DOMRect);
 }
 
 /* ── Sparkline ──────────────────────────────────────────────────────────── */
@@ -1600,9 +1598,8 @@ describe('Distribution — reading a bin without a mouse', () => {
   it('highlights the band the pointer is INSIDE, not the nearest bar centre', () => {
     const spy = withLayout(900);
     const { container } = render(<Distribution bins={hours(1, 2, 3, 4)} />);
-    // 44 of 900 user units is the left pad; the second band starts a quarter of
-    // the way across the remaining 856.
-    fireEvent.pointerMove(screen.getByRole('img'), { clientX: 44 + 856 * 0.3 });
+    // The second of four bands starts a quarter of the way across.
+    fireEvent.pointerMove(screen.getByRole('img'), { clientX: 900 * 0.3 });
     expect(container.querySelector('output')?.textContent).toContain('01:00');
     expect(container.querySelector('[data-slot="distribution-cursor"]')).not.toBeNull();
     spy.mockRestore();
