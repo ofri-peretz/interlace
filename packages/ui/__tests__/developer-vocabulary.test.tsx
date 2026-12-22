@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TerminalReplay } from '../src/patterns/terminal-replay.js';
 import { CodeBlock } from '../src/primitives/code-block.js';
 import { List, ListItem } from '../src/primitives/list.js';
+import { Prose } from '../src/primitives/prose.js';
 
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
 
@@ -46,6 +47,8 @@ describe('CodeBlock lineNumbers', () => {
     expect(pre).toContain("[&_.line]:after:content-[counter(line)_/_'']");
     expect(pre).toContain('[&_.line:not(.remove)]:[counter-increment:line]');
     expect(pre).toContain('[&_.line.diff.remove]:after:content-none');
+    // An inline line and a diff row have different tops; the line box is shared.
+    expect(pre).not.toMatch(/after:(top|inset-y)-/);
   });
 
   it('copies the source exactly as it was given', async () => {
@@ -133,5 +136,30 @@ describe('List marker="tree"', () => {
     expect(className).toContain('[&>li]:pb-2');
     expect(className).not.toContain('space-y');
     expect(className).toContain('[&>li:last-child>[data-slot=list-marker]]:after:hidden');
+  });
+
+  it('draws the branches in a tone that clears 3:1, not the hairline border', () => {
+    const { container } = render(tree());
+    const { className } = container.querySelector('[data-slot="list-marker"]')!;
+    expect(className).toContain('group-data-[marker=tree]/list:text-muted-foreground');
+    expect(className).not.toContain('text-border');
+  });
+});
+
+describe('code reads left to right on a right-to-left page', () => {
+  it('pins the direction of the code, not of the frame around it', () => {
+    render(
+      <div dir="rtl">
+        <CodeBlock>{'fn();'}</CodeBlock>
+        <TerminalReplay title="~/app" steps={[{ prompt: 'npx eslint .', output: '' }]} />
+        <Prose data-testid="prose">
+          <pre>fn();</pre>
+        </Prose>
+      </div>,
+    );
+    expect(slot('code-block-pre').dir).toBe('ltr');
+    expect(slot('code-block').dir).toBe('');
+    expect(slot('terminal-replay-screen').dir).toBe('ltr');
+    expect(screen.getByTestId('prose').className).toContain('[&_pre]:[direction:ltr]');
   });
 });

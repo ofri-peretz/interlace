@@ -131,7 +131,7 @@ function copyableText(code: HTMLElement | null): string {
 const LINE_NUMBERS = cn(
   'ps-18 [counter-reset:line]',
   '[&_.line]:relative [&_.line:not(.remove)]:[counter-increment:line]',
-  "[&_.line]:after:content-[counter(line)_/_''] [&_.line]:after:absolute [&_.line]:after:top-0 [&_.line]:after:-start-16",
+  "[&_.line]:after:content-[counter(line)_/_''] [&_.line]:after:absolute [&_.line]:after:-start-16",
   '[&_.line]:after:w-8 [&_.line]:after:text-end [&_.line]:after:tabular-nums [&_.line]:after:text-muted-foreground',
   // A decorated row starts 6 units further out, so its number moves 6 back in.
   '[&_.line.diff]:after:-start-10 [&_.line.highlighted]:after:-start-10',
@@ -286,6 +286,7 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
         </figcaption>
         <pre
           data-slot="code-block-pre"
+          dir="ltr"
           // tabIndex=0 keeps overflow scroll keyboard-reachable per axe
           // `scrollable-region-focusable` (WCAG 2.1.1). On narrow viewports
           // this lets keyboard users scroll the snippet sideways with arrow

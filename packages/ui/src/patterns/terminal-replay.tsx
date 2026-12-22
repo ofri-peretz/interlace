@@ -169,6 +169,7 @@ function TerminalReplay({
         <CodeWindowTitleBar title={title} actions={control} />
         <pre
           data-slot="terminal-replay-screen"
+          dir="ltr"
           aria-hidden
           className="m-0 min-h-48 overflow-x-auto whitespace-pre p-4 font-mono text-code leading-relaxed"
         >

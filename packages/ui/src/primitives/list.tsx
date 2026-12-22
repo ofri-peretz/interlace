@@ -70,7 +70,7 @@ const MARKER = {
   // An elbow into the row (::before) and the trunk that carries on to the next
   // one (::after), so the marker box is as tall as the whole item.
   tree: cn(
-    'group-data-[marker=tree]/list:h-full group-data-[marker=tree]/list:text-border',
+    'group-data-[marker=tree]/list:h-full group-data-[marker=tree]/list:text-muted-foreground',
     'group-data-[marker=tree]/list:before:absolute group-data-[marker=tree]/list:before:start-2 group-data-[marker=tree]/list:before:top-0 group-data-[marker=tree]/list:before:h-[0.5lh] group-data-[marker=tree]/list:before:w-4 group-data-[marker=tree]/list:before:border-s group-data-[marker=tree]/list:before:border-b group-data-[marker=tree]/list:before:border-current',
     "group-data-[marker=tree]/list:after:absolute group-data-[marker=tree]/list:after:inset-y-0 group-data-[marker=tree]/list:after:start-2 group-data-[marker=tree]/list:after:border-s group-data-[marker=tree]/list:after:border-current group-data-[marker=tree]/list:after:content-['']",
   ),
