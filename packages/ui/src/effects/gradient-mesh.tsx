@@ -21,7 +21,7 @@
  * The drift uses the Web Animations API, so the component ships no keyframes
  * and needs nothing added to the consumer's stylesheet. Each glow moves on
  * `transform` only (composited), on a loop of 18 to 30 seconds, and the loop
- * pauses while the mesh is out of view. Under `prefers-reduced-motion:
+ * pauses while the mesh is out of view or its pause button is pressed. Under `prefers-reduced-motion:
  * reduce` the glows hold their resting place.
  *
  * | Rule | Concept                 | Where in this file                                   |
@@ -37,9 +37,9 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
+import { PauseControl, playWhileVisible, usePause, type PauseLabels } from './pause-control.js';
 
 const DEFAULT_COLORS = [
   'var(--primary)',
@@ -58,7 +58,7 @@ const PATHS = [
   { at: [90, 70], drift: [-12, -8], seconds: 21 },
 ] as const;
 
-export interface GradientMeshProps extends React.ComponentPropsWithoutRef<'div'> {
+export interface GradientMeshProps extends React.ComponentPropsWithoutRef<'div'>, PauseLabels {
   /** Up to six CSS colours, one glow each. @default theme primary, chart-2, highlight, chart-4 */
   colors?: readonly string[];
   /** How strong the glows are, 0 to 1. @default 0.55 */
@@ -74,6 +74,8 @@ export function GradientMesh({
   intensity = 0.55,
   spread = 0.6,
   animated = true,
+  pauseLabel,
+  playLabel,
   className,
   children,
   ...props
@@ -81,6 +83,7 @@ export function GradientMesh({
   const glowsRef = React.useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const moving = animated && !reduced;
+  const { gateRef, control } = usePause();
   const palette = colors.slice(0, PATHS.length);
 
   React.useEffect(() => {
@@ -102,21 +105,8 @@ export function GradientMesh({
       );
     });
 
-    const stopIo = observeIntersection(
-      root,
-      (entry) => {
-        for (const a of animations) {
-          if (entry.isIntersecting) a.play();
-          else a.pause();
-        }
-      },
-    );
-
-    return () => {
-      stopIo();
-      for (const a of animations) a.cancel();
-    };
-  }, [moving, palette.length]);
+    return playWhileVisible(root, animations, gateRef.current);
+  }, [moving, palette.length, gateRef]);
 
   return (
     <div
@@ -153,6 +143,7 @@ export function GradientMesh({
           {children}
         </div>
       ) : null}
+      {moving ? <PauseControl {...control} pauseLabel={pauseLabel} playLabel={playLabel} /> : null}
     </div>
   );
 }

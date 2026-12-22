@@ -1,0 +1,135 @@
+{
+  "category": "dev",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "webpack",
+      "version": "6.4.1",
+      "cold": {
+        "median": 2.221,
+        "min": 2.087,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.739,
+        "min": 1.698,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.187,
+        "min": 0.186,
+        "n": 5
+      },
+      "rssMB": 309,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Its filesystem cache is off by default; it is turned on here so the warm start has one."
+    },
+    {
+      "contender": "vite",
+      "version": "8.4.5",
+      "cold": {
+        "median": 2.006,
+        "min": 1.905,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.779,
+        "min": 1.74,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.296,
+        "min": 0.291,
+        "n": 5
+      },
+      "rssMB": 329,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Its cache holds bundled dependencies. This page has none, so the warm start gains little. Told which page to scan for dependencies: by default it scans every HTML file in the repository, and three.js has hundreds."
+    },
+    {
+      "contender": "rsbuild",
+      "version": "2.3.10",
+      "cold": {
+        "median": 0.636,
+        "min": 0.589,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.613,
+        "min": 0.574,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.147,
+        "min": 0.146,
+        "n": 5
+      },
+      "rssMB": 178,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Its persistent cache is off by default; it is turned on here so the warm start has one."
+    },
+    {
+      "contender": "parcel",
+      "version": "2.16.4",
+      "cold": {
+        "median": 3.876,
+        "min": 3.685,
+        "n": 5
+      },
+      "warm": {
+        "median": 3.784,
+        "min": 3.531,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.306,
+        "min": 0.293,
+        "n": 5
+      },
+      "rssMB": 676,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Run through its API (fixtures/dev/parcel.mjs). @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
+    },
+    {
+      "contender": "bun",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.286,
+        "min": 0.275,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.365,
+        "min": 0.271,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.138,
+        "min": 0.134,
+        "n": 5
+      },
+      "rssMB": 57,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Keeps no cache on disk: the warm column repeats a cold start."
+    }
+  ]
+}

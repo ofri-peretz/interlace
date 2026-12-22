@@ -109,13 +109,13 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "lock": "mkdir -p .bench-locks; mv package-lock.json bun.lock pnpm-lock.yaml yarn.lock vlt-lock.json .bench-locks/ 2>/dev/null; DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --lockfile-only; mv .bench-locks/* .",
+          "lock": "mkdir -p .bench-locks; mv package-lock.json pnpm-lock.yaml yarn.lock bun.lock .bench-locks/ 2>/dev/null; DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --lockfile-only; s=$?; mv .bench-locks/* .; exit $s",
           "cold": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --frozen-lockfile",
           "warm": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --frozen-lockfile"
         }
       },
       "gaps": [
-        "Resolves its lockfile afresh instead of from npm's, which it cannot read when a package is installed under an alias, so versions may be newer."
+        "Resolves its lockfile afresh instead of from npm's or pnpm's, which it cannot read when a package is installed under an alias or linked, so versions may be newer."
       ]
     },
     {
@@ -138,5 +138,13 @@
       "status": "skipped"
     }
   ],
-  "reset": "find . -name node_modules -prune -exec rm -rf {} +; git checkout -q -- ."
+  "reset": "find . -name node_modules -prune -exec rm -rf {} +; git checkout -q -- .",
+  "locks": [
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "vlt-lock.json",
+    "deno.lock"
+  ]
 }

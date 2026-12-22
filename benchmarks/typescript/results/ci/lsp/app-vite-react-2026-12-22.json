@@ -1,0 +1,110 @@
+{
+  "category": "lsp",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "set": "types",
+      "contender": "tsc-ls",
+      "version": "7.1.2",
+      "cold": {
+        "median": 0.158,
+        "min": 0.157,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.161,
+        "min": 0.157,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.01,
+        "min": 0.009,
+        "n": 5
+      },
+      "rssMB": 129,
+      "incremental": "yes"
+    },
+    {
+      "set": "types",
+      "contender": "tsgo-ls",
+      "version": "7.0.0-dev.20260707.2",
+      "cold": {
+        "median": 0.179,
+        "min": 0.173,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.179,
+        "min": 0.173,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.01,
+        "min": 0.009,
+        "n": 5
+      },
+      "rssMB": 148,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Nightly build."
+    },
+    {
+      "set": "rules",
+      "contender": "biome-ls",
+      "version": "2.6.11",
+      "cold": {
+        "median": 0.363,
+        "min": 0.363,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.363,
+        "min": 0.36,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.253,
+        "min": 0.252,
+        "n": 5
+      },
+      "rssMB": 71,
+      "incremental": "yes"
+    },
+    {
+      "set": "rules",
+      "contender": "oxc-ls",
+      "version": "1.98.0",
+      "cold": {
+        "median": 0.061,
+        "min": 0.059,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.063,
+        "min": 0.057,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.001,
+        "min": 0.001,
+        "n": 5
+      },
+      "rssMB": 92,
+      "incremental": "yes"
+    }
+  ]
+}

@@ -345,7 +345,7 @@ primitive owns the geometry.
 ```tsx
 <div className="text-center mb-12">
   <h2 className="text-3xl md:text-4xl font-bold mb-4">See it in action</h2>
-  <p className="text-fd-muted-foreground max-w-xl mx-auto">
+  <p className="text-muted-foreground max-w-xl mx-auto">
     Clean configuration, powerful protection.
   </p>
 </div>

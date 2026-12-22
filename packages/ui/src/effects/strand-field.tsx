@@ -71,6 +71,29 @@ const H = 160;
  */
 const MAX_Z = 46;
 
+/** Where strands draw. The end side is a gutter for the labels, tilt included. */
+const BAND = 'absolute start-1/12 end-28 top-14 bottom-10 @2xl:end-1/5';
+
+/** One `text-xs` line, in px: the least space between two label centres. */
+const LABEL_GAP = 16;
+
+/** Push sorted positions apart to at least `gap`, then back up under `max`. */
+function spread(ys: readonly number[], gap: number, max: number): number[] {
+  const out = [...ys];
+  const order = ys.map((_, i) => i).sort((a, b) => ys[a] - ys[b]);
+  let edge = -Infinity;
+  for (const i of order) {
+    out[i] = Math.max(out[i], edge);
+    edge = out[i] + gap;
+  }
+  edge = max;
+  for (const i of order.reverse()) {
+    out[i] = Math.min(out[i], edge);
+    edge = out[i] - gap;
+  }
+  return out;
+}
+
 const BASE_RX = 18;
 const BASE_RY = -12;
 
@@ -116,6 +139,19 @@ export function StrandField({
 
   const active = new Set(activeIds ?? []);
 
+  const isPresent = (id: string) => active.size === 0 || active.has(id);
+
+  const half = (drawn.length - 1) / 2;
+  const depth = (index: number) => (woven || half === 0 ? 0 : ((half - index) / half) * MAX_Z);
+
+  const ends = drawn.map(({ scales }) => scales.y(scales.points[scales.points.length - 1].v));
+  // Where each strand's end PAINTS at rest: a nearer plane projects higher.
+  const labelYs = spread(
+    ends.map((y, index) => y - depth(index) * Math.sin((BASE_RX * Math.PI) / 180)),
+    LABEL_GAP,
+    H,
+  );
+
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     // Reduced motion: a 3D stage rotating under the pointer is exactly
     // the vestibular trigger the preference exists for. Checked per
@@ -137,7 +173,7 @@ export function StrandField({
       data-slot="strand-field"
       data-testid={testId}
       data-woven={woven ? '' : undefined}
-      className={cn('relative h-64 overflow-hidden [perspective:1100px]', className)}
+      className={cn('@container relative h-64 overflow-hidden [perspective:1100px]', className)}
       onPointerMove={onPointerMove}
       onPointerLeave={() => setTilt(null)}
       {...rest}
@@ -145,28 +181,32 @@ export function StrandField({
     >
       <div
         data-slot="strand-field-stage"
+        // A drawn line always runs left to right, so its label sits on the right.
+        dir="ltr"
         className="absolute inset-0 transition-transform duration-(--duration-medium) ease-enter [transform-style:preserve-3d] motion-reduce:transition-none"
         // Dynamic 3D pose — the R18 exception (genuinely dynamic values).
         style={{ transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}
       >
         {drawn.map((strand, index) => {
-          const present = active.size === 0 || active.has(strand.id);
-          const half = (drawn.length - 1) / 2;
-          const z = woven || half === 0 ? 0 : ((half - index) / half) * MAX_Z;
-          const lastPoint = strand.scales.points[strand.scales.points.length - 1];
+          const present = isPresent(strand.id);
+          const z = depth(index);
           return (
             <div
               key={strand.id}
               data-slot="strand-field-plane"
               className={cn(
-                // `top-6 bottom-6`, not `inset-0`: the container clips in
+                // `top-14 bottom-10`, not `inset-0`: the container clips in
                 // SCREEN space, and a plane at translateZ under the stage's
                 // rotateX projects beyond its own box — a strand whose line
                 // (or label) ended high was losing its top half to
                 // overflow-hidden (found at 375/320). The band is sized
                 // against MAX_Z: the depth ENVELOPE caps the worst-case
-                // projection at sin(26°)·46 ≈ 20px at every strand count.
-                'absolute inset-x-0 top-6 bottom-6 transition-[transform,opacity] duration-(--duration-slow) ease-enter motion-reduce:transition-none',
+                // projection at sin(26°)·46 ≈ 20px at every strand count; the
+                // rest is perspective, which adds up to 23px on a 1280px plane.
+                // Sideways the band leaves a gutter for the labels, so a line
+                // never runs through its own name.
+                BAND,
+                'transition-[transform,opacity] duration-(--duration-slow) ease-enter motion-reduce:transition-none',
                 present ? 'opacity-100' : 'opacity-40',
               )}
               style={{ transform: `translateZ(${z}px)` }}
@@ -217,16 +257,30 @@ export function StrandField({
                   />
                 </g>
               </svg>
-              <span
-                data-slot="strand-field-label"
-                className="absolute end-2 -translate-y-1/2 text-[0.625rem] tracking-wide text-muted-foreground"
-                style={{ top: `${(strand.scales.y(lastPoint.v) / H) * 100}%` }}
-              >
-                {strand.label}
-              </span>
             </div>
           );
         })}
+        {/* The labels share one flat plane. On their strands' planes, a tilt
+            moved each by a different amount and pushed neighbours together. */}
+        <div className={cn(BAND, 'pointer-events-none')}>
+          {drawn.map((strand, index) => (
+            <span
+              key={strand.id}
+              data-slot="strand-field-label"
+              className={cn(
+                'absolute start-full ms-2 max-w-24 truncate text-xs transition-transform duration-(--duration-slow) ease-enter motion-reduce:transition-none',
+                // The strand dims, its name does not: faded 12px text fails AA.
+                active.has(strand.id) ? 'text-foreground' : 'text-muted-foreground',
+              )}
+              style={{
+                top: `${(ends[index] / H) * 100}%`,
+                transform: `translateY(calc(-50% + ${labelYs[index] - ends[index]}px))`,
+              }}
+            >
+              {strand.label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

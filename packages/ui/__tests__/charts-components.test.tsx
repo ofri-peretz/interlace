@@ -54,9 +54,17 @@ const series = (...values: (number | null)[]): Point[] =>
 
 /** jsdom gives every element a 0×0 box, which would make pointer math a no-op. */
 function withLayout(width = 900) {
-  return vi
-    .spyOn(Element.prototype, 'getBoundingClientRect')
-    .mockReturnValue({ left: 0, top: 0, width, height: 220, right: width, bottom: 220, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+  return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width,
+    height: 220,
+    right: width,
+    bottom: 220,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  } as DOMRect);
 }
 
 /* ── Sparkline ──────────────────────────────────────────────────────────── */
@@ -124,7 +132,7 @@ describe('Sparkline', () => {
     // moment the metric arrives.
     const { container } = render(<Sparkline points={[]} loading />);
     const skeleton = container.querySelector('[data-slot="sparkline"]');
-    expect(skeleton?.getAttribute('class')).toContain('w-[90px]');
+    expect(skeleton?.getAttribute('class')).toContain('w-22.5');
     expect(container.querySelector('svg')).toBeNull();
   });
 
@@ -215,7 +223,9 @@ describe('Delta', () => {
 
   it('keeps the caller className on both the populated and empty forms', () => {
     const { container } = render(<Delta points={series(1)} className="ml-2" />);
-    expect(container.querySelector('[data-slot="delta-empty"]')?.getAttribute('class')).toContain('ml-2');
+    expect(container.querySelector('[data-slot="delta-empty"]')?.getAttribute('class')).toContain(
+      'ml-2',
+    );
   });
 
   it('forwards a ref', () => {
@@ -229,26 +239,37 @@ describe('Delta', () => {
 
 describe('SeriesTable', () => {
   it('is a real table with scoped headers, not a grid of divs', () => {
-    render(<SeriesTable caption="Views" series={[{ label: 'Views', points: series(1, 2) }]} hidden={false} />);
+    render(
+      <SeriesTable
+        caption="Views"
+        series={[{ label: 'Views', points: series(1, 2) }]}
+        hidden={false}
+      />,
+    );
     const table = screen.getByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Date' })).toBeTruthy();
-    expect(within(table).getAllByRole('rowheader').map((h) => h.textContent)).toEqual([
-      '2026-08-01',
-      '2026-08-02',
-    ]);
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((h) => h.textContent),
+    ).toEqual(['2026-08-01', '2026-08-02']);
   });
 
   it('is present to a screen reader but out of the layout by default', () => {
     const { container } = render(
       <SeriesTable caption="Views" series={[{ label: 'Views', points: series(1, 2) }]} />,
     );
-    expect(container.querySelector('[data-slot="series-table"]')?.getAttribute('class')).toContain('sr-only');
+    expect(container.querySelector('[data-slot="series-table"]')?.getAttribute('class')).toContain(
+      'sr-only',
+    );
     // Still queryable — sr-only is not `hidden`.
     expect(screen.getByRole('table')).toBeTruthy();
   });
 
   it('spells out a gap instead of using an em dash a screen reader skips', () => {
-    render(<SeriesTable caption="Views" series={[{ label: 'Views', points: series(1, null, 3) }]} />);
+    render(
+      <SeriesTable caption="Views" series={[{ label: 'Views', points: series(1, null, 3) }]} />,
+    );
     expect(screen.getByText('No data')).toBeTruthy();
   });
 
@@ -269,13 +290,22 @@ describe('SeriesTable', () => {
   });
 
   it('accepts a custom key column label', () => {
-    render(<SeriesTable caption="c" keyLabel="Week" series={[{ label: 'A', points: series(1) }]} />);
+    render(
+      <SeriesTable caption="c" keyLabel="Week" series={[{ label: 'A', points: series(1) }]} />,
+    );
     expect(screen.getByRole('columnheader', { name: 'Week' })).toBeTruthy();
   });
 
   it('forwards a ref and merges className', () => {
     const ref = { current: null as HTMLDivElement | null };
-    render(<SeriesTable ref={ref} className="mt-4" caption="c" series={[{ label: 'A', points: series(1) }]} />);
+    render(
+      <SeriesTable
+        ref={ref}
+        className="mt-4"
+        caption="c"
+        series={[{ label: 'A', points: series(1) }]}
+      />,
+    );
     expect(ref.current?.className).toContain('mt-4');
   });
 });
@@ -312,7 +342,9 @@ describe('TimeSeries', () => {
 
   it('can show that table visibly', () => {
     const { container } = render(<TimeSeries points={series(1, 2)} showTable />);
-    expect(container.querySelector('[data-slot="series-table"]')?.className).not.toContain('sr-only');
+    expect(container.querySelector('[data-slot="series-table"]')?.className).not.toContain(
+      'sr-only',
+    );
   });
 
   it('renders no caption when unlabelled', () => {
@@ -458,7 +490,10 @@ describe('TimeSeries', () => {
 
   it('defaults an untyped annotation to action rather than dropping it', () => {
     const { container } = render(
-      <TimeSeries points={series(1, 2)} annotations={[{ t: '2026-08-01', label: 'Did a thing' }]} />,
+      <TimeSeries
+        points={series(1, 2)}
+        annotations={[{ t: '2026-08-01', label: 'Did a thing' }]}
+      />,
     );
     expect(container.querySelector('[data-annotation-kind="action"]')).not.toBeNull();
   });
@@ -499,7 +534,9 @@ describe('TimeSeries', () => {
 
   it('keeps the caller className on the loading placeholder', () => {
     const { container } = render(<TimeSeries points={[]} loading className="mt-4" />);
-    expect(container.querySelector('[data-slot="time-series"]')?.getAttribute('class')).toContain('mt-4');
+    expect(container.querySelector('[data-slot="time-series"]')?.getAttribute('class')).toContain(
+      'mt-4',
+    );
   });
 
   it('forwards a ref to the figure', () => {
@@ -785,7 +822,10 @@ describe('TimeSeries with compare', () => {
   it('widens the axis to the union of both series, so nothing plotted is off-scale', () => {
     const { container } = render(
       <TimeSeries
-        points={[{ t: '2026-08-03T00:00:00Z', v: 5 }, { t: '2026-08-04T00:00:00Z', v: 6 }]}
+        points={[
+          { t: '2026-08-03T00:00:00Z', v: 5 },
+          { t: '2026-08-04T00:00:00Z', v: 6 },
+        ]}
         label="Downloads"
         compare={[{ points: series(1, 2, 3), label: 'Stars' }]}
       />,
@@ -915,7 +955,13 @@ describe('TimeSeries beyond the palette', () => {
 
 const rows = [
   { key: 'views', label: 'Views', points: series(100, 120, 150) },
-  { key: 'latency', label: 'Latency', points: series(90, 120), polarity: 'inverse' as const, unit: 'ms' },
+  {
+    key: 'latency',
+    label: 'Latency',
+    points: series(90, 120),
+    polarity: 'inverse' as const,
+    unit: 'ms',
+  },
 ];
 
 describe('MetricTable', () => {
@@ -927,7 +973,9 @@ describe('MetricTable', () => {
 
   it('says nothing about selection when there is no handler', () => {
     const { container } = render(<MetricTable rows={rows} caption="Metrics" />);
-    expect(container.querySelector('[data-slot="metric-table-row"]')?.getAttribute('tabindex')).toBeNull();
+    expect(
+      container.querySelector('[data-slot="metric-table-row"]')?.getAttribute('tabindex'),
+    ).toBeNull();
     expect(screen.queryByText(/can be selected to plot it/)).toBeNull();
   });
 
@@ -974,7 +1022,9 @@ describe('MetricTable', () => {
   });
 
   it('spells out a gap in a row instead of leaving a bare dash', () => {
-    render(<MetricTable caption="c" rows={[{ key: 'a', label: 'A', points: series(1, null, 3) }]} />);
+    render(
+      <MetricTable caption="c" rows={[{ key: 'a', label: 'A', points: series(1, null, 3) }]} />,
+    );
     expect(screen.getByText('No data')).toBeTruthy();
   });
 
@@ -986,7 +1036,9 @@ describe('MetricTable', () => {
   });
 
   it('abbreviates large numbers so a dense row still fits', () => {
-    render(<MetricTable caption="c" rows={[{ key: 'a', label: 'A', points: series(12_400, 13_000) }]} />);
+    render(
+      <MetricTable caption="c" rows={[{ key: 'a', label: 'A', points: series(12_400, 13_000) }]} />,
+    );
     expect(screen.getByText('12.4k')).toBeTruthy();
   });
 
@@ -1088,9 +1140,7 @@ describe('charts — a failed fetch is not an empty result', () => {
 
   it('TimeSeries merges className and forwards a ref on the error state', () => {
     const ref = { current: null as HTMLElement | null };
-    const { container } = render(
-      <TimeSeries points={[]} error="x" className="mb-4" ref={ref} />,
-    );
+    const { container } = render(<TimeSeries points={[]} error="x" className="mb-4" ref={ref} />);
     const box = container.querySelector('[data-slot="time-series-error"]')!;
     expect(box.className).toContain('mb-4');
     expect(box.getAttribute('data-state')).toBe('error');
@@ -1229,10 +1279,12 @@ const hours = (...values: (number | null)[]): DistributionBin[] =>
   values.map((v, i) => ({ label: `${String(i).padStart(2, '0')}:00`, v }));
 
 describe('Distribution', () => {
-  const bars = (container: HTMLElement) =>
-    [...container.querySelectorAll('[data-slot="distribution-bar"]')];
-  const gaps = (container: HTMLElement) =>
-    [...container.querySelectorAll('[data-slot="distribution-gap"]')];
+  const bars = (container: HTMLElement) => [
+    ...container.querySelectorAll('[data-slot="distribution-bar"]'),
+  ];
+  const gaps = (container: HTMLElement) => [
+    ...container.querySelectorAll('[data-slot="distribution-gap"]'),
+  ];
 
   it('draws one bar per measured bin, in the order given', () => {
     const { container } = render(<Distribution bins={hours(3, 1, 2)} label="Reads" />);
@@ -1261,9 +1313,7 @@ describe('Distribution', () => {
 
   it('counts the unmeasured bins in the accessible name, where a hatch cannot go', () => {
     render(<Distribution bins={hours(1, null, 2)} label="Reads" />);
-    expect(screen.getByRole('img').getAttribute('aria-label')).toContain(
-      '1 bin not measured',
-    );
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('1 bin not measured');
   });
 
   it('gives every instance its own hatch id, so two charts cannot share one pattern', () => {
@@ -1325,9 +1375,7 @@ describe('Distribution', () => {
 
   it('merges className and forwards a ref on the error state', () => {
     const ref = { current: null as HTMLElement | null };
-    const { container } = render(
-      <Distribution bins={[]} error="x" className="mb-2" ref={ref} />,
-    );
+    const { container } = render(<Distribution bins={[]} error="x" className="mb-2" ref={ref} />);
     const box = container.querySelector('[data-slot="distribution-error"]')!;
     expect(box.className).toContain('mb-2');
     expect(ref.current).toBe(box);
@@ -1374,14 +1422,15 @@ describe('Distribution — the second axis family, without a toggle', () => {
     const { container } = render(
       <Distribution
         showTable
-        bins={[{ label: '14:00 UTC', note: '09:00 local', v: 4 }, { label: '15:00 UTC', v: 6 }]}
+        bins={[
+          { label: '14:00 UTC', note: '09:00 local', v: 4 },
+          { label: '15:00 UTC', v: 6 },
+        ]}
       />,
     );
     screen.getByRole('img').focus();
     await user.keyboard('{Home}');
-    expect(container.querySelector('output')?.textContent).toContain(
-      '14:00 UTC (09:00 local)',
-    );
+    expect(container.querySelector('output')?.textContent).toContain('14:00 UTC (09:00 local)');
     expect(screen.getByRole('rowheader', { name: '14:00 UTC (09:00 local)' })).toBeTruthy();
   });
 });
@@ -1411,9 +1460,9 @@ describe('Distribution — the reference overlay', () => {
   it('puts both series on ONE domain, so the reference cannot be slid to cross', () => {
     const { container } = render(<Distribution bins={withReference} />);
     // 70 is the reference maximum; the readout prints the shared domain.
-    expect(
-      container.querySelector('[data-slot="distribution-readout"]')?.textContent,
-    ).toContain('70');
+    expect(container.querySelector('[data-slot="distribution-readout"]')?.textContent).toContain(
+      '70',
+    );
   });
 
   it('distinguishes the two marks in the legend by SHAPE, not only by hue', () => {
@@ -1436,15 +1485,11 @@ describe('Distribution — the reference overlay', () => {
     expect(screen.getByRole('columnheader', { name: 'Reference' })).toBeTruthy();
     screen.getByRole('img').focus();
     await user.keyboard('{Home}');
-    expect(container.querySelector('output')?.textContent).toBe(
-      '00:00 · Value 2 · Reference 10',
-    );
+    expect(container.querySelector('output')?.textContent).toBe('00:00 · Value 2 · Reference 10');
   });
 
   it('describes BOTH series in the accessible name', () => {
-    render(
-      <Distribution bins={withReference} label="Reading" referenceLabel="Readers awake" />,
-    );
+    render(<Distribution bins={withReference} label="Reading" referenceLabel="Readers awake" />);
     const name = screen.getByRole('img').getAttribute('aria-label') ?? '';
     expect(name).toContain('Reading: 3 bins');
     expect(name).toContain('Readers awake: 3 bins');
@@ -1462,9 +1507,7 @@ describe('Distribution — the reference overlay', () => {
     );
     screen.getByRole('img').focus();
     await user.keyboard('{Home}');
-    expect(container.querySelector('output')?.textContent).toContain(
-      'Reference not measured',
-    );
+    expect(container.querySelector('output')?.textContent).toContain('Reference not measured');
   });
 
   it('captions the table with both series once there is a reference', () => {
@@ -1494,9 +1537,7 @@ describe('Distribution — the reference overlay', () => {
 
   it('ships the data table sr-only by default and visibly on request', () => {
     const { container, rerender } = render(<Distribution bins={hours(1, 2)} />);
-    expect(container.querySelector('[data-slot="series-table"]')?.className).toContain(
-      'sr-only',
-    );
+    expect(container.querySelector('[data-slot="series-table"]')?.className).toContain('sr-only');
     rerender(<Distribution bins={hours(1, 2)} showTable />);
     expect(container.querySelector('[data-slot="series-table"]')?.className).not.toContain(
       'sr-only',
@@ -1557,9 +1598,8 @@ describe('Distribution — reading a bin without a mouse', () => {
   it('highlights the band the pointer is INSIDE, not the nearest bar centre', () => {
     const spy = withLayout(900);
     const { container } = render(<Distribution bins={hours(1, 2, 3, 4)} />);
-    // 44 of 900 user units is the left pad; the second band starts a quarter of
-    // the way across the remaining 856.
-    fireEvent.pointerMove(screen.getByRole('img'), { clientX: 44 + 856 * 0.3 });
+    // The second of four bands starts a quarter of the way across.
+    fireEvent.pointerMove(screen.getByRole('img'), { clientX: 900 * 0.3 });
     expect(container.querySelector('output')?.textContent).toContain('01:00');
     expect(container.querySelector('[data-slot="distribution-cursor"]')).not.toBeNull();
     spy.mockRestore();
@@ -1598,11 +1638,7 @@ describe('Distribution — the x axis', () => {
 
   it('labels every bin while they still fit', () => {
     const { container } = render(<Distribution bins={hours(1, 2, 3)} />);
-    expect(axisCells(container).map((c) => c.textContent)).toEqual([
-      '00:00',
-      '01:00',
-      '02:00',
-    ]);
+    expect(axisCells(container).map((c) => c.textContent)).toEqual(['00:00', '01:00', '02:00']);
   });
 
   it('thins to at most eight labels on a 24-bin clock', () => {
@@ -1641,8 +1677,8 @@ describe('Distribution — the x axis', () => {
     // Spilling over an empty neighbouring cell is harmless; spilling outside
     // the row is what makes the page scroll sideways.
     const { container } = render(<Distribution bins={hours(1, 2, 3, 4, 5)} />);
-    const alignments = axisCells(container).map((cell) =>
-      /text-(start|center|end)/.exec(cell.className)?.[0],
+    const alignments = axisCells(container).map(
+      (cell) => /text-(start|center|end)/.exec(cell.className)?.[0],
     );
     expect(alignments).toEqual([
       'text-start',
@@ -1655,9 +1691,9 @@ describe('Distribution — the x axis', () => {
 
   it('anchors the y axis at zero, so bar lengths are comparable as ratios', () => {
     const { container } = render(<Distribution bins={hours(3_412, 3_588)} />);
-    expect(
-      container.querySelector('[data-slot="distribution-readout"]')?.textContent,
-    ).toContain('0');
+    expect(container.querySelector('[data-slot="distribution-readout"]')?.textContent).toContain(
+      '0',
+    );
     expect(container.querySelector('[data-slot="distribution-baseline"]')).not.toBeNull();
   });
 });
@@ -1790,9 +1826,7 @@ describe('RadialWeave', () => {
 
   it('forwards a ref and merges className on the drawn form', () => {
     const ref = { current: null as HTMLElement | null };
-    const { container } = render(
-      <RadialWeave ref={ref} points={series(1, 2)} className="mt-8" />,
-    );
+    const { container } = render(<RadialWeave ref={ref} points={series(1, 2)} className="mt-8" />);
     expect(ref.current?.getAttribute('data-slot')).toBe('radial-weave');
     expect(container.querySelector('[data-slot="radial-weave"]')?.className).toContain('mt-8');
   });

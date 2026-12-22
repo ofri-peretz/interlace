@@ -35,7 +35,7 @@
  * | `aria-invalid:border-destructive` on `--background`| 8.31:1 | 10.43:1  | 3:1 (SC 1.4.11) |
  * | `focus-visible:ring-ring` on `--background`     | 8.80:1 | 11.79:1 | 3:1 (SC 2.4.13) |
  *
- * `disabled:opacity-50` is exempt — SC 1.4.11 carves out inactive
+ * `data-[disabled]:opacity-50` is exempt — SC 1.4.11 carves out inactive
  * user-interface components.
  *
  * ## API parity
@@ -77,7 +77,7 @@ const Checkbox = React.forwardRef<
       data-slot="checkbox"
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
-        'peer border-input bg-background data-[checked]:bg-primary data-[checked]:text-primary-foreground dark:data-[checked]:bg-primary data-[checked]:border-primary focus-visible:border-ring focus-visible:ring-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-[4px] border shadow-xs transition-shadow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
+        'peer border-input bg-background not-data-[disabled]:not-aria-invalid:hover:border-primary data-[checked]:bg-primary data-[checked]:text-primary-foreground dark:data-[checked]:bg-primary data-[checked]:border-primary focus-visible:border-ring focus-visible:ring-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-[4px] border shadow-xs transition-[background-color,border-color,box-shadow] duration-(--duration-fast) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
         // Indeterminate needs its own fill: Base UI emits ONLY
         // `data-indeterminate` in that state — neither `data-checked` nor
         // `data-unchecked` (see useStateAttributesMapping upstream). Without
@@ -92,7 +92,13 @@ const Checkbox = React.forwardRef<
     >
       <BaseCheckbox.Indicator
         data-slot="checkbox-indicator"
-        className="flex items-center justify-center text-current transition-none"
+        // The tick is drawn, not swapped in: lucide's check is 22.6 units long, so a
+        // 24-unit dash covers it. Base UI marks the first frame `data-starting-style`.
+        className={cn(
+          'flex items-center justify-center text-current transition-none [&_path]:[stroke-dasharray:24]',
+          'motion-safe:[&_path]:transition-[stroke-dashoffset] motion-safe:[&_path]:duration-(--duration-base) motion-safe:[&_path]:ease-enter',
+          'motion-safe:data-starting-style:[&_path]:[stroke-dashoffset:24]',
+        )}
       >
         {props.indeterminate ? (
           <MinusIcon className="size-3.5" />

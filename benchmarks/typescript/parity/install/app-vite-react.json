@@ -1,0 +1,50 @@
+{
+  "category": "install",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "contender": "npm",
+      "version": "11.6.2",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "pnpm",
+      "version": "12.30.1",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "yarn",
+      "version": "4.19.0",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "bun-install",
+      "version": "1.4.5",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "vlt",
+      "version": "1.10.1",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "deno-install",
+      "version": "2.9.9",
+      "pass": true,
+      "status": 0,
+      "strict": false
+    }
+  ]
+}

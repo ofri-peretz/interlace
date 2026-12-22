@@ -176,7 +176,10 @@ export function shareOf(row: ShareRow, categories: readonly ShareCategory[]): nu
     return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
   });
   const sum = raw.reduce((a, b) => a + b, 0);
-  const total = row.total !== undefined && Number.isFinite(row.total) && row.total > 0 ? Math.max(row.total, sum) : sum;
+  const total =
+    row.total !== undefined && Number.isFinite(row.total) && row.total > 0
+      ? Math.max(row.total, sum)
+      : sum;
   return total > 0 ? raw.map((v) => v / total) : raw.map(() => 0);
 }
 
@@ -284,12 +287,18 @@ export function shareFills(
     if (i === neutral) return FILLS[c.tone ?? 'neutral'][1];
     if (i < split) {
       // The outermost (index 0) is the strongest.
-      const step = Math.min(2, Math.round((i / Math.max(1, startCount - 1)) * Math.min(2, startCount - 1)));
+      const step = Math.min(
+        2,
+        Math.round((i / Math.max(1, startCount - 1)) * Math.min(2, startCount - 1)),
+      );
       return FILLS[c.tone ?? startPole][step]!;
     }
     // The outermost (the last) is the strongest.
     const fromEdge = categories.length - 1 - i;
-    const step = Math.min(2, Math.round((fromEdge / Math.max(1, endCount - 1)) * Math.min(2, endCount - 1)));
+    const step = Math.min(
+      2,
+      Math.round((fromEdge / Math.max(1, endCount - 1)) * Math.min(2, endCount - 1)),
+    );
     return FILLS[c.tone ?? endPole][step]!;
   });
 }
@@ -313,7 +322,8 @@ const LABELS: ShareChartLabels = {
   categories: 'Categories',
   row: 'Row',
   tableCaption: (label) => (label ? `${label}: shares by row` : 'Shares by row'),
-  rowSentence: (row, shares) => `${row}: ${shares.map((s) => `${s.category} ${s.share}`).join(', ')}.`,
+  rowSentence: (row, shares) =>
+    `${row}: ${shares.map((s) => `${s.category} ${s.share}`).join(', ')}.`,
 };
 
 /** One sentence for a row: its label, then every category's share. */
@@ -403,31 +413,38 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
   const [pinned, setPinned] = React.useState<number | null>(null);
 
   const neutralIndex = neutral === undefined ? -1 : categories.findIndex((c) => c.id === neutral);
-  const geometryOptions = { neutral: neutralIndex, split };
+  const geometryOptions = React.useMemo(
+    () => ({ neutral: neutralIndex, split }),
+    [neutralIndex, split],
+  );
 
   const sorted = React.useMemo(() => {
     if (order === 'given') return rows.map((row, index) => ({ row, index }));
     const key = sortBy === undefined ? -1 : categories.findIndex((c) => c.id === sortBy);
     const score = (row: ShareRow) => {
       if (key >= 0) return shareOf(row, categories)[key]!;
-      if (layout === 'diverging') return shareLayout([row], categories, layout, geometryOptions).rows[0]!.end;
+      if (layout === 'diverging')
+        return shareLayout([row], categories, layout, geometryOptions).rows[0]!.end;
       return shareOf(row, categories)[0] ?? 0;
     };
     return rows
       .map((row, index) => ({ row, index, score: score(row) }))
       .sort((a, b) => b.score - a.score || a.index - b.index);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, categories, order, sortBy, layout, neutralIndex, split]);
+  }, [rows, categories, order, sortBy, layout, geometryOptions]);
 
   const geometry = React.useMemo(
-    () => shareLayout(sorted.map((s) => s.row), categories, layout, geometryOptions),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sorted, categories, layout, neutralIndex, split],
+    () =>
+      shareLayout(
+        sorted.map((s) => s.row),
+        categories,
+        layout,
+        geometryOptions,
+      ),
+    [sorted, categories, layout, geometryOptions],
   );
   const fills = React.useMemo(
     () => shareFills(categories, layout, { ...geometryOptions, poles }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [categories, layout, neutralIndex, split, poles],
+    [categories, layout, geometryOptions, poles],
   );
 
   const percent = React.useMemo(
@@ -460,7 +477,12 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
               { transform: 'scaleX(0)', opacity: 0 },
               { transform: 'scaleX(1)', opacity: 1 },
             ],
-            { duration: GROW_MS, delay: (i / last) * SPREAD_MS, easing: motionEase(bar, 'enter'), fill: 'backwards' },
+            {
+              duration: GROW_MS,
+              delay: (i / last) * SPREAD_MS,
+              easing: motionEase(bar, 'enter'),
+              fill: 'backwards',
+            },
           );
         });
       },
@@ -508,7 +530,11 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
 
   const diverging = layout === 'diverging';
   // How many categories sit on the start side. Stacked has no start side.
-  const startSide = !diverging ? 0 : neutralIndex >= 0 ? neutralIndex : (split ?? Math.floor(categories.length / 2));
+  const startSide = !diverging
+    ? 0
+    : neutralIndex >= 0
+      ? neutralIndex
+      : (split ?? Math.floor(categories.length / 2));
   const active = hovered ?? pinned;
   const zero = geometry.zero;
   const pct = (n: number) => `${Number((n * 100).toFixed(3))}%`;
@@ -531,7 +557,11 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
       {...props}
     >
       {label ? (
-        <figcaption id={labelId} data-slot="share-chart-label" className="text-foreground text-ui-sm font-medium">
+        <figcaption
+          id={labelId}
+          data-slot="share-chart-label"
+          className="text-foreground text-ui-sm font-medium"
+        >
           {label}
         </figcaption>
       ) : null}
@@ -580,7 +610,10 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
         )}
       >
         {diverging && sideLabels ? (
-          <li aria-hidden className="col-span-full grid grid-cols-subgrid items-end gap-x-4 text-caption text-muted-foreground">
+          <li
+            aria-hidden
+            className="col-span-full grid grid-cols-subgrid items-end gap-x-4 text-caption text-muted-foreground"
+          >
             <span className="col-span-full flex justify-between gap-4 @md/share:col-span-3 @md/share:col-start-2">
               <span>{sideLabels[0]}</span>
               <span className="text-end">{sideLabels[1]}</span>
@@ -594,7 +627,8 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
           const shown = active === null ? null : format(placed.segments[active]!.share);
           const onStart = active !== null && active < startSide;
           const startText = active === null ? format(placed.start) : onStart ? shown : '';
-          const endText = active === null ? (diverging ? format(placed.end) : '') : onStart ? '' : shown;
+          const endText =
+            active === null ? (diverging ? format(placed.end) : '') : onStart ? '' : shown;
           return (
             <li
               key={`${row.label}-${index}`}
@@ -607,7 +641,9 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
                 className="col-span-full flex min-w-0 flex-col @md/share:col-span-1"
               >
                 <span className="text-foreground text-ui-sm break-words">{row.label}</span>
-                {row.note ? <span className="text-muted-foreground text-caption">{row.note}</span> : null}
+                {row.note ? (
+                  <span className="text-muted-foreground text-caption">{row.note}</span>
+                ) : null}
               </span>
               {diverging ? (
                 <span data-slot="share-chart-start" aria-hidden className={cn(NUMBER, 'text-end')}>
@@ -623,7 +659,11 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
                 onPointerMove={point}
                 onPointerLeave={() => setHovered(null)}
               >
-                <g data-slot="share-chart-grow" data-origin={pct(zero)} className="[transform-box:view-box]">
+                <g
+                  data-slot="share-chart-grow"
+                  data-origin={pct(zero)}
+                  className="[transform-box:view-box]"
+                >
                   {placed.segments.map((seg) =>
                     seg.width > 0 ? (
                       <rect
@@ -691,7 +731,9 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
               <tr key={`${row.label}-${index}`} className="border-border border-b">
                 <th scope="row" className="py-2 pe-4 text-start font-normal">
                   {row.label}
-                  {row.note ? <span className="text-muted-foreground block text-caption">{row.note}</span> : null}
+                  {row.note ? (
+                    <span className="text-muted-foreground block text-caption">{row.note}</span>
+                  ) : null}
                 </th>
                 {geometry.rows[r]!.segments.map((seg) => (
                   <td key={seg.category} className="py-2 pe-4 text-end last:pe-0">

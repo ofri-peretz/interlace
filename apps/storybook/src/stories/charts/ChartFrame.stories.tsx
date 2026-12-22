@@ -4,18 +4,18 @@ import { ChartFrame } from '@interlace/ui/charts/chart-frame';
 import { ShareChart, type ShareCategory, type ShareRow } from '@interlace/ui/charts/share-chart';
 import { withRtl } from '@/decorators';
 
-// An invented count: how residents of an invented city get to work.
+// An invented count: how findings in an invented codebase were settled.
 const MODES: ShareCategory[] = [
-  { id: 'walk', label: 'Walk' },
-  { id: 'bike', label: 'Bike' },
-  { id: 'bus', label: 'Bus' },
-  { id: 'car', label: 'Car' },
+  { id: 'autofix', label: 'Autofix' },
+  { id: 'review', label: 'Review' },
+  { id: 'manual', label: 'By hand' },
+  { id: 'suppressed', label: 'Suppressed' },
 ];
 
 const ROWS: ShareRow[] = [
-  { label: '2019', values: { walk: 1840, bike: 920, bus: 2610, car: 4380 } },
-  { label: '2022', values: { walk: 2010, bike: 1330, bus: 2240, car: 4120 } },
-  { label: '2025', values: { walk: 2280, bike: 2210, bus: 2690, car: 2560 } },
+  { label: '2019', values: { autofix: 1840, review: 920, manual: 2610, suppressed: 4380 } },
+  { label: '2022', values: { autofix: 2010, review: 1330, manual: 2240, suppressed: 4120 } },
+  { label: '2025', values: { autofix: 2280, review: 2210, manual: 2690, suppressed: 2560 } },
 ];
 
 const FLAT = ROWS.map((row) => ({ year: row.label, ...row.values }));
@@ -69,25 +69,41 @@ const meta = {
     },
   },
   args: {
-    title: 'Walking, cycling and the bus now carry three in four trips',
-    subtitle: 'Share of trips to work by main mode, an invented city, 2019 to 2025',
-    sources: [{ label: 'City travel survey (sample data)', href: 'https://example.org/travel-survey' }],
-    note: 'Trips shorter than 500 metres are left out. Numbers are invented for this example.',
+    title: 'Three in four findings are now fixed, not suppressed',
+    subtitle: 'How lint findings were settled, an invented codebase, 2019 to 2025',
+    sources: [
+      { label: 'Lint run history (sample data)', href: 'https://example.org/lint-history' },
+    ],
+    note: 'Findings in generated files are left out. Numbers are invented for this example.',
     updated: '2025-10-01',
     locale: 'en-US',
-    download: { filename: 'trips-to-work', rows: FLAT },
+    download: { filename: 'lint-findings', rows: FLAT },
     table: TABLE,
   },
   argTypes: {
     title: { control: 'text', table: { category: 'Content' } },
     subtitle: { control: 'text', table: { category: 'Content' } },
-    headingLevel: { control: 'inline-radio', options: ['h2', 'h3', 'h4'], table: { category: 'Content' } },
-    sources: { control: 'object', table: { type: { summary: 'readonly ChartSource[]' }, category: 'Footer' } },
+    headingLevel: {
+      control: 'inline-radio',
+      options: ['h2', 'h3', 'h4'],
+      table: { category: 'Content' },
+    },
+    sources: {
+      control: 'object',
+      table: { type: { summary: 'readonly ChartSource[]' }, category: 'Footer' },
+    },
     note: { control: 'text', table: { category: 'Footer' } },
     updated: { control: 'text', description: 'An ISO date.', table: { category: 'Footer' } },
-    download: { control: 'object', table: { type: { summary: 'ChartDownload' }, category: 'Footer' } },
+    download: {
+      control: 'object',
+      table: { type: { summary: 'ChartDownload' }, category: 'Footer' },
+    },
     table: { control: false, table: { category: 'Views' } },
-    defaultView: { control: 'inline-radio', options: ['chart', 'table'], table: { category: 'Views' } },
+    defaultView: {
+      control: 'inline-radio',
+      options: ['chart', 'table'],
+      table: { category: 'Views' },
+    },
     locale: { control: 'text', table: { category: 'Content' } },
     labels: { control: 'object', table: { category: 'Content' } },
   },
@@ -106,9 +122,13 @@ export const Default: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('link', { name: 'Download data (CSV)' }).getAttribute('download')).toBe('trips-to-work.csv');
+    await expect(
+      canvas.getByRole('link', { name: 'Download data (CSV)' }).getAttribute('download'),
+    ).toBe('lint-findings.csv');
     await userEvent.click(canvas.getByRole('tab', { name: 'Table' }));
-    await expect(canvas.getByRole('tab', { name: 'Table' }).getAttribute('aria-selected')).toBe('true');
+    await expect(canvas.getByRole('tab', { name: 'Table' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
   },
 };
 
@@ -122,8 +142,8 @@ export const SourceOnly: Story = {
 export const Sources: Story = {
   args: {
     sources: [
-      { label: 'City travel survey (sample data)', href: 'https://example.org/travel-survey' },
-      { label: 'Transit operator counts (sample data)' },
+      { label: 'Lint run history (sample data)', href: 'https://example.org/lint-history' },
+      { label: 'Pull request log (sample data)' },
     ],
   },
   render: Default.render,
@@ -133,7 +153,15 @@ export const Sources: Story = {
 export const OtherWords: Story = {
   args: {
     locale: 'fr-FR',
-    labels: { chart: 'Graphique', table: 'Tableau', source: 'Source', note: 'Remarque', updated: 'Mis à jour le', download: 'Télécharger les données (CSV)', views: 'Affichage' },
+    labels: {
+      chart: 'Graphique',
+      table: 'Tableau',
+      source: 'Source',
+      note: 'Remarque',
+      updated: 'Mis à jour le',
+      download: 'Télécharger les données (CSV)',
+      views: 'Affichage',
+    },
   },
   render: Default.render,
 };

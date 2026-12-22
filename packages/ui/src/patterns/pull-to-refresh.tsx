@@ -271,7 +271,7 @@ function PullToRefresh({
               'motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] sr-only focus-visible:not-sr-only pointer-fine:not-sr-only',
               'text-muted-foreground hover:text-foreground hover:bg-muted inline-flex min-h-9 items-center gap-2 rounded-md px-4 text-sm font-medium',
               'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
-              'disabled:pointer-events-none disabled:opacity-60',
+              'disabled:pointer-events-none disabled:opacity-50',
             )}
           >
             <svg
@@ -299,7 +299,8 @@ function PullToRefresh({
           'pointer-events-none absolute inset-x-0 top-0 z-raised flex justify-center',
           reduced ? 'translate-y-2' : 'translate-y-[calc(var(--pull)-2.75rem)]',
           state === 'idle' || state === 'settling' ? 'opacity-0' : 'opacity-100',
-          !moving && 'motion-safe:transition-[translate,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
+          !moving &&
+            'motion-safe:transition-[translate,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
         )}
       >
         <span className="bg-background border-border text-foreground flex size-9 items-center justify-center rounded-full border shadow-sm">
@@ -329,7 +330,8 @@ function PullToRefresh({
         data-slot="pull-to-refresh-content"
         className={cn(
           !reduced && state !== 'idle' && 'translate-y-(--pull)',
-          !moving && 'motion-safe:transition-[translate] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
+          !moving &&
+            'motion-safe:transition-[translate] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
         )}
       >
         {children}

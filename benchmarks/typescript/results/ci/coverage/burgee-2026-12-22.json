@@ -1,0 +1,132 @@
+{
+  "category": "coverage",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "shape": "monorepo",
+  "loc": {
+    "files": 3798,
+    "lines": 541354
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "jest",
+      "version": "30.5.2",
+      "cold": {
+        "median": 5.024,
+        "min": 4.938,
+        "n": 5
+      },
+      "warm": {
+        "median": 5.02,
+        "min": 4.808,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 5.004,
+        "min": 4.845,
+        "n": 5
+      },
+      "off": {
+        "median": 3.439,
+        "min": 3.212,
+        "n": 5
+      },
+      "rssMB": 211,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Runs through @swc/jest: transpile only, as Vitest does. Its default provider, Istanbul, counts swc's output here instead of the TypeScript source and reports 77% where the other tools report 100%, so the V8 provider is used. Incremental means its transform cache: the warm run still runs every test."
+    },
+    {
+      "contender": "vitest-v8",
+      "version": "5.1.2",
+      "cold": {
+        "median": 2.724,
+        "min": 2.708,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.745,
+        "min": 2.7,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 2.74,
+        "min": 2.716,
+        "n": 5
+      },
+      "off": {
+        "median": 1.851,
+        "min": 1.832,
+        "n": 5
+      },
+      "rssMB": 221,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No incremental mode for full coverage: the warm column repeats a cold run."
+    },
+    {
+      "contender": "vitest-istanbul",
+      "version": "5.1.2",
+      "cold": {
+        "median": 2.174,
+        "min": 2.15,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.22,
+        "min": 2.163,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 2.213,
+        "min": 2.179,
+        "n": 5
+      },
+      "off": {
+        "median": 1.865,
+        "min": 1.838,
+        "n": 5
+      },
+      "rssMB": 209,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No incremental mode for full coverage: the warm column repeats a cold run."
+    },
+    {
+      "contender": "bun-test",
+      "version": "1.4.5",
+      "cold": {
+        "median": 1.1,
+        "min": 1.086,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.096,
+        "min": 1.074,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 1.085,
+        "min": 1.069,
+        "n": 5
+      },
+      "off": {
+        "median": 0.993,
+        "min": 0.965,
+        "n": 5
+      },
+      "rssMB": 145,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Reports lines and functions, not branches. No incremental mode: the warm column repeats a cold run."
+    }
+  ]
+}

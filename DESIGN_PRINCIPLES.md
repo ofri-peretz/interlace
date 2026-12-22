@@ -21,7 +21,7 @@
 | 4 | Token-only, no raw values | Every value comes from `--*`; raw hex banned in primitives. |
 | 5 | Generous whitespace, fixed rhythm | Six-step spacing, four container widths. |
 | 6 | Flat surfaces, borders > shadows | Hierarchy from spacing + borders, not shadow stacks. |
-| 7 | Subtle, purposeful motion | ≤200ms, reduced-motion respected by default, CLS=0. |
+| 7 | Subtle, purposeful motion | ≤200ms for state changes, ≤600ms for drawn lines, a pause button on endless loops, reduced-motion respected by default, CLS=0. |
 | 8 | Outlined iconography | lucide-react, 1.5px stroke, semantic — never decorative. |
 | 9 | Explicit focus + AA contrast | Visible focus ring; 4.5:1 body / 3:1 large; zero axe suppressions. |
 | 10 | Keyboard-equivalent everywhere | Every interaction Tab/Enter/Space/Esc-reachable. |
@@ -113,7 +113,9 @@ Animations are **≤200ms ease-out** for state changes; CLS=0 from layout
 (reserve `min-h-*` / `aspect-[w/h]` before async content). Motion
 **communicates** (a card opening, a value ticking up) — it never decorates.
 `prefers-reduced-motion: reduce` is respected by default (the keyframes
-degrade to fade-only). No infinite "wow" loops. Full contract:
+degrade to fade-only). A line that draws itself or a number that counts up may
+take up to 600ms. A slow background may loop, but anything that moves for more
+than five seconds ships with a pause button. Full contract:
 `MOTION_PHILOSOPHY.md`.
 
 ## 8. Outlined iconography

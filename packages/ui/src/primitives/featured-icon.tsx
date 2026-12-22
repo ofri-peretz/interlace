@@ -48,51 +48,51 @@
  * | R26  | A11y                    | `aria-hidden` unless `label` makes it `role="img"`      |
  */
 
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import * as React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
 
-import { cn } from "../lib/cn.js";
+import { cn } from '../lib/cn.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
 const featuredIconVariants = cva(
-  "inline-flex shrink-0 items-center justify-center [&_svg]:shrink-0",
+  'inline-flex shrink-0 items-center justify-center [&_svg]:shrink-0',
   {
     variants: {
       size: {
-        sm: "size-8 ring-4 [&_svg]:size-4",
-        md: "size-10 ring-[6px] [&_svg]:size-5",
-        lg: "size-12 ring-8 [&_svg]:size-6",
-        xl: "size-14 ring-[10px] [&_svg]:size-7",
+        sm: 'size-8 ring-4 [&_svg]:size-4',
+        md: 'size-10 ring-6 [&_svg]:size-5',
+        lg: 'size-12 ring-8 [&_svg]:size-6',
+        xl: 'size-14 ring-10 [&_svg]:size-7',
       },
       tone: {
         primary:
-          "text-primary bg-[color-mix(in_oklab,var(--primary)_12%,var(--background))] ring-[color-mix(in_oklab,var(--primary)_6%,var(--background))]",
+          'text-primary bg-[color-mix(in_oklab,var(--primary)_12%,var(--background))] ring-[color-mix(in_oklab,var(--primary)_6%,var(--background))]',
         highlight:
-          "bg-highlight text-highlight-foreground ring-[color-mix(in_oklab,var(--highlight)_25%,var(--background))]",
+          'bg-highlight text-highlight-foreground ring-[color-mix(in_oklab,var(--highlight)_25%,var(--background))]',
         neutral:
-          "bg-muted text-foreground border-border ring-[color-mix(in_oklab,var(--muted)_60%,var(--background))] border",
+          'bg-muted text-foreground border-border ring-[color-mix(in_oklab,var(--muted)_60%,var(--background))] border',
         inverse:
-          "bg-foreground text-background ring-[color-mix(in_oklab,var(--foreground)_10%,var(--background))]",
+          'bg-foreground text-background ring-[color-mix(in_oklab,var(--foreground)_10%,var(--background))]',
       },
       shape: {
-        square: "rounded-lg",
-        circle: "rounded-full",
+        square: 'rounded-lg',
+        circle: 'rounded-full',
       },
     },
     compoundVariants: [
-      { shape: "square", size: "lg", className: "rounded-xl" },
-      { shape: "square", size: "xl", className: "rounded-xl" },
+      { shape: 'square', size: 'lg', className: 'rounded-xl' },
+      { shape: 'square', size: 'xl', className: 'rounded-xl' },
     ],
     defaultVariants: {
-      size: "md",
-      tone: "primary",
-      shape: "square",
+      size: 'md',
+      tone: 'primary',
+      shape: 'square',
     },
   },
 );
 
-type FeaturedIconProps = React.ComponentProps<"span"> &
+type FeaturedIconProps = React.ComponentProps<'span'> &
   VariantProps<typeof featuredIconVariants> & {
     /** A name for an icon that stands alone and means something. Without it the icon is decorative. */
     label?: string;
@@ -111,12 +111,10 @@ function FeaturedIcon({
     <span
       data-slot="featured-icon"
       data-min-viewport={String(MIN_VIEWPORT)}
-      data-size={size ?? "md"}
-      data-tone={tone ?? "primary"}
-      data-shape={shape ?? "square"}
-      {...(label
-        ? { role: "img", "aria-label": label }
-        : { "aria-hidden": true })}
+      data-size={size ?? 'md'}
+      data-tone={tone ?? 'primary'}
+      data-shape={shape ?? 'square'}
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       className={cn(featuredIconVariants({ size, tone, shape }), className)}
       {...props}
     >

@@ -53,9 +53,7 @@ vi.mock('../src/lib/use-reduced-motion.js', () => ({
 }));
 
 const { SectionHeader } = await import('../src/patterns/section-header.js');
-const { ArticleCard, FeaturedArticleCard } = await import(
-  '../src/patterns/article-card.js'
-);
+const { ArticleCard, FeaturedArticleCard } = await import('../src/patterns/article-card.js');
 type ArticleCardImageProps = import('../src/patterns/article-card.js').ArticleCardImageProps;
 
 // ── jsdom shims ─────────────────────────────────────────────────────────
@@ -101,12 +99,7 @@ describe('ArticleCard — the hover zoom carries its own gate', () => {
     // has no allowlist to be added to. `motion-safe:` compiles the media query
     // into the utility itself, so it travels with the class.
     render(
-      <ArticleCard
-        data-testid="card"
-        title="T"
-        href="#"
-        imageUrl="https://example.com/c.png"
-      />,
+      <ArticleCard data-testid="card" title="T" href="#" imageUrl="https://example.com/c.png" />,
     );
     const cover = document.querySelector('img')!;
     const classes = cover.className.split(/\s+/);
@@ -130,9 +123,7 @@ describe('SectionHeader — `align` reaches the eyebrow', () => {
     // THE DEFECT: the eyebrow wrapper was a hard-coded `justify-center`. The
     // root's `text-left` cannot place a flex child on its main axis, so under
     // `align="start"` the eyebrow floated centred over a left-aligned heading.
-    render(
-      <SectionHeader align="start" eyebrow={<span>Eyebrow</span>} title="T" />,
-    );
+    render(<SectionHeader align="start" eyebrow={<span>Eyebrow</span>} title="T" />);
     const row = document.querySelector('[data-slot="section-header-eyebrow"]')!;
     expect(row.className).toContain('justify-start');
     expect(row.className).not.toContain('justify-center');
@@ -166,13 +157,9 @@ describe('ArticleCard — dates are pinned to UTC', () => {
     // end-to-end check rather than an assertion about an options object.
     process.env.TZ = 'America/Los_Angeles';
 
-    render(
-      <ArticleCard data-testid="card" title="T" href="#" publishedAt="2026-05-10" />,
-    );
+    render(<ArticleCard data-testid="card" title="T" href="#" publishedAt="2026-05-10" />);
 
-    const byline = document.querySelector(
-      '[data-slot="article-card-byline"]',
-    )!;
+    const byline = document.querySelector('[data-slot="article-card-byline"]')!;
     expect(
       byline.textContent,
       'The card rendered the day before the date it was given. Without ' +
@@ -183,12 +170,10 @@ describe('ArticleCard — dates are pinned to UTC', () => {
 
   it('agrees with AuthorByline in a zone east of UTC too', () => {
     process.env.TZ = 'Asia/Tokyo';
-    render(
-      <ArticleCard data-testid="card" title="T" href="#" publishedAt="2026-05-10" />,
+    render(<ArticleCard data-testid="card" title="T" href="#" publishedAt="2026-05-10" />);
+    expect(document.querySelector('[data-slot="article-card-byline"]')!.textContent).toContain(
+      'May 10, 2026',
     );
-    expect(
-      document.querySelector('[data-slot="article-card-byline"]')!.textContent,
-    ).toContain('May 10, 2026');
   });
 });
 
@@ -224,10 +209,7 @@ function readTheme(): Record<'light' | 'dark', Map<string, RGB>> {
     'brand/interlace.css no longer contains the expected dark-mode selector.',
   ).toBeGreaterThan(-1);
 
-  const out = { light: new Map(), dark: new Map() } as Record<
-    'light' | 'dark',
-    Map<string, RGB>
-  >;
+  const out = { light: new Map(), dark: new Map() } as Record<'light' | 'dark', Map<string, RGB>>;
   const sections = { light: css.slice(0, darkAt), dark: css.slice(darkAt) };
   for (const mode of ['light', 'dark'] as const) {
     const re = new RegExp(String.raw`--interlace-([a-z0-9-]+):\s*(${COLOR_LITERAL})\s*;`, 'g');
@@ -244,9 +226,7 @@ function readTheme(): Record<'light' | 'dark', Map<string, RGB>> {
 function defaultsOf(file: string): Record<string, string> {
   const source = readFileSync(resolve(__dirname, '../src', file), 'utf8');
   const out: Record<string, string> = {};
-  for (const m of source.matchAll(
-    /^\s{2,6}(\w+) = ['"]([^'"]+)['"],?$/gm,
-  )) {
+  for (const m of source.matchAll(/^\s{2,6}(\w+) = ['"]([^'"]+)['"],?$/gm)) {
     out[m[1]] = m[2];
   }
   return out;
@@ -262,8 +242,7 @@ describe('token defaults, weighed against what the colour is doing', () => {
     for (const mode of ['light', 'dark'] as const) {
       expect(theme[mode].size).toBeGreaterThan(10);
       for (const token of ['primary', 'primary-active', 'background', 'scrim']) {
-        expect(theme[mode].has(token), `${mode} is missing --interlace-${token}`)
-          .toBe(true);
+        expect(theme[mode].has(token), `${mode} is missing --interlace-${token}`).toBe(true);
       }
     }
   });
@@ -357,9 +336,7 @@ describe('ArticleCard — the cover is a slot, and the box is the cover’s rati
   const COVER = 'https://example.com/cover.png';
 
   it('defaults to a plain <img> with the props it always had', () => {
-    render(
-      <ArticleCard data-testid="card" title="T" href="#" imageUrl={COVER} />,
-    );
+    render(<ArticleCard data-testid="card" title="T" href="#" imageUrl={COVER} />);
     const img = document.querySelector('img')!;
     expect(img.getAttribute('src')).toBe(COVER);
     expect(img.getAttribute('alt')).toBe('');
@@ -433,7 +410,7 @@ describe('ArticleCard — the cover is a slot, and the box is the cover’s rati
   });
 
   it('is not called at all without an imageUrl', () => {
-    // The gradient-and-title fallback is the card's own chrome. Calling the
+    // The placeholder is the card's own chrome. Calling the
     // slot with an empty `src` would push a broken-image request onto every
     // adapter.
     const renderImage = vi.fn(() => <picture />);
@@ -452,9 +429,7 @@ describe('ArticleCard — the cover is a slot, and the box is the cover’s rati
     // jsdom reports every box as 0x0, so this cannot be measured by layout.
     // What IS checkable is the coupling the fix rests on: the reserved ratio
     // and the declared intrinsic size must be the same number.
-    render(
-      <ArticleCard data-testid="card" title="T" href="#" imageUrl={COVER} />,
-    );
+    render(<ArticleCard data-testid="card" title="T" href="#" imageUrl={COVER} />);
     const img = document.querySelector('img')!;
     const box = img.parentElement!;
 
@@ -464,8 +439,7 @@ describe('ArticleCard — the cover is a slot, and the box is the cover’s rati
     ).not.toMatch(/\bh-\d+\b/);
 
     const aspect = /aspect-\[(\d+)\/(\d+)\]/.exec(box.className);
-    expect(aspect, `no aspect-[W/H] on the cover box (got "${box.className}")`)
-      .not.toBeNull();
+    expect(aspect, `no aspect-[W/H] on the cover box (got "${box.className}")`).not.toBeNull();
 
     const [, w, h] = aspect!;
     expect(
@@ -484,9 +458,7 @@ describe('ArticleCard — the cover is a slot, and the box is the cover’s rati
     // is the neutral default; `object-left` would bake one consumer's art
     // direction into the design system. A caller who wants it owns the class
     // through `renderImage`.
-    render(
-      <ArticleCard data-testid="card" title="T" href="#" imageUrl={COVER} />,
-    );
+    render(<ArticleCard data-testid="card" title="T" href="#" imageUrl={COVER} />);
     const classes = document.querySelector('img')!.className.split(/\s+/);
     expect(classes).toContain('object-center');
     expect(classes).not.toContain('object-left');
@@ -496,4 +468,3 @@ describe('ArticleCard — the cover is a slot, and the box is the cover’s rati
 // ════════════════════════════════════════════════════════════════════════
 // The one defect with no runtime and no type-level symptom
 // ════════════════════════════════════════════════════════════════════════
-

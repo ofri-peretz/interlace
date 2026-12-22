@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
     "cores": 4,
     "memGB": 16
   },
@@ -20,68 +20,72 @@
       "contender": "prettier",
       "version": "3.10.3",
       "cold": {
-        "median": 25.619,
-        "min": 25.216,
+        "median": 25.335,
+        "min": 25.08,
         "n": 5
       },
-      "warm": null,
+      "warm": {
+        "median": 3.733,
+        "min": 3.666,
+        "n": 5
+      },
       "oneFile": null,
-      "rssMB": 1113,
+      "rssMB": 1903,
       "incremental": "yes"
     },
     {
       "contender": "biome",
       "version": "2.6.11",
       "cold": {
-        "median": 1.068,
-        "min": 1.057,
+        "median": 0.993,
+        "min": 0.983,
         "n": 5
       },
       "warm": {
-        "median": 1.07,
-        "min": 1.056,
+        "median": 0.993,
+        "min": 0.987,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 232,
+      "rssMB": 235,
       "incremental": "no",
       "star": true,
-      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical."
+      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical. Skips a file it cannot parse: 4 of 8,558 on interlace-eslint, for a parameter decorator or a top-level return."
     },
     {
       "contender": "oxfmt",
       "version": "0.83.0",
       "cold": {
-        "median": 0.558,
-        "min": 0.556,
+        "median": 0.529,
+        "min": 0.525,
         "n": 5
       },
       "warm": {
-        "median": 0.559,
-        "min": 0.547,
+        "median": 0.521,
+        "min": 0.514,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 341,
+      "rssMB": 307,
       "incremental": "no",
       "star": true,
-      "footnote": "Pre-1.0. No cache: warm equals cold."
+      "footnote": "Pre-1.0. No cache: warm equals cold. Does not read .prettierrc, so the identical share is low on a repo with its own Prettier settings."
     },
     {
       "contender": "dprint",
       "version": "0.67.1",
       "cold": {
-        "median": 1.477,
-        "min": 1.467,
+        "median": 1.372,
+        "min": 1.362,
         "n": 5
       },
       "warm": {
-        "median": 0.132,
-        "min": 0.13,
+        "median": 0.137,
+        "min": 0.127,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 542,
+      "rssMB": 537,
       "incremental": "yes",
       "star": true,
       "footnote": "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted). Default style differs from Prettier, so the identical share is low by design."
@@ -90,17 +94,17 @@
       "contender": "bun-fmt",
       "version": "1.4.5",
       "cold": {
-        "median": 0.367,
-        "min": 0.364,
+        "median": 0.348,
+        "min": 0.341,
         "n": 5
       },
       "warm": {
-        "median": 0.371,
-        "min": 0.366,
+        "median": 0.347,
+        "min": 0.343,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 204,
+      "rssMB": 188,
       "incremental": "no",
       "star": true,
       "footnote": "No cache: warm equals cold."

@@ -165,7 +165,7 @@ function PricingTable({
                       <ul className="flex flex-col gap-2 text-sm">
                         {tier.features.map((feature, fi) => (
                           <li key={fi} className="flex items-start gap-2">
-                            <Check aria-hidden className="text-primary mt-2 size-4 shrink-0" />
+                            <Check aria-hidden className="text-primary h-lh w-4 shrink-0" />
                             <span>{feature}</span>
                           </li>
                         ))}

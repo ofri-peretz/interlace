@@ -21,23 +21,33 @@ export default meta;
 type Story = StoryObj<typeof FlipGroup>;
 
 const TEAMS = [
-  { id: 'north', name: 'North bank', score: 42 },
-  { id: 'harbour', name: 'Harbour', score: 37 },
-  { id: 'old-town', name: 'Old town', score: 51 },
-  { id: 'hill', name: 'The hill', score: 29 },
-  { id: 'market', name: 'Market', score: 46 },
+  { id: 'platform', name: 'Platform', score: 42 },
+  { id: 'cli', name: 'CLI', score: 37 },
+  { id: 'web', name: 'Web app', score: 51 },
+  { id: 'docs', name: 'Docs site', score: 29 },
+  { id: 'mobile', name: 'Mobile', score: 46 },
 ];
 
 function Leaderboard() {
   const [by, setBy] = React.useState<'name' | 'score'>('name');
-  const rows = [...TEAMS].sort((a, b) => (by === 'name' ? a.name.localeCompare(b.name) : b.score - a.score));
+  const rows = [...TEAMS].sort((a, b) =>
+    by === 'name' ? a.name.localeCompare(b.name) : b.score - a.score,
+  );
   return (
     <div className="flex max-w-prose flex-col gap-4">
       <div className="flex gap-2">
-        <Button variant={by === 'name' ? 'default' : 'outline'} onClick={() => setBy('name')} aria-pressed={by === 'name'}>
+        <Button
+          variant={by === 'name' ? 'default' : 'outline'}
+          onClick={() => setBy('name')}
+          aria-pressed={by === 'name'}
+        >
           By name
         </Button>
-        <Button variant={by === 'score' ? 'default' : 'outline'} onClick={() => setBy('score')} aria-pressed={by === 'score'}>
+        <Button
+          variant={by === 'score' ? 'default' : 'outline'}
+          onClick={() => setBy('score')}
+          aria-pressed={by === 'score'}
+        >
           By score
         </Button>
       </div>

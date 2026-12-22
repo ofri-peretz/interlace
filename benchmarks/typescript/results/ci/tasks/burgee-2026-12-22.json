@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
     "cores": 4,
     "memGB": 16
   },
@@ -20,42 +20,42 @@
       "contender": "turbo",
       "version": "2.11.17",
       "cold": {
-        "median": 44.71,
-        "min": 44.055,
+        "median": 56.374,
+        "min": 56.281,
         "n": 5
       },
       "warm": {
-        "median": 0.163,
-        "min": 0.148,
+        "median": 0.222,
+        "min": 0.147,
         "n": 5
       },
       "oneFile": {
-        "median": 0.334,
-        "min": 0.315,
+        "median": 32.122,
+        "min": 32.004,
         "n": 5
       },
-      "rssMB": 672,
+      "rssMB": 670,
       "incremental": "yes"
     },
     {
       "contender": "nx",
       "version": "24.1.1",
       "cold": {
-        "median": 44.943,
-        "min": 44.779,
+        "median": 60.03,
+        "min": 59.968,
         "n": 5
       },
       "warm": {
-        "median": 0.734,
-        "min": 0.695,
+        "median": 0.671,
+        "min": 0.656,
         "n": 5
       },
       "oneFile": {
-        "median": 0.538,
-        "min": 0.533,
+        "median": 33.215,
+        "min": 33.097,
         "n": 5
       },
-      "rssMB": 683,
+      "rssMB": 686,
       "incremental": "yes",
       "star": true,
       "footnote": "Targets inferred from package.json scripts; the harness copies a minimal nx.json mirroring turbo.json and links the pinned nx into node_modules, since Nx loads itself from the workspace."
@@ -64,44 +64,44 @@
       "contender": "moon",
       "version": "2.6.10",
       "cold": {
-        "median": 42.659,
-        "min": 42.128,
+        "median": 57.081,
+        "min": 56.707,
         "n": 5
       },
       "warm": {
-        "median": 0.858,
-        "min": 0.656,
+        "median": 1.064,
+        "min": 0.774,
         "n": 5
       },
       "oneFile": {
-        "median": 0.861,
-        "min": 0.855,
+        "median": 32.567,
+        "min": 32.071,
         "n": 5
       },
-      "rssMB": 683,
+      "rssMB": 674,
       "incremental": "yes",
       "star": true,
-      "footnote": "Tasks inferred from package.json scripts; the harness copies a minimal .moon config with the same build dependencies as turbo.json."
+      "footnote": "Tasks inferred from package.json scripts; the harness copies a minimal .moon config with the same build dependencies as turbo.json, and lists each package's workspace dependencies in its moon.yml, because moon does not link packages by version range (^1.2.3)."
     },
     {
       "contender": "lage",
       "version": "2.17.2",
       "cold": {
-        "median": 43.397,
-        "min": 43.048,
+        "median": 57.505,
+        "min": 57.18,
         "n": 5
       },
       "warm": {
-        "median": 1.249,
-        "min": 1.198,
+        "median": 1.536,
+        "min": 1.522,
         "n": 5
       },
       "oneFile": {
-        "median": 1.295,
-        "min": 1.226,
+        "median": 33.288,
+        "min": 33.218,
         "n": 5
       },
-      "rssMB": 669,
+      "rssMB": 678,
       "incremental": "yes",
       "star": true,
       "footnote": "The harness copies a lage.config.js mirroring turbo.json; packages are named with --scope, as lage has no directory filter."
@@ -110,21 +110,21 @@
       "contender": "pnpm-r",
       "version": "12.30.1",
       "cold": {
-        "median": 40.006,
-        "min": 39.913,
+        "median": 53.576,
+        "min": 52.974,
         "n": 5
       },
       "warm": {
-        "median": 40.561,
-        "min": 39.841,
+        "median": 53.646,
+        "min": 53.353,
         "n": 5
       },
       "oneFile": {
-        "median": 40.107,
-        "min": 39.759,
+        "median": 53.409,
+        "min": 53.157,
         "n": 5
       },
-      "rssMB": 674,
+      "rssMB": 672,
       "incremental": "no",
       "star": true,
       "footnote": "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all. The corpus uses npm workspaces, so the harness copies a pnpm-workspace.yaml. No incremental mode: the warm column repeats a cold run."
@@ -133,21 +133,21 @@
       "contender": "bun-filter",
       "version": "1.4.5",
       "cold": {
-        "median": 41.618,
-        "min": 41.432,
+        "median": 54.722,
+        "min": 54.547,
         "n": 5
       },
       "warm": {
-        "median": 41.596,
-        "min": 41.17,
+        "median": 54.805,
+        "min": 54.49,
         "n": 5
       },
       "oneFile": {
-        "median": 41.628,
-        "min": 41.414,
+        "median": 54.744,
+        "min": 54.51,
         "n": 5
       },
-      "rssMB": 656,
+      "rssMB": 689,
       "incremental": "no",
       "star": true,
       "footnote": "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all. No incremental mode: the warm column repeats a cold run."

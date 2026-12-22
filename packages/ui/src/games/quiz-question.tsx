@@ -70,7 +70,12 @@ import { cn } from '../lib/cn.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { Button } from '../primitives/button.js';
-import { scoreAnswer, type QuizOutcome, type QuizResult, type QuizScoreOptions } from './quiz-model.js';
+import {
+  scoreAnswer,
+  type QuizOutcome,
+  type QuizResult,
+  type QuizScoreOptions,
+} from './quiz-model.js';
 import { TallyBars, type TallyBarsLabels, type TallyMark } from './tally-bars.js';
 import { tally } from './tally-model.js';
 import { TimerRing, type TimerRingLabels } from './timer-ring.js';
@@ -174,6 +179,7 @@ function QuizQuestion({
     const start = Date.now();
     startRef.current = start;
     setDeadline(start + (timeLimit as number) * 1000);
+    // Revealing the answer must not restart the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timed, timeLimit]);
 
@@ -187,7 +193,8 @@ function QuizQuestion({
     animate.current = true;
     moveFocus.current = !!groupRef.current?.contains(document.activeElement) || choice === null;
     const limitMs = timed ? (timeLimit as number) * 1000 : undefined;
-    const elapsedMs = timed && !stopped && startRef.current !== null ? Date.now() - startRef.current : undefined;
+    const elapsedMs =
+      timed && !stopped && startRef.current !== null ? Date.now() - startRef.current : undefined;
     const scored = scoreAnswer({ choice, limitMs, elapsedMs }, correct, score);
     setDeadline(null);
     if (resultProp === undefined) setUncontrolled(scored);
@@ -214,7 +221,14 @@ function QuizQuestion({
     if (!group) return;
     const timing = { duration: motionDuration(group, 'medium'), easing: motionEase(group, 'move') };
     if (right && typeof right.animate === 'function') {
-      right.animate([{ transform: 'none' }, { transform: 'translateY(-3px) scale(1.02)' }, { transform: 'none' }], timing);
+      right.animate(
+        [
+          { transform: 'none' },
+          { transform: 'translateY(-3px) scale(1.02)' },
+          { transform: 'none' },
+        ],
+        timing,
+      );
     }
     if (wrong && typeof wrong.animate === 'function') {
       wrong.animate(
@@ -265,14 +279,19 @@ function QuizQuestion({
       {...props}
     >
       {meta || timed ? (
-        <div data-slot="quiz-question-header" className="flex min-h-10 flex-wrap items-center justify-between gap-4">
+        <div
+          data-slot="quiz-question-header"
+          className="flex min-h-10 flex-wrap items-center justify-between gap-4"
+        >
           <div data-slot="quiz-question-meta" className="text-muted-foreground text-sm font-medium">
             {meta}
           </div>
           {timed && !revealed ? (
             <div className="flex items-center gap-2">
               {stopped ? (
-                <span className="text-muted-foreground text-sm">{labels?.clockStopped ?? 'Clock stopped'}</span>
+                <span className="text-muted-foreground text-sm">
+                  {labels?.clockStopped ?? 'Clock stopped'}
+                </span>
               ) : (
                 <>
                   <Button
@@ -299,7 +318,11 @@ function QuizQuestion({
         </div>
       ) : null}
 
-      <p id={promptId} data-slot="quiz-question-prompt" className="font-heading text-xl font-semibold text-balance">
+      <p
+        id={promptId}
+        data-slot="quiz-question-prompt"
+        className="font-heading text-xl font-semibold text-balance"
+      >
         {question}
       </p>
 
@@ -328,7 +351,8 @@ function QuizQuestion({
                 'bg-card text-card-foreground border-border',
                 'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',
                 'motion-safe:transition-[transform,background-color,border-color,opacity,scale] motion-safe:duration-(--duration-fast)',
-                !revealed && 'hover:bg-accent hover:border-primary cursor-pointer motion-safe:active:scale-[0.98]',
+                !revealed &&
+                  'hover:bg-accent hover:border-primary cursor-pointer motion-safe:active:scale-[0.98]',
                 mark === 'correct' && 'border-success bg-success/10',
                 mark === 'wrong' && 'border-destructive bg-destructive/10',
                 revealed && !mark && 'opacity-60',
@@ -359,7 +383,9 @@ function QuizQuestion({
               <span className="min-w-0 flex-1">{c.label}</span>
               {mark ? (
                 <span className="sr-only">
-                  {mark === 'correct' ? `, ${labels?.tally?.correct ?? 'Right answer'}` : `, ${labels?.tally?.mine ?? 'Your answer'}`}
+                  {mark === 'correct'
+                    ? `, ${labels?.tally?.correct ?? 'Right answer'}`
+                    : `, ${labels?.tally?.mine ?? 'Your answer'}`}
                 </span>
               ) : null}
             </button>
@@ -388,14 +414,20 @@ function QuizQuestion({
       </p>
 
       {spread ? (
-        <section data-slot="quiz-question-spread" aria-label={labels?.spread ?? 'How everyone answered'} className="grid gap-2">
+        <section
+          data-slot="quiz-question-spread"
+          aria-label={labels?.spread ?? 'How everyone answered'}
+          className="grid gap-2"
+        >
           <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
             {labels?.spread ?? 'How everyone answered'}
           </p>
           <TallyBars
             rows={spread.rows}
             optionLabels={Object.fromEntries(choices.map((c) => [c.id, c.label]))}
-            marks={Object.fromEntries(choices.flatMap((c) => (markOf(c.id) ? [[c.id, markOf(c.id) as TallyMark]] : [])))}
+            marks={Object.fromEntries(
+              choices.flatMap((c) => (markOf(c.id) ? [[c.id, markOf(c.id) as TallyMark]] : [])),
+            )}
             locale={locale}
             labels={labels?.tally}
           />
@@ -412,7 +444,10 @@ function QuizQuestion({
           )}
           inert={revealed ? undefined : true}
         >
-          <div id={explanationId} className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed">
+          <div
+            id={explanationId}
+            className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed"
+          >
             {explanation}
           </div>
         </div>

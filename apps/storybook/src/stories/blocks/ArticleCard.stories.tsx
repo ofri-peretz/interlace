@@ -1,9 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import {
-  ArticleCard,
-  FeaturedArticleCard,
-} from '@interlace/ui/patterns/article-card';
+import { ArticleCard, FeaturedArticleCard } from '@interlace/ui/patterns/article-card';
 import { articleFixtures } from '@/fixtures/articles';
 
 const meta: Meta<typeof ArticleCard> = {
@@ -29,13 +26,13 @@ const meta: Meta<typeof ArticleCard> = {
   argTypes: {
     title: {
       control: 'text',
-      description:
-        'Article headline. Clamped to two lines, and reused as the gradient fallback when there is no cover. Optional only while `loading`.',
+      description: 'Article headline. Clamped to two lines. Optional only while `loading`.',
       table: { category: 'Content', type: { summary: 'string' } },
     },
     description: {
       control: 'text',
-      description: 'Short excerpt under the headline. Clamped to two lines; omit it for a denser tile.',
+      description:
+        'Short excerpt under the headline. Clamped to two lines; omit it for a denser tile.',
       table: { category: 'Content', type: { summary: 'string' } },
     },
     href: {
@@ -52,7 +49,7 @@ const meta: Meta<typeof ArticleCard> = {
     imageUrl: {
       control: 'text',
       description:
-        'Cover image URL. When omitted the card paints a brand gradient with the title centred on it, so a missing cover is still a designed state.',
+        'Cover image URL. When omitted the card shows the woven thread on a flat surface, so a missing cover is still a designed state.',
       table: { category: 'Media', type: { summary: 'string' } },
     },
     tags: {
@@ -90,19 +87,31 @@ const meta: Meta<typeof ArticleCard> = {
     external: {
       control: 'boolean',
       description: 'Open the link in a new tab (`target="_blank"` + `rel="noopener noreferrer"`).',
-      table: { category: 'Behavior', type: { summary: 'boolean' }, defaultValue: { summary: 'true' } },
+      table: {
+        category: 'Behavior',
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'true' },
+      },
     },
     priority: {
       control: 'boolean',
       description:
         'Declare the cover as the route LCP element — eager-loads it with `fetchpriority="high"`. Set it on the single card above the fold, never on a whole grid.',
-      table: { category: 'Behavior', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
+      table: {
+        category: 'Behavior',
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+      },
     },
     loading: {
       control: 'boolean',
       description:
         'Swap the card for a shape-matched skeleton (cover + title lines + meta silhouette) so a grid does not shift when data arrives.',
-      table: { category: 'State', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
+      table: {
+        category: 'State',
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+      },
     },
     variant: {
       control: 'select',
@@ -281,13 +290,11 @@ const lockArgs = {
   description:
     'A walkthrough of axe-core, color contrast, reduced motion, and the layered self-test model.',
   href: 'https://example.com/post',
-  imageUrl:
-    '/images/cover-c.svg',
+  imageUrl: '/images/cover-c.svg',
   tags: ['accessibility', 'tailwind', 'fumadocs'],
   author: {
     name: 'Ofri Peretz',
-    imageUrl:
-      '/images/avatar-a.svg',
+    imageUrl: '/images/avatar-a.svg',
   },
   publishedAt: '2026-05-10',
   meta: { reactions: 42, comments: 8, readingTimeMinutes: 7, views: 1240 },
@@ -299,7 +306,13 @@ const lockArgs = {
 
 export const StackContract: Story = {
   args: { ...lockArgs },
-  decorators: [(Story) => <div className="w-[360px] max-w-full"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-[360px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
 
@@ -314,9 +327,7 @@ export const StackContract: Story = {
 
     await step('Shows title, description, and tags', async () => {
       expect(canvas.getByTestId('lock-card-title')).toHaveTextContent(lockArgs.title);
-      expect(canvas.getByTestId('lock-card-description')).toHaveTextContent(
-        lockArgs.description,
-      );
+      expect(canvas.getByTestId('lock-card-description')).toHaveTextContent(lockArgs.description);
       const tagBlock = canvas.getByTestId('lock-card-tags');
       for (const tag of lockArgs.tags) {
         expect(tagBlock).toHaveTextContent(`#${tag}`);
@@ -343,7 +354,13 @@ export const StackTagOverflow: Story = {
     ...lockArgs,
     tags: ['accessibility', 'tailwind', 'fumadocs', 'mdx', 'next', 'react'],
   },
-  decorators: [(Story) => <div className="w-[360px] max-w-full"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-[360px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
     await step('First 3 tags shown verbatim', async () => {
@@ -368,7 +385,13 @@ export const StackMinimal: Story = {
     href: 'https://example.com',
     'data-testid': 'lock-card',
   },
-  decorators: [(Story) => <div className="w-[360px] max-w-full"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-[360px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     expect(canvas.getByRole('link')).toBeInTheDocument();
@@ -384,7 +407,13 @@ export const StackMinimal: Story = {
 export const FeaturedContract: Story = {
   render: (args) => <FeaturedArticleCard {...args} />,
   args: { ...lockArgs },
-  decorators: [(Story) => <div className="w-[760px] max-w-full"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-[760px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
 
@@ -413,13 +442,18 @@ export const FeaturedContract: Story = {
 export const FeaturedWithoutCover: Story = {
   render: (args) => <FeaturedArticleCard {...args} />,
   args: { ...lockArgs, imageUrl: undefined },
-  decorators: [(Story) => <div className="w-[760px] max-w-full"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-[760px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     expect(canvas.getByTestId('lock-card-featured-chip')).toBeInTheDocument();
-    // Title appears in both the gradient fallback and the body.
-    const titleMatches = canvas.getAllByText(lockArgs.title);
-    expect(titleMatches.length).toBeGreaterThanOrEqual(2);
+    // The body carries the title, so the empty cover behind it must not repeat it.
+    expect(canvas.getAllByText(lockArgs.title)).toHaveLength(1);
   },
 };
 
@@ -435,8 +469,17 @@ export const Parity: Story = {
       <FeaturedArticleCard {...lockArgs} data-testid="parity-featured" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <ArticleCard {...lockArgs} data-testid="parity-tile-0" />
-        <ArticleCard {...lockArgs} data-testid="parity-tile-1" title="Another grid card with a longer headline that wraps to two lines" />
-        <ArticleCard {...lockArgs} data-testid="parity-tile-2" imageUrl={undefined} title="Third tile uses the gradient title fallback" />
+        <ArticleCard
+          {...lockArgs}
+          data-testid="parity-tile-1"
+          title="Another grid card with a longer headline that wraps to two lines"
+        />
+        <ArticleCard
+          {...lockArgs}
+          data-testid="parity-tile-2"
+          imageUrl={undefined}
+          title="Third tile has no cover"
+        />
       </div>
     </div>
   ),
@@ -471,7 +514,13 @@ export const Parity: Story = {
  */
 export const DeprecatedVariantStillWorks: Story = {
   args: { ...lockArgs, variant: 'overlay', 'data-testid': 'deprecated-card' },
-  decorators: [(Story) => <div className="w-[760px] max-w-full"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-[760px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
 
@@ -479,9 +528,7 @@ export const DeprecatedVariantStillWorks: Story = {
       expect(canvas.getByTestId('deprecated-card')).toBeInTheDocument();
       // The FEATURED chip is the featured card's tell — a stacked tile
       // never renders one.
-      expect(canvas.getByTestId('deprecated-card-featured-chip')).toHaveTextContent(
-        /featured/i,
-      );
+      expect(canvas.getByTestId('deprecated-card-featured-chip')).toHaveTextContent(/featured/i);
     });
   },
 };
@@ -504,7 +551,13 @@ export const DeprecatedVariantStillWorks: Story = {
 export const RenderImageSlot: Story = {
   name: 'renderImage — a framework-specific cover',
   args: { ...lockArgs },
-  decorators: [(Story) => <div className="w-[380px] max-w-full"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-[380px] max-w-full">
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => (
     <div className="flex flex-wrap gap-6">
       <div className="w-[380px] max-w-full">

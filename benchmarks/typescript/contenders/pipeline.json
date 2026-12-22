@@ -1,0 +1,103 @@
+{
+  "category": "pipeline",
+  "title": "Whole pipelines",
+  "incumbent": "classic",
+  "measures": "Seconds for the six steps a pull request runs, one after another: install, type check, lint, format check, test, build. Cold has no caches; warm keeps each tool's cache from an earlier run of the same commit, and both start without node_modules. Each row is the round with the median total, so its steps add up to it. Memory is the hungriest step's.",
+  "parity": {
+    "kind": "pipeline",
+    "note": "Each step is the same command as on that tool's own page, and must have passed the same-result check there. The six must also pass one after another on the packages that stack's own installer put in place. The format check runs on a copy already in that formatter's style, and every other step on the sources as committed. Lint is the syntax rule set, test is one package (linegauge) with the test files the Test runners page uses, and build bundles that package. The other workspace packages are built beforehand."
+  },
+  "contenders": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "description": "npm, tsc, ESLint, Prettier, Jest and webpack.",
+      "unique": "The long-standing default for each step.",
+      "incremental": "yes",
+      "steps": {
+        "install": "npm",
+        "typecheck": "tsc",
+        "lint": "eslint",
+        "format": "prettier",
+        "test": "jest",
+        "bundle": "webpack"
+      },
+      "borrowed": {},
+      "gaps": []
+    },
+    {
+      "id": "voidzero",
+      "name": "VoidZero",
+      "description": "pnpm, tsgo, oxlint, oxfmt, Vitest and Vite.",
+      "unique": "Lint, format, test and build tools from one company, sharing one Rust parser.",
+      "incremental": "yes",
+      "steps": {
+        "install": "pnpm",
+        "typecheck": "tsgo",
+        "lint": "oxlint",
+        "format": "oxfmt",
+        "test": "vitest",
+        "bundle": "vite"
+      },
+      "borrowed": {},
+      "gaps": []
+    },
+    {
+      "id": "biome",
+      "name": "Biome",
+      "description": "pnpm, tsc, Biome for both lint and format, Vitest and Rspack.",
+      "unique": "One tool and one config file for lint and format.",
+      "incremental": "yes",
+      "steps": {
+        "install": "pnpm",
+        "typecheck": "tsc",
+        "lint": "biome-lint",
+        "format": "biome",
+        "test": "vitest",
+        "bundle": "rspack"
+      },
+      "borrowed": {},
+      "gaps": []
+    },
+    {
+      "id": "bun",
+      "name": "Bun",
+      "description": "Bun for everything but lint.",
+      "unique": "One binary does five of the six steps.",
+      "incremental": "yes",
+      "steps": {
+        "install": "bun-install",
+        "typecheck": "bun",
+        "lint": "eslint",
+        "format": "bun-fmt",
+        "test": "bun-test",
+        "bundle": "bun-build"
+      },
+      "borrowed": {
+        "lint": "Bun has no linter"
+      },
+      "gaps": []
+    },
+    {
+      "id": "deno",
+      "name": "Deno",
+      "description": "Deno for install, lint and format; the Classic tools for the rest.",
+      "unique": "One binary, with nothing else to configure for the steps it covers.",
+      "incremental": "yes",
+      "steps": {
+        "install": "deno-install",
+        "typecheck": "tsc",
+        "lint": "deno-lint",
+        "format": "deno-fmt",
+        "test": "jest",
+        "bundle": "webpack"
+      },
+      "borrowed": {
+        "typecheck": "deno check reports errors tsc does not on this codebase",
+        "test": "deno test does not run this codebase's Vitest-style tests",
+        "bundle": "deno bundle is not on the bundler page"
+      },
+      "gaps": []
+    }
+  ]
+}

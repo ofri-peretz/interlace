@@ -7,51 +7,65 @@
     {
       "contender": "vite",
       "version": "8.4.4",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 24492,
+      "gzipBytes": 8469
     },
     {
       "contender": "rolldown",
       "version": "1.5.1",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 18238,
+      "gzipBytes": 7484
     },
     {
       "contender": "esbuild-bundle",
       "version": "0.28.2",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 18655,
+      "gzipBytes": 7831
     },
     {
       "contender": "rspack",
       "version": "2.3.7",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 32207,
+      "gzipBytes": 10557
     },
     {
       "contender": "bun-build",
       "version": "1.4.5",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 18926,
+      "gzipBytes": 7865
     },
     {
       "contender": "parcel",
       "version": "2.16.4",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 25036,
+      "gzipBytes": 9446
     },
     {
       "contender": "webpack",
       "version": "5.114.2",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 18355,
+      "gzipBytes": 7477
     },
     {
       "contender": "rollup",
@@ -63,16 +77,20 @@
     {
       "contender": "tsdown",
       "version": "0.23.11",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 18350,
+      "gzipBytes": 7496
     },
     {
       "contender": "tsup",
       "version": "9.0.0",
-      "pass": false,
-      "status": 1,
-      "strict": false
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 18825,
+      "gzipBytes": 7882
     }
   ]
 }

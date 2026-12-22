@@ -210,8 +210,8 @@ meaning what it says.
 
 - Layer 1 never references a semantic token. It is the source.
 - Layer 2 never declares a raw hex or px. It is alias mapping.
-- Layer 3 never reaches past layer 2 to a raw value. (Enforced by the
-  `no-raw-color-literal` lint rule.)
+- Layer 3 never reaches past layer 2 to a raw value. (Checked in
+  review; no lint rule covers it yet.)
 - Layer 4 never bypasses a primitive to reach a token. If a pattern needs a
   primitive that does not exist, ship the primitive first.
 - Layer 5 wraps every independently-loadable region in `SectionBoundary` and

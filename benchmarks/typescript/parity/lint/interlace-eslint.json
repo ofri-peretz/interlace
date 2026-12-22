@@ -1,0 +1,64 @@
+{
+  "category": "lint",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "set": "syntax",
+      "contender": "eslint",
+      "version": "10.17.0",
+      "pass": true,
+      "status": 1,
+      "lines": [3, 4, 6]
+    },
+    {
+      "set": "syntax",
+      "contender": "oxlint",
+      "version": "1.98.0",
+      "pass": true,
+      "status": 1,
+      "lines": [3, 4, 6]
+    },
+    {
+      "set": "syntax",
+      "contender": "biome-lint",
+      "version": "2.6.11",
+      "pass": true,
+      "status": 1,
+      "lines": [3, 4, 6]
+    },
+    {
+      "set": "syntax",
+      "contender": "deno-lint",
+      "version": "2.9.9",
+      "pass": true,
+      "status": 1,
+      "lines": [3, 4, 6]
+    },
+    {
+      "set": "typed",
+      "contender": "eslint",
+      "version": "10.17.0",
+      "pass": true,
+      "status": 1,
+      "lines": [5]
+    },
+    {
+      "set": "typed",
+      "contender": "oxlint",
+      "version": "1.98.0",
+      "pass": true,
+      "status": 1,
+      "lines": [5]
+    },
+    {
+      "set": "typed",
+      "contender": "tsrs-lint",
+      "version": "7.1.0",
+      "pass": true,
+      "status": 1,
+      "lines": [5]
+    }
+  ]
+}

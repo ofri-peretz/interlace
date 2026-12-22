@@ -3,7 +3,7 @@
 /**
  * @interlace/ui — EdgeGlow
  *
- * A light that runs around the edge of its parent: the plan you recommend,
+ * A light that runs once around the edge of its parent: the plan you recommend,
  * the card that is live right now. Drop it inside a positioned element:
  *
  *   <Card className="relative">
@@ -33,7 +33,9 @@
  *
  * ## Motion
  *
- * Web Animations API, paused off screen. Under `prefers-reduced-motion:
+ * One lap on the Web Animations API, paused off screen, ending where it began.
+ * It stops within five seconds; a longer loop would need a pause button (WCAG
+ * 2.2.2). Under `prefers-reduced-motion:
  * reduce` the arc holds still at the top-left corner, so the highlight still
  * marks the card.
  *
@@ -53,7 +55,10 @@ import { cn } from '../lib/cn.js';
 import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
-export interface EdgeGlowProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'aria-hidden' | 'children'> {
+export interface EdgeGlowProps extends Omit<
+  React.ComponentPropsWithoutRef<'span'>,
+  'aria-hidden' | 'children'
+> {
   /** Leading colour of the arc. @default 'var(--primary)' */
   from?: string;
   /** Trailing colour of the arc. @default 'var(--chart-2)' */
@@ -62,7 +67,7 @@ export interface EdgeGlowProps extends Omit<React.ComponentPropsWithoutRef<'span
   width?: number;
   /** Share of the edge the arc covers, 0 to 1. @default 0.2 */
   length?: number;
-  /** Seconds for one lap. @default 8 */
+  /** Seconds for the lap. @default 4 */
   duration?: number;
   /** Lap direction. @default 'clockwise' */
   direction?: 'clockwise' | 'counterclockwise';
@@ -73,7 +78,7 @@ export function EdgeGlow({
   to = 'var(--chart-2)',
   width = 1.5,
   length = 0.2,
-  duration = 8,
+  duration = 4,
   direction = 'clockwise',
   className,
   style,
@@ -92,15 +97,14 @@ export function EdgeGlow({
         { transform: 'translate(-50%, -50%) rotate(0deg)' },
         { transform: `translate(-50%, -50%) rotate(${turn}deg)` },
       ],
-      { duration: duration * 1000, iterations: Infinity },
+      { duration: duration * 1000 },
     );
-    const stopIo = observeIntersection(
-      el.parentElement ?? el,
-      (entry) => {
-        if (entry.isIntersecting) animation.play();
-        else animation.pause();
-      },
-    );
+    const stopIo = observeIntersection(el.parentElement ?? el, (entry) => {
+      // Playing a finished animation would start it again.
+      if (animation.playState === 'finished') return;
+      if (entry.isIntersecting) animation.play();
+      else animation.pause();
+    });
     return () => {
       stopIo();
       animation.cancel();
@@ -110,7 +114,10 @@ export function EdgeGlow({
   return (
     <span
       data-slot="edge-glow"
-      className={cn('pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]', className)}
+      className={cn(
+        'pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]',
+        className,
+      )}
       style={{
         padding: `${width}px`,
         mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',

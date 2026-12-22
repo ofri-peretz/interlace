@@ -111,23 +111,17 @@ export const Variants: Story = {
   render: () => (
     <div className="w-[720px] max-w-full space-y-10">
       <div className="space-y-2">
-        <div className="text-ui-sm font-mono text-muted-foreground">
-          title + language
-        </div>
+        <div className="text-ui-sm font-mono text-muted-foreground">title + language</div>
         <CodeBlock title="install.sh" language="bash">
           {SAMPLE_BASH}
         </CodeBlock>
       </div>
       <div className="space-y-2">
-        <div className="text-ui-sm font-mono text-muted-foreground">
-          language only
-        </div>
+        <div className="text-ui-sm font-mono text-muted-foreground">language only</div>
         <CodeBlock language="json">{SAMPLE_JSON}</CodeBlock>
       </div>
       <div className="space-y-2">
-        <div className="text-ui-sm font-mono text-muted-foreground">
-          title only
-        </div>
+        <div className="text-ui-sm font-mono text-muted-foreground">title only</div>
         <CodeBlock title="notes.txt">{`Plain text — no language tag.\nCopy still works.`}</CodeBlock>
       </div>
       <div className="space-y-2">
@@ -150,11 +144,7 @@ export const Variants: Story = {
  */
 export const Notation: Story = {
   render: () => (
-    <CodeBlock
-      title="validate.ts"
-      language="ts"
-      className="w-[640px] max-w-full"
-    >
+    <CodeBlock title="validate.ts" language="ts" className="w-[640px] max-w-full">
       <span className="line">{'export function validate(input: string) {'}</span>
       {'\n'}
       <span className="line diff remove">{'  return eval(input);'}</span>
@@ -211,9 +201,27 @@ export const BelowMinViewport: Story = {
 export const Copying: Story = {
   ...Default,
   play: async ({ canvasElement }) => {
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: fn().mockResolvedValue(undefined) }, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Copy code to clipboard' }));
     await expect(await canvas.findByRole('button', { name: 'Copied' })).toBeVisible();
   },
+};
+
+/** Numbers live in their own gutter: they are never copied, and a removed line has none. */
+export const LineNumbers: Story = {
+  render: () => (
+    <CodeBlock title="validate.ts" language="ts" lineNumbers>
+      <span className="line">{'function validate(input) {'}</span>
+      {'\n'}
+      <span className="line diff remove">{'  return eval(input);'}</span>
+      {'\n'}
+      <span className="line diff add">{'  return schema.parse(input);'}</span>
+      {'\n'}
+      <span className="line">{'}'}</span>
+    </CodeBlock>
+  ),
 };

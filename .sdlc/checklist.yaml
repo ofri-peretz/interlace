@@ -22,8 +22,15 @@ items:
     trigger:
       paths: ["packages/ui/src/**", "packages/ui/styles/**"]
     question: Does a consumer's product name, copy, colour, font or script ship inside a component, story default or token, instead of arriving through cssVars and props?
-    check: npx vitest run --config packages/ui/vitest.config.ts packages/ui/__tests__/brand-neutral-lock.test.ts
+    check: npx vitest run --root packages/ui --coverage.enabled=false __tests__/brand-neutral-lock.test.ts
     sources: [AGENTS.md, packages/ui/__tests__/brand-neutral-lock.test.ts]
+
+  - id: interlace-signature
+    trigger:
+      paths: ["packages/ui/src/primitives/**", "packages/ui/src/patterns/**"]
+    question: Does a new or restyled component carry the thread where meaning crosses, or declare itself quiet, instead of shipping a generic look?
+    check: npx vitest run --root packages/ui --coverage.enabled=false __tests__/signature-lock.test.ts
+    sources: [BRAND_PHILOSOPHY.md, packages/ui/__tests__/signature-lock.test.ts]
 
   - id: changeset-for-ui-change
     trigger:
@@ -48,14 +55,14 @@ items:
       paths: ["packages/ui/src/**", "packages/ui/styles/**"]
       pattern: "animate|transition|keyframes|duration|motion"
     question: Does new motion explain a change, keep the content in the server HTML, and do nothing under reduced motion?
-    check: npx vitest run --config packages/ui/vitest.config.ts packages/ui/__tests__/motion-contract-lock.test.ts
+    check: npx vitest run --root packages/ui --coverage.enabled=false __tests__/motion-contract-lock.test.ts
     sources: [AGENTS.md, packages/ui/__tests__/motion-contract-lock.test.ts]
 
   - id: css-layer-order
     trigger:
       paths: ["packages/ui/styles/**"]
     question: Does a stylesheet read only the layer before it (brand, semantics, structure, page), so a consumer's classes still win?
-    check: npx vitest run --config packages/ui/vitest.config.ts packages/ui/__tests__/css-layer-lock.test.ts
+    check: npx vitest run --root packages/ui --coverage.enabled=false __tests__/css-layer-lock.test.ts
     sources:
       [
         packages/ui/DESIGN_SYSTEM_LAYERS.md,
@@ -67,7 +74,7 @@ items:
       paths: ["packages/ui/styles/**", "packages/ui/src/**"]
       pattern: "--interlace-|bg-[a-z]+/[0-9]+|text-[a-z]+/[0-9]+"
     question: Does a new token value or tinted composite still clear AA contrast on the surface it sits on?
-    check: npx vitest run --config packages/ui/vitest.config.ts packages/ui/__tests__/composite-contrast-lock.test.ts packages/ui/__tests__/theme-contract-lock.test.ts
+    check: npx vitest run --root packages/ui --coverage.enabled=false __tests__/composite-contrast-lock.test.ts __tests__/theme-contract-lock.test.ts
     sources: [AGENTS.md, packages/ui/__tests__/composite-contrast-lock.test.ts]
 
   - id: lock-weakened

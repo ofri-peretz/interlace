@@ -21,8 +21,8 @@
  *
  * ## Motion
  *
- * The bar grows to its new length and a task's tick pops in when it is done,
- * timed by `--duration-medium` on `--ease-enter`. A task already done when
+ * The bar grows to its new length (`--duration-medium`) and a task's tick pops
+ * in when it is done (`--duration-base`), both on `--ease-enter`. A task already done when
  * the card first paints is simply ticked. Under reduced motion both simply
  * change.
  *
@@ -52,7 +52,7 @@
  * | R6   | data-slot per part      | setup-checklist / -title / -progress / setup-task    |
  * | R7   | cn + ...rest            | `cn(BASE, className)` + `{...props}`                 |
  * | R14  | Declares min viewport   | `data-min-viewport` + exported const                 |
- * | R19  | Tokens only             | `--primary`, `--muted`, `--duration-medium`          |
+ * | R19  | Tokens only             | `--primary`, `--muted`, `--duration-*`               |
  * | R26  | A11y from native el     | named section, ol, progressbar, words for each state |
  */
 
@@ -120,7 +120,7 @@ export function SetupTask({
         aria-hidden="true"
         data-slot="setup-task-mark"
         className={cn(
-          'mt-2 flex size-5 items-center justify-center rounded-full border',
+          'flex size-5 translate-y-0.5 items-center justify-center rounded-full border',
           done ? 'bg-primary border-primary text-primary-foreground' : 'border-input',
           next && 'border-primary border-2',
         )}
@@ -130,18 +130,24 @@ export function SetupTask({
             className={cn(
               'size-3.5',
               !doneAtFirst &&
-                'motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-(--duration-medium) motion-safe:ease-enter',
+                'motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-(--duration-base) motion-safe:ease-enter',
             )}
           />
         ) : null}
       </span>
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4">
-        <span data-slot="setup-task-title" className={cn('font-medium', done && 'text-muted-foreground font-normal')}>
+        <span
+          data-slot="setup-task-title"
+          className={cn('font-medium', done && 'text-muted-foreground font-normal')}
+        >
           {title}
           {done ? <span className="sr-only">{`, ${doneLabel}`}</span> : null}
         </span>
         {reward ? (
-          <span data-slot="setup-task-reward" className="text-muted-foreground shrink-0 text-sm tabular-nums">
+          <span
+            data-slot="setup-task-reward"
+            className="text-muted-foreground shrink-0 text-sm tabular-nums"
+          >
             {reward}
           </span>
         ) : null}
@@ -156,7 +162,10 @@ export function SetupTask({
   );
 }
 
-export interface SetupChecklistProps extends Omit<React.ComponentPropsWithoutRef<'section'>, 'title'> {
+export interface SetupChecklistProps extends Omit<
+  React.ComponentPropsWithoutRef<'section'>,
+  'title'
+> {
   /** The card's heading, e.g. "Get started". */
   title: React.ReactNode;
   /** One line under it. */
@@ -211,12 +220,19 @@ export function SetupChecklist({
       data-min-viewport={String(MIN_VIEWPORT)}
       data-complete={complete ? '' : undefined}
       aria-labelledby={`${id}-title`}
-      className={cn('bg-card text-card-foreground flex flex-col gap-4 rounded-xl border p-4 sm:p-6', className)}
+      className={cn(
+        'bg-card text-card-foreground flex flex-col gap-4 rounded-xl border p-4 sm:p-6',
+        className,
+      )}
       {...props}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Heading id={`${id}-title`} data-slot="setup-checklist-title" className="text-lg font-semibold">
+          <Heading
+            id={`${id}-title`}
+            data-slot="setup-checklist-title"
+            className="text-lg font-semibold"
+          >
             {complete && completeTitle ? completeTitle : title}
           </Heading>
           {(complete ? (completeDescription ?? description) : description) ? (
@@ -226,7 +242,13 @@ export function SetupChecklist({
           ) : null}
         </div>
         {complete && onDismiss ? (
-          <Button type="button" variant="ghost" size="sm" data-slot="setup-checklist-dismiss" onClick={onDismiss}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-slot="setup-checklist-dismiss"
+            onClick={onDismiss}
+          >
             {dismissLabel}
           </Button>
         ) : null}
@@ -254,7 +276,10 @@ export function SetupChecklist({
 
       <ol className="-mx-4 flex flex-col gap-2">
         {tasks.map((task, index) => (
-          <TaskContext.Provider key={task.key} value={{ next: index === nextIndex, expandAll: expand === 'all' }}>
+          <TaskContext.Provider
+            key={task.key}
+            value={{ next: index === nextIndex, expandAll: expand === 'all' }}
+          >
             {task}
           </TaskContext.Provider>
         ))}

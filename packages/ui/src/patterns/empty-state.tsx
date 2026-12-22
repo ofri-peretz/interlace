@@ -10,7 +10,7 @@
  * ## Anatomy
  *
  *   EmptyState                       (block — data-min-viewport=320)
- *     ├─ {icon}                      (optional — usually a lucide outline icon)
+ *     ├─ {icon}                      (a loose ThreadMark by default; pass an icon, or null for none)
  *     ├─ Typography variant=h4       (title)
  *     ├─ Typography variant=body     (description)
  *     └─ {actions}                   (optional CTA cluster, often a Button)
@@ -37,6 +37,7 @@ import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
 import { Stack } from '../primitives/stack.js';
+import { ThreadMark } from '../primitives/thread-mark.js';
 import { Typography } from '../primitives/typography.js';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -46,7 +47,7 @@ type EmptyStateProps = React.ComponentProps<'div'> & {
   title: React.ReactNode;
   /** Supporting copy — describe how the consumer can change the result. */
   description?: React.ReactNode;
-  /** Optional icon slot — pass a lucide-react icon element. */
+  /** Icon slot. @default a loose `ThreadMark`; pass an element to replace it, `null` for none. */
   icon?: React.ReactNode;
   /** Optional action slot — typically a primary Button + a quiet text link. */
   actions?: React.ReactNode;
@@ -56,7 +57,7 @@ export function EmptyState({
   className,
   title,
   description,
-  icon,
+  icon = <ThreadMark state="loose" size="lg" />,
   actions,
   ...props
 }: EmptyStateProps) {

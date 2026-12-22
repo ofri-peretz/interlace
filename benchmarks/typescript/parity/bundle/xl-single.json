@@ -2,7 +2,7 @@
   "category": "bundle",
   "corpus": "xl-single",
   "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "records": [
     {
       "contender": "vite",
@@ -42,6 +42,34 @@
     {
       "contender": "parcel",
       "version": "2.16.4",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "webpack",
+      "version": "5.114.2",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "rollup",
+      "version": "5.2.0",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "tsdown",
+      "version": "0.23.11",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "tsup",
+      "version": "9.0.0",
       "pass": false,
       "status": 1,
       "strict": false

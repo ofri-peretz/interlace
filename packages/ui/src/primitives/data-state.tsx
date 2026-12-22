@@ -111,8 +111,7 @@ export const MIN_VIEWPORT = 320 as const;
 // DataStateBadge — one state, painted and announced
 // ─────────────────────────────────────────────────────────────────
 
-export interface DataStateBadgeProps
-  extends Omit<React.ComponentProps<'span'>, 'children'> {
+export interface DataStateBadgeProps extends Omit<React.ComponentProps<'span'>, 'children'> {
   state: DataStateName;
   /** Context for the spoken sentence — noun, shown count, coverage, reason. */
   announce?: AnnouncementOptions;
@@ -135,70 +134,62 @@ export interface DataStateBadgeProps
  * purpose: it is the one that disappears in greyscale and for a screen reader,
  * which is exactly the argument `Delta` makes about colour.
  */
-export const DataStateBadge = React.forwardRef<
-  HTMLSpanElement,
-  DataStateBadgeProps
->(function DataStateBadge(
-  { state, announce, label, glyphOnly = false, className, ...props },
-  ref,
-) {
-  const presentation = presentationFor(state);
-  const sentence = announceDataState(state, announce);
+export const DataStateBadge = React.forwardRef<HTMLSpanElement, DataStateBadgeProps>(
+  function DataStateBadge({ state, announce, label, glyphOnly = false, className, ...props }, ref) {
+    const presentation = presentationFor(state);
+    const sentence = announceDataState(state, announce);
 
-  return (
-    <span
-      ref={ref}
-      data-slot="data-state-badge"
-      data-state={state}
-      data-emphasis={presentation.emphasis}
-      data-hatch={presentation.hatch || undefined}
-      className={cn(
-        // `w-fit`: this is an inline chip, but it is routinely dropped into a
-        // `flex-col` (a StatStrip cell, a notice row), where the default
-        // `align-items: stretch` blows it to the full column width and the
-        // border reads as a field rather than a tag. jsdom cannot see that —
-        // it reports every box as 0×0.
-        'inline-flex w-fit max-w-full items-center gap-2 whitespace-nowrap rounded-sm border bg-background px-2 py-2 align-middle font-mono text-ui-sm leading-none',
-        presentation.chip,
-        className,
-      )}
-      {...props}
-    >
-      {/* The hatch is a swatch BESIDE the words, never a background under
+    return (
+      <span
+        ref={ref}
+        data-slot="data-state-badge"
+        data-state={state}
+        data-emphasis={presentation.emphasis}
+        data-hatch={presentation.hatch || undefined}
+        className={cn(
+          // `w-fit`: this is an inline chip, but it is routinely dropped into a
+          // `flex-col` (a StatStrip cell, a notice row), where the default
+          // `align-items: stretch` blows it to the full column width and the
+          // border reads as a field rather than a tag. jsdom cannot see that —
+          // it reports every box as 0×0.
+          'inline-flex w-fit max-w-full items-center gap-2 whitespace-nowrap rounded-sm border bg-background px-2 py-2 align-middle font-mono text-ui-sm leading-none',
+          presentation.chip,
+          className,
+        )}
+        {...props}
+      >
+        {/* The hatch is a swatch BESIDE the words, never a background under
           them: painted on the chip it ran diagonals straight through
           "not counted". A texture and a glyph competing for the same 12px is
           two marks saying one thing badly, so a state has one or the other. */}
-      {presentation.swatch ? (
-        <span
-          aria-hidden
-          data-slot="data-state-swatch"
-          className={cn(
-            'size-3 shrink-0 rounded-[2px] border',
-            presentation.swatch,
-          )}
-        />
-      ) : presentation.glyph ? (
-        <span aria-hidden className="leading-none">
-          {presentation.glyph}
-        </span>
-      ) : null}
-      {glyphOnly ? null : (
-        <span aria-hidden className="truncate">
-          {label ?? presentation.short}
-        </span>
-      )}
-      <span className="sr-only">{sentence}</span>
-    </span>
-  );
-});
+        {presentation.swatch ? (
+          <span
+            aria-hidden
+            data-slot="data-state-swatch"
+            className={cn('size-3 shrink-0 rounded-xs border', presentation.swatch)}
+          />
+        ) : presentation.glyph ? (
+          <span aria-hidden className="leading-none">
+            {presentation.glyph}
+          </span>
+        ) : null}
+        {glyphOnly ? null : (
+          <span aria-hidden className="truncate">
+            {label ?? presentation.short}
+          </span>
+        )}
+        <span className="sr-only">{sentence}</span>
+      </span>
+    );
+  },
+);
 
 // ─────────────────────────────────────────────────────────────────
 // DataState — the switch
 // ─────────────────────────────────────────────────────────────────
 
 interface DataStateProps<T = unknown>
-  extends Omit<React.ComponentProps<'div'>, 'children' | 'defaultValue'>,
-    DataStateFlags {
+  extends Omit<React.ComponentProps<'div'>, 'children' | 'defaultValue'>, DataStateFlags {
   /**
    * The data to render. Only narrows the children's typed parameter — the
    * decision to render children is driven by the flags, not by this value.
@@ -298,10 +289,7 @@ function DataState<T>({
       ) : (
         <>
           {notice && resolved.active[0] !== 'idle' ? (
-            <p
-              data-slot="data-state-notice"
-              className="mb-2 flex flex-wrap items-center gap-2"
-            >
+            <p data-slot="data-state-notice" className="mb-2 flex flex-wrap items-center gap-2">
               {resolved.active.map((state) => (
                 <DataStateBadge key={state} state={state} announce={announce} />
               ))}
@@ -338,9 +326,7 @@ type ReplacementSlots = Pick<
   | 'announce'
 >;
 
-const REPLACEMENTS: Partial<
-  Record<DataStateName, (slots: ReplacementSlots) => React.ReactNode>
-> = {
+const REPLACEMENTS: Partial<Record<DataStateName, (slots: ReplacementSlots) => React.ReactNode>> = {
   loading: ({ skeleton, skeletonVariant }) =>
     skeleton ?? <Skeleton variant={skeletonVariant ?? 'rect'} />,
   error: ({ errorState, announce }) =>
@@ -356,13 +342,9 @@ const REPLACEMENTS: Partial<
       </p>
     ),
   'not-applicable': ({ notApplicableState, announce }) =>
-    notApplicableState ?? (
-      <DataStateBadge state="not-applicable" announce={announce} />
-    ),
+    notApplicableState ?? <DataStateBadge state="not-applicable" announce={announce} />,
   'not-counted': ({ notCountedState, announce }) =>
-    notCountedState ?? (
-      <DataStateBadge state="not-counted" announce={announce} />
-    ),
+    notCountedState ?? <DataStateBadge state="not-counted" announce={announce} />,
 };
 
 export { DataState };

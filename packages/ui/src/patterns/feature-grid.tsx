@@ -92,7 +92,7 @@ const DENSITY_GAP = { compact: 'sm', default: 'md', relaxed: 'lg' } as const;
 /** Section padding per `density`. */
 const DENSITY_SECTION = { compact: 'py-10', default: 'py-16', relaxed: 'py-24' } as const;
 /** Card padding per `density`. */
-const DENSITY_CARD = { compact: 'p-4', default: 'p-6', relaxed: 'p-8' } as const;
+const DENSITY_CARD = { compact: 'py-4', default: 'py-6', relaxed: 'py-8' } as const;
 
 function FeatureGrid({
   title,
@@ -117,7 +117,7 @@ function FeatureGrid({
       <Container size="content">
         <Stack gap="lg">
           {(title || lead) && (
-            <Stack gap="sm" align="center" className="text-center">
+            <Stack gap="sm" align="start">
               {title ? (
                 <Typography variant="h2" as="h2" className="text-balance">
                   {title}
@@ -143,15 +143,18 @@ function FeatureGrid({
                   key={i}
                   data-slot="feature"
                   className={cn(
-                    'border-border bg-card text-card-foreground flex flex-col gap-4 rounded-xl border',
+                    'border-border flex flex-col gap-4 border-t',
                     DENSITY_CARD[density],
                   )}
                 >
-                  {f.icon ? (
-                    <div className="text-primary" aria-hidden>
-                      {f.icon}
-                    </div>
-                  ) : null}
+                  <div
+                    data-slot="feature-index"
+                    aria-hidden
+                    className="text-muted-foreground flex items-center justify-between font-mono text-caption"
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                    {f.icon ? <span className="text-primary">{f.icon}</span> : null}
+                  </div>
                   <Typography variant="h4" as="h3">
                     {f.title}
                   </Typography>

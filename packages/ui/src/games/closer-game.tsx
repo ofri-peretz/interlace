@@ -62,7 +62,13 @@ import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionDuration, motionEase } from '../lib/motion-token.js';
 import { Button } from '../primitives/button.js';
 import { Input } from '../primitives/input.js';
-import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '../primitives/slider.js';
+import {
+  Slider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+} from '../primitives/slider.js';
 import {
   fromPosition,
   scoreGuess,
@@ -88,7 +94,13 @@ interface CloserGameLabels {
   /** Band words. */
   band?: Partial<Record<CloserBand, string>>;
   /** The result sentence. Receives formatted numbers. */
-  result?: (r: { guess: string; answer: string; distance: string; band: string; points: number }) => string;
+  result?: (r: {
+    guess: string;
+    answer: string;
+    distance: string;
+    band: string;
+    points: number;
+  }) => string;
   /** The answer mark's visible caption. @default 'Answer' */
   answer?: string;
 }
@@ -123,7 +135,13 @@ const BAND: Record<CloserBand, string> = {
   far: 'Far off.',
 };
 
-const RESULT: NonNullable<CloserGameLabels['result']> = ({ guess, answer, distance, band, points }) =>
+const RESULT: NonNullable<CloserGameLabels['result']> = ({
+  guess,
+  answer,
+  distance,
+  band,
+  points,
+}) =>
   guess === answer
     ? `You said ${guess}. The answer is ${answer}. ${band} ${points} points.`
     : `You said ${guess}. The answer is ${answer}, ${distance} off. ${band} ${points} points.`;
@@ -233,7 +251,11 @@ function CloserGame({
       className={cn('grid gap-4', className)}
       {...props}
     >
-      <p id={questionId} data-slot="closer-game-question" className="font-heading text-lg font-semibold text-balance">
+      <p
+        id={questionId}
+        data-slot="closer-game-question"
+        className="font-heading text-lg font-semibold text-balance"
+      >
         {question}
       </p>
 
@@ -276,7 +298,9 @@ function CloserGame({
               className={cn(
                 'pointer-events-none absolute top-1/2 h-2 -translate-y-1/2 rounded-full',
                 'bg-[repeating-linear-gradient(135deg,var(--foreground)_0_2px,transparent_2px_6px)] opacity-60',
-                answerPos >= guessPos ? 'origin-left rtl:origin-right' : 'origin-right rtl:origin-left',
+                answerPos >= guessPos
+                  ? 'origin-left rtl:origin-right'
+                  : 'origin-right rtl:origin-left',
               )}
               // Stops short of the guess's thumb (10px each side) so the hatching never
               // runs under it.
@@ -291,7 +315,10 @@ function CloserGame({
               className="pointer-events-none absolute top-1/2 grid -translate-y-1/2 justify-items-center rtl:translate-x-1/2 ltr:-translate-x-1/2"
               style={{ insetInlineStart: `${answerPos}%` }}
             >
-              <span aria-hidden className="bg-success border-background block size-5 rotate-45 rounded-[3px] border-2" />
+              <span
+                aria-hidden
+                className="bg-success border-background block size-5 rotate-45 rounded-xs border-2"
+              />
               <span className="text-success absolute top-full mt-2 text-xs font-semibold whitespace-nowrap">
                 {labels?.answer ?? 'Answer'}
               </span>
@@ -370,7 +397,10 @@ function CloserGame({
           )}
           inert={revealed ? undefined : true}
         >
-          <div id={explanationId} className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed">
+          <div
+            id={explanationId}
+            className="text-muted-foreground -m-2 min-h-0 overflow-hidden p-2 text-sm leading-relaxed"
+          >
             {explanation}
           </div>
         </div>

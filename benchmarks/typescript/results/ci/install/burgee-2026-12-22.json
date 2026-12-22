@@ -1,0 +1,109 @@
+{
+  "category": "install",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "shape": "monorepo",
+  "loc": {
+    "files": 3798,
+    "lines": 541354
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "npm",
+      "version": "11.6.2",
+      "cold": {
+        "median": 13.989,
+        "min": 13.958,
+        "n": 5
+      },
+      "warm": {
+        "median": 11.055,
+        "min": 10.895,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 803,
+      "incremental": "yes"
+    },
+    {
+      "contender": "pnpm",
+      "version": "12.30.1",
+      "cold": {
+        "median": 3.425,
+        "min": 3.255,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.489,
+        "min": 0.48,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 1114,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Ignores the corpus's packageManager pin, which names npm."
+    },
+    {
+      "contender": "bun-install",
+      "version": "1.4.5",
+      "cold": {
+        "median": 1.242,
+        "min": 1.207,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.199,
+        "min": 0.183,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 270,
+      "incremental": "yes"
+    },
+    {
+      "contender": "vlt",
+      "version": "1.10.1",
+      "cold": {
+        "median": 5.154,
+        "min": 5.13,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.77,
+        "min": 2.708,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 1200,
+      "incremental": "yes"
+    },
+    {
+      "contender": "deno-install",
+      "version": "2.9.9",
+      "cold": {
+        "median": 2.929,
+        "min": 2.886,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.343,
+        "min": 0.334,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 756,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Resolves its lockfile afresh instead of from npm's or pnpm's, which it cannot read when a package is installed under an alias or linked, so versions may be newer."
+    }
+  ]
+}

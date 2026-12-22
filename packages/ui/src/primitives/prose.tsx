@@ -134,7 +134,7 @@ const PROSE_CASCADE = [
   // Pairs with the focus-visible ring contract: Prose adds `tabIndex={0}`
   // itself when a block overflows (the sync effect in Prose), so the ring
   // shows on keyboard focus.
-  '[&_pre]:my-6 [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-border [&_pre]:bg-muted [&_pre]:p-6 [&_pre]:overflow-x-auto [&_pre]:font-mono [&_pre]:text-code [&_pre:focus-visible]:outline-hidden [&_pre:focus-visible]:ring-2 [&_pre:focus-visible]:ring-ring [&_pre:focus-visible]:ring-offset-2',
+  '[&_pre]:my-6 [&_pre]:[direction:ltr] [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-border [&_pre]:bg-muted [&_pre]:p-6 [&_pre]:overflow-x-auto [&_pre]:font-mono [&_pre]:text-code [&_pre:focus-visible]:outline-hidden [&_pre:focus-visible]:ring-2 [&_pre:focus-visible]:ring-ring [&_pre:focus-visible]:ring-offset-2',
 
   // Tables — an editorial table, not a spreadsheet grid: no cell boxes, no
   // zebra fill, a firm rule under the header and a hairline between rows,
@@ -227,8 +227,7 @@ const DEFAULT_PROSE_LABELS: ProseLabels = {
   code: 'Code, scrolls sideways',
 };
 
-interface ProseProps
-  extends React.ComponentProps<'article'>, VariantProps<typeof proseVariants> {
+interface ProseProps extends React.ComponentProps<'article'>, VariantProps<typeof proseVariants> {
   /**
    * Override the rendered element. Defaults to `article` — the natural
    * semantic for an article-body wrapper. Use `main` when this is the page's
@@ -267,8 +266,7 @@ function claimScrollRegion(el: HTMLElement, label: string) {
     el.setAttribute('role', 'region');
     el.setAttribute('data-prose-role', '');
   }
-  const named =
-    el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby');
+  const named = el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby');
   if (!named && !(isTable && el.querySelector('caption'))) {
     el.setAttribute('aria-label', label);
     el.setAttribute('data-prose-label', '');
@@ -307,9 +305,9 @@ const TABLE_ROLES: Record<string, string> = {
  * with merged cells or no header row is left as it is.
  */
 function labelTableCells(table: HTMLTableElement) {
-  const merged = Array.from(
-    table.querySelectorAll<HTMLTableCellElement>('th, td'),
-  ).some((cell) => cell.colSpan > 1 || cell.rowSpan > 1);
+  const merged = Array.from(table.querySelectorAll<HTMLTableCellElement>('th, td')).some(
+    (cell) => cell.colSpan > 1 || cell.rowSpan > 1,
+  );
   if (merged) return;
   const headRow = table.tHead?.rows[0];
   if (!headRow) return;
@@ -318,16 +316,12 @@ function labelTableCells(table: HTMLTableElement) {
     for (const body of Array.from(table.tBodies)) {
       for (const row of Array.from(body.rows)) {
         Array.from(row.cells).forEach((cell, i) => {
-          if (cell.tagName === 'TD' && names[i])
-            cell.setAttribute('data-label', names[i]);
+          if (cell.tagName === 'TD' && names[i]) cell.setAttribute('data-label', names[i]);
         });
       }
     }
   }
-  for (const el of [
-    table,
-    ...table.querySelectorAll<HTMLElement>('thead, tbody, tr, th, td'),
-  ]) {
+  for (const el of [table, ...table.querySelectorAll<HTMLElement>('thead, tbody, tr, th, td')]) {
     const role = TABLE_ROLES[el.tagName];
     if (role && !el.hasAttribute('role')) el.setAttribute('role', role);
   }
@@ -370,8 +364,7 @@ const Prose = React.forwardRef<HTMLElement, ProseProps>(
     React.useLayoutEffect(() => {
       const root = localRef.current;
       if (!root) return;
-      for (const table of root.querySelectorAll('table'))
-        labelTableCells(table);
+      for (const table of root.querySelectorAll('table')) labelTableCells(table);
       const sync = () => {
         for (const el of root.querySelectorAll<HTMLElement>('pre, table')) {
           syncScrollRegion(el, el.tagName === 'TABLE' ? tableLabel : codeLabel);
@@ -385,8 +378,7 @@ const Prose = React.forwardRef<HTMLElement, ProseProps>(
       (node: HTMLElement | null) => {
         localRef.current = node;
         if (typeof ref === 'function') ref(node);
-        else if (ref)
-          (ref as React.MutableRefObject<HTMLElement | null>).current = node;
+        else if (ref) (ref as React.MutableRefObject<HTMLElement | null>).current = node;
       },
       [ref],
     );
@@ -398,11 +390,7 @@ const Prose = React.forwardRef<HTMLElement, ProseProps>(
         data-min-viewport={String(MIN_VIEWPORT)}
         data-variant={variant ?? undefined}
         data-width={width ?? undefined}
-        className={cn(
-          proseVariants({ variant, width }),
-          'prose-interlace',
-          className,
-        )}
+        className={cn(proseVariants({ variant, width }), 'prose-interlace', className)}
         {...props}
       >
         {children}

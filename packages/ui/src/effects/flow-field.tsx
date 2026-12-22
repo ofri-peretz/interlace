@@ -46,11 +46,10 @@ import { frameLoop } from '../lib/frame.js';
 import { observeIntersection, observeResize } from '../lib/observe.js';
 import { onPageVisibility } from '../lib/page.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { PauseControl, usePause, type PauseLabels } from './pause-control.js';
 
-export interface FlowFieldProps extends Omit<
-  React.ComponentPropsWithoutRef<'canvas'>,
-  'children' | 'aria-hidden'
-> {
+export interface FlowFieldProps
+  extends Omit<React.ComponentPropsWithoutRef<'canvas'>, 'children' | 'aria-hidden'>, PauseLabels {
   /** One CSS colour per stream; the count of colours is the count of streams. @default ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'] */
   colors?: readonly string[];
   /** Particles on each stream. @default 14 */
@@ -94,22 +93,30 @@ export function FlowField({
   particles = 14,
   duration = 7,
   follow = 0.06,
+  pauseLabel,
+  playLabel,
   className,
   ...props
 }: FlowFieldProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
+  const { gateRef, control } = usePause();
   const colorKey = colors.join('|');
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+    const gate = gateRef.current;
 
     let width = 0;
     let height = 0;
     let streams: Stream[] = [];
     let stopLoop: (() => void) | null = null;
+    // Time spent stopped is skipped, so play carries on from the held frame.
+    let stoppedAt: number | null = null;
+    let skipped = 0;
+    const now = () => (stoppedAt ?? performance.now()) - skipped;
     let visible = true;
     // Pointer lean, in stage fractions from the centre; eased toward its target.
     let target: Point = [0, 0];
@@ -177,18 +184,24 @@ export function FlowField({
     };
 
     const loop = (time: number) => {
-      paint(time);
-      if (visible && !document.hidden) return true;
+      if (stoppedAt !== null) {
+        skipped += time - stoppedAt;
+        stoppedAt = null;
+      }
+      paint(time - skipped);
+      if (visible && !document.hidden && !gate.paused) return true;
+      stoppedAt = time;
       stopLoop = null;
       return false;
     };
     const start = () => {
-      if (reduced || stopLoop) return;
+      if (reduced || gate.paused || stopLoop) return;
       stopLoop = frameLoop(loop);
     };
 
     layout();
     paint(0);
+    gate.sync = start;
     start();
 
     const onPointer = (event: PointerEvent) => {
@@ -205,7 +218,7 @@ export function FlowField({
 
     const stopResize = observeResize(canvas, () => {
       layout();
-      paint(performance.now());
+      paint(now());
     });
     const stopIo = observeIntersection(canvas, (entry) => {
       visible = entry.isIntersecting;
@@ -216,6 +229,7 @@ export function FlowField({
     });
 
     return () => {
+      gate.sync = () => {};
       stopLoop?.();
       stopLoop = null;
       stopPointer();
@@ -223,15 +237,20 @@ export function FlowField({
       stopIo();
       stopVisibility();
     };
-  }, [colorKey, particles, duration, follow, reduced]);
+  }, [colorKey, particles, duration, follow, reduced, gateRef]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      data-slot="flow-field"
-      className={cn('pointer-events-none absolute inset-0 size-full', className)}
-      {...props}
-      aria-hidden
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        data-slot="flow-field"
+        className={cn('pointer-events-none absolute inset-0 size-full', className)}
+        {...props}
+        aria-hidden
+      />
+      {!reduced ? (
+        <PauseControl {...control} pauseLabel={pauseLabel} playLabel={playLabel} />
+      ) : null}
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { storyUrl, type Mode } from './matrix';
+import { settle } from './settle';
 
 /**
  * Put one story on stage, the same way every time.
@@ -46,7 +47,10 @@ export async function stage(page: Page, id: string, mode: Mode): Promise<void> {
       document.body.classList.contains('sb-show-main') ||
       document.body.classList.contains('sb-show-errordisplay'),
   );
-  const error = await page.locator('#error-message').textContent().catch(() => null);
+  const error = await page
+    .locator('#error-message')
+    .textContent()
+    .catch(() => null);
   if (await page.locator('body.sb-show-errordisplay').count()) {
     throw new Error(`Story ${id} failed to render: ${error ?? 'unknown error'}`);
   }
@@ -73,37 +77,5 @@ export async function stage(page: Page, id: string, mode: Mode): Promise<void> {
     undefined,
     { timeout: 10_000 },
   );
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    // Two frames: one for layout effects, one for whatever they scheduled.
-    const frames = () =>
-      new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-    await frames();
-    // Then every finite animation and transition to its end, so axe and the
-    // camera see the settled state, not a fade at 40% opacity. Looping
-    // animations never finish; they are left to `animations: 'disabled'`.
-    //
-    // One look is not enough: a component may start its motion late (an
-    // IntersectionObserver callback, a timer) and stagger it, so animations
-    // appear after the first collection. Look again until two frames in a row
-    // show nothing left to wait for, within one overall budget.
-    const finite = () =>
-      document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
-    const deadline = performance.now() + 3000;
-    let quiet = 0;
-    while (quiet < 2 && performance.now() < deadline) {
-      const pending = finite().filter((a) => a.playState !== 'finished');
-      if (pending.length === 0) {
-        quiet++;
-        await frames();
-        continue;
-      }
-      quiet = 0;
-      await Promise.race([
-        Promise.all(pending.map((a) => a.finished.catch(() => undefined))),
-        new Promise((r) => setTimeout(r, Math.max(0, deadline - performance.now()))),
-      ]);
-    }
-    await frames();
-  });
+  await page.evaluate(settle);
 }

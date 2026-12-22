@@ -125,6 +125,7 @@ import {
   CardTitle,
 } from '../primitives/card.js';
 import { Badge } from '../primitives/badge.js';
+import { ThreadMark } from '../primitives/thread-mark.js';
 
 export interface ArticleCardAuthor {
   name: string;
@@ -207,7 +208,7 @@ export interface ArticleCardBaseProps {
   description?: string;
   /** Destination URL. The whole card becomes a link to it. Optional when `loading={true}`. */
   href?: string;
-  /** Cover image URL. If omitted, a gradient with the title is shown. */
+  /** Cover image URL. If omitted, a flat surface carries the woven thread. */
   imageUrl?: string;
   /** Tags / topics — first 3 rendered as filled badges, the rest as a "+N" overflow chip. */
   tags?: string[];
@@ -244,8 +245,8 @@ export interface ArticleCardBaseProps {
    * build inlines these headers into `r/*.json`, and a JSDoc usage example has
    * already made 131 of 132 items silently uninstallable once.
    *
-   * Not called at all when `imageUrl` is absent — the gradient-and-title
-   * fallback is the card's own chrome, not an image.
+   * Not called at all when `imageUrl` is absent — the thread
+   * placeholder is the card's own chrome, not an image.
    */
   renderImage?: (props: ArticleCardImageProps) => React.ReactNode;
   /** Class on the outer anchor wrapper. */
@@ -326,8 +327,8 @@ function CardShell({
       {/* `py-0 gap-0` overrides Card's default `py-6 gap-6`. */}
       <Card
         className={cn(
-          'flex h-full flex-col overflow-hidden gap-0 py-0 transition-[border-color,box-shadow] duration-(--duration-base) ease-enter',
-          'hover:border-primary/50 hover:shadow-primary/5 hover:shadow-xl',
+          'flex h-full flex-col overflow-hidden gap-0 py-0 transition-[border-color] duration-(--duration-base) ease-enter',
+          'hover:border-primary/50',
           'group-focus-visible:border-primary/50',
           surfaceClassName,
         )}
@@ -371,12 +372,7 @@ export function ArticleCard({
   // schedule rather than on ours.
   if (variant === 'overlay') {
     return (
-      <FeaturedArticleCard
-        className={className}
-        loading={loading}
-        data-testid={testId}
-        {...rest}
-      />
+      <FeaturedArticleCard className={className} loading={loading} data-testid={testId} {...rest} />
     );
   }
 
@@ -555,22 +551,19 @@ const COVER_HEIGHT = 420;
  * dynamic-value blind spot is a defect to fix upstream, not to paper over at
  * three call sites.
  */
-const renderPlainImage = ({ alt, ...rest }: ArticleCardImageProps) => (
-  <img alt={alt} {...rest} />
-);
+const renderPlainImage = ({ alt, ...rest }: ArticleCardImageProps) => <img alt={alt} {...rest} />;
 
 function CoverImage({
   imageUrl,
-  title,
+  fallback = 'scrim',
   className,
-  fallbackTextClassName,
   priority = false,
   renderImage = renderPlainImage,
 }: {
   imageUrl?: string;
-  title: string;
+  /** What fills the cover without an `imageUrl`: the thread, or the plain scrim under a full-bleed card. */
+  fallback?: 'thread' | 'scrim';
   className?: string;
-  fallbackTextClassName?: string;
   /**
    * When true, eager-load the cover image and hint the browser to fetch
    * it with high priority. Use on the LCP element of a route — typically
@@ -607,15 +600,13 @@ function CoverImage({
     return <>{renderImage(imageProps)}</>;
   }
   return (
-    <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary/25 via-scrim to-chart-2/25 p-6">
-      <span
-        className={cn(
-          'line-clamp-3 text-center leading-snug font-semibold text-scrim-foreground/80',
-          fallbackTextClassName ?? 'text-base',
-        )}
-      >
-        {title}
-      </span>
+    <div
+      className={cn(
+        'flex h-full w-full items-center justify-center',
+        fallback === 'thread' ? 'bg-muted' : 'bg-scrim',
+      )}
+    >
+      {fallback === 'thread' ? <ThreadMark size="lg" /> : null}
     </div>
   );
 }
@@ -647,9 +638,7 @@ function MetaChips({
   const labels = { ...META_LABELS, ...labelsProp };
   const baseChip = 'flex items-center gap-2 text-caption tabular-nums';
   const onScrim = tone === 'scrim';
-  const colorClass = onScrim
-    ? 'text-scrim-foreground/90'
-    : 'text-muted-foreground';
+  const colorClass = onScrim ? 'text-scrim-foreground/90' : 'text-muted-foreground';
   const accentClass = onScrim ? 'text-scrim-foreground' : 'text-primary';
 
   return (
@@ -719,7 +708,7 @@ function StackBody({
 }: BodyProps) {
   return (
     <>
-      {/* Cover (or gradient title fallback) — edge-to-edge top of the card.
+      {/* Cover (or thread placeholder) — edge-to-edge top of the card.
           `aspect-[1000/420]` is the CLS reservation AND the anti-crop measure:
           it is the ratio of the `width`/`height` the cover declares, so the box
           holds its shape before the image decodes (R23) and `object-cover` has
@@ -728,7 +717,7 @@ function StackBody({
       <div className="relative aspect-[1000/420] w-full shrink-0 overflow-hidden">
         <CoverImage
           imageUrl={imageUrl}
-          title={title}
+          fallback="thread"
           priority={priority}
           renderImage={renderImage}
         />
@@ -751,9 +740,7 @@ function StackBody({
                     className="border-border h-6 w-6 shrink-0 rounded-full border"
                   />
                 ) : null}
-                <span className="text-foreground truncate text-sm font-medium">
-                  {author.name}
-                </span>
+                <span className="text-foreground truncate text-sm font-medium">{author.name}</span>
               </div>
             ) : (
               <span />
@@ -796,20 +783,12 @@ function StackBody({
             className="mt-auto flex flex-wrap gap-2 pt-2"
           >
             {visibleTags.map((tag) => (
-              <Badge
-                key={tag}
-                variant="secondary"
-                size="sm"
-              >
+              <Badge key={tag} variant="secondary" size="sm">
                 #{tag}
               </Badge>
             ))}
             {overflowTags > 0 ? (
-              <Badge
-                variant="outline"
-                size="sm"
-                className="px-2"
-              >
+              <Badge variant="outline" size="sm" className="px-2">
                 +{overflowTags}
               </Badge>
             ) : null}
@@ -822,12 +801,7 @@ function StackBody({
           data-slot="article-card-meta"
           className="text-muted-foreground mt-2 gap-4 border-t border-border pt-4"
         >
-          <MetaChips
-            meta={meta}
-            labels={metaLabels}
-            tone="muted"
-            testId={testId}
-          />
+          <MetaChips meta={meta} labels={metaLabels} tone="muted" testId={testId} />
           <span className="ms-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <ExternalLink className="text-primary h-4 w-4" aria-hidden />
           </span>
@@ -863,13 +837,7 @@ function OverlayBody({
           and `object-cover` trimming the cover is the whole point. Only the
           STACK tile reserves the cover's own ratio. */}
       <div className="absolute inset-0 overflow-hidden">
-        <CoverImage
-          imageUrl={imageUrl}
-          title={title}
-          fallbackTextClassName="text-2xl"
-          priority={priority}
-          renderImage={renderImage}
-        />
+        <CoverImage imageUrl={imageUrl} priority={priority} renderImage={renderImage} />
       </div>
       {/* Scrim — opacity stack tuned so titles + meta on top read clean over
           any cover, including light or busy images. Rides `--scrim` so the
@@ -891,21 +859,12 @@ function OverlayBody({
             className="mb-4 flex flex-wrap gap-2"
           >
             {visibleTags.map((tag) => (
-              <Badge
-                key={tag}
-                variant="scrim"
-                size="sm"
-                className="px-2"
-              >
+              <Badge key={tag} variant="scrim" size="sm" className="px-2">
                 #{tag}
               </Badge>
             ))}
             {overflowTags > 0 ? (
-              <Badge
-                variant="scrim"
-                size="sm"
-                className="px-2"
-              >
+              <Badge variant="scrim" size="sm" className="px-2">
                 +{overflowTags}
               </Badge>
             ) : null}
@@ -952,14 +911,14 @@ function OverlayBody({
                   className="h-8 w-8 shrink-0 rounded-full border-2 border-scrim-foreground/60"
                 />
               ) : null}
-              <span className="truncate font-medium text-scrim-foreground">
-                {author.name}
-              </span>
+              <span className="truncate font-medium text-scrim-foreground">{author.name}</span>
             </div>
           ) : null}
           {publishedAt ? (
             <>
-              <span aria-hidden className="hidden xs:inline text-scrim-foreground/40">•</span>
+              <span aria-hidden className="hidden xs:inline text-scrim-foreground/40">
+                •
+              </span>
               <span className="hidden xs:inline whitespace-nowrap text-scrim-foreground/80">
                 {formatDate(publishedAt)}
               </span>
@@ -967,14 +926,11 @@ function OverlayBody({
           ) : null}
           {meta ? (
             <>
-              <span aria-hidden className="hidden xs:inline text-scrim-foreground/40">•</span>
+              <span aria-hidden className="hidden xs:inline text-scrim-foreground/40">
+                •
+              </span>
               <div className="hidden xs:flex items-center gap-4 md:gap-4">
-                <MetaChips
-                  meta={meta}
-                  labels={metaLabels}
-                  tone="scrim"
-                  testId={testId}
-                />
+                <MetaChips meta={meta} labels={metaLabels} tone="scrim" testId={testId} />
               </div>
             </>
           ) : null}

@@ -221,7 +221,7 @@ function CommandPaletteContent<Value>({
       data-slot="command-palette-content"
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
-        'top-[12vh] block translate-y-0 gap-0 overflow-hidden p-0 xs:max-w-[40rem]',
+        'top-[12vh] block translate-y-0 gap-0 overflow-hidden p-0 xs:max-w-160',
         className,
       )}
     >

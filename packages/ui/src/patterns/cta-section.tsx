@@ -50,24 +50,21 @@
  * | R26  | A11y                             | `<section aria-labelledby>` the title when there is one     |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { Container } from "../primitives/container.js";
-import { Skeleton } from "../primitives/skeleton.js";
-import { Stack } from "../primitives/stack.js";
-import { Typography } from "../primitives/typography.js";
+import { cn } from '../lib/cn.js';
+import { Container } from '../primitives/container.js';
+import { Skeleton } from '../primitives/skeleton.js';
+import { Stack } from '../primitives/stack.js';
+import { Typography } from '../primitives/typography.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-type CTATone = "subtle" | "primary" | "neutral";
-type CTAVariant = "band" | "card";
-type CTAAlign = "center" | "start";
+type CTATone = 'subtle' | 'primary' | 'neutral';
+type CTAVariant = 'band' | 'card';
+type CTAAlign = 'center' | 'start';
 
-interface CTASectionProps extends Omit<
-  React.ComponentProps<"section">,
-  "title"
-> {
+interface CTASectionProps extends Omit<React.ComponentProps<'section'>, 'title'> {
   title?: React.ReactNode;
   description?: React.ReactNode;
   /** Actions row — typically 1-2 Buttons. */
@@ -82,7 +79,10 @@ interface CTASectionProps extends Omit<
   variant?: CTAVariant;
   /** Where the copy sits. @default 'center' */
   align?: CTAAlign;
-  /** A decorative layer behind the copy, clipped to the surface and hidden from assistive tech. */
+  /**
+   * A decorative layer behind the copy, clipped to the surface and hidden from assistive tech.
+   * Keep it still or under five seconds: a pause button in here could not be reached.
+   */
   background?: React.ReactNode;
   /** Anything under the actions: a search box, a sign-up form. */
   children?: React.ReactNode;
@@ -91,18 +91,18 @@ interface CTASectionProps extends Omit<
 }
 
 const TONE_CLASSES: Record<CTATone, string> = {
-  subtle: "bg-muted text-foreground",
-  primary: "bg-primary text-primary-foreground",
-  neutral: "bg-card text-card-foreground border-border",
+  subtle: 'bg-muted text-foreground',
+  primary: 'bg-primary text-primary-foreground',
+  neutral: 'bg-card text-card-foreground border-border',
 };
 
 function CTASection({
   title,
   description,
   actions,
-  tone = "subtle",
-  variant = "band",
-  align = "center",
+  tone = 'subtle',
+  variant = 'band',
+  align = 'center',
   background,
   children,
   loading,
@@ -117,12 +117,12 @@ function CTASection({
         variant="card"
         data-slot="cta-section"
         data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn("h-40 w-full", className)}
+        className={cn('h-40 w-full', className)}
       />
     );
   }
-  const card = variant === "card";
-  const center = align === "center";
+  const card = variant === 'card';
+  const center = align === 'center';
   return (
     <section
       data-slot="cta-section"
@@ -132,25 +132,28 @@ function CTASection({
       data-align={align}
       aria-labelledby={title ? titleId : undefined}
       className={cn(
-        "py-section-comfortable",
+        'py-section-comfortable',
         // A band paints the whole width; a card leaves the page behind it.
         !card && [
-          "relative isolate overflow-hidden",
+          'relative isolate overflow-hidden',
           TONE_CLASSES[tone],
-          tone === "neutral" && "border-y",
+          tone === 'neutral' && 'border-y',
         ],
         className,
       )}
       {...props}
     >
-      <Container size="content" className={cn(card && "relative")}>
+      <Container size="content" className={cn(card && 'relative')}>
         <div
           data-slot="cta-section-surface"
           className={cn(
             card && [
-              "relative isolate overflow-hidden rounded-2xl px-6 py-12 xs:px-10 sm:px-16 sm:py-16",
+              'relative isolate overflow-hidden rounded-md px-6 py-12 xs:px-10 sm:px-16 sm:py-16',
               TONE_CLASSES[tone],
-              tone === "neutral" && "border",
+              // The woven pair heads the panel. On `primary` the surface is already the accent.
+              tone !== 'primary' &&
+                "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t-2 before:border-strand-a before:content-[''] after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:translate-y-1 after:border-t-2 after:border-strand-b after:content-['']",
+              tone === 'neutral' && 'border',
             ],
           )}
         >
@@ -165,29 +168,24 @@ function CTASection({
           ) : null}
           <Stack
             gap="md"
-            align={center ? "center" : "start"}
-            className={center ? "text-center" : "text-start"}
+            align={center ? 'center' : 'start'}
+            className={center ? 'text-center' : 'text-start'}
           >
             {title ? (
-              <Typography
-                id={titleId}
-                variant="h2"
-                as="h2"
-                className="text-section text-balance"
-              >
+              <Typography id={titleId} variant="h2" as="h2" className="text-section text-balance">
                 {title}
               </Typography>
             ) : null}
             {description ? (
               <Typography
                 variant="long"
-                tone={tone === "primary" ? "default" : "muted"}
+                tone={tone === 'primary' ? 'default' : 'muted'}
                 className={cn(
-                  "max-w-prose text-pretty",
+                  'max-w-prose text-pretty',
                   // On `primary` tone the background is the brand colour. Use
                   // the full primary-foreground (no opacity) so contrast clears
                   // AAA — `/90` would knock it to ~6:1, sub-AAA.
-                  tone === "primary" && "text-primary-foreground",
+                  tone === 'primary' && 'text-primary-foreground',
                 )}
               >
                 {description}
@@ -197,8 +195,8 @@ function CTASection({
               <div
                 data-slot="cta-section-actions"
                 className={cn(
-                  "mt-6 flex flex-col gap-4 xs:flex-row",
-                  center ? "items-center xs:justify-center" : "items-start",
+                  'mt-6 flex flex-col gap-4 xs:flex-row',
+                  center ? 'items-center xs:justify-center' : 'items-start',
                 )}
               >
                 {actions}
@@ -207,7 +205,7 @@ function CTASection({
             {children ? (
               <div
                 data-slot="cta-section-content"
-                className={cn("mt-2 w-full max-w-112", center && "mx-auto")}
+                className={cn('mt-2 w-full max-w-112', center && 'mx-auto')}
               >
                 {children}
               </div>
@@ -218,7 +216,7 @@ function CTASection({
     </section>
   );
 }
-CTASection.displayName = "CTASection";
+CTASection.displayName = 'CTASection';
 
 export { CTASection };
 export type { CTASectionProps };

@@ -2,10 +2,18 @@
   "category": "lsp",
   "title": "Editor speed (language servers)",
   "incumbent": "tsc-ls",
-  "measures": "Time from opening a file to the first diagnostics, and from an edit to updated diagnostics, on a fixed list of files per corpus. A small stdio JSON-RPC client drives each server.",
+  "measures": "Cold: from starting the server and opening one file until it reports the error on a wrong line. One file edited: from an edit that moves that line until the error is reported in its new place. Memory is the server's after the edit.",
   "parity": {
     "kind": "lsp",
-    "note": "The diagnostics a server publishes match the type-check parity record for those files."
+    "sets": {
+      "types": {
+        "title": "Type errors"
+      },
+      "rules": {
+        "title": "Lint errors"
+      }
+    },
+    "note": "Each server is given the same file with one line that breaks both the types and a lint rule, and must report an error on that line, then on the next line after an edit moves it. A server that does not is not timed. Type servers and lint servers find different problems, so they have separate tables."
   },
   "contenders": [
     {
@@ -18,8 +26,8 @@
       "unique": "What VS Code uses by default from 7.0.",
       "incremental": "yes",
       "commands": {
-        "repo": {
-          "cold": "tsc --lsp --stdio"
+        "types": {
+          "cold": "node {fixtures}/lsp-driver.mjs {editFile} tsc --lsp --stdio"
         }
       },
       "gaps": []
@@ -34,8 +42,8 @@
       "unique": "Next release's editor behaviour today.",
       "incremental": "yes",
       "commands": {
-        "repo": {
-          "cold": "tsgo --lsp --stdio"
+        "types": {
+          "cold": "node {fixtures}/lsp-driver.mjs {editFile} tsgo --lsp --stdio"
         }
       },
       "gaps": ["Nightly build."]
@@ -50,13 +58,11 @@
       "unique": "Shown for lint-diagnostic latency, not type errors.",
       "incremental": "yes",
       "commands": {
-        "repo": {
-          "cold": "biome lsp-proxy"
+        "rules": {
+          "cold": "node {fixtures}/lsp-driver.mjs {editFile} biome lsp-proxy"
         }
       },
-      "gaps": [
-        "Publishes lint and format diagnostics only, not type errors: compared on its own row."
-      ]
+      "gaps": []
     },
     {
       "id": "oxc-ls",
@@ -68,11 +74,11 @@
       "unique": "Lint diagnostics at oxlint speed in the editor.",
       "incremental": "yes",
       "commands": {
-        "repo": {
-          "cold": "oxlint --lsp"
+        "rules": {
+          "cold": "node {fixtures}/lsp-driver.mjs {editFile} oxlint --lsp"
         }
       },
-      "gaps": ["Lint diagnostics only."]
+      "gaps": []
     },
     {
       "id": "tsrs-ls",

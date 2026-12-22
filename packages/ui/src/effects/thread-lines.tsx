@@ -38,9 +38,9 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionDuration } from '../lib/motion-token.js';
+import { PauseControl, playWhileVisible, usePause, type PauseLabels } from './pause-control.js';
 
 const W = 1000;
 const H = 400;
@@ -91,7 +91,7 @@ export function threadPaths(count: number, seed: number): string[] {
 }
 
 export interface ThreadLinesProps
-  extends Omit<React.ComponentPropsWithoutRef<'svg'>, 'children' | 'aria-hidden'> {
+  extends Omit<React.ComponentPropsWithoutRef<'svg'>, 'children' | 'aria-hidden'>, PauseLabels {
   /** Number of threads. @default 8 */
   count?: number;
   /** Same seed, same bundle. Change it to get a different weave. @default 7 */
@@ -107,18 +107,23 @@ export function ThreadLines({
   seed = 7,
   opacity = 0.35,
   animated = true,
+  pauseLabel,
+  playLabel,
   className,
   ...props
 }: ThreadLinesProps) {
   const ref = React.useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion();
   const moving = animated && !reduced;
+  const { gateRef, control } = usePause();
   const paths = React.useMemo(() => threadPaths(Math.max(1, count), seed), [count, seed]);
 
   React.useEffect(() => {
     const svg = ref.current;
     if (!svg || !moving) return;
-    const glints = Array.from(svg.querySelectorAll<SVGPathElement>('[data-slot="thread-lines-glint"]'));
+    const glints = Array.from(
+      svg.querySelectorAll<SVGPathElement>('[data-slot="thread-lines-glint"]'),
+    );
     if (!glints.every((g) => typeof g.animate === 'function')) return;
     const ambient = motionDuration(svg, 'ambient');
     const animations = glints.map((glint, i) =>
@@ -129,61 +134,52 @@ export function ThreadLines({
         easing: 'linear',
       }),
     );
-    const stopIo = observeIntersection(
-      svg,
-      (entry) => {
-        for (const a of animations) {
-          if (entry.isIntersecting) a.play();
-          else a.pause();
-        }
-      },
-    );
-    return () => {
-      stopIo();
-      for (const a of animations) a.cancel();
-    };
-  }, [moving, paths]);
+    return playWhileVisible(svg, animations, gateRef.current);
+  }, [moving, paths, gateRef]);
 
   return (
-    <svg
-      ref={ref}
-      data-slot="thread-lines"
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="none"
-      fill="none"
-      className={cn('pointer-events-none absolute inset-0 size-full', className)}
-      {...props}
-      aria-hidden
-      focusable="false"
-    >
-      {paths.map((d, i) => {
-        const stroke = i % 2 === 0 ? 'var(--strand-a)' : 'var(--strand-b)';
-        return (
-          <g key={i}>
-            <path
-              data-slot="thread-lines-thread"
-              d={d}
-              stroke={stroke}
-              strokeOpacity={opacity}
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-            />
-            {moving ? (
+    <>
+      <svg
+        ref={ref}
+        data-slot="thread-lines"
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        fill="none"
+        className={cn('pointer-events-none absolute inset-0 size-full', className)}
+        {...props}
+        aria-hidden
+        focusable="false"
+      >
+        {paths.map((d, i) => {
+          const stroke = i % 2 === 0 ? 'var(--strand-a)' : 'var(--strand-b)';
+          return (
+            <g key={i}>
               <path
-                data-slot="thread-lines-glint"
+                data-slot="thread-lines-thread"
                 d={d}
-                pathLength={100}
                 stroke={stroke}
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeDasharray="6 106"
-                strokeDashoffset={100}
+                strokeOpacity={opacity}
+                strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
               />
-            ) : null}
-          </g>
-        );
-      })}
-    </svg>
+              {moving ? (
+                <path
+                  data-slot="thread-lines-glint"
+                  d={d}
+                  pathLength={100}
+                  stroke={stroke}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeDasharray="6 106"
+                  strokeDashoffset={100}
+                  vectorEffect="non-scaling-stroke"
+                />
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+      {moving ? <PauseControl {...control} pauseLabel={pauseLabel} playLabel={playLabel} /> : null}
+    </>
   );
 }

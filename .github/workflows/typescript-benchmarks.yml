@@ -48,10 +48,15 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         # ponytail: polyrepo-set (5 repos) is not in the matrix yet; it needs a per-member checkout loop.
         corpus: [burgee, interlace-eslint, xl-single, app-vite-react]
+        # Task runners rebuild the whole repo each round (over 3 hours on interlace-eslint), so they get their own job.
+        # install then pipeline run last: both rewrite lockfiles and node_modules, which every other category needs as committed.
+        categories:
+          - 'typecheck format lint emit test coverage run lsp bundle minify dev browser install pipeline'
+          - 'tasks'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -77,22 +82,29 @@ jobs:
           read -r repo sha setup < <(node -e '
             const c = require("./benchmarks/typescript/corpora.json").corpora.find((x) => x.id === process.argv[1]);
             console.log(c.repo, c.sha, c.setup ?? "true")' "${{ matrix.corpus }}")
-          git init -q corpus && cd corpus
+          # Outside this repo: inside it, Yarn takes our package.json for the corpus's project root.
+          git init -q ../corpus && cd ../corpus
           git fetch -q --depth 1 "$repo" "$sha" && git checkout -q FETCH_HEAD
           bash -c "$setup"
       - name: Parity, then timing, per category
+        env:
+          CATEGORIES: ${{ matrix.categories }}
         run: |
-          # install runs last: it rewrites lockfiles and node_modules, which every other category needs as committed.
-          for c in typecheck format lint emit test run tasks lsp bundle minify install; do
-            git -C corpus checkout -q -- .
+          for c in $CATEGORIES; do
             # pnpm's task runner copies this in; left behind, it would steer later categories.
-            rm -f corpus/pnpm-workspace.yaml
-            node benchmarks/typescript/run.mjs --category $c --corpus ${{ matrix.corpus }} --dir corpus --parity || { echo "::warning::$c parity: incumbent failed on ${{ matrix.corpus }}"; continue; }
-            node benchmarks/typescript/run.mjs --category $c --corpus ${{ matrix.corpus }} --dir corpus --rounds 5 --env ci || echo "::warning::$c timing skipped on ${{ matrix.corpus }}"
+            # Before the restore: a corpus that tracks its own (VS Code) gets it back.
+            rm -f ../corpus/pnpm-workspace.yaml
+            git -C ../corpus checkout -q -- .
+            node benchmarks/typescript/run.mjs --category "$c" --corpus ${{ matrix.corpus }} --dir ../corpus --parity || { echo "::warning::$c parity: incumbent failed on ${{ matrix.corpus }}"; continue; }
+            node benchmarks/typescript/run.mjs --category "$c" --corpus ${{ matrix.corpus }} --dir ../corpus --rounds 5 --env ci || echo "::warning::$c timing skipped on ${{ matrix.corpus }}"
+          done
+          # The other job owns the rest; its older committed files must not win the merge in publish.
+          for d in benchmarks/typescript/parity/*/ benchmarks/typescript/results/ci/*/; do
+            case " $CATEGORIES " in *" $(basename "$d") "*) ;; *) rm -rf "$d" ;; esac
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: bench-${{ matrix.corpus }}
+          name: bench-${{ matrix.corpus }}-${{ strategy.job-index }}
           # Only this corpus's files: the checkout also holds older parity files for every
           # corpus, and publish merges all artifacts into one tree, so a stale copy could win.
           path: |
@@ -129,7 +141,7 @@ jobs:
         run: |
           git add benchmarks/typescript
           git diff --cached --quiet && { echo "no new results"; exit 0; }
-          b="bench/typescript-$(date -u +%F)"
+          b="bench/typescript-$(date -u +%F)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           git switch -c "$b"
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "chore(typescript-benchmarks): results $(date -u +%F)" -m "Verified-by: run.mjs --validate in CI"
           git push -u origin "$b"

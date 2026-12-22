@@ -6,6 +6,7 @@ CI reads this file and the checklist from the base branch, so a pull request is 
 The reviewer is shown only the rules whose triggers fire on the diff (`triggerlist match <base>`), each with the check that answers it. Every rule:
 
 - `brand-neutral` Does a consumer's product name, copy, colour, font or script ship inside a component, story default or token, instead of arriving through cssVars and props? ([why](AGENTS.md))
+- `interlace-signature` Does a new or restyled component carry the thread where meaning crosses, or declare itself quiet, instead of shipping a generic look? ([why](BRAND_PHILOSOPHY.md))
 - `changeset-for-ui-change` Does a change to the design system carry a changeset, the only upgrade path a consumer of copied source has? ([why](scripts/require-changeset.mjs))
 - `registry-sources-only` Does a feature PR change registry sources only, leaving the generated output under `apps/registry/public` to the release commit? ([why](apps/registry/scripts/check-no-generated-output.mjs))
 - `motion-earned` Does new motion explain a change, keep the content in the server HTML, and do nothing under reduced motion? ([why](AGENTS.md))

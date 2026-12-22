@@ -73,13 +73,13 @@
  * | R26  | A11y from native el              | `<header>` landmark, `<nav>` for the link cluster           |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { TopbarMenu } from "./topbar-menu.js";
-import { TopbarNav, type TopbarNavEntry } from "./topbar-nav.js";
-import { TOPBAR_ROW_ITEM } from "./topbar-row-item.js";
-import { TopbarScrollEdge } from "./topbar-scroll-edge.js";
+import { cn } from '../lib/cn.js';
+import { TopbarMenu } from './topbar-menu.js';
+import { TopbarNav, type TopbarNavEntry } from './topbar-nav.js';
+import { TOPBAR_ROW_ITEM } from './topbar-row-item.js';
+import { TopbarScrollEdge } from './topbar-scroll-edge.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -113,17 +113,16 @@ interface TopbarLinkGroup {
 
 type TopbarEntry = TopbarLink | TopbarLinkGroup;
 
-const isGroup = (entry: TopbarEntry): entry is TopbarLinkGroup =>
-  "items" in entry;
+const isGroup = (entry: TopbarEntry): entry is TopbarLinkGroup => 'items' in entry;
 
 interface TopbarLinkRenderProps {
   href: string;
   className: string;
   children: React.ReactNode;
-  "aria-current"?: "page";
+  'aria-current'?: 'page';
 }
 
-interface TopbarProps extends React.ComponentProps<"header"> {
+interface TopbarProps extends React.ComponentProps<'header'> {
   /**
    * Logo / wordmark. Receives a `<a href="/">…</a>` or a framework-
    * specific Link (Next.js Link, React Router NavLink, etc.) — the DS
@@ -141,7 +140,7 @@ interface TopbarProps extends React.ComponentProps<"header"> {
    * Container max-width. Defaults to `'wide'` (1280px). Set to
    * `'content'` (1024px) for narrower docs surfaces.
    */
-  containerSize?: "wide" | "content" | "prose";
+  containerSize?: 'wide' | 'content' | 'prose';
   /**
    * The current page's href. The link with this exact href is marked
    * `aria-current="page"` and styled as current.
@@ -153,13 +152,13 @@ interface TopbarProps extends React.ComponentProps<"header"> {
    * four short links, `lg` (1024px) five or six, `xl` (1280px) more.
    * @default 'md'
    */
-  collapseBelow?: "md" | "lg" | "xl";
+  collapseBelow?: 'md' | 'lg' | 'xl';
   /**
    * What the links do below `collapseBelow`: `menu` puts them behind a Menu button in a
    * swipeable side panel, `wrap` shows them as a second row, `none` hides them (only
    * when the page offers another way to reach them). @default 'menu'
    */
-  mobileNav?: "menu" | "wrap" | "none";
+  mobileNav?: 'menu' | 'wrap' | 'none';
   /** Label of the small-screen menu button. @default 'Menu' */
   menuLabel?: string;
   /**
@@ -178,7 +177,7 @@ interface TopbarProps extends React.ComponentProps<"header"> {
    * `full` covers the whole screen, dropping from the top, with larger links.
    * @default "right"
    */
-  menuSide?: "right" | "left" | "bottom" | "full";
+  menuSide?: 'right' | 'left' | 'bottom' | 'full';
   /**
    * When the bar shows its surface and bottom border. `always` keeps them on.
    * `scroll` leaves the bar clear over the top of the page, so it sits on a
@@ -186,7 +185,7 @@ interface TopbarProps extends React.ComponentProps<"header"> {
    * page scrolls under it, after 4px. Compose `TopbarScrollEdge` yourself
    * for another threshold. @default 'always'
    */
-  edge?: "always" | "scroll";
+  edge?: 'always' | 'scroll';
   /**
    * Slide the bar away while the reader scrolls down, and back on the first
    * scroll up. It stays while focus or an open panel is inside it.
@@ -204,7 +203,7 @@ interface TopbarProps extends React.ComponentProps<"header"> {
   renderLink?: (props: TopbarLinkRenderProps) => React.ReactElement;
 }
 
-const defaultRenderLink: NonNullable<TopbarProps["renderLink"]> = ({
+const defaultRenderLink: NonNullable<TopbarProps['renderLink']> = ({
   href,
   className,
   children,
@@ -216,25 +215,36 @@ const defaultRenderLink: NonNullable<TopbarProps["renderLink"]> = ({
 );
 
 const CONTAINER_CLASSES = {
-  wide: "max-w-(--container-wide)",
-  content: "max-w-(--container-content)",
-  prose: "max-w-(--container-prose)",
+  wide: 'max-w-(--container-wide)',
+  content: 'max-w-(--container-content)',
+  prose: 'max-w-(--container-prose)',
 } as const;
 
-/** Link styles per place. Current = foreground + underline, never colour alone. */
+/** The thread down the start edge of the current item in a list, clear of the rounded corners. */
+const RAIL =
+  "aria-[current=page]:after:absolute aria-[current=page]:after:inset-y-2 aria-[current=page]:after:start-0 aria-[current=page]:after:border-s-2 aria-[current=page]:after:border-strand-a aria-[current=page]:after:content-['']";
+
+/** Link styles per place. Current = the thread plus foreground or weight, never colour alone. */
 const LINK = {
   row: cn(
     TOPBAR_ROW_ITEM,
-    "aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[1.15rem]",
+    'aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-strand-a aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[1.15rem]',
   ),
-  wrap: "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 inline-flex min-h-11 items-center transition-colors",
-  menu: "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:font-semibold",
+  wrap: 'text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-strand-a aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 inline-flex min-h-11 items-center transition-colors',
+  menu: cn(
+    'text-foreground hover:bg-muted relative flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:font-semibold',
+    RAIL,
+  ),
   /** An item in a group's panel: icon, label and description in one target. */
-  panel:
-    "hover:bg-muted focus-visible:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring flex gap-4 rounded-lg p-4 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden",
+  panel: cn(
+    'hover:bg-muted focus-visible:bg-muted focus-visible:ring-ring relative flex gap-4 rounded-lg p-4 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden',
+    RAIL,
+  ),
   /** An item in a group's section of the small-screen menu. */
-  section:
-    "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 gap-4 rounded-md px-4 py-2 aria-[current=page]:font-semibold",
+  section: cn(
+    'text-foreground hover:bg-muted relative flex min-h-11 gap-4 rounded-md px-4 py-2 aria-[current=page]:font-semibold',
+    RAIL,
+  ),
 } as const;
 
 /**
@@ -243,38 +253,46 @@ const LINK = {
  * window MOTION_PHILOSOPHY allows. Spelled out so Tailwind sees each class.
  */
 const CASCADE = [
-  "delay-0",
-  "delay-20",
-  "delay-40",
-  "delay-60",
-  "delay-80",
-  "delay-100",
-  "delay-120",
-  "delay-140",
+  'delay-0',
+  'delay-20',
+  'delay-40',
+  'delay-60',
+  'delay-80',
+  'delay-100',
+  'delay-120',
+  'delay-140',
 ] as const;
 const CASCADE_ITEM =
-  "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:fill-mode-both motion-safe:duration-(--duration-base) motion-safe:ease-enter";
+  'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:fill-mode-both motion-safe:duration-(--duration-base) motion-safe:ease-enter';
 
 /** Each breakpoint spelled out, so Tailwind sees every class it needs. */
 const COLLAPSE = {
-  md: { logo: "md:flex-none md:basis-auto", row: "md:flex", actions: "md:ms-0 md:gap-4", small: "md:hidden" },
-  lg: { logo: "lg:flex-none lg:basis-auto", row: "lg:flex", actions: "lg:ms-0 lg:gap-4", small: "lg:hidden" },
-  xl: { logo: "xl:flex-none xl:basis-auto", row: "xl:flex", actions: "xl:ms-0 xl:gap-4", small: "xl:hidden" },
+  md: {
+    logo: 'md:flex-none md:basis-auto',
+    row: 'md:flex',
+    actions: 'md:ms-0 md:gap-4',
+    small: 'md:hidden',
+  },
+  lg: {
+    logo: 'lg:flex-none lg:basis-auto',
+    row: 'lg:flex',
+    actions: 'lg:ms-0 lg:gap-4',
+    small: 'lg:hidden',
+  },
+  xl: {
+    logo: 'xl:flex-none xl:basis-auto',
+    row: 'xl:flex',
+    actions: 'xl:ms-0 xl:gap-4',
+    small: 'xl:hidden',
+  },
 } as const;
 
 /**
  * The inside of a group item: icon, then label over description. In a panel
  * the label is small; in the menu it takes the menu's size, as plain links do.
  */
-function richLabel(
-  link: TopbarGroupItem,
-  external: React.ReactNode,
-  place: "panel" | "section",
-) {
-  const labelClass = cn(
-    "text-foreground font-medium",
-    place === "panel" && "text-sm",
-  );
+function richLabel(link: TopbarGroupItem, external: React.ReactNode, place: 'panel' | 'section') {
+  const labelClass = cn('text-foreground font-medium', place === 'panel' && 'text-sm');
   if (!link.icon && !link.description) {
     return (
       <span className={labelClass}>
@@ -289,7 +307,7 @@ function richLabel(
         <span
           aria-hidden
           data-slot="topbar-item-icon"
-          className="text-muted-foreground mt-2 flex size-5 shrink-0 items-center justify-center [&_svg]:size-5"
+          className="text-muted-foreground flex h-lh w-5 shrink-0 items-center justify-center [&_svg]:size-5"
         >
           {link.icon}
         </span>
@@ -300,9 +318,7 @@ function richLabel(
           {external}
         </span>
         {link.description ? (
-          <span className="text-muted-foreground text-sm font-normal">
-            {link.description}
-          </span>
+          <span className="text-muted-foreground text-sm font-normal">{link.description}</span>
         ) : null}
       </span>
     </>
@@ -313,16 +329,16 @@ function renderLinks(
   links: TopbarGroupItem[],
   place: keyof typeof LINK,
   currentHref: string | undefined,
-  renderLink: NonNullable<TopbarProps["renderLink"]>,
+  renderLink: NonNullable<TopbarProps['renderLink']>,
   newTabLabel: string,
 ) {
-  const rich = place === "panel" || place === "section";
+  const rich = place === 'panel' || place === 'section';
   return links.map((link) => {
     const className = LINK[place];
     if (link.external) {
       const mark = (
         <>
-          {" "}
+          {' '}
           <span aria-hidden>↗</span>
           <span className="sr-only"> {newTabLabel}</span>
         </>
@@ -336,7 +352,7 @@ function renderLinks(
           className={className}
         >
           {rich ? (
-            richLabel(link, mark, place as "panel" | "section")
+            richLabel(link, mark, place as 'panel' | 'section')
           ) : (
             <>
               {link.label}
@@ -352,10 +368,8 @@ function renderLinks(
         {renderLink({
           href: link.href,
           className,
-          children: rich
-            ? richLabel(link, null, place as "panel" | "section")
-            : link.label,
-          ...(current ? { "aria-current": "page" as const } : {}),
+          children: rich ? richLabel(link, null, place as 'panel' | 'section') : link.label,
+          ...(current ? { 'aria-current': 'page' as const } : {}),
         })}
       </React.Fragment>
     );
@@ -371,20 +385,20 @@ const groupHas = (group: TopbarLinkGroup, href: string | undefined) =>
 
 /** A stable key for a group: its label when it is text, else its place. */
 const groupKey = (group: TopbarLinkGroup, index: number) =>
-  typeof group.label === "string" ? `group:${group.label}` : `group:${index}`;
+  typeof group.label === 'string' ? `group:${group.label}` : `group:${index}`;
 
 /** The small-screen menu: plain links, and each group as a labelled list. */
 function renderMenu(
   entries: TopbarEntry[],
   currentHref: string | undefined,
-  renderLink: NonNullable<TopbarProps["renderLink"]>,
+  renderLink: NonNullable<TopbarProps['renderLink']>,
   newTabLabel: string,
 ) {
   return entries.map((entry, index) => {
     if (!isGroup(entry)) {
       return (
         <React.Fragment key={entry.href}>
-          {renderLinks([entry], "menu", currentHref, renderLink, newTabLabel)}
+          {renderLinks([entry], 'menu', currentHref, renderLink, newTabLabel)}
         </React.Fragment>
       );
     }
@@ -393,17 +407,17 @@ function renderMenu(
       <section
         key={key}
         data-slot="topbar-menu-section"
-        aria-label={typeof entry.label === "string" ? entry.label : undefined}
+        aria-label={typeof entry.label === 'string' ? entry.label : undefined}
         className="mt-4 first:mt-0"
       >
         <p
-          aria-hidden={typeof entry.label === "string" ? true : undefined}
+          aria-hidden={typeof entry.label === 'string' ? true : undefined}
           className="text-muted-foreground px-4 pb-2 text-xs font-semibold tracking-wider uppercase"
         >
           {entry.label}
         </p>
         <ul className="flex flex-col">
-          {renderLinks(entry.items, "section", currentHref, renderLink, newTabLabel).map(
+          {renderLinks(entry.items, 'section', currentHref, renderLink, newTabLabel).map(
             (node, i) => (
               <li key={entry.items[i]!.href}>{node}</li>
             ),
@@ -418,35 +432,30 @@ function renderMenu(
 function navEntries(
   entries: TopbarEntry[],
   currentHref: string | undefined,
-  renderLink: NonNullable<TopbarProps["renderLink"]>,
+  renderLink: NonNullable<TopbarProps['renderLink']>,
   newTabLabel: string,
 ): TopbarNavEntry[] {
   return entries.map((entry, index) => {
     if (!isGroup(entry)) {
       return {
-        kind: "link",
+        kind: 'link',
         key: entry.href,
-        node: renderLinks([entry], "row", currentHref, renderLink, newTabLabel),
+        node: renderLinks([entry], 'row', currentHref, renderLink, newTabLabel),
       };
     }
     return {
-      kind: "group",
+      kind: 'group',
       key: groupKey(entry, index),
       label: entry.label,
       current: groupHas(entry, currentHref),
       wide: entry.items.length > 3,
       node: (
-        <ul
-          className={cn("grid gap-2", entry.items.length > 3 && "grid-cols-2")}
-        >
-          {renderLinks(entry.items, "panel", currentHref, renderLink, newTabLabel).map(
+        <ul className={cn('grid gap-2', entry.items.length > 3 && 'grid-cols-2')}>
+          {renderLinks(entry.items, 'panel', currentHref, renderLink, newTabLabel).map(
             (node, i) => (
               <li
                 key={entry.items[i]!.href}
-                className={cn(
-                  CASCADE_ITEM,
-                  CASCADE[Math.min(i, CASCADE.length - 1)],
-                )}
+                className={cn(CASCADE_ITEM, CASCADE[Math.min(i, CASCADE.length - 1)])}
               >
                 {node}
               </li>
@@ -462,15 +471,15 @@ function Topbar({
   logo,
   links = [],
   actions,
-  containerSize = "wide",
+  containerSize = 'wide',
   currentHref,
-  mobileNav = "menu",
-  menuLabel = "Menu",
-  navLabel = "Primary",
-  newTabLabel = "(opens in a new tab)",
-  menuSide = "right",
-  collapseBelow = "md",
-  edge = "always",
+  mobileNav = 'menu',
+  menuLabel = 'Menu',
+  navLabel = 'Primary',
+  newTabLabel = '(opens in a new tab)',
+  menuSide = 'right',
+  collapseBelow = 'md',
+  edge = 'always',
   hideOnScroll = false,
   renderLink = defaultRenderLink,
   className,
@@ -484,40 +493,33 @@ function Topbar({
       data-min-viewport={String(MIN_VIEWPORT)}
       data-edge={edge}
       className={cn(
-        "sticky top-0 z-header border-b data-hidden:-translate-y-full",
-        "motion-safe:transition-[background-color,border-color,translate] motion-safe:duration-(--duration-medium) motion-safe:ease-move",
-        edge === "always"
-          ? "border-border bg-background/80 supports-backdrop-filter:bg-background/60 backdrop-blur"
-          : "data-scrolled:border-border data-scrolled:bg-background/80 supports-backdrop-filter:data-scrolled:bg-background/60 border-transparent bg-transparent data-scrolled:backdrop-blur",
+        'sticky top-0 z-header border-b data-hidden:-translate-y-full',
+        'motion-safe:transition-[background-color,border-color,translate] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
+        edge === 'always'
+          ? 'border-border bg-background/80 supports-backdrop-filter:bg-background/60 backdrop-blur'
+          : 'data-scrolled:border-border data-scrolled:bg-background/80 supports-backdrop-filter:data-scrolled:bg-background/60 border-transparent bg-transparent data-scrolled:backdrop-blur',
         className,
       )}
       {...props}
     >
-      {edge === "scroll" || hideOnScroll ? (
-        <TopbarScrollEdge hide={hideOnScroll} />
-      ) : null}
+      {edge === 'scroll' || hideOnScroll ? <TopbarScrollEdge hide={hideOnScroll} /> : null}
       <div
         className={cn(
           // Gutters are Container's (px-4 xs:px-6 lg:px-8), so the logo lines up with the page
           // below it. A flat px-6 sat 8px in from the content on a phone, and the extra
           // width pushed a logo plus two actions onto a second row at 390px.
-          "mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 lg:px-8",
+          'mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 lg:px-8',
           CONTAINER_CLASSES[containerSize],
         )}
       >
-        {/* Below the collapse width the mark takes the room the actions leave (a zero basis), so the
-            row breaks only when the actions and a 3.5rem mark do not fit: a phone bar stays on one row
-            from 320px, and 150% text, where 3.5rem is wider, wraps rather than overlap (WCAG 1.4.10). */}
-        <div
-          className={cn(
-            "flex min-w-14 flex-1 basis-0 items-center gap-4",
-            at.logo,
-          )}
-        >
+        {/* Below the collapse width the mark takes the room the actions leave (a zero basis) but never
+            less than its own width, so the actions wrap under it rather than cover it (WCAG 1.4.10). A
+            fixed 3.5rem floor let them sit 36px over a 100px mark at 360px. */}
+        <div className={cn('flex min-w-fit flex-1 basis-0 items-center gap-4', at.logo)}>
           {logo}
         </div>
         {hasLinks ? (
-          <div className={cn("hidden items-center", at.row)}>
+          <div className={cn('hidden items-center', at.row)}>
             <TopbarNav
               entries={navEntries(links, currentHref, renderLink, newTabLabel)}
               label={navLabel}
@@ -525,15 +527,15 @@ function Topbar({
             />
           </div>
         ) : null}
-        {actions || (hasLinks && mobileNav === "menu") ? (
+        {actions || (hasLinks && mobileNav === 'menu') ? (
           <div
             className={cn(
-              "ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2 xs:gap-2",
+              'ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2 xs:gap-2',
               at.actions,
             )}
           >
             {actions}
-            {hasLinks && mobileNav === "menu" ? (
+            {hasLinks && mobileNav === 'menu' ? (
               <div className={at.small}>
                 <TopbarMenu label={menuLabel} navLabel={navLabel} side={menuSide}>
                   {renderMenu(links, currentHref, renderLink, newTabLabel)}
@@ -543,22 +545,22 @@ function Topbar({
           </div>
         ) : null}
       </div>
-      {hasLinks && mobileNav === "wrap" ? (
+      {hasLinks && mobileNav === 'wrap' ? (
         <nav
           aria-label={navLabel}
           data-slot="topbar-wrap-nav"
           className={cn(
-            "flex flex-wrap items-center gap-x-6 px-4 pb-2 text-sm xs:px-6 lg:px-8",
+            'flex flex-wrap items-center gap-x-6 px-4 pb-2 text-sm xs:px-6 lg:px-8',
             at.small,
           )}
         >
-          {renderLinks(flatten(links), "wrap", currentHref, renderLink, newTabLabel)}
+          {renderLinks(flatten(links), 'wrap', currentHref, renderLink, newTabLabel)}
         </nav>
       ) : null}
     </header>
   );
 }
-Topbar.displayName = "Topbar";
+Topbar.displayName = 'Topbar';
 
 export { Topbar };
 export type {

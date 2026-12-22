@@ -1,0 +1,94 @@
+{
+  "category": "browser",
+  "title": "Browser tests",
+  "subject": "Ten tests on a to-do page",
+  "incumbent": "cypress",
+  "measures": "Seconds for the command that runs ten tests in headless Chrome, from start to exit, with one worker. The last column is the same command with one test, which is mostly startup. Memory is the largest single process, which can be the browser.",
+  "parity": {
+    "kind": "exit",
+    "plant": true,
+    "note": "We wrote the page and the tests: the same ten checks in each tool's own style (typing, clicking, filtering, a reload, a delayed load, a dialog). A tool passes when all ten succeed and the run fails once a wrong test is added."
+  },
+  "contenders": [
+    {
+      "id": "cypress",
+      "name": "Cypress",
+      "package": "cypress",
+      "version": "16.6.0",
+      "bin": "cypress",
+      "description": "Runs tests inside the browser, next to the page, with its own runner and command log.",
+      "unique": "Every command retries by itself, and its app replays each step of a test.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/browser/run.mjs cypress run --browser chrome",
+          "off": "BENCH_ONE=1 node {fixtures}/browser/run.mjs cypress run --browser chrome"
+        }
+      },
+      "gaps": ["No cache between runs, so there is no warm time. Video and screenshots are off."]
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "package": "@playwright/test",
+      "version": "1.66.1",
+      "bin": "playwright",
+      "description": "Microsoft's test runner. It drives Chrome, Firefox and WebKit from outside the page.",
+      "unique": "A fresh browser context per test, and parallel workers built in (one is used here).",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/browser/run.mjs playwright test",
+          "off": "BENCH_ONE=1 node {fixtures}/browser/run.mjs playwright test"
+        }
+      },
+      "gaps": ["No cache between runs, so there is no warm time."]
+    },
+    {
+      "id": "webdriverio",
+      "name": "WebdriverIO",
+      "package": "@wdio/cli",
+      "version": "10.2.0",
+      "bin": "wdio",
+      "description": "Drives browsers through the W3C WebDriver standard, with Mocha as the test framework here.",
+      "unique": "The same tests can run on real phones and native apps through Appium.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/browser/run.mjs wdio run wdio.conf.js",
+          "off": "BENCH_ONE=1 node {fixtures}/browser/run.mjs wdio run wdio.conf.js"
+        }
+      },
+      "gaps": [
+        "No cache between runs, so there is no warm time.",
+        "One browser session for the whole file, so each test clears storage and reloads the page first."
+      ],
+      "extraPackages": {
+        "@wdio/local-runner": "10.2.0",
+        "@wdio/mocha-framework": "10.2.0",
+        "@wdio/spec-reporter": "10.2.0"
+      }
+    },
+    {
+      "id": "vitest-browser",
+      "name": "Vitest browser mode",
+      "package": "@vitest/browser-playwright",
+      "version": "5.1.2",
+      "bin": "vitest",
+      "description": "Runs Vitest tests inside a real browser page, with clicks and typing sent through Playwright.",
+      "unique": "Tests import the code directly, so one can cover a single component without a running app.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/browser/run.mjs vitest run",
+          "off": "BENCH_ONE=1 node {fixtures}/browser/run.mjs vitest run"
+        }
+      },
+      "gaps": [
+        "No cache between runs is used, so there is no warm time.",
+        "It mounts the page's code in the test instead of opening a URL, so its reload test mounts the page again from storage."
+      ],
+      "extraPackages": { "playwright": "1.66.1" }
+    }
+  ]
+}

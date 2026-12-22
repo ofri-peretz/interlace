@@ -46,9 +46,10 @@ import { frameLoop } from '../lib/frame.js';
 import { observeIntersection, observeResize } from '../lib/observe.js';
 import { onPageVisibility } from '../lib/page.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { PauseControl, usePause, type PauseLabels } from './pause-control.js';
 
 export interface StarfieldProps
-  extends Omit<React.ComponentPropsWithoutRef<'canvas'>, 'children' | 'aria-hidden'> {
+  extends Omit<React.ComponentPropsWithoutRef<'canvas'>, 'children' | 'aria-hidden'>, PauseLabels {
   /** Stars per square CSS pixel. @default 0.0002 */
   density?: number;
   /** Share of stars that breathe, 0 to 1. @default 0.7 */
@@ -102,7 +103,8 @@ function resolveColor(canvas: HTMLCanvasElement, value: string): string {
   probe.width = 1;
   probe.height = 1;
   const ctx = probe.getContext('2d', { willReadFrequently: true });
-  if (typeof ctx?.fillRect !== 'function' || typeof ctx.getImageData !== 'function') return computed;
+  if (typeof ctx?.fillRect !== 'function' || typeof ctx.getImageData !== 'function')
+    return computed;
   ctx.fillStyle = computed;
   ctx.fillRect(0, 0, 1, 1);
   const pixel = ctx.getImageData(0, 0, 1, 1).data;
@@ -125,11 +127,14 @@ export function Starfield({
   meteorDuration = [6, 14],
   starColor = 'var(--hero-star)',
   streakColor = 'var(--hero-meteor)',
+  pauseLabel,
+  playLabel,
   className,
   ...props
 }: StarfieldProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
+  const { gateRef, control } = usePause();
 
   const [twMin, twMax] = twinkleDuration;
   const shooting = shootingStars !== false;
@@ -141,6 +146,7 @@ export function Starfield({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+    const gate = gateRef.current;
 
     let width = 0;
     let height = 0;
@@ -149,6 +155,10 @@ export function Starfield({
     let star = '';
     let head = '';
     let stopLoop: (() => void) | null = null;
+    // Time spent stopped is skipped, so play carries on from the held frame.
+    let stoppedAt: number | null = null;
+    let skipped = 0;
+    const now = () => (stoppedAt ?? performance.now()) - skipped;
     let visible = true;
     let nextShot = 0;
 
@@ -203,8 +213,8 @@ export function Starfield({
         period: Math.random() < twinkle ? between(twMin, twMax) * 1000 : 0,
         phase: Math.random() * Math.PI * 2,
       }));
-      const now = performance.now();
-      streaks = reduced ? [] : Array.from({ length: Math.max(0, meteors) }, () => spawnMeteor(now));
+      const at = now();
+      streaks = reduced ? [] : Array.from({ length: Math.max(0, meteors) }, () => spawnMeteor(at));
     };
 
     const drawStreak = (s: Streak, t: number) => {
@@ -232,18 +242,21 @@ export function Starfield({
     const paint = (t: number) => {
       ctx.clearRect(0, 0, width, height);
       for (const s of stars) {
-        const breath = s.period && !reduced ? 0.55 + 0.45 * Math.sin((t / s.period) * Math.PI * 2 + s.phase) : 1;
+        const breath =
+          s.period && !reduced ? 0.55 + 0.45 * Math.sin((t / s.period) * Math.PI * 2 + s.phase) : 1;
         ctx.fillStyle = withAlpha(star, s.alpha * breath);
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
       if (reduced) return;
-      streaks = streaks.map((s) => {
-        if (t - s.born <= s.life) return s;
-        // A finished meteor is replaced; a finished shooting star is dropped.
-        return s.kind === 'meteor' ? spawnMeteor(t) : null;
-      }).filter((s): s is Streak => s !== null);
+      streaks = streaks
+        .map((s) => {
+          if (t - s.born <= s.life) return s;
+          // A finished meteor is replaced; a finished shooting star is dropped.
+          return s.kind === 'meteor' ? spawnMeteor(t) : null;
+        })
+        .filter((s): s is Streak => s !== null);
       if (shooting && t >= nextShot) {
         streaks.push(spawnShot(t));
         nextShot = t + between(shootMin, shootMax) * 1000;
@@ -252,25 +265,31 @@ export function Starfield({
     };
 
     const loop = (t: number) => {
-      paint(t);
-      if (visible && !document.hidden) return true;
+      if (stoppedAt !== null) {
+        skipped += t - stoppedAt;
+        stoppedAt = null;
+      }
+      paint(t - skipped);
+      if (visible && !document.hidden && !gate.paused) return true;
+      stoppedAt = t;
       stopLoop = null;
       return false;
     };
 
     const start = () => {
-      if (reduced || stopLoop) return;
+      if (reduced || gate.paused || stopLoop) return;
       stopLoop = frameLoop(loop);
     };
 
     layout();
     nextShot = performance.now() + between(shootMin, shootMax) * 1000;
     paint(performance.now());
+    gate.sync = start;
     start();
 
     const stopResize = observeResize(canvas, () => {
       layout();
-      paint(performance.now());
+      paint(now());
     });
 
     const stopIo = observeIntersection(canvas, (entry) => {
@@ -283,6 +302,7 @@ export function Starfield({
     });
 
     return () => {
+      gate.sync = () => {};
       stopLoop?.();
       stopLoop = null;
       stopResize();
@@ -290,6 +310,7 @@ export function Starfield({
       stopVisibility();
     };
   }, [
+    gateRef,
     density,
     twinkle,
     twMin,
@@ -306,12 +327,17 @@ export function Starfield({
   ]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      data-slot="starfield"
-      className={cn('pointer-events-none absolute inset-0 size-full', className)}
-      {...props}
-      aria-hidden
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        data-slot="starfield"
+        className={cn('pointer-events-none absolute inset-0 size-full', className)}
+        {...props}
+        aria-hidden
+      />
+      {!reduced ? (
+        <PauseControl {...control} pauseLabel={pauseLabel} playLabel={playLabel} />
+      ) : null}
+    </>
   );
 }

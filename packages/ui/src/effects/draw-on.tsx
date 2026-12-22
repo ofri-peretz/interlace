@@ -54,13 +54,12 @@ import { motionEase } from '../lib/motion-token.js';
 /** The SVG shapes that have a length to draw. */
 const SHAPES = 'path, line, polyline, polygon, circle, ellipse, rect';
 
-
 export type DrawOnOrder = 'sequence' | 'together';
 
 export interface DrawOnProps extends React.ComponentPropsWithoutRef<'div'> {
   /** `sequence` draws one line after another in document order; `together` draws them all at once. @default 'sequence' */
   order?: DrawOnOrder;
-  /** Milliseconds each line takes to draw. @default 1200 */
+  /** Milliseconds each line takes to draw. @default 600 */
   duration?: number;
   /** Milliseconds between the start of one line and the next, for `order="sequence"`. @default 150 */
   stagger?: number;
@@ -90,7 +89,8 @@ function hideShapes(root: HTMLElement): { strokes: Stroke[]; fills: SVGElement[]
   const strokes: Stroke[] = [];
   const fills: SVGElement[] = [];
   for (const el of root.querySelectorAll<SVGGeometryElement>(SHAPES)) {
-    const length = isStroked(el) && typeof el.getTotalLength === 'function' ? el.getTotalLength() : 0;
+    const length =
+      isStroked(el) && typeof el.getTotalLength === 'function' ? el.getTotalLength() : 0;
     if (length > 0) {
       strokes.push({ el, length });
       el.style.strokeDasharray = `${length} ${length}`;
@@ -107,7 +107,7 @@ function hideShapes(root: HTMLElement): { strokes: Stroke[]; fills: SVGElement[]
 
 export function DrawOn({
   order = 'sequence',
-  duration = 1200,
+  duration = 600,
   stagger = 150,
   delay = 0,
   amount = 0.3,

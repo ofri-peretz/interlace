@@ -25,7 +25,8 @@
  *
  * Unselected edges are drawn at `--viz-edge` — deliberately below 3:1, because
  * a few hundred edges at full contrast is a grey sheet, not a picture. They are
- * texture. The edges that carry information — the selected node's — switch to
+ * texture, but texture you can see: one whole pixel at any width, never the
+ * half pixel that scaled away to nothing on a phone. The edges that carry information — the selected node's — switch to
  * `--viz-edge-active` at full opacity. Same split as the slider rail vs knob:
  * the low-contrast element is supplementary, the high-contrast one carries the
  * success criterion.
@@ -259,10 +260,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
           data-slot="network-graph-error"
           data-state="error"
           data-min-viewport={String(MIN_VIEWPORT)}
-          className={cn(
-            'w-full rounded-xl border border-destructive/40 p-6',
-            className,
-          )}
+          className={cn('w-full rounded-xl border border-destructive/40 p-6', className)}
           {...props}
         >
           <p role="alert" className="text-sm text-destructive">
@@ -332,7 +330,9 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
           )}
         </div>
 
-        <div className={cn('grid grid-cols-1', renderDetail && 'md:grid-cols-[minmax(0,1fr)_260px]')}>
+        <div
+          className={cn('grid grid-cols-1', renderDetail && 'md:grid-cols-[minmax(0,1fr)_260px]')}
+        >
           <svg
             data-slot="network-graph-plot"
             viewBox={`0 0 ${W} ${H}`}
@@ -356,7 +356,8 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  strokeWidth={lit ? 1.4 : 0.5}
+                  strokeWidth={lit ? 2 : 1}
+                  vectorEffect="non-scaling-stroke"
                   className={cn(
                     lit ? 'stroke-viz-edge-active opacity-90' : 'stroke-viz-edge',
                     !lit && selected !== null && 'opacity-20',
@@ -383,7 +384,9 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
                       dimmed && 'opacity-20',
                       onSelect && 'cursor-pointer',
                     )}
-                    onClick={onSelect ? () => onSelect(node.id === selected ? null : node.id) : undefined}
+                    onClick={
+                      onSelect ? () => onSelect(node.id === selected ? null : node.id) : undefined
+                    }
                   >
                     <title>{labels.nodeTitle(node.label ?? node.id, number(node.weight))}</title>
                   </circle>
@@ -441,9 +444,7 @@ export const NetworkGraph = React.forwardRef<HTMLDivElement, NetworkGraphProps>(
               ))}
             </tbody>
           </table>
-          {hidden > 0 && (
-            <p>{labels.belowCap(number(hidden), number(limit))}</p>
-          )}
+          {hidden > 0 && <p>{labels.belowCap(number(hidden), number(limit))}</p>}
         </div>
       </div>
     );

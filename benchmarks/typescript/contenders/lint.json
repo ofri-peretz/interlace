@@ -28,6 +28,7 @@
         "typescript-eslint": "8.76.0",
         "typescript-6": "npm:typescript@6.0.3"
       },
+      "okExit": [0, 1],
       "description": "The JavaScript linter, with typescript-eslint for TypeScript syntax and type-aware rules.",
       "unique": "The largest rule and plugin ecosystem; type-aware rules through the TypeScript program.",
       "incremental": "yes",
@@ -79,15 +80,17 @@
       "package": "@biomejs/biome",
       "version": "2.6.11",
       "bin": "biome",
+      "okExit": [0, 1],
       "description": "Biome's linter, sharing a parser and config with its formatter.",
       "unique": "Rules inspired by ESLint, typescript-eslint and others under one binary.",
       "incremental": "no",
       "commands": {
         "syntax": {
-          "cold": "biome lint --config-path={fixtures}/lint/biome --vcs-enabled=true --vcs-client-kind=git --vcs-use-ignore-file=true --vcs-root=\"$PWD\" --max-diagnostics=none ."
+          "cold": "biome lint --config-path={fixtures}/lint/biome --vcs-enabled=true --vcs-client-kind=git --vcs-use-ignore-file=true --vcs-root=\"$PWD\" --max-diagnostics=none --reporter=concise ."
         }
       },
       "gaps": [
+        "Reports every finding, as the others do; by default Biome stops at 20. On minified files the reporting, not the linting, takes most of its time.",
         "Not in the typed table: its floating-promise rule uses Biome's own type inference, not the TypeScript checker.",
         "No cache: warm equals cold."
       ]

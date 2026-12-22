@@ -2,10 +2,10 @@
   "category": "bundle",
   "title": "Bundlers",
   "incumbent": "vite",
-  "measures": "Time to build three.js from its source entry into one minified ES module; bundle size (raw and gzip) beside the time.",
+  "measures": "Time to build one package from its source entry into one minified ES module; bundle size (raw and gzip) beside the time.",
   "parity": {
     "kind": "exit",
-    "note": "Every bundler builds three.js from src/Three.js into one minified ES module; parity is a clean exit and output that parses. Size is reported, never used to rank."
+    "note": "Every bundler builds the same source entry (three.js, and burgee's linegauge package) into one minified ES module; parity is a clean exit and output that parses. Size is reported, never used to rank."
   },
   "contenders": [
     {
@@ -19,7 +19,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "BENCH_ENTRY=src/Three.js vite build -c {fixtures}/vite.bench.config.mjs"
+          "cold": "BENCH_ENTRY={entry} vite build -c {fixtures}/vite.bench.config.mjs"
         }
       },
       "gaps": [
@@ -37,7 +37,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "rolldown src/Three.js --minify -d .bench-out"
+          "cold": "rolldown {entry} --minify -d .bench-out"
         }
       },
       "gaps": []
@@ -53,7 +53,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "esbuild src/Three.js --bundle --minify --format=esm --outdir=.bench-out"
+          "cold": "esbuild {entry} --bundle --minify --format=esm --outdir=.bench-out"
         }
       },
       "gaps": []
@@ -69,7 +69,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "BENCH_ENTRY=src/Three.js rspack build -c {fixtures}/rspack.bench.config.mjs"
+          "cold": "BENCH_ENTRY={entry} rspack build -c {fixtures}/rspack.bench.config.mjs"
         }
       },
       "gaps": [
@@ -90,7 +90,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "bun build src/Three.js --minify --outdir .bench-out"
+          "cold": "bun build {entry} --minify --outdir .bench-out"
         }
       },
       "gaps": []
@@ -106,8 +106,8 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "node {fixtures}/parcel-bench.mjs src/Three.js",
-          "warm": "node {fixtures}/parcel-bench.mjs src/Three.js --cache"
+          "cold": "node {fixtures}/parcel-bench.mjs {entry}",
+          "warm": "node {fixtures}/parcel-bench.mjs {entry} --cache"
         }
       },
       "gaps": [
@@ -128,7 +128,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "BENCH_ENTRY=src/Three.js webpack build -c {fixtures}/webpack.bench.config.mjs"
+          "cold": "BENCH_ENTRY={entry} webpack build -c {fixtures}/webpack.bench.config.mjs"
         }
       },
       "gaps": [
@@ -149,7 +149,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "rollup src/Three.js -p @rollup/plugin-terser -f es -d .bench-out --silent"
+          "cold": "rollup {entry} -p @rollup/plugin-terser -f es -d .bench-out --silent"
         }
       },
       "gaps": ["Rollup has no minifier of its own: it minifies through @rollup/plugin-terser."],
@@ -168,7 +168,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "tsdown src/Three.js --no-config --minify --format esm --no-dts -d .bench-out"
+          "cold": "tsdown {entry} --no-config --minify --format esm --no-dts -d .bench-out"
         }
       },
       "gaps": ["Declaration files are turned off, as the other bundlers do not write them."]
@@ -184,7 +184,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "tsup src/Three.js --no-config --minify --format esm -d .bench-out"
+          "cold": "tsup {entry} --no-config --minify --format esm -d .bench-out"
         }
       },
       "gaps": [

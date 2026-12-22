@@ -1,0 +1,144 @@
+{
+  "category": "coverage",
+  "title": "Coverage",
+  "incumbent": "jest",
+  "measures": "Wall time of the same test suite with line coverage on, and how many times longer that is than the same runner with coverage off. Percentages are over the source files every tool reports.",
+  "parity": {
+    "kind": "exit",
+    "tests": true,
+    "lcov": 2,
+    "note": "Each tool runs the 1,413 tests of burgee's linegauge package (the suite on the Test runners page), must pass, and must report line coverage within 2 points of Jest's on the files they all report. A tool further off is measuring something else, so it is named with its number and not ranked. Coverage thresholds are set to 0 for every tool, so only the measuring is timed."
+  },
+  "contenders": [
+    {
+      "id": "jest",
+      "name": "Jest (V8)",
+      "package": "jest",
+      "version": "30.5.2",
+      "bin": "jest",
+      "description": "Jest with its V8 coverage provider, which reads the counters built into the V8 engine.",
+      "unique": "Offers both V8 and Istanbul coverage; one flag switches between them.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "off": "cd packages/linegauge && jest --config {fixtures}/jest.coverage.config.cjs --no-cache",
+          "cold": "cd packages/linegauge && jest --config {fixtures}/jest.coverage.config.cjs --no-cache --coverage --coverageReporters=lcovonly --coverageDirectory=../../.bench-out",
+          "warm": "cd packages/linegauge && jest --config {fixtures}/jest.coverage.config.cjs --coverage --coverageReporters=lcovonly --coverageDirectory=../../.bench-out"
+        }
+      },
+      "gaps": [
+        "Runs through @swc/jest: transpile only, as Vitest does.",
+        "Its default provider, Istanbul, counts swc's output here instead of the TypeScript source and reports 77% where the other tools report 100%, so the V8 provider is used.",
+        "Incremental means its transform cache: the warm run still runs every test."
+      ],
+      "extraPackages": {
+        "@swc/jest": "0.2.39"
+      }
+    },
+    {
+      "id": "vitest-v8",
+      "name": "Vitest (V8)",
+      "package": "vitest",
+      "version": "5.1.2",
+      "bin": "vitest",
+      "description": "Vitest's default coverage provider, which reads the counters built into the V8 engine.",
+      "unique": "Adds nothing to the code under test, then maps V8's ranges back to source lines.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "off": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts'",
+          "cold": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts' --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcovonly --coverage.reportsDirectory=../../.bench-out --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
+        }
+      },
+      "gaps": ["No incremental mode for full coverage: the warm column repeats a cold run."],
+      "extraPackages": {
+        "@vitest/coverage-v8": "5.1.2"
+      }
+    },
+    {
+      "id": "vitest-istanbul",
+      "name": "Vitest (Istanbul)",
+      "package": "vitest",
+      "version": "5.1.2",
+      "bin": "vitest",
+      "description": "The same runner with Istanbul's counters instead of V8's.",
+      "unique": "Works on any JavaScript engine, not only V8.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "off": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts'",
+          "cold": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts' --coverage.enabled --coverage.provider=istanbul --coverage.reporter=lcovonly --coverage.reportsDirectory=../../.bench-out --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
+        }
+      },
+      "gaps": ["No incremental mode for full coverage: the warm column repeats a cold run."],
+      "extraPackages": {
+        "@vitest/coverage-istanbul": "5.1.2"
+      }
+    },
+    {
+      "id": "bun-test",
+      "name": "bun test",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Bun's test runner with its built-in coverage reporter.",
+      "unique": "Coverage is a flag on the runtime: no provider package to install.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "off": "bun test packages/linegauge --path-ignore-patterns '**/{check,cli-truncate}.test.ts'",
+          "cold": "bun test packages/linegauge --path-ignore-patterns '**/{check,cli-truncate}.test.ts' --coverage --coverage-reporter=lcov --coverage-dir=.bench-out"
+        }
+      },
+      "gaps": [
+        "Reports lines and functions, not branches.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    },
+    {
+      "id": "node-test",
+      "name": "node:test",
+      "package": "node",
+      "version": "24",
+      "bin": "node",
+      "description": "Node's built-in test runner with its own coverage flag.",
+      "unique": "Nothing to install at all.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "off": "node --test --experimental-strip-types 'packages/linegauge/**/*.test.ts'",
+          "cold": "mkdir -p .bench-out && node --test --experimental-strip-types --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=.bench-out/lcov.info 'packages/linegauge/**/*.test.ts'"
+        }
+      },
+      "gaps": [
+        "node:test does not resolve `vitest` imports, which these tests use, so it fails the check until a port exists.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    },
+    {
+      "id": "c8",
+      "name": "c8 (around Mocha)",
+      "package": "c8",
+      "version": "12.0.0",
+      "bin": "c8",
+      "description": "Wraps any Node command and reports from V8's built-in counters; here the command is Mocha.",
+      "unique": "Independent of the test runner: it can cover a script or a server too.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "off": "cd packages/linegauge && node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/{check,cli-truncate}.test.ts' 'src/**/*.test.ts'",
+          "cold": "cd packages/linegauge && c8 --reporter=lcovonly --reports-dir=../../.bench-out node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/{check,cli-truncate}.test.ts' 'src/**/*.test.ts'"
+        }
+      },
+      "gaps": [
+        "Counts every line of a file, comments and types included, where the other tools count only lines that hold a statement.",
+        "TypeScript is stripped by tsx; the tests run in Mocha with the shims named on the Test runners page.",
+        "No incremental mode: the warm column repeats a cold run."
+      ],
+      "extraPackages": {
+        "mocha": "12.0.3",
+        "expect": "30.5.2"
+      }
+    }
+  ]
+}

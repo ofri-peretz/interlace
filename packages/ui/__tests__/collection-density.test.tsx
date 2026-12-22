@@ -74,7 +74,8 @@ describe('collections take a density', () => {
     );
     const feature = document.querySelector('[data-slot="feature"]')!;
     const tier = document.querySelector('[data-slot="pricing-tier"]')!;
-    expect(feature.className.split(/\s+/)).toContain(pad);
+    // Features are ruled columns, so density pads only the block axis.
+    expect(feature.className.split(/\s+/)).toContain(pad.replace('p-', 'py-'));
     expect(tier.className.split(/\s+/)).toContain(pad);
   });
 

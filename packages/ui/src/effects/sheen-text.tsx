@@ -3,7 +3,7 @@
 /**
  * @interlace/ui — SheenText
  *
- * A word or short phrase painted with a slow, travelling gradient: the one
+ * A word or short phrase painted with a gradient that travels once: the one
  * word of a headline that carries the promise. Use it once per view, on a few
  * words, never on body text.
  *
@@ -18,8 +18,9 @@
  * ## Motion
  *
  * The gradient is twice the width of the text and slides across it on the
- * Web Animations API, out and back, so there is no seam and no keyframes to
- * add. It pauses off screen. Under `prefers-reduced-motion: reduce` it holds
+ * Web Animations API, out and back once, so there is no seam and no keyframes
+ * to add. It ends within five seconds; a longer loop would need a pause button
+ * (WCAG 2.2.2). It pauses off screen. Under `prefers-reduced-motion: reduce` it holds
  * still, still two-toned.
  *
  * | Rule | Concept                 | Where in this file                                   |
@@ -44,7 +45,7 @@ export interface SheenTextProps extends React.ComponentPropsWithoutRef<'span'> {
   from?: string;
   /** Second colour. Must be text-grade on the surface behind it. @default 'var(--primary-active)' */
   to?: string;
-  /** Seconds for one pass across the text. @default 6 */
+  /** Seconds for one pass across the text; it makes two, out and back. @default 2.5 */
   duration?: number;
   /** Set false to hold the gradient still even when motion is allowed. @default true */
   animated?: boolean;
@@ -53,7 +54,7 @@ export interface SheenTextProps extends React.ComponentPropsWithoutRef<'span'> {
 export function SheenText({
   from = 'var(--primary)',
   to = 'var(--primary-active)',
-  duration = 6,
+  duration = 2.5,
   animated = true,
   className,
   style,
@@ -68,15 +69,19 @@ export function SheenText({
     if (!el || !moving || typeof el.animate !== 'function') return;
     const animation = el.animate(
       [{ backgroundPosition: '0% 50%' }, { backgroundPosition: '100% 50%' }],
-      { duration: duration * 1000, iterations: Infinity, direction: 'alternate', easing: motionEase(el, 'move') },
-    );
-    const stopIo = observeIntersection(
-      el,
-      (entry) => {
-        if (entry.isIntersecting) animation.play();
-        else animation.pause();
+      {
+        duration: duration * 1000,
+        iterations: 2,
+        direction: 'alternate',
+        easing: motionEase(el, 'move'),
       },
     );
+    const stopIo = observeIntersection(el, (entry) => {
+      // Playing a finished animation would start it again.
+      if (animation.playState === 'finished') return;
+      if (entry.isIntersecting) animation.play();
+      else animation.pause();
+    });
     return () => {
       stopIo();
       animation.cancel();

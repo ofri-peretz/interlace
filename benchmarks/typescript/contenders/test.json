@@ -6,7 +6,7 @@
   "parity": {
     "kind": "exit",
     "tests": true,
-    "note": "Each runner runs the tests of burgee's linegauge package (1,439 tests), which uses no `vi` API (vi.mock, vi.fn, ...), and must exit 0 and report that it ran tests. They pass `expect` a second, message argument, which only Vitest, Rstest and Bun accept. Its check.test.ts (18 tests) is left out for every runner: it imports modules from disk mid-test, which depends on the runner's module loader. The other packages and the root scripts suite are left out too."
+    "note": "Each runner runs the tests of burgee's linegauge package (1,413 tests), which uses no `vi` API (vi.mock, vi.fn, ...), and must exit 0 and report that it ran tests. They pass `expect` a second, message argument, which only Vitest, Rstest and Bun accept. Its check.test.ts (18 tests) is left out for every runner: it imports modules from disk mid-test, which depends on the runner's module loader. So is cli-truncate.test.ts (26 tests): it imports a package linegauge never declares, which only resolves when the installer happens to hoist it. The other packages and the root scripts suite are left out too."
   },
   "contenders": [
     {
@@ -20,7 +20,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "cd packages/linegauge && vitest run --exclude '**/check.test.ts'"
+          "cold": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts'"
         }
       },
       "gaps": [
@@ -62,7 +62,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "bun test packages/linegauge --path-ignore-patterns '**/check.test.ts'"
+          "cold": "bun test packages/linegauge --path-ignore-patterns '**/{check,cli-truncate}.test.ts'"
         }
       },
       "gaps": [
@@ -120,7 +120,7 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "cd packages/linegauge && node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/check.test.ts' 'src/**/*.test.ts'"
+          "cold": "cd packages/linegauge && node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/{check,cli-truncate}.test.ts' 'src/**/*.test.ts'"
         }
       },
       "gaps": [

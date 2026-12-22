@@ -6,10 +6,10 @@ import { withRtl } from '@/decorators';
 
 // Invented sample content.
 const CHOICES = [
-  { id: 'lake', label: 'A lake' },
-  { id: 'river', label: 'A river' },
-  { id: 'sea', label: 'A sea' },
-  { id: 'bay', label: 'A bay' },
+  { id: 'hint', label: 'A hint' },
+  { id: 'error', label: 'An error' },
+  { id: 'warning', label: 'A warning' },
+  { id: 'note', label: 'A note' },
 ];
 
 function Playable(props: Partial<React.ComponentProps<typeof AnswerPad>>) {
@@ -17,7 +17,7 @@ function Playable(props: Partial<React.ComponentProps<typeof AnswerPad>>) {
   return (
     <div className="max-w-prose">
       <AnswerPad
-        prompt="Which of these is fed by a single spring?"
+        prompt="Which of these can fail a build on its own?"
         choices={CHOICES}
         value={value}
         onPick={setValue}
@@ -54,9 +54,12 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: /A river/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /An error/ }));
     await expect(canvas.getByText('Answer in. Watch the screen.')).toBeTruthy();
-    await expect(canvas.getByRole('button', { name: /A river/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByRole('button', { name: /An error/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   },
 };
 
@@ -67,7 +70,7 @@ export const Keys: Story = { args: { display: 'keys' } };
 export const RevealedWrong: Story = {
   render: () => (
     <div className="max-w-prose">
-      <AnswerPad choices={CHOICES} value="sea" correct="river" points={0} />
+      <AnswerPad choices={CHOICES} value="warning" correct="error" points={0} />
     </div>
   ),
 };
@@ -76,7 +79,7 @@ export const RevealedWrong: Story = {
 export const RevealedRight: Story = {
   render: () => (
     <div className="max-w-prose">
-      <AnswerPad choices={CHOICES} value="river" correct="river" points={850} locale="en-US" />
+      <AnswerPad choices={CHOICES} value="error" correct="error" points={850} locale="en-US" />
     </div>
   ),
 };

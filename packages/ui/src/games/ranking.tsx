@@ -159,7 +159,11 @@ function RankChoices({
       className={cn('grid gap-4', className)}
       {...props}
     >
-      <p id={questionId} data-slot="rank-choices-question" className="font-heading text-lg font-semibold text-balance">
+      <p
+        id={questionId}
+        data-slot="rank-choices-question"
+        className="font-heading text-lg font-semibold text-balance"
+      >
         {question}
       </p>
       <FlipGroup
@@ -172,8 +176,15 @@ function RankChoices({
         {order.map((id, i) => {
           const label = names.get(id) ?? id;
           return (
-            <li key={id} data-flip-id={id} className="bg-card flex items-center gap-2 rounded-lg border p-2 ps-4">
-              <span aria-hidden className="text-muted-foreground w-5 text-sm font-semibold tabular-nums">
+            <li
+              key={id}
+              data-flip-id={id}
+              className="bg-card flex items-center gap-2 rounded-lg border p-2 ps-4"
+            >
+              <span
+                aria-hidden
+                className="text-muted-foreground w-5 text-sm font-semibold tabular-nums"
+              >
                 {i + 1}
               </span>
               <button
@@ -182,14 +193,17 @@ function RankChoices({
                 disabled={sent}
                 aria-label={(
                   labels?.handle ??
-                  ((l: string, p: number, t: number) => `${l}, ${p} of ${t}. Use the arrow keys to move it.`)
+                  ((l: string, p: number, t: number) =>
+                    `${l}, ${p} of ${t}. Use the arrow keys to move it.`)
                 )(label, i + 1, total)}
                 onKeyDown={(e) => onKey(e, i)}
                 className="motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] text-muted-foreground focus-visible:outline-ring grid size-8 place-items-center rounded-md outline-offset-2 focus-visible:outline-2 disabled:opacity-50"
               >
                 <ChevronsUpDown aria-hidden className="size-4" />
               </button>
-              <span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
+              <span className="min-w-0 flex-1 text-sm font-medium wrap-anywhere hyphens-auto">
+                {label}
+              </span>
               <Button
                 size="icon-sm"
                 variant="ghost"
@@ -254,8 +268,19 @@ type RankResultsProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   labels?: RankResultsLabels;
 };
 
-function RankResults({ items, options, size = 'default', locale, labels, className, ...props }: RankResultsProps) {
-  const one = React.useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }), [locale]);
+function RankResults({
+  items,
+  options,
+  size = 'default',
+  locale,
+  labels,
+  className,
+  ...props
+}: RankResultsProps) {
+  const one = React.useMemo(
+    () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+    [locale],
+  );
   const nf = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const names = new Map(options.map((o) => [o.id, o.label]));
   const top = Math.max(...items.map((r) => r.points), 1);
@@ -281,7 +306,10 @@ function RankResults({ items, options, size = 'default', locale, labels, classNa
                   `${x.label}: place ${x.place}${x.mean === null ? '' : `, average place ${x.mean}`}, first for ${x.firsts} ${x.firsts === '1' ? 'person' : 'people'}`)
               )({ place: i + 1, label, mean, firsts })}
             </span>
-            <div aria-hidden className={cn('flex items-baseline gap-4', stage ? 'text-lg' : 'text-sm')}>
+            <div
+              aria-hidden
+              className={cn('flex items-baseline gap-4', stage ? 'text-lg' : 'text-sm')}
+            >
               <span className="text-muted-foreground w-5 font-semibold tabular-nums">{i + 1}</span>
               <span className="min-w-0 flex-1 font-medium">{label}</span>
               {mean === null ? null : (
@@ -290,7 +318,13 @@ function RankResults({ items, options, size = 'default', locale, labels, classNa
                 </span>
               )}
             </div>
-            <span aria-hidden className={cn('bg-muted ms-8 block overflow-hidden rounded-full', stage ? 'h-3' : 'h-2')}>
+            <span
+              aria-hidden
+              className={cn(
+                'bg-muted ms-8 block overflow-hidden rounded-full',
+                stage ? 'h-3' : 'h-2',
+              )}
+            >
               <span
                 className="bg-primary block h-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:ease-move rtl:origin-right"
                 style={{ transform: `scaleX(${r.points / top})` }}
@@ -305,4 +339,10 @@ function RankResults({ items, options, size = 'default', locale, labels, classNa
 RankResults.displayName = 'RankResults';
 
 export { RankChoices, RankResults };
-export type { RankChoicesProps, RankChoicesLabels, RankResultsProps, RankResultsLabels, RankOption };
+export type {
+  RankChoicesProps,
+  RankChoicesLabels,
+  RankResultsProps,
+  RankResultsLabels,
+  RankOption,
+};

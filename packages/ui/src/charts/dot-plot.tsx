@@ -109,7 +109,8 @@ const STROKE: Record<DotTone, string> = {
   5: 'stroke-chart-5',
 };
 
-const finite = (v: number | null | undefined): v is number => typeof v === 'number' && Number.isFinite(v);
+const finite = (v: number | null | undefined): v is number =>
+  typeof v === 'number' && Number.isFinite(v);
 
 // ─────────────────────────────────────────────────────────────────
 // Pure axis
@@ -191,7 +192,10 @@ export type DotPlotLabels = {
    * The sentence for one row. Each value is formatted, or null when missing. It words a missing
    * value itself, so set it alongside `noData` when translating.
    */
-  rowSentence: (row: string, values: ReadonlyArray<{ series: string; value: string | null }>) => string;
+  rowSentence: (
+    row: string,
+    values: ReadonlyArray<{ series: string; value: string | null }>,
+  ) => string;
 };
 
 const LABELS: DotPlotLabels = {
@@ -200,7 +204,8 @@ const LABELS: DotPlotLabels = {
   row: 'Row',
   empty: 'No values to show yet.',
   tableCaption: (label) => (label ? `${label}: values by row` : 'Values by row'),
-  rowSentence: (row, values) => `${row}: ${values.map((v) => `${v.series} ${v.value ?? 'no data'}`).join(', ')}.`,
+  rowSentence: (row, values) =>
+    `${row}: ${values.map((v) => `${v.series} ${v.value ?? 'no data'}`).join(', ')}.`,
 };
 
 /** One sentence for a row: its label, then every series' value. */
@@ -276,7 +281,10 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
   const [hovered, setHovered] = React.useState<number | null>(null);
   const [pinned, setPinned] = React.useState<number | null>(null);
 
-  const number = React.useMemo(() => new Intl.NumberFormat(locale, formatOptions), [locale, formatOptions]);
+  const number = React.useMemo(
+    () => new Intl.NumberFormat(locale, formatOptions),
+    [locale, formatOptions],
+  );
   const format = (v: number) => number.format(v);
 
   // Unnamed series take the hues no series names, in order, so no two share a colour while hues last.
@@ -324,10 +332,12 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
     const fit = () => {
       const labels = Array.from(axis.querySelectorAll<SVGTextElement>('text'));
       labels.forEach((l) => l.removeAttribute('visibility'));
-      const shown = thinTicks(labels.map((l) => {
-        const r = l.getBoundingClientRect();
-        return [r.left, r.right] as const;
-      }));
+      const shown = thinTicks(
+        labels.map((l) => {
+          const r = l.getBoundingClientRect();
+          return [r.left, r.right] as const;
+        }),
+      );
       labels.forEach((l, i) => {
         if (!shown[i]) l.setAttribute('visibility', 'hidden');
       });
@@ -340,7 +350,9 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
   React.useLayoutEffect(() => {
     const list = listRef.current;
     if (!list || reduced || !canObserveIntersection()) return;
-    const parts = Array.from(list.querySelectorAll<SVGElement>('[data-slot="dot-plot-link"],[data-later]'));
+    const parts = Array.from(
+      list.querySelectorAll<SVGElement>('[data-slot="dot-plot-link"],[data-later]'),
+    );
     if (parts.length === 0 || typeof parts[0]!.animate !== 'function') return;
     for (const part of parts) part.style.opacity = '0';
     const stop = onceInView(
@@ -416,7 +428,8 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
   const hi = ticks.at(-1)!;
   const span = hi - lo;
   // The track is inset by a dot's radius (`px-2`), so a dot at either end is never clipped.
-  const pct = (v: number) => `${Number((Math.min(1, Math.max(0, (v - lo) / span)) * 100).toFixed(3))}%`;
+  const pct = (v: number) =>
+    `${Number((Math.min(1, Math.max(0, (v - lo) / span)) * 100).toFixed(3))}%`;
   // A pin or hover can outlive its series when `series` shrinks; then nothing is picked out.
   const picked = hovered ?? pinned;
   const active = picked !== null && picked < series.length ? picked : null;
@@ -440,12 +453,20 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
       {...props}
     >
       {label ? (
-        <figcaption id={labelId} data-slot="dot-plot-label" className="text-foreground text-ui-sm font-medium">
+        <figcaption
+          id={labelId}
+          data-slot="dot-plot-label"
+          className="text-foreground text-ui-sm font-medium"
+        >
           {label}
         </figcaption>
       ) : null}
 
-      <ul data-slot="dot-plot-legend" aria-label={labels.series} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-ui-sm">
+      <ul
+        data-slot="dot-plot-legend"
+        aria-label={labels.series}
+        className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-ui-sm"
+      >
         {series.map((s, i) => (
           <li key={s.id}>
             <button
@@ -464,7 +485,16 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
                 'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden',
               )}
             >
-              <svg aria-hidden viewBox="0 0 14 14" className="size-3.5 shrink-0">
+              {/* The mark dims with its dots; the text never does, because
+                  opacity would take it under AA. */}
+              <svg
+                aria-hidden
+                viewBox="0 0 14 14"
+                className={cn(
+                  'size-3.5 shrink-0 motion-safe:transition-opacity motion-safe:duration-(--duration-fast)',
+                  active !== null && i !== active && 'opacity-25',
+                )}
+              >
                 <circle
                   cx="7"
                   cy="7"
@@ -479,7 +509,11 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
         ))}
       </ul>
 
-      <ul ref={listRef} data-slot="dot-plot-rows" className={cn('m-0 grid list-none gap-y-2 p-0', GRID)}>
+      <ul
+        ref={listRef}
+        data-slot="dot-plot-rows"
+        className={cn('m-0 grid list-none gap-y-2 p-0', GRID)}
+      >
         {sorted.map(({ row, index }) => {
           const known = series
             .map((s, i) => ({ i, v: row.values[s.id] }))
@@ -495,7 +529,9 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
             >
               <span aria-hidden className="col-span-full flex min-w-0 flex-col @md/dots:col-span-1">
                 <span className="text-foreground text-ui-sm break-words">{row.label}</span>
-                {row.note ? <span className="text-muted-foreground text-caption">{row.note}</span> : null}
+                {row.note ? (
+                  <span className="text-muted-foreground text-caption">{row.note}</span>
+                ) : null}
               </span>
               <span className="relative block min-w-0 px-2">
                 <svg
@@ -545,7 +581,9 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
                       strokeWidth={2}
                       className={cn(
                         'motion-safe:transition-opacity motion-safe:duration-(--duration-fast)',
-                        i === 0 ? cn('fill-background', STROKE[tones[i]!]) : cn(FILL[tones[i]!], 'stroke-background'),
+                        i === 0
+                          ? cn('fill-background', STROKE[tones[i]!])
+                          : cn(FILL[tones[i]!], 'stroke-background'),
                         active !== null && i !== active && 'opacity-25',
                       )}
                     />
@@ -574,7 +612,12 @@ export const DotPlot = React.forwardRef<HTMLElement, DotPlotProps>(function DotP
           <span className="hidden @md/dots:block" />
           <span className="block min-w-0 px-2">
             {/* Mirrored with the rows in a right-to-left page; each label is mirrored back so it reads. */}
-            <svg ref={axisRef} width="100%" height="16" className="block h-4 w-full overflow-visible rtl:-scale-x-100">
+            <svg
+              ref={axisRef}
+              width="100%"
+              height="16"
+              className="block h-4 w-full overflow-visible rtl:-scale-x-100"
+            >
               {ticks.map((t, i) => (
                 <text
                   key={t}

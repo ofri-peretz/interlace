@@ -18,12 +18,30 @@ const meta: Meta<typeof SplitText> = {
     },
   },
   argTypes: {
-    as: { control: 'select', options: ['h1', 'h2', 'h3', 'h4', 'p', 'span'], table: { defaultValue: { summary: 'span' } } },
-    by: { control: 'inline-radio', options: ['word', 'letter'], table: { defaultValue: { summary: 'word' } } },
-    effect: { control: 'inline-radio', options: ['fade', 'rise', 'blur'], table: { defaultValue: { summary: 'rise' } } },
+    as: {
+      control: 'select',
+      options: ['h1', 'h2', 'h3', 'h4', 'p', 'span'],
+      table: { defaultValue: { summary: 'span' } },
+    },
+    by: {
+      control: 'inline-radio',
+      options: ['word', 'letter'],
+      table: { defaultValue: { summary: 'word' } },
+    },
+    effect: {
+      control: 'inline-radio',
+      options: ['fade', 'rise', 'blur'],
+      table: { defaultValue: { summary: 'rise' } },
+    },
     step: { control: { type: 'number', min: 0, step: 10 } },
-    duration: { control: { type: 'number', min: 0, step: 50 }, table: { defaultValue: { summary: '500' } } },
-    delay: { control: { type: 'number', min: 0, step: 50 }, table: { defaultValue: { summary: '0' } } },
+    duration: {
+      control: { type: 'number', min: 0, step: 50 },
+      table: { defaultValue: { summary: '200' } },
+    },
+    delay: {
+      control: { type: 'number', min: 0, step: 50 },
+      table: { defaultValue: { summary: '0' } },
+    },
   },
   args: {
     as: 'h2',
@@ -38,7 +56,8 @@ const meta: Meta<typeof SplitText> = {
     await Promise.all(pieces.flatMap((p) => p.getAnimations()).map((a) => a.finished));
     for (const p of pieces) await expect(getComputedStyle(p).opacity).toBe('1');
     const heading = canvasElement.querySelector('h1, h2, h3, h4');
-    if (heading) await expect(heading.textContent).toContain(root.querySelector('.sr-only')!.textContent!);
+    if (heading)
+      await expect(heading.textContent).toContain(root.querySelector('.sr-only')!.textContent!);
   },
 };
 
@@ -47,7 +66,7 @@ type Story = StoryObj<typeof SplitText>;
 
 export const Default: Story = {};
 export const ByLetter: Story = { args: { by: 'letter', effect: 'blur' } };
-export const Fade: Story = { args: { effect: 'fade', step: 120 } };
+export const Fade: Story = { args: { effect: 'fade' } };
 /** In RTL the first word is on the right, so the line arrives from the right. */
 export const RTL: Story = {
   args: { children: 'צעדים קטנים עושים מסע ארוך', by: 'word' },

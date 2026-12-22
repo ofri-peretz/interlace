@@ -120,7 +120,12 @@ function Toolbar({
 type ToolbarButtonProps = React.ComponentProps<typeof BaseToolbar.Button> &
   VariantProps<typeof buttonVariants>;
 
-function ToolbarButton({ className, variant = 'ghost', size = 'icon-sm', ...props }: ToolbarButtonProps) {
+function ToolbarButton({
+  className,
+  variant = 'ghost',
+  size = 'icon-sm',
+  ...props
+}: ToolbarButtonProps) {
   return (
     <BaseToolbar.Button
       data-slot="toolbar-button"
@@ -197,7 +202,7 @@ function ToolbarInput({ className, ...props }: React.ComponentProps<typeof BaseT
       className={cn(
         'border-input bg-background text-foreground placeholder:text-muted-foreground h-control-sm min-w-0 rounded-lg border px-2 text-sm shadow-xs focus-visible:outline-hidden',
         'focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
         className,
       )}
       {...props}

@@ -51,9 +51,9 @@ const GAP = { none: 'gap-0', sm: 'gap-2', md: 'gap-4', lg: 'gap-6' } as const;
 export interface StaggerListProps extends React.ComponentPropsWithoutRef<'ul'> {
   /** A bulleted list, or a numbered one when the order is the point. @default 'ul' */
   as?: 'ul' | 'ol';
-  /** Milliseconds between one item and the next. @default 90 */
+  /** Milliseconds between one item and the next. By default the items share a 150ms window. */
   step?: number;
-  /** Milliseconds each item takes to arrive. @default 420 */
+  /** Milliseconds each item takes to arrive. @default 200 */
   duration?: number;
   /** Space between items. @default 'md' */
   gap?: keyof typeof GAP;
@@ -61,8 +61,8 @@ export interface StaggerListProps extends React.ComponentPropsWithoutRef<'ul'> {
 
 export function StaggerList({
   as: List = 'ul',
-  step = 90,
-  duration = 420,
+  step,
+  duration = 200,
   gap = 'md',
   className,
   children,
@@ -92,7 +92,9 @@ export function StaggerList({
       );
     };
     const onFocus = (event: FocusEvent) => {
-      const item = (event.target as HTMLElement).closest<HTMLElement>('[data-slot=stagger-list-item]');
+      const item = (event.target as HTMLElement).closest<HTMLElement>(
+        '[data-slot=stagger-list-item]',
+      );
       if (item) reveal(item, 0);
     };
     const offFocus = listen(list, 'focusin', onFocus);
@@ -100,7 +102,8 @@ export function StaggerList({
     const stop = onceInView(
       list,
       () => {
-        items.forEach((item, i) => reveal(item, i * step));
+        const gap = step ?? 150 / items.length;
+        items.forEach((item, i) => reveal(item, i * gap));
       },
       { threshold: 0.15 },
     );
@@ -120,7 +123,12 @@ export function StaggerList({
     <List
       ref={listRef}
       data-slot="stagger-list"
-      className={cn('grid', List === 'ol' ? 'list-decimal ps-6' : 'list-none p-0', GAP[gap], className)}
+      className={cn(
+        'grid',
+        List === 'ol' ? 'list-decimal ps-6' : 'list-none p-0',
+        GAP[gap],
+        className,
+      )}
       {...props}
     >
       {React.Children.map(children, (child) =>

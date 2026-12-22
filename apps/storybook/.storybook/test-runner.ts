@@ -52,6 +52,8 @@ import type { TestRunnerConfig } from '@storybook/test-runner';
 import { getStoryContext } from '@storybook/test-runner';
 import { injectAxe } from 'axe-playwright';
 
+import { settle } from '../visual/settle';
+
 const STRICT_TAGS = [
   'wcag2a',
   'wcag2aa',
@@ -108,6 +110,10 @@ const config: TestRunnerConfig = {
     // failed on frame one of a fade was reported as a contrast violation for
     // four days. Let the play error stand; axe the story once its play passes.
     if (context.hasFailure) return;
+
+    // A play may wait for its first piece only (Reveal > Sequenced), or not
+    // wait at all. Judge the story at rest, never a fade part of the way in.
+    await page.evaluate(settle);
 
     /**
      * A padded story's root must FILL the canvas.
@@ -343,13 +349,17 @@ const config: TestRunnerConfig = {
       // dropped, the inner SVG fallback fills the canvas and width balloons.
       for (const el of document.querySelectorAll<HTMLElement>('[data-slot="avatar"]')) {
         const w = el.getBoundingClientRect().width;
-        if (w > 100) problems.push(`avatar width ${w.toFixed(0)}px > 100px (utility classes likely missing)`);
+        if (w > 100)
+          problems.push(`avatar width ${w.toFixed(0)}px > 100px (utility classes likely missing)`);
       }
 
       // Open Dialog content must be a fixed-position centred panel.
-      for (const el of document.querySelectorAll<HTMLElement>('[data-slot="dialog-content"][data-open], [data-slot="dialog-content"][data-state="open"]')) {
+      for (const el of document.querySelectorAll<HTMLElement>(
+        '[data-slot="dialog-content"][data-open], [data-slot="dialog-content"][data-state="open"]',
+      )) {
         const cs = getComputedStyle(el);
-        if (cs.position !== 'fixed') problems.push(`dialog-content position=${cs.position} (expected fixed)`);
+        if (cs.position !== 'fixed')
+          problems.push(`dialog-content position=${cs.position} (expected fixed)`);
       }
 
       // Dialog overlay must be a visible scrim (alpha > 0). bg-black/50 expands
@@ -384,7 +394,10 @@ const config: TestRunnerConfig = {
     });
 
     if (stylingProblems.length > 0) {
-      const lines = ['', `=== STYLING regressions in story: ${context.title} > ${context.name} ===`];
+      const lines = [
+        '',
+        `=== STYLING regressions in story: ${context.title} > ${context.name} ===`,
+      ];
       for (const p of stylingProblems) lines.push(`  • ${p}`);
       // eslint-disable-next-line no-console
       console.log(lines.join('\n'));

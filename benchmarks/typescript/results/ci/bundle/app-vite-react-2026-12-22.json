@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
     "cores": 4,
     "memGB": 16
   },
@@ -20,17 +20,17 @@
       "contender": "vite",
       "version": "8.4.4",
       "cold": {
-        "median": 0.313,
-        "min": 0.305,
+        "median": 0.334,
+        "min": 0.332,
         "n": 5
       },
       "warm": {
-        "median": 0.315,
-        "min": 0.309,
+        "median": 0.335,
+        "min": 0.331,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 243,
+      "rssMB": 245,
       "incremental": "no",
       "star": true,
       "footnote": "Built in library mode from fixtures/vite.bench.config.mjs: the corpus has no Vite app, so Vite bundles the same entry as the others."
@@ -39,30 +39,30 @@
       "contender": "rolldown",
       "version": "1.5.1",
       "cold": {
-        "median": 0.188,
-        "min": 0.183,
+        "median": 0.217,
+        "min": 0.21,
         "n": 5
       },
       "warm": {
-        "median": 0.195,
-        "min": 0.188,
+        "median": 0.216,
+        "min": 0.213,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 207,
+      "rssMB": 209,
       "incremental": "no"
     },
     {
       "contender": "esbuild-bundle",
       "version": "0.28.2",
       "cold": {
-        "median": 0.083,
-        "min": 0.081,
+        "median": 0.077,
+        "min": 0.076,
         "n": 5
       },
       "warm": {
-        "median": 0.082,
-        "min": 0.082,
+        "median": 0.077,
+        "min": 0.076,
         "n": 5
       },
       "oneFile": null,
@@ -73,17 +73,17 @@
       "contender": "rspack",
       "version": "2.3.7",
       "cold": {
-        "median": 0.407,
-        "min": 0.404,
+        "median": 0.45,
+        "min": 0.443,
         "n": 5
       },
       "warm": {
-        "median": 0.41,
-        "min": 0.406,
+        "median": 0.453,
+        "min": 0.451,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 175,
+      "rssMB": 173,
       "incremental": "no",
       "star": true,
       "footnote": "Built from fixtures/rspack.bench.config.mjs (production mode, ES module output); the corpus has no Rspack config."
@@ -92,34 +92,34 @@
       "contender": "bun-build",
       "version": "1.4.5",
       "cold": {
-        "median": 0.056,
-        "min": 0.055,
+        "median": 0.054,
+        "min": 0.053,
         "n": 5
       },
       "warm": {
-        "median": 0.057,
-        "min": 0.054,
+        "median": 0.054,
+        "min": 0.046,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 61,
+      "rssMB": 60,
       "incremental": "no"
     },
     {
       "contender": "parcel",
       "version": "2.16.4",
       "cold": {
-        "median": 1.904,
-        "min": 1.886,
+        "median": 2.007,
+        "min": 2.006,
         "n": 5
       },
       "warm": {
-        "median": 0.586,
-        "min": 0.578,
+        "median": 0.566,
+        "min": 0.562,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 533,
+      "rssMB": 531,
       "incremental": "yes",
       "star": true,
       "footnote": "Run through its API (fixtures/parcel-bench.mjs) with one minified ES module target: the CLI builds the corpus package.json targets instead. @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
@@ -128,17 +128,17 @@
       "contender": "webpack",
       "version": "5.114.2",
       "cold": {
-        "median": 3.854,
-        "min": 3.808,
+        "median": 3.767,
+        "min": 3.753,
         "n": 5
       },
       "warm": {
-        "median": 3.868,
-        "min": 3.822,
+        "median": 3.762,
+        "min": 3.759,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 378,
+      "rssMB": 375,
       "incremental": "no",
       "star": true,
       "footnote": "Built from the same config as Rspack, which is compatible with it; minified by Terser, its default."
@@ -147,17 +147,17 @@
       "contender": "rollup",
       "version": "5.2.0",
       "cold": {
-        "median": 4.038,
-        "min": 4.025,
+        "median": 3.844,
+        "min": 3.828,
         "n": 5
       },
       "warm": {
-        "median": 4.051,
-        "min": 4.017,
+        "median": 3.84,
+        "min": 3.81,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 659,
+      "rssMB": 658,
       "incremental": "no",
       "star": true,
       "footnote": "Rollup has no minifier of its own: it minifies through @rollup/plugin-terser."
@@ -166,17 +166,17 @@
       "contender": "tsdown",
       "version": "0.23.11",
       "cold": {
-        "median": 0.276,
-        "min": 0.274,
+        "median": 0.313,
+        "min": 0.296,
         "n": 5
       },
       "warm": {
-        "median": 0.278,
-        "min": 0.273,
+        "median": 0.315,
+        "min": 0.299,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 226,
+      "rssMB": 229,
       "incremental": "no",
       "star": true,
       "footnote": "Declaration files are turned off, as the other bundlers do not write them."
@@ -185,17 +185,17 @@
       "contender": "tsup",
       "version": "9.0.0",
       "cold": {
-        "median": 0.323,
-        "min": 0.321,
+        "median": 0.315,
+        "min": 0.312,
         "n": 5
       },
       "warm": {
-        "median": 0.324,
-        "min": 0.321,
+        "median": 0.317,
+        "min": 0.309,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 88,
+      "rssMB": 87,
       "incremental": "no",
       "star": true,
       "footnote": "Declaration files are turned off (its default), as the other bundlers do not write them."

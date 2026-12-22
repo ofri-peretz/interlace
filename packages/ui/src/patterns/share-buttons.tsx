@@ -3,10 +3,10 @@
 /**
  * @interlace/ui — ShareButtons
  *
- * A compact "share this page" cluster: one ghost icon-button per social
+ * A compact "share this page" cluster: one ghost button per social
  * network plus a copy-link affordance. Each share button opens its
  * network's prefilled share URL in a new tab; the copy button writes the
- * URL to the clipboard and flips its icon + aria-label to a brief
+ * URL to the clipboard and flips its icon and label to a brief
  * confirmation state for 1.5s before resetting.
  *
  * Client component — `navigator.clipboard.writeText` and the timed
@@ -15,20 +15,20 @@
  * ## Anatomy
  *
  *   ShareButtons                       (Cluster — data-min-viewport=320)
- *     ├─ <a>   Button variant=ghost size=sm  (twitter — lucide Send icon)
- *     ├─ <a>   Button variant=ghost size=sm  (bluesky — lucide Cloud icon)
- *     ├─ <a>   Button variant=ghost size=sm  (linkedin — lucide Briefcase icon)
- *     └─ <button> Button variant=ghost size=sm  (copy — Copy / Check icon)
+ *     ├─ <a>   Button variant=ghost size=sm  ("Twitter")
+ *     ├─ <a>   Button variant=ghost size=sm  ("Bluesky")
+ *     ├─ <a>   Button variant=ghost size=sm  ("LinkedIn")
+ *     └─ <button> Button variant=ghost size=sm  ("Copy link", Copy / Check icon)
  *
- * The three network glyphs are generic lucide icons, not the networks' own
- * brand marks — lucide ships no Twitter/X, Bluesky or LinkedIn logo, and the
- * `aria-label` (`"Share on Twitter"`) is what actually names each button.
+ * Each network is written out. lucide ships no Twitter/X, Bluesky or LinkedIn
+ * logo, and a stand-in icon names nothing to a sighted reader. The
+ * `aria-label` (`"Share on Twitter"`) keeps the visible word inside it.
  *
  * ## MIN_VIEWPORT — 320
  *
  * Share-on-mobile is the dominant share path. The ghost `size=sm` button
  * meets the WCAG 2.5.5 target-size floor on a 320 CSS-px iPhone SE, and
- * the cluster wraps so four buttons still fit on one row at that width.
+ * the cluster wraps to a second row when the names run out of room.
  *
  * | Rule | Concept                          | Where in this file                                          |
  * | ---- | -------------------------------- | ----------------------------------------------------------- |
@@ -43,11 +43,11 @@
  * | R19  | Tokens only                      | Spacing/typography inherited from Cluster + Button          |
  * | R20  | AA contrast                      | Ghost Button hover/focus uses semantic tokens               |
  * | R25  | Client component                 | `'use client'` — clipboard + `useState` toggle              |
- * | R26  | A11y from native el              | `aria-label` per button; copy state announces via aria-live |
+ * | R26  | A11y from native el              | Named by its text; copy state announces via aria-live      |
  */
 
 import * as React from 'react';
-import { Check, Cloud, Copy, Briefcase, Send } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
 import { copyText } from '../lib/clipboard.js';
@@ -59,12 +59,7 @@ export const MIN_VIEWPORT = 320 as const;
 
 export type ShareNetwork = 'twitter' | 'bluesky' | 'linkedin' | 'copy';
 
-const DEFAULT_NETWORKS: readonly ShareNetwork[] = [
-  'twitter',
-  'bluesky',
-  'linkedin',
-  'copy',
-];
+const DEFAULT_NETWORKS: readonly ShareNetwork[] = ['twitter', 'bluesky', 'linkedin', 'copy'];
 
 const COPIED_RESET_MS = 1500;
 
@@ -80,7 +75,11 @@ type ShareButtonsProps = React.ComponentProps<'div'> & {
   networks?: ReadonlyArray<ShareNetwork>;
 };
 
-function buildShareHref(network: Exclude<ShareNetwork, 'copy'>, url: string, title: string): string {
+function buildShareHref(
+  network: Exclude<ShareNetwork, 'copy'>,
+  url: string,
+  title: string,
+): string {
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(title);
   switch (network) {
@@ -93,13 +92,10 @@ function buildShareHref(network: Exclude<ShareNetwork, 'copy'>, url: string, tit
   }
 }
 
-const NETWORK_META: Record<
-  Exclude<ShareNetwork, 'copy'>,
-  { label: string; Icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }> }
-> = {
-  twitter: { label: 'Share on Twitter', Icon: Send },
-  bluesky: { label: 'Share on Bluesky', Icon: Cloud },
-  linkedin: { label: 'Share on LinkedIn', Icon: Briefcase },
+const NETWORK_META: Record<Exclude<ShareNetwork, 'copy'>, { name: string; label: string }> = {
+  twitter: { name: 'Twitter', label: 'Share on Twitter' },
+  bluesky: { name: 'Bluesky', label: 'Share on Bluesky' },
+  linkedin: { name: 'LinkedIn', label: 'Share on LinkedIn' },
 };
 
 export function ShareButtons({
@@ -138,17 +134,17 @@ export function ShareButtons({
               type="button"
               variant="ghost"
               size="sm"
-              aria-label={label}
               aria-live="polite"
               data-slot="share-copy"
               data-copied={copied ? 'true' : undefined}
               onClick={handleCopy}
             >
               <CopyIcon className="size-4" aria-hidden />
+              {label}
             </Button>
           );
         }
-        const { label, Icon } = NETWORK_META[network];
+        const { name, label } = NETWORK_META[network];
         return (
           <Button
             key={network}
@@ -157,14 +153,10 @@ export function ShareButtons({
             aria-label={label}
             data-slot={`share-${network}`}
             render={
-              <a
-                href={buildShareHref(network, url, title)}
-                target="_blank"
-                rel="noreferrer"
-              />
+              <a href={buildShareHref(network, url, title)} target="_blank" rel="noreferrer" />
             }
           >
-            <Icon className="size-4" aria-hidden />
+            {name}
           </Button>
         );
       })}

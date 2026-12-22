@@ -104,13 +104,20 @@ interface PinDropLabels {
 const POSITION: NonNullable<PinDropLabels['position']> = (p, region) =>
   region ? `In ${region}` : `${Math.round(p.x)}% across, ${Math.round(p.y)}% down`;
 
-const REVEALED: NonNullable<PinDropLabels['revealed']> = ({ answer, region, distance, onSpot, points }) =>
+const REVEALED: NonNullable<PinDropLabels['revealed']> = ({
+  answer,
+  region,
+  distance,
+  onSpot,
+  points,
+}) =>
   (region ? `It was in ${region}. ` : `It was at ${answer}. `) +
   (onSpot ? 'You were on the spot.' : `You were ${Math.round(distance)}% of the picture away.`) +
   ` +${points} points.`;
 
 const SUMMARY: NonNullable<PinDropLabels['summary']> = (count, onSpot) =>
-  `${count} ${count === '1' ? 'pin' : 'pins'}.` + (onSpot === null ? '' : ` ${onSpot} on the spot.`);
+  `${count} ${count === '1' ? 'pin' : 'pins'}.` +
+  (onSpot === null ? '' : ` ${onSpot} on the spot.`);
 
 const at = (p: PinPoint): React.CSSProperties => ({ left: `${p.x}%`, top: `${p.y}%` });
 const MARK = 'absolute -translate-x-1/2 -translate-y-1/2';
@@ -138,7 +145,8 @@ function PinField({ src, aspect, pins, mine, answer, arrive, stage, answerLabel 
     const root = ref.current;
     if (!arrive || !hasPins || !root) return;
     root.querySelectorAll<HTMLElement>('[data-slot="pin-drop-room"]').forEach((el) => {
-      if (typeof el.animate === 'function') el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionDuration(el, 'medium') });
+      if (typeof el.animate === 'function')
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionDuration(el, 'medium') });
     });
     // When pins first appear.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,13 +160,22 @@ function PinField({ src, aspect, pins, mine, answer, arrive, stage, answerLabel 
     const mark = root.querySelector<HTMLElement>('[data-slot="pin-drop-answer"]');
     const line = root.querySelector<SVGElement>('[data-slot="pin-drop-gap"]');
     if (mark && typeof mark.animate === 'function') {
-      mark.animate([{ transform: 'translate(-50%, -50%) scale(0)' }, { transform: 'translate(-50%, -50%) scale(1)' }], {
-        duration: motionDuration(mark, 'medium'),
-        easing: motionEase(mark, 'enter'),
-      });
+      mark.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0)' },
+          { transform: 'translate(-50%, -50%) scale(1)' },
+        ],
+        {
+          duration: motionDuration(mark, 'medium'),
+          easing: motionEase(mark, 'enter'),
+        },
+      );
     }
     if (line && typeof line.animate === 'function') {
-      line.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: motionDuration(line, 'slow'), easing: motionEase(line, 'enter') });
+      line.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], {
+        duration: motionDuration(line, 'slow'),
+        easing: motionEase(line, 'enter'),
+      });
     }
   }, [answer, arrive]);
 
@@ -170,13 +187,22 @@ function PinField({ src, aspect, pins, mine, answer, arrive, stage, answerLabel 
       className="bg-muted relative w-full overflow-hidden rounded-lg border"
       style={{ aspectRatio: String(aspect) }}
     >
-      <img src={src} alt="" draggable={false} className="absolute inset-0 size-full object-cover select-none" />
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        className="absolute inset-0 size-full object-cover select-none"
+      />
       {pins.map((p, i) => (
         <span
           // Pins have no identity beyond their place in the list.
           key={`pin-${i}`}
           data-slot="pin-drop-room"
-          className={cn(MARK, 'bg-background ring-foreground/70 rounded-full ring-1', stage ? 'size-3' : 'size-2')}
+          className={cn(
+            MARK,
+            'bg-background ring-foreground/70 rounded-full ring-1',
+            stage ? 'size-3' : 'size-2',
+          )}
           style={at(p)}
         />
       ))}
@@ -281,7 +307,8 @@ function PinDrop({
   const nf = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const [own, setOwn] = React.useState<PinPoint | null>(defaultValue);
   const placedRaw = valueProp === undefined ? own : valueProp;
-  const placed = placedRaw && cleanPins([placedRaw])[0] ? (cleanPins([placedRaw])[0] as PinPoint) : null;
+  const placed =
+    placedRaw && cleanPins([placedRaw])[0] ? (cleanPins([placedRaw])[0] as PinPoint) : null;
   const [draft, setDraft] = React.useState<PinPoint>({ x: 50, y: 50 });
   const [placedHere, setPlacedHere] = React.useState(false);
   const [announce, setAnnounce] = React.useState('');
@@ -296,7 +323,8 @@ function PinDrop({
   const target = revealed && answer ? (cleanPins([answer])[0] ?? null) : null;
   const state = placed === null ? 'placing' : target ? 'revealed' : 'placed';
   const room = cleanPins(placed && !pinsIncludeOwn ? [...pins, placed] : pins);
-  const words = (p: PinPoint) => (labels?.position ?? POSITION)(p, regionOf(p, regions)?.label ?? null);
+  const words = (p: PinPoint) =>
+    (labels?.position ?? POSITION)(p, regionOf(p, regions)?.label ?? null);
   const shownState = React.useRef(state);
 
   // Focus the sentence when it changes because of this viewer, or a reveal they are waiting on.
@@ -313,7 +341,9 @@ function PinDrop({
   // A placed pin settles with a short drop.
   React.useEffect(() => {
     if (!placedHere || reduced) return;
-    const mine = resultRef.current?.parentElement?.querySelector<HTMLElement>('[data-slot="pin-drop-mine"]');
+    const mine = resultRef.current?.parentElement?.querySelector<HTMLElement>(
+      '[data-slot="pin-drop-mine"]',
+    );
     if (mine && typeof mine.animate === 'function') {
       mine.animate(
         [
@@ -335,7 +365,13 @@ function PinDrop({
     const pad = padRef.current;
     if (!pad) return;
     const box = pad.getBoundingClientRect();
-    if (box.width === 0 || box.height === 0 || !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
+    if (
+      box.width === 0 ||
+      box.height === 0 ||
+      !Number.isFinite(e.clientX) ||
+      !Number.isFinite(e.clientY)
+    )
+      return;
     const x = Math.round(((e.clientX - box.left) / box.width) * 100);
     const y = Math.round(((e.clientY - box.top) / box.height) * 100);
     move({ x: Math.min(100, Math.max(0, x)), y: Math.min(100, Math.max(0, y)) });
@@ -364,7 +400,8 @@ function PinDrop({
       ? (labels?.waiting ?? 'Placed. Waiting for the answer.')
       : (
           labels?.placed ??
-          ((w: string, n: number, f: string) => `Placed: ${w}. ${f} ${n === 1 ? 'pin' : 'pins'} so far.`)
+          ((w: string, n: number, f: string) =>
+            `Placed: ${w}. ${f} ${n === 1 ? 'pin' : 'pins'} so far.`)
         )(words(placed), room.length, nf.format(room.length));
   }
 
@@ -376,7 +413,11 @@ function PinDrop({
       className={cn('grid max-w-144 gap-4', className)}
       {...props}
     >
-      <p id={promptId} data-slot="pin-drop-prompt" className="font-heading text-lg font-semibold text-balance">
+      <p
+        id={promptId}
+        data-slot="pin-drop-prompt"
+        className="font-heading text-lg font-semibold text-balance"
+      >
         {prompt}
       </p>
 
@@ -404,7 +445,12 @@ function PinDrop({
             dragging.current = false;
           }}
         >
-          <img src={src} alt={alt} draggable={false} className="absolute inset-0 size-full object-cover select-none" />
+          <img
+            src={src}
+            alt={alt}
+            draggable={false}
+            className="absolute inset-0 size-full object-cover select-none"
+          />
           <button
             ref={pinRef}
             type="button"
@@ -419,7 +465,7 @@ function PinDrop({
             }}
             className={cn(
               MARK,
-              'motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] bg-primary ring-background focus-visible:outline-ring size-6 rounded-full shadow-md ring-2 outline-offset-2 focus-visible:outline-2',
+              'motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] bg-primary ring-background focus-visible:outline-ring size-6 rounded-full shadow-sm ring-2 outline-offset-2 focus-visible:outline-2',
             )}
             style={at(draft)}
           />
@@ -552,7 +598,10 @@ function PinMap({
         aria-live="polite"
         className={cn('text-muted-foreground tabular-nums', stage ? 'text-xl' : 'text-sm')}
       >
-        {(labels?.summary ?? SUMMARY)(nf.format(spread.count), target ? nf.format(spread.onSpot) : null)}
+        {(labels?.summary ?? SUMMARY)(
+          nf.format(spread.count),
+          target ? nf.format(spread.onSpot) : null,
+        )}
       </figcaption>
     </figure>
   );

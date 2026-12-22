@@ -74,9 +74,7 @@ function TooltipProvider({
   delay = 0,
   ...props
 }: React.ComponentProps<typeof BaseTooltip.Provider>) {
-  return (
-    <BaseTooltip.Provider data-slot="tooltip-provider" delay={delay} {...props} />
-  );
+  return <BaseTooltip.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
 }
 
 type TooltipProps = React.ComponentProps<typeof BaseTooltip.Root> & {
@@ -123,16 +121,10 @@ function Tooltip({ delay, closeDelay, ...props }: TooltipProps) {
  */
 const TooltipDescriptionContext = React.createContext<string | undefined>(undefined);
 
-function TooltipTrigger(
-  props: React.ComponentProps<typeof BaseTooltip.Trigger>,
-) {
+function TooltipTrigger(props: React.ComponentProps<typeof BaseTooltip.Trigger>) {
   const describedBy = React.useContext(TooltipDescriptionContext);
   return (
-    <BaseTooltip.Trigger
-      data-slot="tooltip-trigger"
-      aria-describedby={describedBy}
-      {...props}
-    />
+    <BaseTooltip.Trigger data-slot="tooltip-trigger" aria-describedby={describedBy} {...props} />
   );
 }
 
@@ -165,7 +157,7 @@ function TooltipContent({
           {/* Base UI sets the arrow's cross-axis offset; its edge follows data-side, half outside the bubble so it never covers the label. */}
           <BaseTooltip.Arrow
             data-slot="tooltip-arrow"
-            className="bg-primary fill-primary size-2.5 rotate-45 rounded-[2px] data-[side=top]:bottom-0 data-[side=top]:translate-y-1/2 data-[side=bottom]:top-0 data-[side=bottom]:-translate-y-1/2 data-[side=left]:right-0 data-[side=left]:translate-x-1/2 data-[side=right]:left-0 data-[side=right]:-translate-x-1/2 data-[side=inline-start]:end-0 data-[side=inline-start]:translate-x-1/2 rtl:data-[side=inline-start]:-translate-x-1/2 data-[side=inline-end]:start-0 data-[side=inline-end]:-translate-x-1/2 rtl:data-[side=inline-end]:translate-x-1/2"
+            className="bg-primary fill-primary size-2.5 rotate-45 rounded-xs data-[side=top]:bottom-0 data-[side=top]:translate-y-1/2 data-[side=bottom]:top-0 data-[side=bottom]:-translate-y-1/2 data-[side=left]:right-0 data-[side=left]:translate-x-1/2 data-[side=right]:left-0 data-[side=right]:-translate-x-1/2 data-[side=inline-start]:end-0 data-[side=inline-start]:translate-x-1/2 rtl:data-[side=inline-start]:-translate-x-1/2 data-[side=inline-end]:start-0 data-[side=inline-end]:-translate-x-1/2 rtl:data-[side=inline-end]:translate-x-1/2"
           />
         </BaseTooltip.Popup>
       </BaseTooltip.Positioner>
@@ -197,13 +189,7 @@ interface TooltipComposeProps {
   className?: string;
 }
 
-function TooltipCompose({
-  trigger,
-  label,
-  side,
-  delay,
-  className,
-}: TooltipComposeProps) {
+function TooltipCompose({ trigger, label, side, delay, className }: TooltipComposeProps) {
   return (
     <Tooltip delay={delay}>
       <TooltipTrigger render={trigger as React.ReactElement} />

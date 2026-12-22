@@ -39,9 +39,10 @@ import { cn } from '../lib/cn.js';
 import { every } from '../lib/timers.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionDuration, motionEase } from '../lib/motion-token.js';
+import { PauseControl, usePause, type PauseLabels } from './pause-control.js';
 
 export interface RotatingTextProps
-  extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'> {
+  extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'>, PauseLabels {
   /** The words to cycle through, in order. */
   words: readonly string[];
   /** Milliseconds each word stays, at least 1000 so every word can be read. @default 2800 */
@@ -65,6 +66,8 @@ export function RotatingText({
   label,
   pauseOnHover = true,
   onIndexChange,
+  pauseLabel,
+  playLabel,
   className,
   onPointerEnter,
   onPointerLeave,
@@ -75,11 +78,13 @@ export function RotatingText({
   const [index, setIndex] = React.useState(0);
   const [held, setHeld] = React.useState(false);
   const reduced = useReducedMotion();
+  const { control } = usePause();
   const wordRefs = React.useRef<Array<HTMLSpanElement | null>>([]);
   const changeRef = React.useRef(onIndexChange);
   changeRef.current = onIndexChange;
 
-  const rotating = words.length > 1 && !reduced && !(pauseOnHover && held);
+  const endless = words.length > 1 && !reduced;
+  const rotating = endless && !control.paused && !(pauseOnHover && held);
 
   React.useEffect(() => {
     if (!rotating) return;
@@ -112,42 +117,52 @@ export function RotatingText({
   const current = index % Math.max(words.length, 1);
 
   return (
-    <span
-      data-slot="rotating-text"
-      className={cn('inline-grid align-baseline', className)}
-      onPointerEnter={(e) => {
-        setHeld(true);
-        onPointerEnter?.(e);
-      }}
-      onPointerLeave={(e) => {
-        setHeld(false);
-        onPointerLeave?.(e);
-      }}
-      onFocus={(e) => {
-        setHeld(true);
-        onFocus?.(e);
-      }}
-      onBlur={(e) => {
-        setHeld(false);
-        onBlur?.(e);
-      }}
-      {...props}
-    >
-      <span className="sr-only">{label ?? joinWords(words)}</span>
-      {words.map((word, i) => (
-        <span
-          key={`${i}-${word}`}
-          ref={(node) => {
-            wordRefs.current[i] = node;
-          }}
-          aria-hidden
-          data-slot="rotating-text-word"
-          data-current={i === current ? '' : undefined}
-          className={cn('col-start-1 row-start-1', i === current ? 'visible' : 'invisible')}
-        >
-          {word}
-        </span>
-      ))}
-    </span>
+    <>
+      <span
+        data-slot="rotating-text"
+        className={cn('inline-grid align-baseline', className)}
+        onPointerEnter={(e) => {
+          setHeld(true);
+          onPointerEnter?.(e);
+        }}
+        onPointerLeave={(e) => {
+          setHeld(false);
+          onPointerLeave?.(e);
+        }}
+        onFocus={(e) => {
+          setHeld(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setHeld(false);
+          onBlur?.(e);
+        }}
+        {...props}
+      >
+        <span className="sr-only">{label ?? joinWords(words)}</span>
+        {words.map((word, i) => (
+          <span
+            key={`${i}-${word}`}
+            ref={(node) => {
+              wordRefs.current[i] = node;
+            }}
+            aria-hidden
+            data-slot="rotating-text-word"
+            data-current={i === current ? '' : undefined}
+            className={cn('col-start-1 row-start-1', i === current ? 'visible' : 'invisible')}
+          >
+            {word}
+          </span>
+        ))}
+      </span>
+      {endless ? (
+        <PauseControl
+          {...control}
+          pauseLabel={pauseLabel}
+          playLabel={playLabel}
+          placement="inline"
+        />
+      ) : null}
+    </>
   );
 }

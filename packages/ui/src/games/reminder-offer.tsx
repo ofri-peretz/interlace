@@ -106,7 +106,14 @@ function ReminderOffer({
 
   const add = () => {
     const chosen = isReminderTime(time) ? time : '18:30';
-    const ics = reminderIcs({ title: event, description: eventDescription, url, uid, time: chosen, start: dayKey() });
+    const ics = reminderIcs({
+      title: event,
+      description: eventDescription,
+      url,
+      uid,
+      time: chosen,
+      start: dayKey(),
+    });
     const href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = href;
@@ -132,9 +139,13 @@ function ReminderOffer({
       {...props}
     >
       <div className="flex items-start gap-4">
-        <BellRing aria-hidden className="text-primary mt-2 size-5 shrink-0" />
+        <BellRing aria-hidden className="text-primary h-lh w-5 shrink-0" />
         <div className="grid gap-2">
-          <h3 id={`${id}-title`} data-slot="reminder-offer-title" className="font-heading font-semibold">
+          <h3
+            id={`${id}-title`}
+            data-slot="reminder-offer-title"
+            className="font-heading font-semibold"
+          >
             {labels?.title ?? 'A nudge each day?'}
           </h3>
           <p data-slot="reminder-offer-body" className="text-muted-foreground text-sm text-pretty">
@@ -144,7 +155,10 @@ function ReminderOffer({
         </div>
       </div>
       {added ? null : (
-        <div data-slot="reminder-offer-controls" className="grid gap-2 @sm:flex @sm:flex-wrap @sm:items-end">
+        <div
+          data-slot="reminder-offer-controls"
+          className="grid gap-2 @sm:flex @sm:flex-wrap @sm:items-end"
+        >
           <label className="grid gap-2 text-sm font-medium" htmlFor={`${id}-time`}>
             {labels?.time ?? 'Time'}
             <input
@@ -160,13 +174,22 @@ function ReminderOffer({
             {labels?.add ?? 'Add to my calendar'}
           </Button>
           {onDismiss ? (
-            <Button type="button" variant="ghost" data-slot="reminder-offer-dismiss" onClick={onDismiss}>
+            <Button
+              type="button"
+              variant="ghost"
+              data-slot="reminder-offer-dismiss"
+              onClick={onDismiss}
+            >
               {labels?.dismiss ?? 'Not now'}
             </Button>
           ) : null}
         </div>
       )}
-      <p data-slot="reminder-offer-status" aria-live="polite" className="text-sm font-medium empty:hidden">
+      <p
+        data-slot="reminder-offer-status"
+        aria-live="polite"
+        className="text-sm font-medium empty:hidden"
+      >
         {added ? (labels?.added ?? 'Added. Open the file to save it in your calendar.') : ''}
       </p>
     </section>

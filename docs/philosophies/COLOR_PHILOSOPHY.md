@@ -297,9 +297,9 @@ Hard bans.
 - **Light-text-on-light-bg / dark-on-dark.** Caught by CI contrast
   check.
 - **Color-only status signals.** Caught by manual review.
-- **`opacity` to dim disabled state.** Use a token specifically for
-  disabled (`muted-foreground` + reduced contrast). Opacity also
-  dims focus rings.
+- **`opacity` to dim text or status.** Use a token. The one exception
+  is a disabled control, which every primitive dims with `opacity-50`
+  (CTA_PHILOSOPHY.md): it is exempt from the contrast minimums.
 - **More than 7 hues on one page.** Brand orange, foundation grays,
   and the status ladder. Anything else is decoration.
 - **Status colors used non-semantically.** Red border for "this is
@@ -387,7 +387,7 @@ CI gates that prevent drift:
 - **Color-only-state lint.** A custom ESLint rule (in our own
   `eslint-plugin-react-a11y`) flags status-colored elements without
   text or icon siblings.
-- **Hex-code lint.** A regex rule (`no-raw-color`) bans hex codes in
+- **Raw colours.** No lint rule covers this yet: review rejects hex codes in
   JSX outside the allowed-list (the gradient/brand exceptions).
 - **Token diff in PR.** Any change to `@theme` is shown as its own
   visual diff in PR (rendered swatches in a comment).

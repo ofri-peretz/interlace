@@ -29,11 +29,7 @@
         "min": 0.165,
         "n": 5
       },
-      "oneFile": {
-        "median": 0.402,
-        "min": 0.375,
-        "n": 5
-      },
+      "oneFile": null,
       "rssMB": 676,
       "incremental": "yes"
     },
@@ -50,38 +46,11 @@
         "min": 0.859,
         "n": 5
       },
-      "oneFile": {
-        "median": 0.732,
-        "min": 0.698,
-        "n": 5
-      },
+      "oneFile": null,
       "rssMB": 684,
       "incremental": "yes",
       "star": true,
       "footnote": "Targets inferred from package.json scripts; the harness copies a minimal nx.json mirroring turbo.json and links the pinned nx into node_modules, since Nx loads itself from the workspace."
-    },
-    {
-      "contender": "moon",
-      "version": "2.6.10",
-      "cold": {
-        "median": 53.007,
-        "min": 52.069,
-        "n": 5
-      },
-      "warm": {
-        "median": 1.063,
-        "min": 0.765,
-        "n": 5
-      },
-      "oneFile": {
-        "median": 1.063,
-        "min": 1.062,
-        "n": 5
-      },
-      "rssMB": 676,
-      "incremental": "yes",
-      "star": true,
-      "footnote": "Tasks inferred from package.json scripts; the harness copies a minimal .moon config with the same build dependencies as turbo.json."
     },
     {
       "contender": "lage",
@@ -96,11 +65,7 @@
         "min": 1.862,
         "n": 5
       },
-      "oneFile": {
-        "median": 2.474,
-        "min": 1.774,
-        "n": 5
-      },
+      "oneFile": null,
       "rssMB": 678,
       "incremental": "yes",
       "star": true,

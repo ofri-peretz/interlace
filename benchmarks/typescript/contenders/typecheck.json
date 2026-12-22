@@ -128,13 +128,13 @@
       "incremental": "yes",
       "commands": {
         "project": {
-          "cold": "deno check --reload --config {target} .",
-          "warm": "deno check --config {target} ."
+          "cold": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno check --unstable-sloppy-imports --node-modules-dir=manual $(dirname {target})",
+          "warm": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno check --unstable-sloppy-imports --node-modules-dir=manual $(dirname {target})"
         }
       },
       "gaps": [
         "No project-references build mode: build-mode corpora are checked as one project.",
-        "Reads compilerOptions from the tsconfig but resolves modules Deno's way, so path mappings can differ."
+        "Resolves modules Deno's way and applies its own compiler defaults, so on Node packages it reports errors tsc does not (138 on burgee, beside every planted one)."
       ]
     }
   ]

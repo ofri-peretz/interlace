@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -17,6 +17,7 @@ import {
   validate,
   plantedLines,
   categories,
+  corpora,
   parseDiagnostics,
   compareDiagnostics,
   stats,
@@ -27,6 +28,12 @@ import {
   time,
   outputSize,
   linkBins,
+  PIPELINE,
+  stackParity,
+  timeStacks,
+  medianRound,
+  writeFileList,
+  incumbentPassed,
   sh,
 } from './run.mjs';
 
@@ -95,6 +102,22 @@ test('diagnostics parse the same from tsc and bun output, and a missed planted e
     ),
     ['src/a.ts(1,14) TS2322'],
   );
+});
+
+test("deno check's errors parse to the same key as tsc's", () => {
+  const out = [
+    '\x1b[0m\x1b[1mTS2322 \x1b[0m[ERROR]: Type string is not assignable to type number.',
+    "export const a: number = 'x';",
+    '\x1b[0m\x1b[31m             ^\x1b[0m',
+    '    at \x1b[0m\x1b[36mfile:///repo/src/a.ts\x1b[0m:\x1b[0m\x1b[33m1\x1b[0m:\x1b[0m\x1b[33m14\x1b[0m',
+    '',
+    'TS7006 [ERROR]: Parameter b implicitly has an any type.',
+    '    at file:///repo/src/b.ts:2:3',
+  ].join('\n');
+  assert.deepEqual(parseDiagnostics(out, '/repo'), [
+    'src/a.ts(1,14) TS2322',
+    'src/b.ts(2,3) TS7006',
+  ]);
 });
 
 test('median of an even count averages the middle two', () => {
@@ -234,6 +257,188 @@ test('a test runner that ran no tests fails, whatever it exits with', () => {
   );
 });
 
+test('a coverage tool whose line coverage is over 2 points off the incumbent is not ranked', () => {
+  // Each tool names the same file its own way; `hit` of its 100 lines ran.
+  const tool = (id, file, hit) => ({
+    id,
+    version: '1',
+    commands: {
+      repo: {
+        cold: `mkdir -p .bench-out && printf 'SF:${file}\\nLF:100\\nLH:${hit}\\nend_of_record\\nSF:only-${id}.ts\\nLF:900\\nLH:0\\nend_of_record\\n' > .bench-out/lcov.info; echo '9 pass'`,
+      },
+    },
+  });
+  const cat = {
+    incumbent: 'base',
+    parity: { kind: 'exit', tests: true, lcov: 2 },
+    contenders: [
+      tool('base', 'src/a.ts', 99),
+      tool('close', 'packages/x/src/a.ts', 97),
+      tool('far', '/abs/packages/x/src/a.ts', 96),
+      { id: 'none', version: '1', commands: { repo: { cold: "echo '9 pass'" } } },
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.contender, r.pass, r.linePct]),
+    [
+      ['base', true, 99],
+      ['close', true, 97],
+      ['far', false, 96],
+      ['none', false, null],
+    ],
+  );
+});
+
+test('a browser test tool must fail the planted test, not just pass the clean ones', () => {
+  const tool = (id, cold) => ({ id, version: '1', commands: { repo: { cold } } });
+  const cat = {
+    incumbent: 'honest',
+    parity: { kind: 'exit', plant: true },
+    contenders: [
+      tool('honest', 'test -z "$BENCH_PLANT"'),
+      tool('blind', 'true'),
+      tool('broken', 'false'),
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.contender, r.pass, r.plantCaught]),
+    [
+      ['honest', true, true],
+      ['blind', false, false],
+      ['broken', false, true],
+    ],
+  );
+});
+
+// Six one-tool categories and two stacks; `lint` commands are keyed by rule set, as the real ones are.
+function fakeStacks(bad = 'true') {
+  const cats = PIPELINE.map((category) => {
+    const tool = (id, cold) => ({
+      id,
+      name: id,
+      version: '1',
+      commands: { [category === 'lint' ? 'syntax' : 'repo']: { cold } },
+    });
+    return { category, contenders: [tool('good', 'true'), tool('other', bad)] };
+  });
+  const steps = Object.fromEntries(PIPELINE.map((s) => [s, 'good']));
+  const about = { description: 'd', unique: 'u', incremental: 'yes', gaps: [] };
+  const cat = {
+    category: 'pipeline',
+    incumbent: 'classic',
+    parity: { kind: 'pipeline' },
+    contenders: [
+      { ...about, id: 'classic', name: 'Classic', steps },
+      { ...about, id: 'mixed', name: 'Mixed', steps: { ...steps, format: 'other' } },
+    ],
+  };
+  const known = cats.flatMap((c) =>
+    c.contenders.map((x) => ({
+      category: c.category,
+      corpus: repoCorpus.id,
+      contender: x.id,
+      ...(c.category === 'lint' && { set: 'syntax' }),
+      pass: true,
+    })),
+  );
+  return { cat, cats, known };
+}
+
+test('a stack naming an unknown tool, or borrowing a step without saying why, is refused', () => {
+  const { cat, cats } = fakeStacks();
+  const errs = () => validate([...cats, cat], [], []).filter((e) => e.startsWith('pipeline/'));
+  assert.deepEqual(errs(), []);
+  cat.contenders[1].steps.test = 'nope';
+  cat.contenders[1].borrowed = { lint: '' };
+  assert.deepEqual(errs(), [
+    'pipeline/mixed: test: nope is not a contender in test',
+    'pipeline/mixed: lint: * without a footnote',
+  ]);
+});
+
+test('a stack passes only if every step passed on its own page and all six pass in a row', () => {
+  const { cat, cats, known } = fakeStacks('false');
+  const run = (k) =>
+    inRepo((dir) => stackParity(cat, repoCorpus, dir, cats, k)).map((r) => [
+      r.contender,
+      r.pass,
+      r.failed ?? r.unproven,
+    ]);
+  assert.deepEqual(run(known), [
+    ['classic', true, undefined],
+    ['mixed', false, 'format'],
+  ]);
+  assert.deepEqual(run(known.filter((p) => p.category !== 'lint'))[0], [
+    'classic',
+    false,
+    ['lint'],
+  ]);
+});
+
+test('only the format step sees the reformatted tree, with file times that keep warm caches valid', () => {
+  const { cat, cats, known } = fakeStacks();
+  const use = (step, repo) => {
+    cats.find((c) => c.category === step).contenders[0].commands = { repo };
+  };
+  const unchanged = 'test ! a.ts -nt .bench-cache/ran';
+  use('format', {
+    write: 'echo "// formatted" >> a.ts',
+    cold: 'grep -q formatted a.ts',
+    warm: `grep -q formatted a.ts && ${unchanged}`,
+  });
+  use('test', {
+    cold: '! grep -q formatted a.ts && touch .bench-cache/ran',
+    warm: `! grep -q formatted a.ts && ${unchanged}`,
+  });
+  const [r] = inRepo((dir) => {
+    writeFileSync(join(dir, 'a.ts'), 'export {};\n');
+    execFileSync('git', ['add', 'a.ts'], { cwd: dir });
+    return stackParity(cat, repoCorpus, dir, cats, known);
+  });
+  assert.deepEqual([r.pass, r.failed], [true, undefined]);
+});
+
+test("a stack starts without the last one's lockfile, hides its caches from linters, and fails when its own lock step does", () => {
+  const { cat, cats, known } = fakeStacks();
+  const use = (step, repo) => {
+    const key = step === 'lint' ? 'syntax' : 'repo';
+    cats.find((c) => c.category === step).contenders[0].commands = { [key]: repo };
+  };
+  const run = () =>
+    inRepo((dir) => {
+      writeFileSync(join(dir, 'last-stack.lock'), '');
+      return stackParity(cat, repoCorpus, dir, cats, known)[0];
+    });
+  use('install', {
+    lock: 'test ! -f last-stack.lock && touch own.lock',
+    cold: 'test -f own.lock && mkdir -p .bench-cache/pm && touch .bench-cache/pm/dep.ts',
+  });
+  use('lint', { cold: 'test -z "$(git ls-files -o --exclude-standard .bench-cache)"' });
+  const clean = run();
+  assert.deepEqual([clean.pass, clean.failed], [true, undefined]);
+  use('install', { lock: 'false', cold: 'true' });
+  const locked = run();
+  assert.deepEqual([locked.pass, locked.failed], [false, 'install']);
+});
+
+test("a stack's total is one real round, so its steps add up to it", () => {
+  assert.equal(medianRound([{ total: 9 }, { total: 1 }, { total: 4 }]).total, 4);
+  const { cat, cats } = fakeStacks('sleep 0.05');
+  const ok = new Set(['classic', 'mixed']);
+  const rows = inRepo((dir) => timeStacks(cat, repoCorpus, dir, 2, cats, ok));
+  assert.equal(rows.length, 2);
+  const result = { category: 'pipeline', corpus: repoCorpus.id, file: 'f', rows };
+  const passes = rows.map((r) => ({ ...result, contender: r.contender, pass: true }));
+  assert.deepEqual(
+    validate([...cats, cat], [result], passes).filter((e) => e.startsWith('f:')),
+    [],
+  );
+  rows[0].steps.test.cold += 1;
+  assert.match(validate([...cats, cat], [result], passes).join(), /cold steps add up to/);
+});
+
 test('a row timed on a rule set needs a passing record for that set', () => {
   const cat = categories().find((c) => c.category === 'lint');
   const eslint = cat.contenders.find((x) => x.id === 'eslint');
@@ -300,6 +505,89 @@ test('a warm run finds the cache its own command fills, even when the cold run s
   assert.ok(rows[0].warm, 'the timed warm run was the one that filled the cache');
 });
 
+test("a tool that rewrites another's lockfile does not cost it its rounds", () => {
+  const own = { lock: 'echo yarn > yarn.lock', cold: 'grep -q yarn yarn.lock' };
+  const cat = {
+    category: 'fake',
+    reset: 'true',
+    locks: ['yarn.lock'],
+    contenders: [
+      { id: 'npm', version: '1', commands: { repo: { cold: 'echo npm > yarn.lock' } } },
+      { id: 'yarn', version: '1', commands: { repo: own } },
+    ],
+  };
+  const rows = inRepo((dir) => time(cat, repoCorpus, dir, 1, undefined, new Set(['npm', 'yarn'])));
+  assert.ok(rows.find((r) => r.contender === 'yarn')?.cold);
+  const install = categories().find((c) => c.category === 'install');
+  assert.ok(install.locks.includes('yarn.lock'));
+});
+
+test('moon takes only folders with a package.json as projects, not packages/.gitkeep', () => {
+  const yml = readFileSync(join(import.meta.dirname, 'fixtures/moon/workspace.yml'), 'utf8');
+  assert.match(yml, /^ {2}- 'packages\/\*\/package\.json'$/m);
+});
+
+test('moon gets the package links it does not infer from version ranges', () => {
+  const moonDir = join(import.meta.dirname, 'fixtures/moon');
+  const links = inRepo((dir) => {
+    const pkg = (d, json) => {
+      mkdirSync(join(dir, 'packages', d), { recursive: true });
+      writeFileSync(join(dir, 'packages', d, 'package.json'), JSON.stringify(json));
+    };
+    pkg('core', { name: '@x/core' });
+    pkg('app', { name: 'app', dependencies: { '@x/core': '^1.2.0', chalk: '^5.0.0' } });
+    execFileSync('node', [join(moonDir, 'projects.mjs')], { cwd: dir });
+    return ['core', 'app'].map((d) => readFileSync(join(dir, 'packages', d, 'moon.yml'), 'utf8'));
+  });
+  assert.deepEqual(links, ['dependsOn: []\n', 'dependsOn: ["core"]\n']);
+  // Without "hash" moon answers a dependent from cache after its dependency was rebuilt.
+  const graph = readFileSync(join(moonDir, 'tasks/all.yml'), 'utf8');
+  const deps = graph.split('\n').filter((l) => l.includes('target:'));
+  assert.equal(deps.length, 5);
+  for (const d of deps) assert.match(d, /cacheStrategy: 'hash'/);
+  const moon = cats.find((c) => c.category === 'tasks').contenders.find((c) => c.id === 'moon');
+  for (const cmd of Object.values(moon.commands.repo)) assert.match(cmd, /moon\/projects\.mjs/);
+});
+
+test("git ignores no category's results, so publishing cannot drop a page", () => {
+  const files = cats.flatMap((c) =>
+    ['parity', 'results/ci'].map((d) => `${d}/${c.category}/x.json`),
+  );
+  const r = spawnSync('git', ['check-ignore', '--no-index', ...files], {
+    cwd: import.meta.dirname,
+    encoding: 'utf8',
+  });
+  assert.equal(r.stdout, '');
+  assert.equal(r.status, 1); // 1: none ignored; 128: git failed
+});
+
+test('every one-file edit is new, so a runner that caches by content has to rebuild', () => {
+  const cat = {
+    category: 'fake',
+    contenders: [
+      {
+        id: 'cas',
+        version: '1',
+        commands: { repo: { cold: 'sleep 0.2', warm: 'cat a.ts >> seen' } },
+      },
+    ],
+  };
+  const corpus = { ...repoCorpus, editFile: 'a.ts' };
+  const seen = inRepo((dir) => {
+    writeFileSync(join(dir, 'a.ts'), 'x\n');
+    execFileSync('git', ['add', '.'], { cwd: dir });
+    const [row] = time(cat, corpus, dir, 3, undefined, new Set(['cas']));
+    assert.ok(
+      row.cold.median >= 0.2 && row.cold.median < 5,
+      `timed in seconds: ${row.cold.median}`,
+    );
+    return readFileSync(join(dir, 'seen'), 'utf8');
+  });
+  const edits = seen.match(/__benchEdit = \d+/g);
+  assert.equal(edits.length, 3);
+  assert.equal(new Set(edits).size, 3);
+});
+
 test('the install reset undoes what the last tool did to tracked files', () => {
   const { reset } = categories().find((c) => c.category === 'install');
   inRepo((dir) => {
@@ -333,7 +621,79 @@ test('a command name two pinned packages share belongs to the tool being measure
   }
 });
 
-test('an install tool starts from an empty tree, with its lockfile made off the clock', () => {
+test('a command that times itself is reported by its own numbers, not its wall time', () => {
+  const self = 'sleep 0.3; echo "BENCH_S 1.5"; echo "BENCH_EDIT_S 0.128"; echo "BENCH_RSS_MB 101"';
+  const { s, editS, rssMB } = timeOnce(self, '.');
+  assert.deepEqual({ s, editS, rssMB }, { s: 1.5, editS: 0.128, rssMB: 101 });
+  assert.equal(timeOnce('true', '.').editS, null);
+});
+
+test('a language server is timed on the error it reports, and one that stays silent fails', () => {
+  const server = (id, arg = '') => ({
+    id,
+    commands: {
+      types: {
+        cold: `BENCH_LSP_LIMIT_S=2 node {fixtures}/lsp-driver.mjs {editFile} node {fixtures}/lsp-fake.mjs ${arg}`,
+      },
+    },
+  });
+  const cat = {
+    category: 'fake',
+    parity: { kind: 'lsp', sets: { types: { title: 'Types' } } },
+    contenders: [server('answers'), server('silent', 'silent')],
+  };
+  inRepo((dir) => {
+    writeFileSync(join(dir, 'a.ts'), 'export {};\n');
+    execFileSync('git', ['add', '.'], { cwd: dir });
+    const corpus = { ...repoCorpus, editFile: 'a.ts' };
+    assert.deepEqual(
+      parity(cat, corpus, dir).map((r) => [r.set, r.contender, r.pass]),
+      [
+        ['types', 'answers', true],
+        ['types', 'silent', false],
+      ],
+    );
+    const [row] = time(cat, corpus, dir, 2, 'types', new Set(['answers']));
+    assert.equal(row.oneFile.n, 2); // the edits the driver timed, not two more server starts
+    assert.ok(row.oneFile.median < row.cold.median);
+  });
+});
+
+test("an emitter passes a set only when it writes every listed file in that set's formats", () => {
+  const writes = (...names) => ({
+    cold: `mkdir -p .bench-out/src; ${names.map((n) => `echo x > .bench-out/src/${n}`).join('; ')}`,
+  });
+  const cat = {
+    category: 'fake',
+    files: ['*.ts'],
+    parity: { kind: 'emitted', sets: { js: { ext: ['.js'] }, dts: { ext: ['.js', '.d.ts'] } } },
+    contenders: [
+      {
+        id: 'both',
+        commands: { js: writes('a.js', 'b.js'), dts: writes('a.js', 'b.js', 'a.d.ts', 'b.d.ts') },
+      },
+      { id: 'skips-one', commands: { js: writes('a.js') } },
+      { id: 'no-types', commands: { dts: writes('a.js', 'b.js') } },
+    ],
+  };
+  const records = inRepo((dir) => {
+    mkdirSync(join(dir, 'src'));
+    for (const f of ['a.ts', 'b.ts']) writeFileSync(join(dir, 'src', f), 'export {}');
+    execFileSync('git', ['add', '.'], { cwd: dir });
+    return parity(cat, repoCorpus, dir);
+  });
+  assert.deepEqual(
+    records.map((r) => [r.set, r.contender, r.pass]),
+    [
+      ['js', 'both', true],
+      ['js', 'skips-one', false],
+      ['dts', 'both', true],
+      ['dts', 'no-types', false],
+    ],
+  );
+});
+
+test('an install tool starts from an empty tree, with its lockfile made off the clock', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'install-'));
   const git = (...args) => execFileSync('git', args, { cwd: dir });
   try {
@@ -360,6 +720,7 @@ test('an install tool starts from an empty tree, with its lockfile made off the 
         { id: 'does-nothing', commands: { repo: { cold: 'true' } } },
       ],
     };
+    const said = t.mock.method(console, 'error', () => {});
     const records = parity(cat, { id: 't', mode: 'repo', targets: [] }, dir);
     assert.deepEqual(
       records.map((r) => [r.contender, r.pass]),
@@ -368,6 +729,9 @@ test('an install tool starts from an empty tree, with its lockfile made off the 
         ['does-nothing', false],
       ],
     );
+    // A CI log must say why a tool is missing from the page.
+    assert.equal(said.mock.callCount(), 1);
+    assert.match(said.mock.calls[0].arguments[0], /does-nothing: exited 1\n[^]*not installed/);
     // Cold, warm: each starts without node_modules, or `good` would exit 1 and lose the round.
     const rows = time(
       cat,
@@ -382,6 +746,51 @@ test('an install tool starts from an empty tree, with its lockfile made off the 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("deno's lockfile is made with no other tool's lockfile in sight, and puts them back", () => {
+  const dir = mkdtempSync(join(tmpdir(), 'deno-'));
+  try {
+    const others = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock'];
+    for (const f of others) writeFileSync(join(dir, f), f);
+    const seen = `deno() { ls ${others.join(' ')} 2>/dev/null; touch deno.lock; }`;
+    const install = categories().find((c) => c.category === 'install');
+    const { lock } = install.contenders.find((x) => x.id === 'deno-install').commands.repo;
+    const r = sh(`${seen}; ${lock}`, dir);
+    assert.deepEqual([r.status, r.stdout], [0, '']);
+    for (const f of [...others, 'deno.lock']) assert.ok(existsSync(join(dir, f)), f);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a file the incumbent cannot parse is left out for every formatter', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'files-'));
+  const git = (...args) => execFileSync('git', args, { cwd: dir });
+  try {
+    git('init', '-q');
+    for (const f of ['a.ts', 'broken.ts', 'ugly.ts']) writeFileSync(join(dir, f), 'x\n');
+    git('add', '.');
+    const unreadable =
+      // Prettier colours the word "error" on CI.
+      "printf '[\\033[31merror\\033[39m] broken.ts: SyntaxError: Unexpected token (1:1)\\n[warn] ugly.ts\\n'; exit 2";
+    writeFileList({ files: ['*.ts'], unreadable }, dir);
+    assert.equal(readFileSync(join(dir, '.bench-files'), 'utf8'), 'a.ts\nugly.ts\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a linter that only found problems has not crashed', () => {
+  const { contenders } = categories().find((c) => c.category === 'lint');
+  for (const x of contenders) assert.deepEqual(x.okExit, [0, 1], x.id);
+});
+
+test('timing goes ahead when the incumbent passes any one rule set', () => {
+  const rec = (set, contender, pass) => ({ set, contender, pass });
+  const cat = { incumbent: 'eslint' };
+  assert.equal(incumbentPassed(cat, [rec('a', 'eslint', true), rec('b', 'eslint', false)]), true);
+  assert.equal(incumbentPassed(cat, [rec('a', 'eslint', false), rec('a', 'x', true)]), false);
 });
 
 test('a formatter is compared with the incumbent output, only on the listed files', () => {
@@ -433,15 +842,39 @@ test('a timed command reaches the inner shell unexpanded, so a file list stays o
   assert.ok(r.out.startsWith('a,b,'), r.out);
 });
 
-test('the CI loop restores the corpus before each category and runs install last', () => {
+test('CI runs every category once per corpus, from a clean tree, with install then pipeline last', () => {
   const wf = readFileSync(
     join(import.meta.dirname, '../../.github/workflows/typescript-benchmarks.yml'),
     'utf8',
   );
-  const loop = wf.match(/for c in ([a-z ]+); do\n(.*)\n/);
-  assert.ok(loop, 'category loop not found');
-  assert.equal(loop[1].split(' ').at(-1), 'install');
-  assert.match(loop[2], /git -C corpus checkout -q -- \./);
+  const jobs = [...wf.matchAll(/^ +- '([a-z ]+)'$/gm)].map((m) => m[1].split(' '));
+  assert.deepEqual(
+    jobs.flat().sort(),
+    categories()
+      .map((c) => c.category)
+      .sort(),
+  );
+  // Two runs on one day must not push to the same results branch.
+  assert.match(wf, /b="bench\/typescript-[^"]*\$GITHUB_RUN_ID/);
+  const last = jobs.find((j) => j.includes('install'));
+  assert.deepEqual(last.slice(-2), ['install', 'pipeline']);
+  // The pipeline reads the parity its steps earned in the same job; task runners are not a step.
+  assert.ok(PIPELINE.every((c) => last.includes(c)));
+  // A corpus may track the file being removed (VS Code does), so the restore comes after it.
+  const [, loop] = wf.match(/for c in \$CATEGORIES; do\n([\s\S]*?)\n +node /);
+  assert.ok(
+    loop.indexOf('rm -f ../corpus/pnpm-workspace.yaml') <
+      loop.indexOf('git -C ../corpus checkout -q -- .'),
+  );
+  assert.ok(loop.includes('rm -f ../corpus/pnpm-workspace.yaml'));
+  // Inside this repo, Yarn takes our package.json for the corpus's project root and refuses.
+  assert.match(wf, /git init -q \.\.\/corpus && cd \.\.\/corpus/);
+  assert.ok([...wf.matchAll(/--dir (\S+)/g)].every((m) => m[1] === '../corpus'));
+});
+
+test('the one-file edit goes into a module, never a barrel a build may check', () => {
+  for (const c of corpora().filter((c) => c.mode === 'build'))
+    assert.doesNotMatch(c.editFile, /\/index\.ts$/, c.id);
 });
 
 test('output size counts only JavaScript and flags output that does not parse', () => {

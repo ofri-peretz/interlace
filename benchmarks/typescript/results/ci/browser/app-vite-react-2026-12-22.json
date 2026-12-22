@@ -1,0 +1,116 @@
+{
+  "category": "browser",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "cypress",
+      "version": "16.6.0",
+      "cold": {
+        "median": 5.987,
+        "min": 5.953,
+        "n": 5
+      },
+      "warm": {
+        "median": 5.991,
+        "min": 5.954,
+        "n": 5
+      },
+      "oneFile": null,
+      "off": {
+        "median": 3.398,
+        "min": 3.378,
+        "n": 5
+      },
+      "rssMB": 242,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache between runs, so there is no warm time. Video and screenshots are off."
+    },
+    {
+      "contender": "playwright",
+      "version": "1.66.1",
+      "cold": {
+        "median": 4.224,
+        "min": 4.163,
+        "n": 5
+      },
+      "warm": {
+        "median": 4.222,
+        "min": 4.194,
+        "n": 5
+      },
+      "oneFile": null,
+      "off": {
+        "median": 1.459,
+        "min": 1.443,
+        "n": 5
+      },
+      "rssMB": 215,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache between runs, so there is no warm time."
+    },
+    {
+      "contender": "webdriverio",
+      "version": "10.2.0",
+      "cold": {
+        "median": 4.122,
+        "min": 4.103,
+        "n": 5
+      },
+      "warm": {
+        "median": 4.103,
+        "min": 4.081,
+        "n": 5
+      },
+      "oneFile": null,
+      "off": {
+        "median": 2.406,
+        "min": 2.393,
+        "n": 5
+      },
+      "rssMB": 218,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache between runs, so there is no warm time. One browser session for the whole file, so each test clears storage and reloads the page first."
+    },
+    {
+      "contender": "vitest-browser",
+      "version": "5.1.2",
+      "cold": {
+        "median": 2.9,
+        "min": 2.896,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.918,
+        "min": 2.889,
+        "n": 5
+      },
+      "oneFile": null,
+      "off": {
+        "median": 1.836,
+        "min": 1.812,
+        "n": 5
+      },
+      "rssMB": 354,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache between runs is used, so there is no warm time. It mounts the page's code in the test instead of opening a URL, so its reload test mounts the page again from storage."
+    }
+  ]
+}

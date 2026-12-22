@@ -17,13 +17,29 @@ import {
 } from '../src/primitives/accordion.js';
 import { Checkbox } from '../src/primitives/checkbox.js';
 import { Collapsible, CollapsibleTrigger } from '../src/primitives/collapsible.js';
+import {
+  Combobox,
+  ComboboxClear,
+  ComboboxInput,
+  ComboboxTrigger,
+} from '../src/primitives/combobox.js';
 import { Dialog, DialogContent, DialogTitle } from '../src/primitives/dialog.js';
 import { Label } from '../src/primitives/label.js';
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from '../src/primitives/number-field.js';
+import { OtpField } from '../src/primitives/otp-field.js';
 import { RadioGroup, RadioGroupItem } from '../src/primitives/radio-group.js';
+import { Select, SelectTrigger } from '../src/primitives/select.js';
 import { Sheet, SheetContent, SheetTitle } from '../src/primitives/sheet.js';
 import { SimpleSlider } from '../src/primitives/slider.js';
 import { Switch } from '../src/primitives/switch.js';
 import { Tabs, TabsList, TabsTrigger } from '../src/primitives/tabs.js';
+import { Toggle } from '../src/primitives/toggle.js';
+import { Toolbar, ToolbarInput } from '../src/primitives/toolbar.js';
 
 /** Selector for one Tailwind state variant, or null when it is not a state on the element or its peer. */
 function selectorOf(variant: string): string | null {
@@ -45,7 +61,11 @@ function selectorOf(variant: string): string | null {
 function applies(el: Element, utility: string): boolean {
   return [...el.classList].some((cls) => {
     const at = cls.lastIndexOf(':');
-    const selector = at > 0 && cls.slice(at + 1) === utility ? selectorOf(cls.slice(0, at)) : null;
+    const selector =
+      at > 0 && cls.slice(at + 1) === utility
+        ? // A drawn line lives on `::after`; the state it waits for is still the element's own.
+          selectorOf(cls.slice(0, at).replace(/:(before|after)$/, ''))
+        : null;
     return selector !== null && el.matches(selector);
   });
 }
@@ -118,6 +138,49 @@ describe('disabled controls look disabled', () => {
       </div>,
       () => screen.getByText('Name'),
     ],
+    // Keeps focus while disabled, so it is never `:disabled`.
+    [
+      'ToolbarInput',
+      <Toolbar>
+        <ToolbarInput disabled aria-label="x" />
+      </Toolbar>,
+      () => screen.getByRole('textbox'),
+    ],
+    ['Toggle', <Toggle disabled>A</Toggle>, () => screen.getByRole('button')],
+    ...(['number-field-input', 'number-field-increment', 'number-field-decrement'] as const).map(
+      (slot): [string, ReactElement, () => Element | null] => [
+        slot,
+        <NumberField disabled defaultValue={1}>
+          <NumberFieldDecrement />
+          <NumberFieldInput aria-label="x" />
+          <NumberFieldIncrement />
+        </NumberField>,
+        () => document.querySelector(`[data-slot="${slot}"]`),
+      ],
+    ),
+    [
+      'OtpField',
+      <OtpField disabled length={2} aria-label="x" />,
+      () => document.querySelector('[data-slot="otp-field-slot"]'),
+    ],
+    [
+      'SelectTrigger',
+      <Select disabled>
+        <SelectTrigger aria-label="x" />
+      </Select>,
+      () => screen.getByRole('combobox'),
+    ],
+    ...(['combobox-input', 'combobox-trigger', 'combobox-clear'] as const).map(
+      (slot): [string, ReactElement, () => Element | null] => [
+        slot,
+        <Combobox disabled items={['a']} defaultValue="a">
+          <ComboboxInput aria-label="x" />
+          <ComboboxClear />
+          <ComboboxTrigger />
+        </Combobox>,
+        () => document.querySelector(`[data-slot="${slot}"]`),
+      ],
+    ),
   ];
 
   it.each(cases)('%s', (_name, ui, find) => {
@@ -129,7 +192,7 @@ describe('disabled controls look disabled', () => {
 });
 
 describe('selected state', () => {
-  it('raises only the active tab', () => {
+  it('draws the strand under only the active tab', () => {
     render(
       <Tabs defaultValue="b">
         <TabsList>
@@ -138,8 +201,8 @@ describe('selected state', () => {
         </TabsList>
       </Tabs>,
     );
-    expect(applies(screen.getByRole('tab', { name: 'B' }), 'bg-background')).toBe(true);
-    expect(applies(screen.getByRole('tab', { name: 'A' }), 'bg-background')).toBe(false);
+    expect(applies(screen.getByRole('tab', { name: 'B' }), 'scale-x-100')).toBe(true);
+    expect(applies(screen.getByRole('tab', { name: 'A' }), 'scale-x-100')).toBe(false);
   });
 });
 

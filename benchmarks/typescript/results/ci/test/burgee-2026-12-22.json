@@ -10,40 +10,54 @@
   "env": "ci",
   "date": "2026-12-22",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "vitest",
       "version": "5.1.2",
       "cold": {
-        "median": 1.736,
-        "min": 1.721,
+        "median": 1.847,
+        "min": 1.826,
         "n": 5
       },
-      "warm": null,
-      "oneFile": null,
-      "rssMB": 180,
-      "incremental": "yes"
+      "warm": {
+        "median": 1.856,
+        "min": 1.821,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 1.852,
+        "min": 1.822,
+        "n": 5
+      },
+      "rssMB": 176,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No incremental full run: the warm column repeats a cold run. `--changed` is not used, because on a clean checkout it runs no tests."
     },
     {
       "contender": "jest",
       "version": "30.5.2",
       "cold": {
-        "median": 2.934,
-        "min": 2.86,
+        "median": 3.39,
+        "min": 3.169,
         "n": 5
       },
-      "warm": null,
+      "warm": {
+        "median": 3.151,
+        "min": 3.087,
+        "n": 5
+      },
       "oneFile": {
-        "median": 2.815,
-        "min": 2.793,
+        "median": 3.153,
+        "min": 3.132,
         "n": 5
       },
-      "rssMB": 261,
+      "rssMB": 235,
       "incremental": "yes",
       "star": true,
       "footnote": "Runs through @swc/jest: transpile only, as Vitest does. `expect(value, message)`: Jest takes one argument, so the harness drops the message. `it(name, options, fn)` is mapped to Jest's own argument order. `vitest` imports resolve to Jest's own globals, and ESM-only dependencies are transpiled to CommonJS by the harness config."
@@ -52,21 +66,21 @@
       "contender": "bun-test",
       "version": "1.4.5",
       "cold": {
-        "median": 0.829,
-        "min": 0.82,
+        "median": 0.96,
+        "min": 0.949,
         "n": 5
       },
       "warm": {
-        "median": 0.825,
-        "min": 0.812,
+        "median": 0.97,
+        "min": 0.953,
         "n": 5
       },
       "oneFile": {
-        "median": 0.843,
-        "min": 0.812,
+        "median": 0.967,
+        "min": 0.951,
         "n": 5
       },
-      "rssMB": 170,
+      "rssMB": 152,
       "incremental": "no",
       "star": true,
       "footnote": "Vitest-only APIs (vi.mock hoisting edge cases, browser mode) are not supported; failing files are listed. No incremental mode: the warm column repeats a cold run. On truefit, 4 of its tests fail under Bun's runtime, so truefit is left out for every runner."
@@ -75,21 +89,21 @@
       "contender": "rstest",
       "version": "0.12.6",
       "cold": {
-        "median": 1.917,
-        "min": 1.881,
+        "median": 2.011,
+        "min": 1.961,
         "n": 5
       },
       "warm": {
-        "median": 1.88,
-        "min": 1.872,
+        "median": 2.024,
+        "min": 1.978,
         "n": 5
       },
       "oneFile": {
-        "median": 1.893,
-        "min": 1.874,
+        "median": 2.017,
+        "min": 1.997,
         "n": 5
       },
-      "rssMB": 182,
+      "rssMB": 177,
       "incremental": "no",
       "star": true,
       "footnote": "`vitest` imports resolve to @rstest/core through a one-line shim, because the names match. No incremental mode: the warm column repeats a cold run."
@@ -98,21 +112,21 @@
       "contender": "mocha",
       "version": "12.0.3",
       "cold": {
-        "median": 1.505,
-        "min": 1.482,
+        "median": 1.687,
+        "min": 1.673,
         "n": 5
       },
       "warm": {
-        "median": 1.489,
-        "min": 1.469,
+        "median": 1.695,
+        "min": 1.685,
         "n": 5
       },
       "oneFile": {
-        "median": 1.498,
-        "min": 1.488,
+        "median": 1.704,
+        "min": 1.681,
         "n": 5
       },
-      "rssMB": 226,
+      "rssMB": 216,
       "incremental": "no",
       "star": true,
       "footnote": "TypeScript is stripped by tsx, assertions come from Jest's `expect` (without Vitest's message argument), and a small shim adds the `.each` helpers and the `it(name, options, fn)` form Mocha lacks. All files share one process, with no isolation between them, unlike Vitest and Jest. No incremental mode: the warm column repeats a cold run."

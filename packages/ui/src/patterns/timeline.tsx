@@ -54,16 +54,16 @@
  * | R26  | A11y from native el     | An ordered list in date order; the dot is hidden            |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
+import { cn } from '../lib/cn.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-export type TimelineOrientation = "responsive" | "vertical";
-export type TimelineMarker = "default" | "accent";
+export type TimelineOrientation = 'responsive' | 'vertical';
+export type TimelineMarker = 'default' | 'accent';
 
-type TimelineProps = React.ComponentProps<"ol"> & {
+type TimelineProps = React.ComponentProps<'ol'> & {
   /** Rows in a wide column (each column at least 13rem), or always stacked. @default 'responsive' */
   orientation?: TimelineOrientation;
 };
@@ -73,29 +73,25 @@ type TimelineProps = React.ComponentProps<"ol"> & {
  * timeline names its wrapper `timeline` as a container, so a vertical one
  * never matches them and needs no classes of its own.
  */
-function Timeline({
-  orientation = "responsive",
-  className,
-  ...props
-}: TimelineProps) {
+function Timeline({ orientation = 'responsive', className, ...props }: TimelineProps) {
   return (
     <div
       data-slot="timeline"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn(orientation === "responsive" && "@container/timeline")}
+      className={cn(orientation === 'responsive' && '@container/timeline')}
     >
       <ol
         data-slot="timeline-list"
         data-orientation={orientation}
         className={cn(
-          "relative grid gap-2",
+          'relative grid gap-2',
           // The rule: down the dots' centre line, then across it.
           "before:border-primary before:absolute before:inset-y-0 before:start-2 before:border-s-[3px] before:content-['']",
           // Rows of columns at least 13rem wide, wrapping when more do not fit.
           // Each item draws its own stretch of the rule, so a wrapped row has
           // one too; the stretch into the gap is clipped at the row's edge.
-          "@3xl/timeline:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] @3xl/timeline:gap-x-4 @3xl/timeline:gap-y-8",
-          "@3xl/timeline:overflow-x-clip @3xl/timeline:before:hidden",
+          '@3xl/timeline:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] @3xl/timeline:gap-x-4 @3xl/timeline:gap-y-8',
+          '@3xl/timeline:overflow-x-clip @3xl/timeline:before:hidden',
           className,
         )}
         {...props}
@@ -105,11 +101,11 @@ function Timeline({
 }
 
 const DOT: Record<TimelineMarker, string> = {
-  default: "border-primary bg-background",
-  accent: "border-highlight bg-highlight",
+  default: 'border-primary bg-background',
+  accent: 'border-highlight bg-highlight',
 };
 
-type TimelineItemProps = Omit<React.ComponentProps<"li">, "title"> & {
+type TimelineItemProps = Omit<React.ComponentProps<'li'>, 'title'> & {
   /** When it happened: "1968", or a `<time>`. Always shown. */
   date: React.ReactNode;
   /** Who or what: "Council vote". */
@@ -124,7 +120,7 @@ function TimelineItem({
   date,
   title,
   source,
-  marker = "default",
+  marker = 'default',
   className,
   children,
   ...props
@@ -134,11 +130,11 @@ function TimelineItem({
       data-slot="timeline-item"
       data-marker={marker}
       className={cn(
-        "relative min-w-0 ps-10 pb-6",
-        "@3xl/timeline:ps-0 @3xl/timeline:pt-10 @3xl/timeline:pb-0",
+        'relative min-w-0 ps-10 pb-6',
+        '@3xl/timeline:ps-0 @3xl/timeline:pt-10 @3xl/timeline:pb-0',
         // This item's stretch of the rule, reaching across the gap to the next.
         "@3xl/timeline:after:border-primary @3xl/timeline:after:absolute @3xl/timeline:after:start-0 @3xl/timeline:after:-end-4 @3xl/timeline:after:top-4 @3xl/timeline:after:border-t-[3px] @3xl/timeline:after:content-['']",
-        "@3xl/timeline:last:after:end-0",
+        '@3xl/timeline:last:after:end-0',
         className,
       )}
       {...props}
@@ -147,14 +143,14 @@ function TimelineItem({
         aria-hidden
         data-slot="timeline-dot"
         className={cn(
-          "absolute start-px top-2 z-raised size-[1.125rem] rounded-full border-4",
-          "@3xl/timeline:top-2 @3xl/timeline:start-0",
+          'absolute start-px top-0 translate-y-0.75 z-raised size-4.5 rounded-full border-4',
+          '@3xl/timeline:top-2 @3xl/timeline:start-0 @3xl/timeline:translate-y-0',
           DOT[marker],
         )}
       />
       <p
         data-slot="timeline-date"
-        className="font-heading text-primary text-2xl leading-none font-extrabold"
+        className="font-heading text-primary text-2xl leading-none font-bold"
       >
         {date}
       </p>
@@ -164,18 +160,12 @@ function TimelineItem({
         </p>
       ) : null}
       {children ? (
-        <div
-          data-slot="timeline-body"
-          className="text-foreground mt-2 text-sm leading-relaxed"
-        >
+        <div data-slot="timeline-body" className="text-foreground mt-2 text-sm leading-relaxed">
           {children}
         </div>
       ) : null}
       {source ? (
-        <p
-          data-slot="timeline-source"
-          className="text-muted-foreground mt-2 text-xs"
-        >
+        <p data-slot="timeline-source" className="text-muted-foreground mt-2 text-xs">
           {source}
         </p>
       ) : null}
