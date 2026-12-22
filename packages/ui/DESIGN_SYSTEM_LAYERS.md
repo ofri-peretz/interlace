@@ -146,7 +146,7 @@ re-derive with `ls packages/ui/src/primitives/*.tsx | wc -l` rather
 than trusting this number; no test guards it).
 
 **Rule:** Never reference a layer-1 token directly (no hex literals in
-`className` or `style`, enforced by `no-raw-color-literal`). Always go
+`className` or `style`; review checks this, no lint rule does yet). Always go
 through layer 2 (semantic Tailwind utilities: `bg-background`,
 `text-muted-foreground`, etc.).
 
@@ -291,7 +291,7 @@ under `styles/brand/*`, `styles/semantics.css`, `styles/structure/*` and
 
 | Layer | Enforcement |
 |---|---|
-| 1 (Primitives) | `no-raw-color-literal` (ESLint) blocks raw hex outside `@interlace/ui/styles/brand/*.css`. |
+| 1 (Primitives) | Review (no lint rule yet) rejects raw hex outside `@interlace/ui/styles/brand/*.css`. |
 | 2 (Semantics) | `fumadocs-bridge-lock.test.ts` — bridge is the only seam: no `fumadocs-ui` import, no `*-fd-*` class, `page/fumadocs.css` layered + complete, adapter allowlist. See `FUMADOCS_BRIDGE.md`. |
 | 3 (Components) | R1–R26 via `componentApi` ESLint preset (8 rules). |
 | 4 (Patterns) | Lives under `patterns/`; old `blocks/` aliases marked `@deprecated`. |
