@@ -12,11 +12,13 @@ import {
   writeFileSync,
   readdirSync,
   mkdirSync,
+  mkdtempSync,
   existsSync,
   copyFileSync,
   rmSync,
   globSync,
   symlinkSync,
+  realpathSync,
   lstatSync,
   unlinkSync,
 } from 'node:fs';
@@ -41,6 +43,7 @@ const PARITY_KINDS = new Set([
   'emitted',
   'exit',
   'lsp',
+  'pipeline',
 ]);
 export function validate(cats = categories(), results = loadResults(), parity = loadParity()) {
   const errs = [];
@@ -51,6 +54,10 @@ export function validate(cats = categories(), results = loadResults(), parity = 
       errs.push(`${c.category}: incumbent ${c.incumbent} is not a contender`);
     for (const x of c.contenders) {
       const at = `${c.category}/${x.id}`;
+      if (c.category === 'pipeline') {
+        errs.push(...stackErrors(x, c, cats).map((e) => `${at}: ${e}`));
+        continue;
+      }
       for (const k of ['name', 'package', 'version', 'description', 'unique'])
         if (!x[k]) errs.push(`${at}: missing ${k}`);
       if (!['yes', 'no'].includes(x.incremental))
@@ -88,8 +95,14 @@ export function validate(cats = categories(), results = loadResults(), parity = 
         errs.push(`${at}: not a contender`);
         continue;
       }
-      if (row.version !== x.version)
-        errs.push(`${at}: version ${row.version} is not the pinned ${x.version}`);
+      const pinned = x.steps ? stackVersion(x, cats) : x.version;
+      if (row.version !== pinned)
+        errs.push(`${at}: version ${row.version} is not the pinned ${pinned}`);
+      for (const run of row.steps ? ['cold', 'warm'] : []) {
+        const sum = Object.values(row.steps).reduce((n, z) => n + z[run], 0);
+        if (Math.abs(sum - row[run].median) > 0.01)
+          errs.push(`${at}: ${run} steps add up to ${sum.toFixed(3)}, not ${row[run].median}`);
+      }
       if (cat.parity.sets && !cat.parity.sets[row.set]) {
         errs.push(`${at}: no rule set; expected ${Object.keys(cat.parity.sets).join(' or ')}`);
         continue;
@@ -125,6 +138,191 @@ export const loadParity = () =>
     p.records.map((r) => ({ ...r, category: p.category, corpus: p.corpus })),
   );
 
+// ---------- whole pipelines ----------
+// A stack names, per category, the contender that does that step, so commands and versions
+// live only on that category's own page.
+export const PIPELINE = ['install', 'typecheck', 'lint', 'format', 'test', 'bundle'];
+const stepTool = (x, step, cats) => {
+  const cat = cats.find((c) => c.category === step);
+  return { cat, tool: cat?.contenders.find((t) => t.id === x.steps?.[step]) };
+};
+const stackVersion = (x, cats) =>
+  PIPELINE.map((step) => {
+    const { tool } = stepTool(x, step, cats);
+    return `${tool?.name} ${tool?.version}`;
+  }).join(', ');
+
+function stackErrors(x, cat, cats) {
+  const errs = [];
+  for (const k of ['name', 'description', 'unique']) if (!x[k]) errs.push(`missing ${k}`);
+  for (const step of PIPELINE)
+    if (!stepTool(x, step, cats).tool)
+      errs.push(`${step}: ${x.steps?.[step]} is not a contender in ${step}`);
+  // A step the stack has no tool for runs the incumbent's, and the page must say why.
+  const classic = cat.contenders.find((c) => c.id === cat.incumbent);
+  for (const [step, why] of Object.entries(x.borrowed ?? {})) {
+    if (!why) errs.push(`${step}: * without a footnote`);
+    if (x.steps?.[step] !== classic?.steps?.[step])
+      errs.push(`${step}: a borrowed step uses ${classic?.name}'s tool`);
+  }
+  return errs;
+}
+
+const LINT_SET = 'syntax'; // the only rule set every linter here has
+const stepCommands = (x, step, corpus, cats) => {
+  const { cat, tool } = stepTool(x, step, cats);
+  return { cat, tool, c: commandsFor(tool, corpus, step === 'lint' ? LINT_SET : undefined) };
+};
+
+// Runs a stack's six steps in order, each timed, and stops at the first that fails.
+function runStack(x, corpus, dir, cats, which, swap) {
+  const steps = {};
+  for (const step of PIPELINE) {
+    const { cat, tool, c } = stepCommands(x, step, corpus, cats);
+    writeFileList(cat, dir);
+    if (step === 'format') swap('formatted');
+    const r = timeOnce(expand(c[which] ?? c.cold, corpus, dir), dir);
+    if (step === 'format') swap('committed');
+    if (!(tool.okExit ?? [0]).includes(r.status)) {
+      console.error(`${x.id}: ${step} exited ${r.status}\n${r.out.slice(-600)}`);
+      return { failed: step };
+    }
+    steps[step] = { s: +r.s.toFixed(3), rssMB: r.rssMB };
+  }
+  return { steps, total: Object.values(steps).reduce((n, z) => n + z.s, 0) };
+}
+
+// One stack, cold then warm. Its format step checks a tree in its own formatter's style; the others
+// see the committed sources, since a corpus's tests may read them. Off the clock: that rewrite, the
+// installer's lockfile, and the run that fills the caches warm starts from.
+function stackRound(x, corpus, dir, cats) {
+  const format = stepCommands(x, 'format', corpus, cats);
+  const install = stepCommands(x, 'install', corpus, cats);
+  // As install's own reset, but restores deleted files only: caches compare file times.
+  const reset = () =>
+    sh(
+      'find . -name node_modules -prune -exec rm -rf {} +; git ls-files -dz | xargs -0 git checkout -q --',
+      dir,
+    );
+  const cache = join(dir, '.bench-cache');
+  // Both versions of every reformatted file, in archives because those keep file times.
+  const trees = mkdtempSync(join(os.tmpdir(), 'stack-'));
+  const must = (cmd) => {
+    const r = sh(`set -o pipefail; ${cmd}`, dir);
+    if (r.status !== 0) throw new Error(`${cmd}: ${r.stderr}`);
+  };
+  const list = shQuote(join(trees, 'files'));
+  const tar = (tree) => shQuote(join(trees, `${tree}.tar`));
+  // `test -s`: with nothing reformatted there is nothing to swap, and tar refuses an empty archive.
+  const save = (tree) => must(`! test -s ${list} || tar -cf ${tar(tree)} --null -T ${list}`);
+  const swap = (tree) => must(`! test -s ${list} || tar -xf ${tar(tree)}`);
+  try {
+    // The last stack's lockfiles: an installer that finds another tool's may start from it.
+    must('git clean -fdq');
+    writeFileList(format.cat, dir);
+    if (format.c.write)
+      settle(expand(format.c.write, corpus, dir), expand(format.c.cold, corpus, dir), dir);
+    must(`git diff --name-only --diff-filter=M -z > ${list}`);
+    save('formatted');
+    must(`xargs -0 git checkout -q -- < ${list}`);
+    save('committed');
+    swap('committed'); // archives may round file times, so start from the rounded ones
+    const clear = () => {
+      rmSync(cache, { recursive: true, force: true });
+      mkdirSync(cache, { recursive: true });
+      // An installer's cache holds other packages' sources, which are not the corpus's to lint.
+      writeFileSync(join(cache, '.gitignore'), '*\n');
+    };
+    clear();
+    const lock = makeLock(install.c, corpus, dir);
+    if (lock && lock.status !== 0) {
+      console.error(`${x.id}: lockfile exited ${lock.status}\n${lock.stderr.slice(-600)}`);
+      return { cold: { failed: 'install' } };
+    }
+    clear();
+    reset();
+    const cold = runStack(x, corpus, dir, cats, 'cold', swap);
+    if (cold.failed) return { cold };
+    reset();
+    const prime = runStack(x, corpus, dir, cats, 'warm', swap);
+    if (prime.failed) return { cold, warm: prime };
+    reset();
+    return { cold, warm: runStack(x, corpus, dir, cats, 'warm', swap) };
+  } finally {
+    rmSync(trees, { recursive: true, force: true });
+    git(['checkout', '-q', '--', '.'], dir);
+  }
+}
+
+// The round with the middle total, whole: steps from different rounds would not add up to it.
+export function medianRound(rounds) {
+  const byTotal = [...rounds].sort((a, b) => a.total - b.total);
+  return byTotal[Math.floor((byTotal.length - 1) / 2)];
+}
+
+export function timeStacks(cat, corpus, dir, rounds, cats, ok = passedParity(cat, corpus)) {
+  const xs = cat.contenders.filter((x) => ok.has(x.id));
+  const acc = Object.fromEntries(xs.map((x) => [x.id, { cold: [], warm: [] }]));
+  for (let r = 0; r < rounds; r++)
+    for (let k = 0; k < xs.length; k++) {
+      const x = xs[(k + r) % xs.length];
+      for (const [run, z] of Object.entries(stackRound(x, corpus, dir, cats)))
+        if (!z.failed) acc[x.id][run].push(z);
+    }
+  return xs
+    .filter((x) => acc[x.id].cold.length && acc[x.id].warm.length)
+    .map((x) => {
+      const mid = { cold: medianRound(acc[x.id].cold), warm: medianRound(acc[x.id].warm) };
+      const total = (run) => ({
+        ...stats(acc[x.id][run].map((z) => z.total)),
+        median: +mid[run].total.toFixed(3),
+      });
+      const why = Object.entries(x.borrowed ?? {}).map(
+        ([step, reason]) => `${step} runs ${stepTool(x, step, cats).tool.name}: ${reason}.`,
+      );
+      return {
+        contender: x.id,
+        version: stackVersion(x, cats),
+        cold: total('cold'),
+        warm: total('warm'),
+        oneFile: null,
+        steps: Object.fromEntries(
+          PIPELINE.map((s) => [s, { cold: mid.cold.steps[s].s, warm: mid.warm.steps[s].s }]),
+        ),
+        rssMB: Math.max(...acc[x.id].cold.flatMap((z) => PIPELINE.map((s) => z.steps[s].rssMB))),
+        incremental: x.incremental,
+        ...(why.length && { star: true, footnote: why.join(' ') }),
+      };
+    });
+}
+
+// A stack passes when each step passed on its own page and the six also pass back to back:
+// the second half catches a tool that only works on another tool's install.
+export function stackParity(cat, corpus, dir, cats, known) {
+  return cat.contenders.map((x) => {
+    const unproven = PIPELINE.filter(
+      (step) =>
+        !known.some(
+          (p) =>
+            p.category === step &&
+            p.corpus === corpus.id &&
+            p.contender === x.steps[step] &&
+            p.set === (step === 'lint' ? LINT_SET : undefined) &&
+            p.pass,
+        ),
+    );
+    const { cold, warm } = unproven.length ? {} : stackRound(x, corpus, dir, cats);
+    const failed = cold?.failed ?? warm?.failed;
+    return {
+      contender: x.id,
+      version: stackVersion(x, cats),
+      pass: !unproven.length && !failed,
+      ...(unproven.length && { unproven }),
+      ...(failed && { failed }),
+    };
+  });
+}
+
 // ---------- lines of code ----------
 const CODE = /\.(c|m)?[jt]sx?$/;
 export function loc(dir) {
@@ -145,7 +343,7 @@ export function loc(dir) {
 // ---------- diagnostics parity ----------
 // Both forms: `file(1,2): error TS1` (--pretty false, CI) and `file:1:2 - error TS1` (pretty, a TTY or FORCE_COLOR).
 const DIAG = /^(.+?)(?:\((\d+),(\d+)\):|:(\d+):(\d+) -) error (TS\d+)/;
-export const parseDiagnostics = (text) =>
+export const parseDiagnostics = (text, dir = '.') =>
   [
     ...new Set(
       text
@@ -154,6 +352,12 @@ export const parseDiagnostics = (text) =>
         .replace(
           /<error file="([^"]+)" line="(\d+)" column="(\d+)" code="(TS\d+)">/g,
           '$1($2,$3): error $4',
+        )
+        // deno check: `TS1 [ERROR]: message`, source lines, then `at file:///checkout/a.ts:1:2`.
+        .replace(
+          /^(TS\d+) \[ERROR\]:[\s\S]*?^ +at (file:\/\/\S+?):(\d+):(\d+)$/gm,
+          (_, code, url, line, col) =>
+            `${relative(dir, fileURLToPath(url))}(${line},${col}): error ${code}`,
         )
         .split('\n')
         .map((l) => l.trim().match(DIAG))
@@ -194,6 +398,7 @@ function expand(cmd, corpus, dir) {
   cmd = cmd
     .replaceAll('{fixtures}', join(HERE, 'fixtures'))
     .replaceAll('{files}', '$(cat .bench-files)')
+    .replaceAll('{entry}', corpus.entry ?? 'src/Three.js')
     .replaceAll('{editFile}', corpus.editFile ?? 'src/Three.js');
   const targets = corpus.targets
     .flatMap((t) => (t.includes('*') ? globSync(t, { cwd: dir }) : [t]))
@@ -211,6 +416,10 @@ function commandsFor(x, corpus, set) {
 }
 const toolsEnv = () => ({
   ...process.env,
+  // Some runners print a different report to a coding agent, one the test count cannot read.
+  CLAUDECODE: undefined,
+  CLAUDE_CODE: undefined,
+  AI_AGENT: undefined,
   CI: 'true', // no runner falls into watch mode
   PATH: `${join(HERE, '.tools', 'node_modules', '.bin')}:${process.env.PATH}`,
 });
@@ -240,7 +449,8 @@ export function timeOnce(cmd, dir) {
     editS: num(own('EDIT_S'), null),
     rssMB: num(own('RSS_MB'), rssMB),
     status: r.status,
-    out: r.stdout + r.stderr,
+    // macOS `time` appends a page of statistics, which would hide the tool's own error.
+    out: (r.stdout + r.stderr).split(/^\s+[\d.]+ real /m)[0],
   };
 }
 
@@ -445,6 +655,8 @@ const testCount = (r) =>
   );
 
 export function parity(cat, corpus, dir) {
+  if (cat.parity.kind === 'pipeline')
+    return stackParity(cat, corpus, dir, categories(), loadParity());
   writeFileList(cat, dir);
   const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus));
   const run = (x) => sh(expand(commandsFor(x, corpus).cold, corpus, dir), dir, toolsEnv());
@@ -457,7 +669,7 @@ export function parity(cat, corpus, dir) {
         return Object.fromEntries(
           xs.map((x) => {
             const r = run(x);
-            return [x.id, parseDiagnostics(r.stdout + r.stderr)];
+            return [x.id, parseDiagnostics(r.stdout + r.stderr, realpathSync(dir))];
           }),
         );
       } finally {
@@ -641,7 +853,7 @@ function install() {
   const measured = new Set();
   for (const c of categories())
     for (const x of c.contenders) {
-      if (x.status || ['bun', 'deno', 'node', 'npm'].includes(x.package)) continue;
+      if (x.steps || x.status || ['bun', 'deno', 'node', 'npm'].includes(x.package)) continue;
       deps[x.package] = x.version;
       measured.add(x.package);
       Object.assign(deps, x.extraPackages ?? {});
@@ -716,7 +928,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const env = arg('env', 'local');
   const sets = cat.parity.sets ? Object.keys(cat.parity.sets) : [undefined];
-  const rows = sets.flatMap((set) => time(cat, corpus, dir, Number(arg('rounds', 5)), set));
+  const rounds = Number(arg('rounds', 5));
+  const rows =
+    cat.parity.kind === 'pipeline'
+      ? timeStacks(cat, corpus, dir, rounds, categories())
+      : sets.flatMap((set) => time(cat, corpus, dir, rounds, set));
   if (!rows.length) process.exit(2);
   const out = join(HERE, 'results', env, cat.category, `${corpus.id}-${date}.json`);
   mkdirSync(dirname(out), { recursive: true });

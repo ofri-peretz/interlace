@@ -7,7 +7,7 @@
     "kind": "exit",
     "tests": true,
     "lcov": 2,
-    "note": "Each tool runs the 1,439 tests of burgee's linegauge package (the suite on the Test runners page), must pass, and must report line coverage within 2 points of Jest's on the files they all report. A tool further off is measuring something else, so it is named with its number and not ranked. Coverage thresholds are set to 0 for every tool, so only the measuring is timed."
+    "note": "Each tool runs the 1,413 tests of burgee's linegauge package (the suite on the Test runners page), must pass, and must report line coverage within 2 points of Jest's on the files they all report. A tool further off is measuring something else, so it is named with its number and not ranked. Coverage thresholds are set to 0 for every tool, so only the measuring is timed."
   },
   "contenders": [
     {
@@ -46,8 +46,8 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "off": "cd packages/linegauge && vitest run --exclude '**/check.test.ts'",
-          "cold": "cd packages/linegauge && vitest run --exclude '**/check.test.ts' --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcovonly --coverage.reportsDirectory=../../.bench-out --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
+          "off": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts'",
+          "cold": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts' --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcovonly --coverage.reportsDirectory=../../.bench-out --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
         }
       },
       "gaps": ["No incremental mode for full coverage: the warm column repeats a cold run."],
@@ -66,8 +66,8 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "off": "cd packages/linegauge && vitest run --exclude '**/check.test.ts'",
-          "cold": "cd packages/linegauge && vitest run --exclude '**/check.test.ts' --coverage.enabled --coverage.provider=istanbul --coverage.reporter=lcovonly --coverage.reportsDirectory=../../.bench-out --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
+          "off": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts'",
+          "cold": "cd packages/linegauge && vitest run --exclude '**/{check,cli-truncate}.test.ts' --coverage.enabled --coverage.provider=istanbul --coverage.reporter=lcovonly --coverage.reportsDirectory=../../.bench-out --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
         }
       },
       "gaps": ["No incremental mode for full coverage: the warm column repeats a cold run."],
@@ -86,8 +86,8 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "off": "bun test packages/linegauge --path-ignore-patterns '**/check.test.ts'",
-          "cold": "bun test packages/linegauge --path-ignore-patterns '**/check.test.ts' --coverage --coverage-reporter=lcov --coverage-dir=.bench-out"
+          "off": "bun test packages/linegauge --path-ignore-patterns '**/{check,cli-truncate}.test.ts'",
+          "cold": "bun test packages/linegauge --path-ignore-patterns '**/{check,cli-truncate}.test.ts' --coverage --coverage-reporter=lcov --coverage-dir=.bench-out"
         }
       },
       "gaps": [
@@ -126,8 +126,8 @@
       "incremental": "no",
       "commands": {
         "repo": {
-          "off": "cd packages/linegauge && node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/check.test.ts' 'src/**/*.test.ts'",
-          "cold": "cd packages/linegauge && c8 --reporter=lcovonly --reports-dir=../../.bench-out node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/check.test.ts' 'src/**/*.test.ts'"
+          "off": "cd packages/linegauge && node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/{check,cli-truncate}.test.ts' 'src/**/*.test.ts'",
+          "cold": "cd packages/linegauge && c8 --reporter=lcovonly --reports-dir=../../.bench-out node --import {fixtures}/../.tools/node_modules/tsx/dist/loader.mjs --import {fixtures}/mocha-hooks.mjs {fixtures}/../.tools/node_modules/mocha/bin/mocha.js --reporter dot --ignore 'src/{check,cli-truncate}.test.ts' 'src/**/*.test.ts'"
         }
       },
       "gaps": [

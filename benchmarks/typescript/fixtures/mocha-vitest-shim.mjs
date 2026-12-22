@@ -9,18 +9,20 @@ export const expect = Object.assign((value) => jestExpect(value), jestExpect);
 const g = globalThis;
 const withEach = (fn) =>
   Object.assign((...args) => fn(...args), {
-    each: (rows) => (title, body) => {
+    each: (rows) => (title, body, ms) => {
       for (const row of rows) {
         const args = Array.isArray(row) ? row : [row];
-        fn(format(title, ...args), () => body(...args));
+        fn(format(title, ...args), () => body(...args), ms);
       }
     },
   });
 export const describe = withEach(g.describe);
-// Vitest's `it(name, { timeout }, fn)`: Mocha sets the timeout on the test it returns.
-export const it = withEach((name, a, b) =>
-  typeof a === 'object' ? g.it(name, b).timeout(a.timeout) : g.it(name, a),
-);
+// Vitest's `it(name, { timeout }, fn)` and `it(name, fn, ms)`: Mocha sets the timeout on the test it returns.
+export const it = withEach((name, a, b) => {
+  const [fn, ms] = typeof a === 'object' ? [b, a.timeout] : [a, b];
+  const t = g.it(name, fn);
+  return ms === undefined ? t : t.timeout(ms);
+});
 export const test = it;
 export const beforeAll = g.before;
 export const afterAll = g.after;
