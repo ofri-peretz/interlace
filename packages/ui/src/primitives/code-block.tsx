@@ -114,15 +114,41 @@ function copyableText(code: HTMLElement | null): string {
   const clone = code.cloneNode(true) as HTMLElement;
   for (const line of clone.querySelectorAll('.line.diff.remove')) {
     const next = line.nextSibling;
-    if (
-      next?.nodeType === Node.TEXT_NODE &&
-      next.textContent?.startsWith('\n')
-    ) {
+    if (next?.nodeType === Node.TEXT_NODE && next.textContent?.startsWith('\n')) {
       next.textContent = next.textContent.slice(1);
     }
     line.remove();
   }
   return clone.textContent ?? '';
+}
+
+/**
+ * Line numbers sit in their own gutter, outside the tint of a diff row, so a
+ * `+` or `-` keeps its place. They are CSS counters: never selected, never
+ * copied, and silent to a screen reader (the empty alt after the slash). A
+ * removed line has no number, so the numbers match the file after the diff.
+ */
+const LINE_NUMBERS = cn(
+  'ps-18 [counter-reset:line]',
+  '[&_.line]:relative [&_.line:not(.remove)]:[counter-increment:line]',
+  "[&_.line]:after:content-[counter(line)_/_''] [&_.line]:after:absolute [&_.line]:after:top-0 [&_.line]:after:-start-16",
+  '[&_.line]:after:w-8 [&_.line]:after:text-end [&_.line]:after:tabular-nums [&_.line]:after:text-muted-foreground',
+  // A decorated row starts 6 units further out, so its number moves 6 back in.
+  '[&_.line.diff]:after:-start-10 [&_.line.highlighted]:after:-start-10',
+  '[&_.line.diff.remove]:after:content-none',
+);
+
+/** A plain string has no `.line` spans to number, so give it the ones Shiki would. */
+function numbered(source: string): React.ReactNode {
+  return source
+    .replace(/\n$/, '')
+    .split('\n')
+    .map((line, i) => (
+      <React.Fragment key={i}>
+        {i > 0 ? '\n' : null}
+        <span className="line">{line}</span>
+      </React.Fragment>
+    ));
 }
 
 type CodeBlockProps = Omit<React.ComponentProps<'figure'>, 'title' | 'children'> & {
@@ -135,6 +161,12 @@ type CodeBlockProps = Omit<React.ComponentProps<'figure'>, 'title' | 'children'>
    * Optional when `loading={true}` (the skeleton has no content to render).
    */
   children?: React.ReactNode;
+  /**
+   * Number the lines. Works on a plain string and on Shiki-shaped markup
+   * (one `.line` per line).
+   * @default false
+   */
+  lineNumbers?: boolean;
   /**
    * When true, render a `<Skeleton variant="code-block" />` (multi-line
    * monospace silhouette) in place of the figure. Useful while a Shiki
@@ -155,7 +187,10 @@ type CodeBlockProps = Omit<React.ComponentProps<'figure'>, 'title' | 'children'>
 };
 
 const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
-  ({ className, title, language, children, loading, onCopied, ...props }, ref) => {
+  (
+    { className, title, language, children, lineNumbers = false, loading, onCopied, ...props },
+    ref,
+  ) => {
     // Hooks must run unconditionally per React rules — the loading
     // early-return goes AFTER hook declarations so the call order is
     // stable across renders when `loading` flips.
@@ -170,8 +205,7 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
       // Pull the raw text out of children. Strings copy directly; for nodes
       // we fall back to the textContent of the rendered <code>. We capture
       // it lazily here so a pre-highlighted JSX child still copies cleanly.
-      const text =
-        typeof children === 'string' ? children : copyableText(codeRef.current);
+      const text = typeof children === 'string' ? children : copyableText(codeRef.current);
 
       // No clipboard API, or it rejected (insecure context, sandboxed iframe):
       // do NOT flip "Copied". An affordance that claims success without a
@@ -204,10 +238,8 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
         data-slot="code-block"
         data-min-viewport={String(MIN_VIEWPORT)}
         data-language={language ?? undefined}
-        className={cn(
-          'bg-card border-border overflow-hidden rounded-lg border',
-          className,
-        )}
+        data-line-numbers={lineNumbers ? '' : undefined}
+        className={cn('bg-card border-border overflow-hidden rounded-lg border', className)}
         {...props}
       >
         {/* Always rendered — the copy button needs a home (see the
@@ -227,10 +259,7 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
           </span>
           <div className="flex items-center gap-4">
             {language ? (
-              <span
-                data-slot="code-block-language"
-                className="font-mono uppercase tracking-wide"
-              >
+              <span data-slot="code-block-language" className="font-mono uppercase tracking-wide">
                 {language}
               </span>
             ) : null}
@@ -267,14 +296,11 @@ const CodeBlock = React.forwardRef<HTMLElement, CodeBlockProps>(
             'text-code font-mono text-foreground',
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
             NOTATION_LINES,
+            lineNumbers && LINE_NUMBERS,
           )}
         >
-          <code
-            ref={codeRef}
-            data-slot="code-block-code"
-            className={langClass}
-          >
-            {children}
+          <code ref={codeRef} data-slot="code-block-code" className={langClass}>
+            {lineNumbers && typeof children === 'string' ? numbered(children) : children}
           </code>
         </pre>
       </figure>

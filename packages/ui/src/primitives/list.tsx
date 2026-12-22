@@ -12,6 +12,7 @@
  * | `number`  | `ol`    | The item's number in a filled circle       | Claims or steps read in order      |
  * | `check`   | `ul`    | A check in the success colour              | What is true, done, or included    |
  * | `cross`   | `ul`    | A cross in the destructive colour          | What is not claimed, not included  |
+ * | `tree`    | `ul`    | Branch lines, nested as deep as the lists  | Files, dependencies, call paths    |
  *
  * ## The meaning is in the words
  *
@@ -51,7 +52,7 @@ import { cn } from '../lib/cn.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-export type ListMarker = 'bullet' | 'number' | 'check' | 'cross';
+export type ListMarker = 'bullet' | 'number' | 'check' | 'cross' | 'tree';
 
 /**
  * Each marker is the ::before of a one-line box, keyed off the root's
@@ -66,6 +67,13 @@ const MARKER = {
     'group-data-[marker=check]/list:before:size-4 group-data-[marker=check]/list:before:bg-success group-data-[marker=check]/list:before:[mask-repeat:no-repeat] group-data-[marker=check]/list:before:[mask-size:contain] group-data-[marker=check]/list:before:[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%273%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M20%206%209%2017l-5-5%27/%3E%3C/svg%3E)]',
   cross:
     'group-data-[marker=cross]/list:before:size-4 group-data-[marker=cross]/list:before:bg-destructive group-data-[marker=cross]/list:before:[mask-repeat:no-repeat] group-data-[marker=cross]/list:before:[mask-size:contain] group-data-[marker=cross]/list:before:[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%273%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M18%206%206%2018M6%206l12%2012%27/%3E%3C/svg%3E)]',
+  // An elbow into the row (::before) and the trunk that carries on to the next
+  // one (::after), so the marker box is as tall as the whole item.
+  tree: cn(
+    'group-data-[marker=tree]/list:h-full group-data-[marker=tree]/list:text-border',
+    'group-data-[marker=tree]/list:before:absolute group-data-[marker=tree]/list:before:start-2 group-data-[marker=tree]/list:before:top-0 group-data-[marker=tree]/list:before:h-[0.5lh] group-data-[marker=tree]/list:before:w-4 group-data-[marker=tree]/list:before:border-s group-data-[marker=tree]/list:before:border-b group-data-[marker=tree]/list:before:border-current',
+    "group-data-[marker=tree]/list:after:absolute group-data-[marker=tree]/list:after:inset-y-0 group-data-[marker=tree]/list:after:start-2 group-data-[marker=tree]/list:after:border-s group-data-[marker=tree]/list:after:border-current group-data-[marker=tree]/list:after:content-['']",
+  ),
 } as const satisfies Record<ListMarker, string>;
 
 const DENSITY = {
@@ -73,6 +81,15 @@ const DENSITY = {
   default: 'space-y-4',
   relaxed: 'space-y-6',
 } as const;
+
+/** A tree spaces its rows with padding: a margin would cut the trunk between them. */
+const TREE_DENSITY = {
+  compact: '[&>li]:pb-2',
+  default: '[&>li]:pb-4',
+  relaxed: '[&>li]:pb-6',
+} as const satisfies Record<keyof typeof DENSITY, string>;
+
+const TREE_END = '[&>li:last-child>[data-slot=list-marker]]:after:hidden';
 
 type ListOwnProps = {
   /** The marker every item gets. `number` renders an `ol`. @default 'bullet' */
@@ -94,7 +111,11 @@ function List({ marker = 'bullet', density = 'default', className, ...props }: L
     'data-slot': 'list',
     'data-marker': marker,
     'data-min-viewport': String(MIN_VIEWPORT),
-    className: cn('group/list list-none ps-0', DENSITY[density], className),
+    className: cn(
+      'group/list list-none ps-0',
+      marker === 'tree' ? cn(TREE_DENSITY[density], TREE_END) : DENSITY[density],
+      className,
+    ),
   };
   return marker === 'number' ? (
     <ol {...(props as React.ComponentProps<'ol'>)} {...shared} />
@@ -120,6 +141,7 @@ function ListItem({ className, children, ...props }: ListItemProps) {
           MARKER.number,
           MARKER.check,
           MARKER.cross,
+          MARKER.tree,
         )}
       />
       {children}
