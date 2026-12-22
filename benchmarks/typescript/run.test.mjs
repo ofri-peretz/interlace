@@ -505,6 +505,28 @@ test('a warm run finds the cache its own command fills, even when the cold run s
   assert.ok(rows[0].warm, 'the timed warm run was the one that filled the cache');
 });
 
+test('moon gets the package links it does not infer from version ranges', () => {
+  const moonDir = join(import.meta.dirname, 'fixtures/moon');
+  const links = inRepo((dir) => {
+    const pkg = (d, json) => {
+      mkdirSync(join(dir, 'packages', d), { recursive: true });
+      writeFileSync(join(dir, 'packages', d, 'package.json'), JSON.stringify(json));
+    };
+    pkg('core', { name: '@x/core' });
+    pkg('app', { name: 'app', dependencies: { '@x/core': '^1.2.0', chalk: '^5.0.0' } });
+    execFileSync('node', [join(moonDir, 'projects.mjs')], { cwd: dir });
+    return ['core', 'app'].map((d) => readFileSync(join(dir, 'packages', d, 'moon.yml'), 'utf8'));
+  });
+  assert.deepEqual(links, ['dependsOn: []\n', 'dependsOn: ["core"]\n']);
+  // Without "hash" moon answers a dependent from cache after its dependency was rebuilt.
+  const graph = readFileSync(join(moonDir, 'tasks/all.yml'), 'utf8');
+  const deps = graph.split('\n').filter((l) => l.includes('target:'));
+  assert.equal(deps.length, 5);
+  for (const d of deps) assert.match(d, /cacheStrategy: 'hash'/);
+  const moon = cats.find((c) => c.category === 'tasks').contenders.find((c) => c.id === 'moon');
+  for (const cmd of Object.values(moon.commands.repo)) assert.match(cmd, /moon\/projects\.mjs/);
+});
+
 test('every one-file edit is new, so a runner that caches by content has to rebuild', () => {
   const cat = {
     category: 'fake',

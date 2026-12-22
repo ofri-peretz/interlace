@@ -53,25 +53,6 @@
       "footnote": "Targets inferred from package.json scripts; the harness copies a minimal nx.json mirroring turbo.json and links the pinned nx into node_modules, since Nx loads itself from the workspace."
     },
     {
-      "contender": "moon",
-      "version": "2.6.10",
-      "cold": {
-        "median": 42.659,
-        "min": 42.128,
-        "n": 5
-      },
-      "warm": {
-        "median": 0.858,
-        "min": 0.656,
-        "n": 5
-      },
-      "oneFile": null,
-      "rssMB": 683,
-      "incremental": "yes",
-      "star": true,
-      "footnote": "Tasks inferred from package.json scripts; the harness copies a minimal .moon config with the same build dependencies as turbo.json."
-    },
-    {
       "contender": "lage",
       "version": "2.17.2",
       "cold": {
