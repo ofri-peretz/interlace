@@ -141,7 +141,7 @@ jobs:
         run: |
           git add benchmarks/typescript
           git diff --cached --quiet && { echo "no new results"; exit 0; }
-          b="bench/typescript-$(date -u +%F)"
+          b="bench/typescript-$(date -u +%F)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           git switch -c "$b"
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "chore(typescript-benchmarks): results $(date -u +%F)" -m "Verified-by: run.mjs --validate in CI"
           git push -u origin "$b"
