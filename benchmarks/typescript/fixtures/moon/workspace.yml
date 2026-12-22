@@ -1,5 +1,6 @@
 # Minimal moon workspace: every package is a project; tasks come from package.json scripts.
+# The package.json is part of the glob: 'packages/*' also matches a file such as packages/.gitkeep.
 projects:
-  - 'packages/*'
+  - 'packages/*/package.json'
 vcs:
   defaultBranch: 'main'
