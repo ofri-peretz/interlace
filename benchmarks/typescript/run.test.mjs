@@ -234,6 +234,39 @@ test('a test runner that ran no tests fails, whatever it exits with', () => {
   );
 });
 
+test('a coverage tool whose line coverage is over 2 points off the incumbent is not ranked', () => {
+  // Each tool names the same file its own way; `hit` of its 100 lines ran.
+  const tool = (id, file, hit) => ({
+    id,
+    version: '1',
+    commands: {
+      repo: {
+        cold: `mkdir -p .bench-out && printf 'SF:${file}\\nLF:100\\nLH:${hit}\\nend_of_record\\nSF:only-${id}.ts\\nLF:900\\nLH:0\\nend_of_record\\n' > .bench-out/lcov.info; echo '9 pass'`,
+      },
+    },
+  });
+  const cat = {
+    incumbent: 'base',
+    parity: { kind: 'exit', tests: true, lcov: 2 },
+    contenders: [
+      tool('base', 'src/a.ts', 99),
+      tool('close', 'packages/x/src/a.ts', 97),
+      tool('far', '/abs/packages/x/src/a.ts', 96),
+      { id: 'none', version: '1', commands: { repo: { cold: "echo '9 pass'" } } },
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.contender, r.pass, r.linePct]),
+    [
+      ['base', true, 99],
+      ['close', true, 97],
+      ['far', false, 96],
+      ['none', false, null],
+    ],
+  );
+});
+
 test('a row timed on a rule set needs a passing record for that set', () => {
   const cat = categories().find((c) => c.category === 'lint');
   const eslint = cat.contenders.find((x) => x.id === 'eslint');

@@ -72,9 +72,11 @@ function table(c, r, set) {
           ? `${(p.identicalShare * 100).toFixed(1)}% same as Prettier`
           : p?.rawBytes
             ? `${kb(p.rawBytes)} KB, ${kb(p.gzipBytes)} KB gzip`
-            : p?.tests
-              ? `${p.tests.toLocaleString('en')} tests`
-              : '';
+            : p?.linePct != null
+              ? `${p.linePct}% of lines${row.off ? `, ${(row.cold.median / row.off.median).toFixed(1)}× the time without coverage` : ''}`
+              : p?.tests
+                ? `${p.tests.toLocaleString('en')} tests`
+                : '';
       return `<tr><th scope="row">${esc(x.name)}${mark}</th><td>${esc(row.version)}</td><td>${s(row.cold)}${ratio}</td><td>${x.incremental === 'yes' ? s(row.warm) : 'no'}</td><td>${x.incremental === 'yes' ? s(row.oneFile) : 'no'}</td><td>${row.rssMB ?? '—'} MB</td><td>${extra}</td></tr>`;
     });
   // A tool without a row is named with the reason, so none goes missing unnoticed.
@@ -88,7 +90,10 @@ function table(c, r, set) {
           q.set === set &&
           !mine.some((z) => z.contender === q.contender),
       )
-      .map((q) => c.contenders.find((y) => y.id === q.contender)?.name)
+      .map((q) => {
+        const name = c.contenders.find((y) => y.id === q.contender)?.name;
+        return name && q.linePct != null ? `${name}, ${q.linePct}% of lines` : name;
+      })
       .filter(Boolean)
       .map(esc)
       .join(', ');

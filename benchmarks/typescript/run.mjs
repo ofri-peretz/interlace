@@ -17,6 +17,8 @@ import {
   rmSync,
   globSync,
   symlinkSync,
+  lstatSync,
+  unlinkSync,
 } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -295,7 +297,7 @@ export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpu
     return [];
   }
   const acc = Object.fromEntries(
-    xs.map((x) => [x.id, { cold: [], warm: [], oneFile: [], rss: 0 }]),
+    xs.map((x) => [x.id, { cold: [], warm: [], oneFile: [], off: [], rss: 0 }]),
   );
   // An install tool must not start from the tree the last one left behind.
   const reset = () => cat.reset && sh(cat.reset, dir);
@@ -313,6 +315,11 @@ export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpu
       rmSync(join(dir, '.bench-cache'), { recursive: true, force: true });
       mkdirSync(join(dir, '.bench-cache'), { recursive: true });
       reset();
+      // The same work without the measured extra (coverage), so the row can show what that costs.
+      if (c.off) {
+        a.off.push(...passed(timeOnce(expand(c.off, corpus, dir), dir), `${x.id} off, round ${r}`));
+        reset();
+      }
       const cold = timeOnce(expand(c.cold, corpus, dir), dir);
       a.cold.push(...passed(cold, `${x.id} cold, round ${r}`, x.okExit));
       if ((x.okExit ?? [0]).includes(cold.status)) a.rss = Math.max(a.rss, cold.rssMB ?? 0);
@@ -351,6 +358,7 @@ export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpu
         cold: stats(a.cold),
         warm: stats(a.warm),
         oneFile: stats(a.oneFile),
+        ...(a.off.length && { off: stats(a.off) }),
         rssMB: a.rss || null,
         incremental: x.incremental,
       };
@@ -375,6 +383,34 @@ export function outputSize(outDir) {
     gzipBytes: code.reduce((n, b) => n + gzipSync(b).length, 0),
     parses: files.every((f) => spawnSync(process.execPath, ['--check', f]).status === 0),
   };
+}
+
+// Line coverage per file, from the lcov report a coverage tool wrote.
+function lcovLines(file) {
+  const files = {};
+  let at;
+  for (const l of existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []) {
+    if (l.startsWith('SF:')) files[(at = l.slice(3))] = { found: 0, hit: 0 };
+    else if (l.startsWith('LF:')) files[at].found = +l.slice(3);
+    else if (l.startsWith('LH:')) files[at].hit = +l.slice(3);
+  }
+  return files;
+}
+// Share of lines covered, over the files every tool reports: which files count is a config choice,
+// which lines ran is not. Tools name one file relative to different folders, so match by suffix.
+function linePcts(reports) {
+  const same = (a, b) => a === b || a.endsWith(`/${b}`) || b.endsWith(`/${a}`);
+  const all = Object.values(reports).filter((r) => Object.keys(r).length);
+  const shared = (f) => all.every((r) => Object.entries(r).some(([g, n]) => same(f, g) && n.found));
+  return Object.fromEntries(
+    Object.entries(reports).map(([id, files]) => {
+      const ns = Object.keys(files)
+        .filter(shared)
+        .map((f) => files[f]);
+      const sum = (k) => ns.reduce((n, x) => n + x[k], 0);
+      return [id, ns.length ? +((sum('hit') / sum('found')) * 100).toFixed(1) : null];
+    }),
+  );
 }
 
 // ---------- parity ----------
@@ -531,6 +567,7 @@ export function parity(cat, corpus, dir) {
   } else {
     // exit: exit 0 on the clean corpus.
     // ponytail: exit-code parity only; the per-category stricter parity in the spec replaces this per category.
+    const lcov = {};
     for (const x of xs) {
       rmSync(join(dir, '.bench-out'), { recursive: true, force: true });
       makeLock(commandsFor(x, corpus), corpus, dir);
@@ -538,6 +575,7 @@ export function parity(cat, corpus, dir) {
       let r = run(x);
       // The tool says it worked; the probe looks at what it left behind.
       if (r.status === 0 && cat.parity.probe) r = sh(expand(cat.parity.probe, corpus, dir), dir);
+      if (cat.parity.lcov) lcov[x.id] = lcovLines(join(dir, '.bench-out', 'lcov.info'));
       const out = r.status === 0 ? outputSize(join(dir, '.bench-out')) : null;
       // A runner whose glob matched nothing also exits 0, so count the tests it says passed.
       const tests = cat.parity.tests && testCount(r);
@@ -557,6 +595,14 @@ export function parity(cat, corpus, dir) {
         ...(out && { rawBytes: out.rawBytes, gzipBytes: out.gzipBytes }),
       });
     }
+    if (cat.parity.lcov) {
+      const pct = linePcts(lcov);
+      for (const rec of records) {
+        rec.linePct = pct[rec.contender];
+        const gap = Math.abs(rec.linePct - pct[cat.incumbent]);
+        rec.pass &&= rec.linePct != null && gap <= cat.parity.lcov;
+      }
+    }
   }
   return records;
 }
@@ -569,7 +615,8 @@ export function linkBins(dir, packages) {
     const bins = typeof bin === 'string' ? { [p.split('/').pop()]: bin } : (bin ?? {});
     for (const [name, file] of Object.entries(bins)) {
       const link = join(dir, 'node_modules/.bin', name);
-      rmSync(link, { force: true });
+      // Not rmSync: Node 24.12 and 24.13 leave a link whose target is missing in place.
+      if (lstatSync(link, { throwIfNoEntry: false })) unlinkSync(link);
       symlinkSync(join('..', p, file), link);
     }
   }
