@@ -1,0 +1,114 @@
+{
+  "category": "dev",
+  "title": "Dev servers",
+  "incumbent": "webpack",
+  "measures": "Seconds from starting the server to the page rendering in a browser, with no cache (cold) and with one (warm), and from saving a file to the change showing on screen (one file edited: the median of 20 edits). Memory is the server's, without the browser.",
+  "parity": {
+    "kind": "exit",
+    "note": "Every server serves the same page, which we wrote: one file that imports three.js's whole source tree. Headless Chrome opens it. A server passes when the page renders and each of the 20 edits appears on screen within a minute. No framework plugin is loaded, so an edit reloads the page instead of swapping one component."
+  },
+  "contenders": [
+    {
+      "id": "webpack",
+      "name": "webpack-dev-server",
+      "package": "webpack-dev-server",
+      "version": "6.4.1",
+      "bin": "webpack",
+      "description": "webpack's development server: it bundles the whole app before it serves the first page.",
+      "unique": "The longest-lived of these, with the largest set of loaders and plugins.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/dev-driver.mjs / webpack serve -c {fixtures}/dev/webpack.config.mjs",
+          "warm": "node {fixtures}/dev-driver.mjs / webpack serve -c {fixtures}/dev/webpack.config.mjs"
+        }
+      },
+      "gaps": [
+        "Its filesystem cache is off by default; it is turned on here so the warm start has one."
+      ],
+      "extraPackages": {
+        "webpack": "5.114.2",
+        "webpack-cli": "7.3.3",
+        "playwright-core": "1.66.1"
+      }
+    },
+    {
+      "id": "vite",
+      "name": "Vite",
+      "package": "vite",
+      "version": "8.4.5",
+      "bin": "vite",
+      "description": "Serves source files as native ES modules and transforms each one when the browser asks for it.",
+      "unique": "Starts without bundling the app's own code, so start time depends on what the page loads.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/dev-driver.mjs /bench-dev/index.html vite -c {fixtures}/dev/vite.config.mjs",
+          "warm": "node {fixtures}/dev-driver.mjs /bench-dev/index.html vite -c {fixtures}/dev/vite.config.mjs"
+        }
+      },
+      "gaps": [
+        "Its cache holds bundled dependencies. This page has none, so the warm start gains little.",
+        "Told which page to scan for dependencies: by default it scans every HTML file in the repository, and three.js has hundreds."
+      ]
+    },
+    {
+      "id": "rsbuild",
+      "name": "Rsbuild",
+      "package": "@rsbuild/core",
+      "version": "2.3.10",
+      "bin": "rsbuild",
+      "description": "The app build tool on top of Rspack, webpack's Rust rewrite.",
+      "unique": "Bundles up front like webpack, and accepts most webpack plugins.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/dev-driver.mjs / rsbuild dev -c {fixtures}/dev/rsbuild.config.mjs",
+          "warm": "node {fixtures}/dev-driver.mjs / rsbuild dev -c {fixtures}/dev/rsbuild.config.mjs"
+        }
+      },
+      "gaps": [
+        "Its persistent cache is off by default; it is turned on here so the warm start has one."
+      ]
+    },
+    {
+      "id": "parcel",
+      "name": "Parcel",
+      "package": "parcel",
+      "version": "2.16.4",
+      "bin": "parcel",
+      "description": "A bundler that works from an HTML file with no config.",
+      "unique": "Caches every step on disk by default, so a restart reuses all unchanged work.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/dev-driver.mjs / node {fixtures}/dev/parcel.mjs",
+          "warm": "node {fixtures}/dev-driver.mjs / node {fixtures}/dev/parcel.mjs"
+        }
+      },
+      "gaps": [
+        "Run through its API (fixtures/dev/parcel.mjs). @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
+      ],
+      "overrides": {
+        "@lezer/lr": "1.4.13"
+      }
+    },
+    {
+      "id": "bun",
+      "name": "Bun",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Bun's built-in server for HTML files, using its own bundler.",
+      "unique": "Part of the runtime: `bun ./index.html` is the whole setup.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/dev-driver.mjs / bun ./bench-dev/index.html --port={port} --hostname=localhost",
+          "warm": "node {fixtures}/dev-driver.mjs / bun ./bench-dev/index.html --port={port} --hostname=localhost"
+        }
+      },
+      "gaps": ["Keeps no cache on disk: the warm column repeats a cold start."]
+    }
+  ]
+}
