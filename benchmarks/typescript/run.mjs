@@ -201,7 +201,7 @@ function stackRound(x, corpus, dir, cats) {
   // As install's own reset, but restores deleted files only: caches compare file times.
   const reset = () =>
     sh(
-      'find . -name node_modules -prune -exec rm -rf {} +; git ls-files -dz | xargs -0 git checkout -q --',
+      'find . -name node_modules -prune -exec rm -rf {} +; git ls-files -dz | xargs -0r git checkout -q --',
       dir,
     );
   const cache = join(dir, '.bench-cache');
@@ -224,7 +224,7 @@ function stackRound(x, corpus, dir, cats) {
       settle(expand(format.c.write, corpus, dir), expand(format.c.cold, corpus, dir), dir);
     must(`git diff --name-only --diff-filter=M -z > ${list}`);
     save('formatted');
-    must(`xargs -0 git checkout -q -- < ${list}`);
+    must(`xargs -0r git checkout -q -- < ${list}`);
     save('committed');
     swap('committed'); // archives may round file times, so start from the rounded ones
     const clear = () => {
