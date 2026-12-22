@@ -1,0 +1,18 @@
+{
+  "root": true,
+  "linter": {
+    "rules": {
+      "preset": "none",
+      "suspicious": {
+        "noDebugger": "warn",
+        "noDoubleEquals": "warn"
+      },
+      "correctness": {
+        "noUnusedVariables": "warn"
+      }
+    }
+  },
+  "files": {
+    "includes": ["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"]
+  }
+}

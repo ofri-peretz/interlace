@@ -1,0 +1,9 @@
+{
+  "categories": { "correctness": "off" },
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": { "typescript/no-floating-promises": "warn" }
+    }
+  ]
+}
