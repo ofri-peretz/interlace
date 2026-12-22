@@ -120,7 +120,7 @@ export function SetupTask({
         aria-hidden="true"
         data-slot="setup-task-mark"
         className={cn(
-          'mt-2 flex size-5 items-center justify-center rounded-full border',
+          'flex size-5 translate-y-0.5 items-center justify-center rounded-full border',
           done ? 'bg-primary border-primary text-primary-foreground' : 'border-input',
           next && 'border-primary border-2',
         )}
