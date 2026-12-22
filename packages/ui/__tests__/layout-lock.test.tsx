@@ -38,9 +38,9 @@ describe('an article card without a cover', () => {
     expect(screen.getAllByText('Ship it')).toHaveLength(1);
   });
 
-  it('keeps the title on a grid tile placeholder', () => {
+  it('shows a grid tile title once', () => {
     render(<ArticleCard data-testid="card" title="Ship it" href="/a" />);
-    expect(screen.getAllByText('Ship it')).toHaveLength(2);
+    expect(screen.getAllByText('Ship it')).toHaveLength(1);
   });
 });
 

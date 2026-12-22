@@ -125,6 +125,7 @@ import {
   CardTitle,
 } from '../primitives/card.js';
 import { Badge } from '../primitives/badge.js';
+import { ThreadMark } from '../primitives/thread-mark.js';
 
 export interface ArticleCardAuthor {
   name: string;
@@ -207,7 +208,7 @@ export interface ArticleCardBaseProps {
   description?: string;
   /** Destination URL. The whole card becomes a link to it. Optional when `loading={true}`. */
   href?: string;
-  /** Cover image URL. If omitted, a gradient with the title is shown. */
+  /** Cover image URL. If omitted, a flat surface carries the woven thread. */
   imageUrl?: string;
   /** Tags / topics — first 3 rendered as filled badges, the rest as a "+N" overflow chip. */
   tags?: string[];
@@ -244,8 +245,8 @@ export interface ArticleCardBaseProps {
    * build inlines these headers into `r/*.json`, and a JSDoc usage example has
    * already made 131 of 132 items silently uninstallable once.
    *
-   * Not called at all when `imageUrl` is absent — the gradient-and-title
-   * fallback is the card's own chrome, not an image.
+   * Not called at all when `imageUrl` is absent — the thread
+   * placeholder is the card's own chrome, not an image.
    */
   renderImage?: (props: ArticleCardImageProps) => React.ReactNode;
   /** Class on the outer anchor wrapper. */
@@ -554,14 +555,14 @@ const renderPlainImage = ({ alt, ...rest }: ArticleCardImageProps) => <img alt={
 
 function CoverImage({
   imageUrl,
-  title,
+  fallback = 'scrim',
   className,
   priority = false,
   renderImage = renderPlainImage,
 }: {
   imageUrl?: string;
-  /** Words for the placeholder. Omit where the title already sits on top of the cover. */
-  title?: string;
+  /** What fills the cover without an `imageUrl`: the thread, or the plain scrim under a full-bleed card. */
+  fallback?: 'thread' | 'scrim';
   className?: string;
   /**
    * When true, eager-load the cover image and hint the browser to fetch
@@ -599,10 +600,13 @@ function CoverImage({
     return <>{renderImage(imageProps)}</>;
   }
   return (
-    <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary/25 via-scrim to-chart-2/25 p-6">
-      <span className="line-clamp-3 text-center text-base leading-snug font-semibold text-scrim-foreground/80">
-        {title}
-      </span>
+    <div
+      className={cn(
+        'flex h-full w-full items-center justify-center',
+        fallback === 'thread' ? 'bg-muted' : 'bg-scrim',
+      )}
+    >
+      {fallback === 'thread' ? <ThreadMark size="lg" /> : null}
     </div>
   );
 }
@@ -704,7 +708,7 @@ function StackBody({
 }: BodyProps) {
   return (
     <>
-      {/* Cover (or gradient title fallback) — edge-to-edge top of the card.
+      {/* Cover (or thread placeholder) — edge-to-edge top of the card.
           `aspect-[1000/420]` is the CLS reservation AND the anti-crop measure:
           it is the ratio of the `width`/`height` the cover declares, so the box
           holds its shape before the image decodes (R23) and `object-cover` has
@@ -713,7 +717,7 @@ function StackBody({
       <div className="relative aspect-[1000/420] w-full shrink-0 overflow-hidden">
         <CoverImage
           imageUrl={imageUrl}
-          title={title}
+          fallback="thread"
           priority={priority}
           renderImage={renderImage}
         />
