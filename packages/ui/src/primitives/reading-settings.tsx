@@ -41,7 +41,7 @@ const STEP = cn(
   'inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-md px-2 text-ui-sm font-medium',
   'text-foreground transition-[color,background-color,border-color,scale] hover:bg-accent hover:text-accent-foreground motion-safe:active:scale-[0.97]',
   'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden',
-  'aria-disabled:pointer-events-none aria-disabled:opacity-40',
+  'aria-disabled:pointer-events-none aria-disabled:opacity-50',
 );
 
 interface TextSizeLabels {
@@ -131,11 +131,10 @@ function TextSizeControl({
   );
 }
 
-interface ContrastToggleProps
-  extends Omit<
-    React.ComponentProps<typeof Toggle>,
-    'pressed' | 'defaultPressed' | 'onPressedChange' | 'value' | 'children'
-  > {
+interface ContrastToggleProps extends Omit<
+  React.ComponentProps<typeof Toggle>,
+  'pressed' | 'defaultPressed' | 'onPressedChange' | 'value' | 'children'
+> {
   /** Accessible name and visible text. Default: `'More contrast'`. */
   label?: string;
   /** Show the label beside the icon. Default: `true`. */

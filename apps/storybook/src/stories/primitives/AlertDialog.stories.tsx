@@ -82,8 +82,8 @@ export const Default: Story = {
           <div className="space-y-2">
             <AlertDialogTitle>Delete this rule?</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes the rule from your config. Existing
-              violations will no longer be flagged. This action cannot be undone.
+              This permanently removes the rule from your config. Existing violations will no longer
+              be flagged. This action cannot be undone.
             </AlertDialogDescription>
           </div>
           <div className="mt-6 flex justify-end gap-2">
@@ -130,8 +130,8 @@ export const Variants: Story = {
             <div className="space-y-2">
               <AlertDialogTitle>Publish this article?</AlertDialogTitle>
               <AlertDialogDescription>
-                Primary tone — publishes to all subscribers. Cannot be undone
-                once the syndication fan-out completes.
+                Primary tone — publishes to all subscribers. Cannot be undone once the syndication
+                fan-out completes.
               </AlertDialogDescription>
             </div>
             <div className="mt-6 flex justify-end gap-2">
@@ -159,9 +159,7 @@ export const KeyboardFlow: Story = {
         <AlertDialogPopup>
           <div className="space-y-2">
             <AlertDialogTitle>Delete this rule?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
           </div>
           <div className="mt-6 flex justify-end gap-2">
             <AlertDialogClose render={<Button variant="outline">Cancel</Button>} />
@@ -178,25 +176,19 @@ export const KeyboardFlow: Story = {
     await step('Enter on the trigger opens the alert dialog', async () => {
       trigger.focus();
       await userEvent.keyboard('{Enter}');
-      await waitFor(() =>
-        expect(document.querySelector('[role="alertdialog"]')).toBeTruthy(),
-      );
+      await waitFor(() => expect(document.querySelector('[role="alertdialog"]')).toBeTruthy());
     });
 
     await step('It is labelled + described and traps focus', async () => {
       const dlg = document.querySelector('[role="alertdialog"]') as HTMLElement;
       expect(dlg.getAttribute('aria-labelledby')).toBeTruthy();
       expect(dlg.getAttribute('aria-describedby')).toBeTruthy();
-      await waitFor(() =>
-        expect(dlg.contains(document.activeElement)).toBe(true),
-      );
+      await waitFor(() => expect(dlg.contains(document.activeElement)).toBe(true));
     });
 
     await step('Escape cancels — nothing is confirmed', async () => {
       await userEvent.keyboard('{Escape}');
-      await waitFor(() =>
-        expect(document.querySelector('[role="alertdialog"]')).toBeFalsy(),
-      );
+      await waitFor(() => expect(document.querySelector('[role="alertdialog"]')).toBeFalsy());
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
 
@@ -212,6 +204,19 @@ export const KeyboardFlow: Story = {
       expect(document.querySelector('[role="alertdialog"]')).toBeFalsy();
     });
   },
+};
+
+/** Compose: the one-call form, with its own Cancel and Confirm buttons. */
+export const Compose: Story = {
+  render: () => (
+    <AlertDialog.Compose
+      trigger={<Button variant="outline">Revoke key</Button>}
+      title="Revoke this key?"
+      description="Builds that use it will stop publishing. This cannot be undone."
+      confirmLabel="Revoke key"
+      confirmTone="destructive"
+    />
+  ),
 };
 
 export const Dark: Story = {
@@ -245,8 +250,8 @@ export const BelowMinViewport: Story = {
             <div className="space-y-2">
               <AlertDialogTitle>Delete this rule?</AlertDialogTitle>
               <AlertDialogDescription>
-                Rendered inside a sub-min-viewport container — the dashed
-                preflight outline should mark this surface in dev mode.
+                Rendered inside a sub-min-viewport container — the dashed preflight outline should
+                mark this surface in dev mode.
               </AlertDialogDescription>
             </div>
             <div className="mt-6 flex justify-end gap-2">
