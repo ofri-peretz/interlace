@@ -24,11 +24,7 @@
         "min": 3.801,
         "n": 5
       },
-      "warm": {
-        "median": 4.23,
-        "min": 4.015,
-        "n": 5
-      },
+      "warm": null,
       "oneFile": {
         "median": 4.588,
         "min": 3.549,
@@ -45,11 +41,7 @@
         "min": 3.202,
         "n": 5
       },
-      "warm": {
-        "median": 3.415,
-        "min": 3.203,
-        "n": 5
-      },
+      "warm": null,
       "oneFile": {
         "median": 3.687,
         "min": 3.114,
