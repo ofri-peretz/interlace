@@ -55,6 +55,16 @@ export const Default: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByRole('dialog')).toBeTruthy();
     await expect(body.getByRole('application')).toBeTruthy();
+    // The photo fills its stage: same centre, so the frame cuts what the reader sees.
+    const photo = body.getByRole('dialog').querySelector('img')!;
+    const centre = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    };
+    const [photoX, photoY] = centre(photo);
+    const [stageX, stageY] = centre(photo.parentElement!);
+    await expect(Math.abs(photoX - stageX)).toBeLessThan(1);
+    await expect(Math.abs(photoY - stageY)).toBeLessThan(1);
   },
 };
 

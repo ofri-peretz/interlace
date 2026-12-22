@@ -57,6 +57,10 @@ describe('Tabs: one strand under the selected tab', () => {
     expect(classesOf(tabs, 'tabs-list')).not.toContain('bg-muted');
     expect(classesOf(tabs, 'tabs-trigger').filter((c) => c.includes('shadow'))).toEqual([]);
   });
+
+  it('wraps instead of pushing the page sideways at large text', () => {
+    expect(classesOf(tabs, 'tabs-list')).toContain('flex-wrap');
+  });
 });
 
 describe('Button: the primary action weaves', () => {

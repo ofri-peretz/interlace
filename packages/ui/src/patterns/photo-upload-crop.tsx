@@ -57,12 +57,21 @@ interface PhotoCropperProps {
 
 const MAX_ZOOM = 4;
 
-export default function PhotoCropper({ item, aspect, shape, labels, onApply, onCancel }: PhotoCropperProps) {
+export default function PhotoCropper({
+  item,
+  aspect,
+  shape,
+  labels,
+  onApply,
+  onCancel,
+}: PhotoCropperProps) {
   const w = item.source.width ?? item.output?.width ?? 1;
   const h = item.source.height ?? item.output?.height ?? 1;
   const [quarter, setQuarter] = React.useState<Quarter>(item.crop.quarter);
   const imageAspect = aspectAfter(w / h, quarter);
-  const [rect, setRect] = React.useState<CropRect>(() => item.crop.rect ?? initialCrop(aspect, aspectAfter(w / h, item.crop.quarter)));
+  const [rect, setRect] = React.useState<CropRect>(
+    () => item.crop.rect ?? initialCrop(aspect, aspectAfter(w / h, item.crop.quarter)),
+  );
   const [zoom, setZoom] = React.useState(1);
   const stage = React.useRef<HTMLDivElement>(null);
   const frame = React.useRef<HTMLDivElement>(null);
@@ -124,7 +133,10 @@ export default function PhotoCropper({ item, aspect, shape, labels, onApply, onC
 
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent data-slot="photo-cropper" onKeyDown={(e) => e.target === e.currentTarget && onKeyDown(e)}>
+      <DialogContent
+        data-slot="photo-cropper"
+        onKeyDown={(e) => e.target === e.currentTarget && onKeyDown(e)}
+      >
         <DialogHeader>
           <DialogTitle>{words.title}</DialogTitle>
           <DialogDescription>{item.name}</DialogDescription>
@@ -139,7 +151,7 @@ export default function PhotoCropper({ item, aspect, shape, labels, onApply, onC
               src={item.previewUrl}
               alt=""
               draggable={false}
-              className="absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2"
+              className="absolute top-1/2 left-1/2 max-w-none"
               style={{
                 width: turnedBox ? `${100 / imageAspect}%` : '100%',
                 height: turnedBox ? `${100 * imageAspect}%` : '100%',
@@ -162,7 +174,9 @@ export default function PhotoCropper({ item, aspect, shape, labels, onApply, onC
               const d = drag.current;
               const box = stage.current?.getBoundingClientRect();
               if (!d || !box) return;
-              setRect(panRect(d.rect, (e.clientX - d.x) / box.width, (e.clientY - d.y) / box.height));
+              setRect(
+                panRect(d.rect, (e.clientX - d.x) / box.width, (e.clientY - d.y) / box.height),
+              );
             }}
             onPointerUp={() => {
               drag.current = null;
@@ -180,10 +194,22 @@ export default function PhotoCropper({ item, aspect, shape, labels, onApply, onC
           />
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="button" variant="outline" size="icon" onClick={() => turn(-1)} aria-label={words.rotateLeft}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => turn(-1)}
+            aria-label={words.rotateLeft}
+          >
             <RotateCcwIcon aria-hidden="true" />
           </Button>
-          <Button type="button" variant="outline" size="icon" onClick={() => turn(1)} aria-label={words.rotateRight}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => turn(1)}
+            aria-label={words.rotateRight}
+          >
             <RotateCwIcon aria-hidden="true" />
           </Button>
           <label className="flex flex-1 items-center gap-2 text-sm">

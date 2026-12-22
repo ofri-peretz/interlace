@@ -505,6 +505,28 @@ test('a warm run finds the cache its own command fills, even when the cold run s
   assert.ok(rows[0].warm, 'the timed warm run was the one that filled the cache');
 });
 
+test("a tool that rewrites another's lockfile does not cost it its rounds", () => {
+  const own = { lock: 'echo yarn > yarn.lock', cold: 'grep -q yarn yarn.lock' };
+  const cat = {
+    category: 'fake',
+    reset: 'true',
+    locks: ['yarn.lock'],
+    contenders: [
+      { id: 'npm', version: '1', commands: { repo: { cold: 'echo npm > yarn.lock' } } },
+      { id: 'yarn', version: '1', commands: { repo: own } },
+    ],
+  };
+  const rows = inRepo((dir) => time(cat, repoCorpus, dir, 1, undefined, new Set(['npm', 'yarn'])));
+  assert.ok(rows.find((r) => r.contender === 'yarn')?.cold);
+  const install = categories().find((c) => c.category === 'install');
+  assert.ok(install.locks.includes('yarn.lock'));
+});
+
+test('moon takes only folders with a package.json as projects, not packages/.gitkeep', () => {
+  const yml = readFileSync(join(import.meta.dirname, 'fixtures/moon/workspace.yml'), 'utf8');
+  assert.match(yml, /^ {2}- 'packages\/\*\/package\.json'$/m);
+});
+
 test('moon gets the package links it does not infer from version ranges', () => {
   const moonDir = join(import.meta.dirname, 'fixtures/moon');
   const links = inRepo((dir) => {
@@ -750,7 +772,8 @@ test('a file the incumbent cannot parse is left out for every formatter', () => 
     for (const f of ['a.ts', 'broken.ts', 'ugly.ts']) writeFileSync(join(dir, f), 'x\n');
     git('add', '.');
     const unreadable =
-      "echo '[error] broken.ts: SyntaxError: Unexpected token (1:1)'; echo '[warn] ugly.ts'; exit 2";
+      // Prettier colours the word "error" on CI.
+      "printf '[\\033[31merror\\033[39m] broken.ts: SyntaxError: Unexpected token (1:1)\\n[warn] ugly.ts\\n'; exit 2";
     writeFileList({ files: ['*.ts'], unreadable }, dir);
     assert.equal(readFileSync(join(dir, '.bench-files'), 'utf8'), 'a.ts\nugly.ts\n');
   } finally {
