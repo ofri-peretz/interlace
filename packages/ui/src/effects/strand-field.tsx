@@ -159,14 +159,18 @@ export function StrandField({
               key={strand.id}
               data-slot="strand-field-plane"
               className={cn(
-                // `top-6 bottom-6`, not `inset-0`: the container clips in
+                // `top-14 bottom-10`, not `inset-0`: the container clips in
                 // SCREEN space, and a plane at translateZ under the stage's
                 // rotateX projects beyond its own box — a strand whose line
                 // (or label) ended high was losing its top half to
                 // overflow-hidden (found at 375/320). The band is sized
                 // against MAX_Z: the depth ENVELOPE caps the worst-case
-                // projection at sin(26°)·46 ≈ 20px at every strand count.
-                'absolute inset-x-0 top-6 bottom-6 transition-[transform,opacity] duration-(--duration-slow) ease-enter motion-reduce:transition-none',
+                // projection at sin(26°)·46 ≈ 20px at every strand count; the
+                // rest is perspective, which adds up to 23px on a 1280px plane.
+                // `inset-x-1/12` for the same reason sideways: at the default
+                // tilt the near edge of a 1280px plane projected 118px past
+                // the container, taking the strand's end and its label.
+                'absolute inset-x-1/12 top-14 bottom-10 transition-[transform,opacity] duration-(--duration-slow) ease-enter motion-reduce:transition-none',
                 present ? 'opacity-100' : 'opacity-40',
               )}
               style={{ transform: `translateZ(${z}px)` }}
@@ -219,7 +223,7 @@ export function StrandField({
               </svg>
               <span
                 data-slot="strand-field-label"
-                className="absolute end-2 -translate-y-1/2 text-[0.625rem] tracking-wide text-muted-foreground"
+                className="absolute end-2 -translate-y-1/2 text-xs text-muted-foreground"
                 style={{ top: `${(strand.scales.y(lastPoint.v) / H) * 100}%` }}
               >
                 {strand.label}
