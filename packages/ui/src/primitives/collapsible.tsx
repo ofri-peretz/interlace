@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — Collapsible
@@ -45,10 +45,10 @@
  * UI's vocabulary. Consumers wanting Radix-style naming can re-alias on import.
  */
 
-import * as React from "react";
-import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
+import * as React from 'react';
+import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
 
-import { cn } from "../lib/cn.js";
+import { cn } from '../lib/cn.js';
 
 /**
  * Minimum viable viewport (CSS px) for this primitive. Below it, the
@@ -74,7 +74,7 @@ const Collapsible = React.forwardRef<
     />
   );
 });
-Collapsible.displayName = "Collapsible";
+Collapsible.displayName = 'Collapsible';
 
 // ─────────────────────────────────────────────────────────────────
 // CollapsibleTrigger (Base.Trigger) — the button surface.
@@ -89,17 +89,17 @@ const CollapsibleTrigger = React.forwardRef<
       ref={ref}
       data-slot="collapsible-trigger"
       className={cn(
-        "text-ui rounded-sm font-medium focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
+        'text-ui rounded-sm font-medium focus-visible:outline-hidden aria-disabled:pointer-events-none aria-disabled:opacity-50',
         // The trigger is often a bare row of text: a ring 2px clear of it
         // marks focus without touching the words.
-        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         className,
       )}
       {...props}
     />
   );
 });
-CollapsibleTrigger.displayName = "CollapsibleTrigger";
+CollapsibleTrigger.displayName = 'CollapsibleTrigger';
 
 // ─────────────────────────────────────────────────────────────────
 // CollapsiblePanel (Base.Panel) — grid-rows-animated content region (ENG-86).
@@ -117,20 +117,17 @@ const CollapsiblePanel = React.forwardRef<
       ref={ref}
       data-slot="collapsible-panel"
       className={cn(
-        "grid grid-rows-[1fr] transition-[grid-template-rows] duration-(--duration-medium) ease-move data-[ending-style]:grid-rows-[0fr] data-[starting-style]:grid-rows-[0fr]",
+        'grid grid-rows-[1fr] transition-[grid-template-rows] duration-(--duration-medium) ease-move data-[ending-style]:grid-rows-[0fr] data-[starting-style]:grid-rows-[0fr]',
         className,
       )}
       {...props}
     >
-      <div
-        data-slot="collapsible-panel-inner"
-        className="min-h-0 overflow-hidden"
-      >
+      <div data-slot="collapsible-panel-inner" className="min-h-0 overflow-hidden">
         {children}
       </div>
     </BaseCollapsible.Panel>
   );
 });
-CollapsiblePanel.displayName = "CollapsiblePanel";
+CollapsiblePanel.displayName = 'CollapsiblePanel';
 
 export { Collapsible, CollapsibleTrigger, CollapsiblePanel };

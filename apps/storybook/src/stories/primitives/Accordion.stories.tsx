@@ -104,19 +104,25 @@ export const Default: Story = {
       <AccordionItem value="a">
         <AccordionTrigger>What does eslint-plugin-jwt detect?</AccordionTrigger>
         <AccordionContent>
-          Hardcoded JWT secrets, weak algorithms (none/HS256 with short keys),
-          and missing expiry validation.
+          Hardcoded JWT secrets, weak algorithms (none/HS256 with short keys), and missing expiry
+          validation.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
         <AccordionTrigger>Is it type-aware?</AccordionTrigger>
         <AccordionContent>
-          No — the default config is type-unaware. A type-aware tier exists for
-          callers who already pay TS-program startup cost.
+          No — the default config is type-unaware. A type-aware tier exists for callers who already
+          pay TS-program startup cost.
         </AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
+};
+
+/** Every trigger dims and stops responding. */
+export const Disabled: Story = {
+  ...Default,
+  args: { ...Default.args, disabled: true },
 };
 
 /**
@@ -148,9 +154,7 @@ export const KeyboardFlow: Story = {
     await step('Enter expands the panel', async () => {
       first.focus();
       await userEvent.keyboard('{Enter}');
-      await waitFor(() =>
-        expect(first.getAttribute('aria-expanded')).toBe('true'),
-      );
+      await waitFor(() => expect(first.getAttribute('aria-expanded')).toBe('true'));
     });
 
     await step('The open panel is wired to its trigger', async () => {
@@ -164,16 +168,12 @@ export const KeyboardFlow: Story = {
 
     await step('Space collapses it again', async () => {
       await userEvent.keyboard(' ');
-      await waitFor(() =>
-        expect(first.getAttribute('aria-expanded')).toBe('false'),
-      );
+      await waitFor(() => expect(first.getAttribute('aria-expanded')).toBe('false'));
     });
 
     await step('Tab reaches the next trigger', async () => {
       await userEvent.tab();
-      expect(document.activeElement).toBe(
-        canvas.getByRole('button', { name: /second question/i }),
-      );
+      expect(document.activeElement).toBe(canvas.getByRole('button', { name: /second question/i }));
     });
 
     await step('Expanded and collapsed at once, it ends collapsed (ENG-91)', async () => {
