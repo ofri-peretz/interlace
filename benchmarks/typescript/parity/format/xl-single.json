@@ -14,9 +14,9 @@
     {
       "contender": "biome",
       "version": "2.6.11",
-      "pass": false,
-      "status": 1,
-      "identicalShare": null
+      "pass": true,
+      "status": 0,
+      "identicalShare": 0.8182
     },
     {
       "contender": "oxfmt",

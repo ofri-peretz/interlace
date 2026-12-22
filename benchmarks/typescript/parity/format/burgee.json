@@ -16,35 +16,35 @@
       "version": "2.6.11",
       "pass": true,
       "status": 0,
-      "identicalShare": 0.0005
+      "identicalShare": 0.1065
     },
     {
       "contender": "oxfmt",
       "version": "0.83.0",
       "pass": true,
       "status": 0,
-      "identicalShare": 0.9857
+      "identicalShare": 0.255
     },
     {
       "contender": "dprint",
       "version": "0.67.1",
       "pass": true,
       "status": 0,
-      "identicalShare": 0.0046
+      "identicalShare": 0.2955
     },
     {
       "contender": "bun-fmt",
       "version": "1.4.5",
       "pass": true,
       "status": 0,
-      "identicalShare": 0.9848
+      "identicalShare": 0.9959
     },
     {
       "contender": "deno-fmt",
       "version": "2.9.9",
       "pass": true,
       "status": 0,
-      "identicalShare": 0.0028
+      "identicalShare": 0.3679
     }
   ]
 }

@@ -8,7 +8,7 @@
       "contender": "classic",
       "version": "npm 11.6.2, TypeScript 7.1 (tsc) 7.1.2, ESLint 10 + typescript-eslint 10.17.0, Prettier 3.10.3, Jest 30 30.5.2, webpack 5.114.2",
       "pass": false,
-      "unproven": ["install", "lint", "format", "test", "bundle"]
+      "unproven": ["install", "format", "test", "bundle"]
     },
     {
       "contender": "voidzero",
@@ -20,13 +20,13 @@
       "contender": "biome",
       "version": "pnpm 12.30.1, TypeScript 7.1 (tsc) 7.1.2, Biome lint 2.6.11, Biome 2.6.11, Vitest 5.1.2, Rspack 2 2.3.7",
       "pass": false,
-      "unproven": ["lint", "format", "test", "bundle"]
+      "unproven": ["test", "bundle"]
     },
     {
       "contender": "bun",
       "version": "bun install 1.4.5, bun check 1.4.5, ESLint 10 + typescript-eslint 10.17.0, bun fmt 1.4.5, bun test 1.4.5, Bun build 1.4.5",
       "pass": false,
-      "unproven": ["install", "typecheck", "lint", "format", "test", "bundle"]
+      "unproven": ["typecheck", "format", "test", "bundle"]
     },
     {
       "contender": "deno",
