@@ -60,7 +60,7 @@ const meta: Meta<typeof EmptyState> = {
       options: Object.keys(ICONS),
       mapping: ICONS,
       description:
-        'Optional icon above the title — pass a lucide element. Rendered `aria-hidden`, so it must not carry meaning the title does not already state.',
+        'Mark above the title. Defaults to a loose thread; pass a lucide element to replace it, or `null` for none. Rendered `aria-hidden`, so it must not carry meaning the title does not already state.',
       table: { category: 'Slots', type: { summary: 'ReactNode' } },
     },
     actions: {
@@ -87,10 +87,9 @@ export const Default: Story = {
   args: {
     title: 'No items yet',
     description: 'Items you create will appear here.',
-    // `icon` / `actions` carry the mapping KEY, not a node — Storybook swaps in
-    // the element from `mapping` before render, and the Controls select stays
-    // in sync with what is on screen.
-    icon: 'inbox',
+    // `actions` carries the mapping KEY, not a node: Storybook swaps in the
+    // element from `mapping` before render, and the Controls select stays in
+    // sync with what is on screen. No `icon`, so the default loose thread shows.
     actions: 'primary button',
   },
 };
@@ -107,8 +106,7 @@ export const WithIconAndAction: Story = {
   args: {
     icon: <FileSearch className="size-10" />,
     title: 'No rules match these filters',
-    description:
-      'Try clearing the search, or browse the full catalog of 397 rules.',
+    description: 'Try clearing the search, or browse the full catalog of 397 rules.',
     actions: <Button variant="outline">Clear filters</Button>,
   },
 };

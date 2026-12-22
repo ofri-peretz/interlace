@@ -3,7 +3,8 @@
  *
  * A bordered, rounded content surface with header / title / description /
  * action / content / footer parts. The surface, radius and border come from
- * `Box`; the card owns only its column layout, its padding and its shadow.
+ * `Box`; the card owns only its column layout, and its padding. It is flat: a border
+ * says "surface", and shadows are for layers that float.
  *
  * A `loading` card renders the shape-matched `Skeleton variant="card"`
  * instead, so a card grid does not shift when the data lands.
@@ -25,7 +26,7 @@
  * Put one `CardLink` around the card's title text. Its invisible `::after`
  * stretches over the whole card, so the card is the target while the link
  * keeps one accessible name (the title) and screen readers hear one link,
- * not a card of text. The focus ring and a quiet border lift move to the
+ * not a card of text. The focus ring and a drawn strand along the top edge move to the
  * card itself. Another control inside a linked card (a button, a second
  * link) needs `relative z-raised` to sit above the stretched link.
  *
@@ -67,18 +68,13 @@ type CardProps = React.ComponentProps<'div'> & {
   loading?: boolean;
 };
 
-/** Card composes Box for the surface/border/radius floor; layout utilities (flex, gap, py, shadow) stay local because they're card-specific, not surface-level. */
+/** Card composes Box for the surface/border/radius floor; layout utilities (flex, gap, py) stay local because they're card-specific, not surface-level. */
 function Card({ className, loading, ...props }: CardProps) {
   if (loading) {
     return (
       // `...props` too: a loading card keeps its data-testid and ARIA, so a
       // test or a screen reader can still find it while it loads.
-      <Skeleton
-        {...props}
-        variant="card"
-        data-slot="card"
-        className={className}
-      />
+      <Skeleton {...props} variant="card" data-slot="card" className={className} />
     );
   }
   return (
@@ -88,11 +84,11 @@ function Card({ className, loading, ...props }: CardProps) {
       radius="lg"
       border
       className={cn(
-        'relative flex flex-col gap-6 py-6 shadow-sm',
+        'relative flex flex-col gap-6 py-6',
         // A CardLink inside makes the whole card its target: the ring and
-        // a border lift belong to the card, not to the title text.
-        'has-data-[slot=card-link]:transition-colors',
-        'has-[[data-slot=card-link]:hover]:border-foreground/30',
+        // the strand belong to the card, not to the title text.
+        "before:pointer-events-none before:absolute before:inset-x-2 before:top-0 before:border-t-2 before:border-strand-a before:origin-left before:scale-x-0 before:transition-transform before:duration-(--duration-medium) before:ease-move before:content-[''] rtl:before:origin-right motion-reduce:before:transition-none",
+        'has-[[data-slot=card-link]:hover]:before:scale-x-100 has-[[data-slot=card-link]:focus-visible]:before:scale-x-100',
         'has-[[data-slot=card-link]:focus-visible]:ring-ring has-[[data-slot=card-link]:focus-visible]:ring-offset-background has-[[data-slot=card-link]:focus-visible]:ring-2 has-[[data-slot=card-link]:focus-visible]:ring-offset-2',
         className,
       )}
@@ -124,10 +120,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-function CardDescription({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-description"
@@ -141,23 +134,14 @@ function CardAction({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-action"
-      className={cn(
-        'col-start-2 row-span-2 row-start-1 self-start justify-self-end',
-        className,
-      )}
+      className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)}
       {...props}
     />
   );
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn('px-6', className)}
-      {...props}
-    />
-  );
+  return <div data-slot="card-content" className={cn('px-6', className)} {...props} />;
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
