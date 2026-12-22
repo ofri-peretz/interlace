@@ -510,8 +510,17 @@ export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpu
     xs.map((x) => [x.id, { cold: [], warm: [], oneFile: [], off: [], rss: 0 }]),
   );
   // An install tool must not start from the tree the last one left behind.
-  const reset = () => cat.reset && sh(cat.reset, dir);
+  // Nor from a lockfile another tool rewrote: `npm ci` turns Yarn's into the old v1 format.
+  let locks = [];
+  const reset = () => {
+    if (cat.reset) sh(cat.reset, dir);
+    for (const [f, text] of locks) writeFileSync(f, text);
+  };
   for (const x of xs) makeLock(commandsFor(x, corpus, set), corpus, dir);
+  locks = (cat.locks ?? [])
+    .map((f) => join(dir, f))
+    .filter((f) => existsSync(f))
+    .map((f) => [f, readFileSync(f)]);
   // The one-file column has no meaning for an install, and the edit would run it again.
   const edit = !cat.reset && corpus.editFile && join(dir, corpus.editFile);
   for (let r = 0; r < rounds; r++) {
@@ -637,7 +646,8 @@ export function writeFileList(cat, dir) {
   if (!cat.unreadable) return;
   if (!unreadable.has(dir)) {
     const r = sh(expand(cat.unreadable, { targets: [] }, dir), dir, toolsEnv());
-    const bad = (r.stdout + r.stderr).matchAll(/^\[error\] (.+?): SyntaxError/gm);
+    const out = (r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, '');
+    const bad = out.matchAll(/^\[error\] (.+?): SyntaxError/gm);
     unreadable.set(dir, new Set([...bad].map((m) => m[1])));
   }
   const bad = unreadable.get(dir);
