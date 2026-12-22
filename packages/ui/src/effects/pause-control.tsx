@@ -65,8 +65,8 @@ export function PauseControl({
       data-slot="pause-control"
       aria-label={paused ? playLabel : pauseLabel}
       className={cn(
-        'pointer-events-auto border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex size-11 items-center justify-center rounded-md border focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden motion-safe:transition-[color,background-color] duration-(--duration-fast) ease-(--ease-move)',
-        placement === 'corner' ? 'absolute end-3 bottom-3 z-sticky' : 'ms-2 align-middle',
+        'pointer-events-auto border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex size-11 items-center justify-center rounded-md border focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97]',
+        placement === 'corner' ? 'absolute end-4 bottom-4 z-sticky' : 'ms-2 align-middle',
         className,
       )}
     >
