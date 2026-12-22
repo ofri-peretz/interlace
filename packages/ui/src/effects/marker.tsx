@@ -83,7 +83,7 @@ export interface MarkerProps extends React.ComponentPropsWithoutRef<'mark'> {
   variant?: MarkerVariant;
   /** The colour of the stroke. @default 'highlight' */
   tone?: MarkerTone;
-  /** Milliseconds the sweep takes. @default 700 */
+  /** Milliseconds the sweep takes. @default 600 */
   duration?: number;
   /** Milliseconds to wait after the phrase enters the viewport. @default 150 */
   delay?: number;
@@ -92,7 +92,7 @@ export interface MarkerProps extends React.ComponentPropsWithoutRef<'mark'> {
 export function Marker({
   variant = 'band',
   tone = 'highlight',
-  duration = 700,
+  duration = 600,
   delay = 150,
   className,
   children,
@@ -114,7 +114,8 @@ export function Marker({
 
     // The resolved height of the stroke, e.g. "100% 8px" → "8px".
     // Only the first layer: a consumer's own background adds a comma-separated second one.
-    const height = getComputedStyle(el).backgroundSize.split(',')[0]!.trim().split(/\s+/)[1] ?? '100%';
+    const height =
+      getComputedStyle(el).backgroundSize.split(',')[0]!.trim().split(/\s+/)[1] ?? '100%';
     const from = `0% ${height}`;
     const to = `100% ${height}`;
     el.style.backgroundSize = from;
