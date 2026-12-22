@@ -505,6 +505,33 @@ test('a warm run finds the cache its own command fills, even when the cold run s
   assert.ok(rows[0].warm, 'the timed warm run was the one that filled the cache');
 });
 
+test('every one-file edit is new, so a runner that caches by content has to rebuild', () => {
+  const cat = {
+    category: 'fake',
+    contenders: [
+      {
+        id: 'cas',
+        version: '1',
+        commands: { repo: { cold: 'sleep 0.2', warm: 'cat a.ts >> seen' } },
+      },
+    ],
+  };
+  const corpus = { ...repoCorpus, editFile: 'a.ts' };
+  const seen = inRepo((dir) => {
+    writeFileSync(join(dir, 'a.ts'), 'x\n');
+    execFileSync('git', ['add', '.'], { cwd: dir });
+    const [row] = time(cat, corpus, dir, 3, undefined, new Set(['cas']));
+    assert.ok(
+      row.cold.median >= 0.2 && row.cold.median < 5,
+      `timed in seconds: ${row.cold.median}`,
+    );
+    return readFileSync(join(dir, 'seen'), 'utf8');
+  });
+  const edits = seen.match(/__benchEdit = \d+/g);
+  assert.equal(edits.length, 3);
+  assert.equal(new Set(edits).size, 3);
+});
+
 test('the install reset undoes what the last tool did to tracked files', () => {
   const { reset } = categories().find((c) => c.category === 'install');
   inRepo((dir) => {
@@ -770,6 +797,8 @@ test('CI runs every category once per corpus, from a clean tree, with install th
       .map((c) => c.category)
       .sort(),
   );
+  // Two runs on one day must not push to the same results branch.
+  assert.match(wf, /b="bench\/typescript-[^"]*\$GITHUB_RUN_ID/);
   const last = jobs.find((j) => j.includes('install'));
   assert.deepEqual(last.slice(-2), ['install', 'pipeline']);
   // The pipeline reads the parity its steps earned in the same job; task runners are not a step.
