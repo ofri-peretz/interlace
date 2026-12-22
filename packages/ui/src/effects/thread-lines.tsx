@@ -135,7 +135,7 @@ export function ThreadLines({
       }),
     );
     return playWhileVisible(svg, animations, gateRef.current);
-  }, [moving, paths]);
+  }, [moving, paths, gateRef]);
 
   return (
     <>

@@ -57,7 +57,13 @@ import type { QuizScoreOptions } from './quiz-model.js';
 import { TallyBars, type TallyBarsLabels, type TallyMark } from './tally-bars.js';
 import { tally } from './tally-model.js';
 import { TimerRing, type TimerRingLabels } from './timer-ring.js';
-import { groupTyped, normalizeAnswer, scoreTyped, type TypedResult, type TypedRules } from './typed-answer-model.js';
+import {
+  groupTyped,
+  normalizeAnswer,
+  scoreTyped,
+  type TypedResult,
+  type TypedRules,
+} from './typed-answer-model.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -67,7 +73,11 @@ interface TypeAnswerLabels {
   /** The field's placeholder. @default 'Type your answer' */
   placeholder?: string;
   /** The result sentence. `answer` is the first accepted answer. */
-  result?: (r: { outcome: 'exact' | 'close' | 'wrong' | 'timeout'; points: number; answer: string }) => string;
+  result?: (r: {
+    outcome: 'exact' | 'close' | 'wrong' | 'timeout';
+    points: number;
+    answer: string;
+  }) => string;
   /** @default 'Stop the clock' */
   stopClock?: string;
   /** @default 'Clock stopped' */
@@ -151,13 +161,14 @@ function TypeAnswer({
   const explanationId = React.useId();
   const fieldRef = React.useRef<HTMLInputElement>(null);
   const resultRef = React.useRef<HTMLParagraphElement>(null);
-  const rules = { tolerance, ignore };
+  const rules = React.useMemo(() => ({ tolerance, ignore }), [tolerance, ignore]);
 
   React.useEffect(() => {
     if (!timed || revealed) return;
     const start = Date.now();
     startRef.current = start;
     setDeadline(start + (timeLimit as number) * 1000);
+    // Revealing the answer must not restart the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timed, timeLimit]);
 
@@ -170,8 +181,12 @@ function TypeAnswer({
     sent.current = true;
     animate.current = true;
     const limitMs = timed ? (timeLimit as number) * 1000 : undefined;
-    const elapsedMs = timed && !stopped && startRef.current !== null ? Date.now() - startRef.current : undefined;
-    const scored = scoreTyped({ text: typed, limitMs, elapsedMs }, accepted, { ...score, ...rules });
+    const elapsedMs =
+      timed && !stopped && startRef.current !== null ? Date.now() - startRef.current : undefined;
+    const scored = scoreTyped({ text: typed, limitMs, elapsedMs }, accepted, {
+      ...score,
+      ...rules,
+    });
     setDeadline(null);
     if (resultProp === undefined) setUncontrolled(scored);
     onAnswer?.(scored);
@@ -182,12 +197,16 @@ function TypeAnswer({
     animate.current = false;
     // Take focus from the field (or from nowhere, on a timeout); never from elsewhere on the page.
     const active = document.activeElement;
-    if (!active || active === document.body || fieldRef.current?.form?.contains(active)) resultRef.current?.focus();
+    if (!active || active === document.body || fieldRef.current?.form?.contains(active))
+      resultRef.current?.focus();
     const field = fieldRef.current;
     if (reduced || !field || typeof field.animate !== 'function') return;
     const timing = { duration: motionDuration(field, 'medium'), easing: motionEase(field, 'move') };
     if (result.outcome === 'correct') {
-      field.animate([{ transform: 'none' }, { transform: 'translateY(-3px)' }, { transform: 'none' }], timing);
+      field.animate(
+        [{ transform: 'none' }, { transform: 'translateY(-3px)' }, { transform: 'none' }],
+        timing,
+      );
     } else if (result.outcome === 'wrong') {
       field.animate(
         [
@@ -205,7 +224,11 @@ function TypeAnswer({
   }, [revealed]);
 
   const main = accepted[0] ?? '';
-  const mark: TallyMark | undefined = !revealed ? undefined : result.outcome === 'correct' ? 'correct' : 'wrong';
+  const mark: TallyMark | undefined = !revealed
+    ? undefined
+    : result.outcome === 'correct'
+      ? 'correct'
+      : 'wrong';
   const shownText = revealed ? (result.text ?? '') : text;
 
   const spread = React.useMemo(() => {
@@ -221,7 +244,9 @@ function TypeAnswer({
     if (right && !top.includes(right)) top = [...top.slice(0, keep - 1), right];
     const rest = groups.filter((g) => !top.includes(g)).reduce((n, g) => n + g.count, 0);
     const ids = top.map((_, i) => `g${i}`).concat(rest > 0 ? ['other'] : []);
-    const counts: Record<string, number> = Object.fromEntries(top.map((g, i) => [`g${i}`, g.count]));
+    const counts: Record<string, number> = Object.fromEntries(
+      top.map((g, i) => [`g${i}`, g.count]),
+    );
     if (rest > 0) counts.other = rest;
     const mine =
       own === null
@@ -230,11 +255,14 @@ function TypeAnswer({
           ? `g${top.indexOf(right as (typeof groups)[number])}`
           : (() => {
               const i = top.findIndex(
-                (g) => !g.correct && normalizeAnswer(g.text, ignore) === normalizeAnswer(own, ignore),
+                (g) =>
+                  !g.correct && normalizeAnswer(g.text, ignore) === normalizeAnswer(own, ignore),
               );
               return i >= 0 ? `g${i}` : rest > 0 ? 'other' : null;
             })();
-    const names: Record<string, React.ReactNode> = Object.fromEntries(top.map((g, i) => [`g${i}`, g.text]));
+    const names: Record<string, React.ReactNode> = Object.fromEntries(
+      top.map((g, i) => [`g${i}`, g.text]),
+    );
     names.other = labels?.other ?? 'Something else';
     const marks: Record<string, TallyMark> = {};
     top.forEach((g, i) => {
@@ -242,8 +270,17 @@ function TypeAnswer({
     });
     if (mine && !marks[mine]) marks[mine] = 'wrong';
     return { rows: tally(ids, counts, { vote: mine, countsIncludeVote: true }).rows, names, marks };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revealed, result, room, roomIncludesAnswer, accepted, spreadRows, tolerance, ignore, labels?.other]);
+  }, [
+    revealed,
+    result,
+    room,
+    roomIncludesAnswer,
+    accepted,
+    spreadRows,
+    rules,
+    ignore,
+    labels?.other,
+  ]);
 
   return (
     <div
@@ -255,12 +292,17 @@ function TypeAnswer({
       {...props}
     >
       {meta || timed ? (
-        <div data-slot="type-answer-header" className="flex min-h-10 flex-wrap items-center justify-between gap-4">
+        <div
+          data-slot="type-answer-header"
+          className="flex min-h-10 flex-wrap items-center justify-between gap-4"
+        >
           <div className="text-muted-foreground text-sm font-medium">{meta}</div>
           {timed && !revealed ? (
             <div className="flex items-center gap-2">
               {stopped ? (
-                <span className="text-muted-foreground text-sm">{labels?.clockStopped ?? 'Clock stopped'}</span>
+                <span className="text-muted-foreground text-sm">
+                  {labels?.clockStopped ?? 'Clock stopped'}
+                </span>
               ) : (
                 <>
                   <Button
@@ -287,7 +329,11 @@ function TypeAnswer({
         </div>
       ) : null}
 
-      <p id={promptId} data-slot="type-answer-prompt" className="font-heading text-xl font-semibold text-balance">
+      <p
+        id={promptId}
+        data-slot="type-answer-prompt"
+        className="font-heading text-xl font-semibold text-balance"
+      >
         {question}
       </p>
 

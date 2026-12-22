@@ -133,7 +133,12 @@ interface AgendaLabels {
 }
 
 const PACE: NonNullable<AgendaLabels['pace']> = ({ drift, endsAt }) => {
-  const where = drift === 0 ? 'On plan' : drift > 0 ? `${drift} min behind plan` : `${-drift} min ahead of plan`;
+  const where =
+    drift === 0
+      ? 'On plan'
+      : drift > 0
+        ? `${drift} min behind plan`
+        : `${-drift} min ahead of plan`;
   return endsAt ? `${where}. Ends around ${endsAt}.` : `${where}.`;
 };
 
@@ -147,7 +152,11 @@ function useAgendaClock(
   const read = React.useRef(clock);
   read.current = clock;
   const [now, setNow] = React.useState(() => clock());
-  const ticking = frozen === undefined && state.current >= 0 && state.current < items.length && state.pausedAt === null;
+  const ticking =
+    frozen === undefined &&
+    state.current >= 0 &&
+    state.current < items.length &&
+    state.pausedAt === null;
   React.useEffect(() => {
     setNow(read.current());
     if (!ticking || state.startedAt === null) return;
@@ -178,6 +187,7 @@ function useAnnouncements(status: AgendaStatus, labels: AgendaLabels | undefined
       return;
     }
     if (id) setText((labels?.started ?? ((t: string) => `Now: ${t}`))(title));
+    // Announce once per item, not when its title or a label is edited.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   const left = status.leftMs;
@@ -189,18 +199,33 @@ function useAnnouncements(status: AgendaStatus, labels: AgendaLabels | undefined
     if (left <= 0 && !said.current.has(up)) {
       said.current.add(up);
       setText((labels?.timeUp ?? ((t: string) => `Time is up on ${t}`))(title));
-    } else if (left > 0 && left <= 60_000 && status.plannedMs > 60_000 && !said.current.has(oneMinute)) {
+    } else if (
+      left > 0 &&
+      left <= 60_000 &&
+      status.plannedMs > 60_000 &&
+      !said.current.has(oneMinute)
+    ) {
       said.current.add(oneMinute);
       setText((labels?.oneMinute ?? ((t: string) => `One minute left on ${t}`))(title));
     }
+    // Announce when a threshold is crossed, not on every tick in between.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, live, left <= 0, left <= 60_000]);
   return text;
 }
 
-function AgendaBar({ status, reduced, frozen }: { status: AgendaStatus; reduced: boolean; frozen: boolean }) {
+function AgendaBar({
+  status,
+  reduced,
+  frozen,
+}: {
+  status: AgendaStatus;
+  reduced: boolean;
+  frozen: boolean;
+}) {
   const ref = React.useRef<HTMLSpanElement>(null);
-  const fraction = status.plannedMs > 0 ? Math.min(1, Math.max(0, status.leftMs / status.plannedMs)) : 0;
+  const fraction =
+    status.plannedMs > 0 ? Math.min(1, Math.max(0, status.leftMs / status.plannedMs)) : 0;
   const running = status.phase === 'running' && !frozen;
   React.useEffect(() => {
     const el = ref.current;
@@ -228,7 +253,15 @@ function AgendaBar({ status, reduced, frozen }: { status: AgendaStatus; reduced:
   );
 }
 
-function Rise({ id, reduced, children }: { id: string | undefined; reduced: boolean; children: React.ReactNode }) {
+function Rise({
+  id,
+  reduced,
+  children,
+}: {
+  id: string | undefined;
+  reduced: boolean;
+  children: React.ReactNode;
+}) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const first = React.useRef(true);
   React.useEffect(() => {
@@ -291,7 +324,10 @@ function Agenda({
   const reduced = useReducedMotion();
   const status = useAgendaClock(items, state, frozenAt, clock);
   const announce = useAnnouncements(status, labels);
-  const time = React.useMemo(() => new Intl.DateTimeFormat(locale, { timeStyle: 'short' }), [locale]);
+  const time = React.useMemo(
+    () => new Intl.DateTimeFormat(locale, { timeStyle: 'short' }),
+    [locale],
+  );
   const minutes = labels?.minutes ?? ((m: number) => `${m} min`);
   const { phase, index } = status;
   const isLast = index === items.length - 1;
@@ -335,7 +371,10 @@ function Agenda({
       className={cn('grid gap-6', className)}
       {...props}
     >
-      <div data-slot="agenda-now" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div
+        data-slot="agenda-now"
+        className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2"
+      >
         <div className="min-w-0">
           <p className="text-muted-foreground text-sm font-medium">
             {phase === 'before'
@@ -374,7 +413,9 @@ function Agenda({
         ) : null}
       </div>
 
-      {status.item ? <AgendaBar status={status} reduced={reduced} frozen={frozenAt !== undefined} /> : null}
+      {status.item ? (
+        <AgendaBar status={status} reduced={reduced} frozen={frozenAt !== undefined} />
+      ) : null}
 
       {phase !== 'before' ? (
         <p data-slot="agenda-pace" className="text-muted-foreground text-sm">
@@ -387,14 +428,20 @@ function Agenda({
 
       {status.item?.notes ? (
         <div data-slot="agenda-notes" className="bg-muted/60 rounded-lg p-4">
-          <p className="text-muted-foreground mb-2 text-xs font-medium">{labels?.notes ?? 'Notes'}</p>
+          <p className="text-muted-foreground mb-2 text-xs font-medium">
+            {labels?.notes ?? 'Notes'}
+          </p>
           <p className="text-sm whitespace-pre-line">{status.item.notes}</p>
         </div>
       ) : null}
 
       <div data-slot="agenda-controls" className="flex flex-wrap gap-2">
         {phase === 'before' ? (
-          <Button size="lg" disabled={items.length === 0} onClick={() => onEvent({ type: 'start', at: clock() })}>
+          <Button
+            size="lg"
+            disabled={items.length === 0}
+            onClick={() => onEvent({ type: 'start', at: clock() })}
+          >
             <Play aria-hidden />
             {labels?.start ?? 'Start'}
           </Button>
@@ -412,7 +459,9 @@ function Agenda({
               <>
                 <Button
                   variant="outline"
-                  onClick={() => onEvent({ type: phase === 'paused' ? 'resume' : 'pause', at: clock() })}
+                  onClick={() =>
+                    onEvent({ type: phase === 'paused' ? 'resume' : 'pause', at: clock() })
+                  }
                 >
                   {phase === 'paused' ? <Play aria-hidden /> : <Pause aria-hidden />}
                   {phase === 'paused' ? (labels?.resume ?? 'Resume') : (labels?.pause ?? 'Pause')}
@@ -421,7 +470,10 @@ function Agenda({
                   <Plus aria-hidden />
                   {labels?.extend ?? 'Add a minute'}
                 </Button>
-                <Button className="ms-auto" onClick={() => onEvent({ type: 'next', from: index, at: clock() })}>
+                <Button
+                  className="ms-auto"
+                  onClick={() => onEvent({ type: 'next', from: index, at: clock() })}
+                >
                   {isLast ? (labels?.finish ?? 'Finish') : (labels?.forward ?? 'Next')}
                   <ChevronRight aria-hidden className="rtl:rotate-180" />
                 </Button>
@@ -432,7 +484,9 @@ function Agenda({
       </div>
 
       <div>
-        <p className="text-muted-foreground mb-2 text-xs font-medium">{labels?.list ?? 'Running order'}</p>
+        <p className="text-muted-foreground mb-2 text-xs font-medium">
+          {labels?.list ?? 'Running order'}
+        </p>
         <ol data-slot="agenda-list" className="grid gap-2">
           {items.map((it, i) => {
             const done = i < index;
@@ -445,19 +499,27 @@ function Agenda({
                 data-state={done ? 'done' : on ? 'current' : 'upcoming'}
                 className={cn(
                   'flex items-center gap-4 rounded-md px-4 py-2 text-sm motion-safe:transition-colors motion-safe:duration-(--duration-base)',
-                  on ? 'bg-primary/10 text-foreground font-medium' : done ? 'text-muted-foreground' : 'text-foreground',
+                  on
+                    ? 'bg-primary/10 text-foreground font-medium'
+                    : done
+                      ? 'text-muted-foreground'
+                      : 'text-foreground',
                 )}
               >
                 <span aria-hidden className="grid size-5 shrink-0 place-items-center">
                   {done ? (
                     <Check className="size-4" />
                   ) : (
-                    <span className={cn('size-2 rounded-full', on ? 'bg-primary' : 'bg-foreground/30')} />
+                    <span
+                      className={cn('size-2 rounded-full', on ? 'bg-primary' : 'bg-foreground/30')}
+                    />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">{it.title}</span>
                 <span className="text-muted-foreground tabular-nums">
-                  {done && spent !== undefined ? formatClock(spent) : minutes(it.minutes + (state.extra[it.id] ?? 0))}
+                  {done && spent !== undefined
+                    ? formatClock(spent)
+                    : minutes(it.minutes + (state.extra[it.id] ?? 0))}
                 </span>
               </li>
             );
@@ -505,9 +567,15 @@ function AgendaNow({
   const { phase } = status;
   const stage = size === 'stage';
   const title =
-    phase === 'finished' ? (labels?.finished ?? "That's all") : (status.item?.title ?? status.next?.title ?? '');
+    phase === 'finished'
+      ? (labels?.finished ?? "That's all")
+      : (status.item?.title ?? status.next?.title ?? '');
   const eyebrow =
-    phase === 'before' ? (labels?.before ?? 'Starting soon') : phase === 'finished' ? '' : (labels?.now ?? 'Now');
+    phase === 'before'
+      ? (labels?.before ?? 'Starting soon')
+      : phase === 'finished'
+        ? ''
+        : (labels?.now ?? 'Now');
   return (
     <div
       data-slot="agenda-now-screen"
@@ -517,10 +585,14 @@ function AgendaNow({
       {...props}
     >
       {eyebrow ? (
-        <p className={cn('text-muted-foreground font-medium', stage ? 'text-lg' : 'text-sm')}>{eyebrow}</p>
+        <p className={cn('text-muted-foreground font-medium', stage ? 'text-lg' : 'text-sm')}>
+          {eyebrow}
+        </p>
       ) : null}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <p className={cn('font-heading font-semibold text-balance', stage ? 'text-h1' : 'text-2xl')}>
+        <p
+          className={cn('font-heading font-semibold text-balance', stage ? 'text-h1' : 'text-2xl')}
+        >
           <Rise id={status.item?.id} reduced={reduced}>
             {title}
           </Rise>
@@ -529,9 +601,14 @@ function AgendaNow({
           <p
             role="timer"
             aria-label={labels?.clock ?? 'Time left'}
-            className={cn('text-muted-foreground font-semibold tabular-nums', stage ? 'text-4xl' : 'text-xl')}
+            className={cn(
+              'text-muted-foreground font-semibold tabular-nums',
+              stage ? 'text-4xl' : 'text-xl',
+            )}
           >
-            {phase === 'paused' ? (labels?.paused ?? 'Paused') : formatClock(Math.max(0, status.leftMs))}
+            {phase === 'paused'
+              ? (labels?.paused ?? 'Paused')
+              : formatClock(Math.max(0, status.leftMs))}
           </p>
         ) : null}
       </div>

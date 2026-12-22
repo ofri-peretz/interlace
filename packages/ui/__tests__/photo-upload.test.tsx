@@ -12,7 +12,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 // Loaded up front so the lazy cropper opens from the module cache; under load its first
 // dynamic import alone outran findByRole's one-second wait.
 import '../src/patterns/photo-upload-crop.js';
-import { PhotoUpload, PhotoUploadError, type PhotoItem, type PhotoUploadProps } from '../src/patterns/photo-upload.js';
+import {
+  PhotoUpload,
+  PhotoUploadError,
+  type PhotoItem,
+  type PhotoUploadProps,
+} from '../src/patterns/photo-upload.js';
 import type { ImageRuntime } from '../src/patterns/photo-upload-runtime.js';
 import { fileOf, jpeg, leftovers, png, webp } from './fixtures/photo-fixtures.js';
 
@@ -34,7 +39,10 @@ function fakeRuntime(over: Partial<ImageRuntime> = {}) {
   let n = 0;
   const rt = {
     decode: vi.fn(async (blob: Blob) => ({ width: 800, height: 600, handle: blob })),
-    encode: vi.fn(async (_img, plan) => new Blob([jpeg({ width: plan.width, height: plan.height })], { type: plan.type })),
+    encode: vi.fn(
+      async (_img, plan) =>
+        new Blob([jpeg({ width: plan.width, height: plan.height })], { type: plan.type }),
+    ),
     thumbnail: vi.fn(async () => new Blob(['t'], { type: 'image/jpeg' })),
     createObjectURL: vi.fn(() => `blob:fake/${++n}`),
     revokeObjectURL: vi.fn(),
@@ -62,7 +70,13 @@ function setup(props: Props = {}) {
     </form>
   );
   const view = render(ui({}));
-  return { runtime, onUpload, view, input: () => screen.getByLabelText(/choose (a )?photo/i) as HTMLInputElement, rerender: (p: Props) => view.rerender(ui(p)) };
+  return {
+    runtime,
+    onUpload,
+    view,
+    input: () => screen.getByLabelText(/choose (a )?photo/i) as HTMLInputElement,
+    rerender: (p: Props) => view.rerender(ui(p)),
+  };
 }
 
 const done = () => screen.findByText('Uploaded');
@@ -70,7 +84,14 @@ const done = () => screen.findByText('Uploaded');
 describe('adding photos', () => {
   it('picks a photo, takes the metadata out, and hands it to onUpload once', async () => {
     const { input, onUpload } = setup();
-    const dirty = jpeg({ exif: true, gps: true, thumbnail: true, xmp: true, iptc: true, comment: true });
+    const dirty = jpeg({
+      exif: true,
+      gps: true,
+      thumbnail: true,
+      xmp: true,
+      iptc: true,
+      comment: true,
+    });
     expect(leftovers(dirty).length).toBeGreaterThan(0);
     await userEvent.upload(input(), fileOf(dirty, 'holiday.jpg', 'image/jpeg'));
     await done();
@@ -84,10 +105,17 @@ describe('adding photos', () => {
 
   it('re-encodes a large photo once, and hands over what the runtime drew', async () => {
     const { input, onUpload, runtime } = setup();
-    await userEvent.upload(input(), fileOf(jpeg({ width: 4000, height: 3000, exif: true, gps: true, pad: 5000 }), 'big.jpg'));
+    await userEvent.upload(
+      input(),
+      fileOf(jpeg({ width: 4000, height: 3000, exif: true, gps: true, pad: 5000 }), 'big.jpg'),
+    );
     await done();
     expect(runtime.encode).toHaveBeenCalledTimes(1);
-    expect(runtime.encode.mock.calls[0]![1]).toMatchObject({ width: 2048, height: 1536, type: 'image/jpeg' });
+    expect(runtime.encode.mock.calls[0]![1]).toMatchObject({
+      width: 2048,
+      height: 1536,
+      type: 'image/jpeg',
+    });
     const photo = onUpload.mock.calls[0]![0];
     expect(photo).toMatchObject({ width: 2048, height: 1536 });
     expect(leftovers(await bytesOf(photo.blob))).toEqual([]);
@@ -101,11 +129,14 @@ describe('adding photos', () => {
       fileOf(webp({ exif: true, gps: true, xmp: true }), 'b.webp'),
     ]);
     await waitFor(() => expect(onUpload).toHaveBeenCalledTimes(2));
-    for (const call of onUpload.mock.calls) expect(leftovers(await bytesOf(call[0].blob))).toEqual([]);
+    for (const call of onUpload.mock.calls)
+      expect(leftovers(await bytesOf(call[0].blob))).toEqual([]);
   });
 
   it('takes the stripped original when a re-encode would be bigger', async () => {
-    const runtime = fakeRuntime({ encode: vi.fn(async () => new Blob([new Uint8Array(50_000)], { type: 'image/jpeg' })) });
+    const runtime = fakeRuntime({
+      encode: vi.fn(async () => new Blob([new Uint8Array(50_000)], { type: 'image/jpeg' })),
+    });
     const { input, onUpload } = setup({ runtime, processing: { maxEdge: 400 } });
     await userEvent.upload(input(), fileOf(jpeg({ exif: true }), 'small.jpg'));
     await done();
@@ -116,9 +147,16 @@ describe('adding photos', () => {
   it('lands under targetBytes in at most three passes', async () => {
     const sizes = [9000, 5000, 1000];
     let i = 0;
-    const runtime = fakeRuntime({ encode: vi.fn(async () => new Blob([new Uint8Array(sizes[i++] ?? 1)], { type: 'image/jpeg' })) });
+    const runtime = fakeRuntime({
+      encode: vi.fn(
+        async () => new Blob([new Uint8Array(sizes[i++] ?? 1)], { type: 'image/jpeg' }),
+      ),
+    });
     const { input, onUpload } = setup({ runtime, processing: { maxEdge: 400, targetBytes: 2000 } });
-    await userEvent.upload(input(), fileOf(jpeg({ width: 800, height: 600, pad: 20_000 }), 'p.jpg'));
+    await userEvent.upload(
+      input(),
+      fileOf(jpeg({ width: 800, height: 600, pad: 20_000 }), 'p.jpg'),
+    );
     await done();
     expect(runtime.encode).toHaveBeenCalledTimes(3);
     expect(onUpload.mock.calls[0]![0].bytes).toBe(1000);
@@ -135,12 +173,30 @@ describe('adding photos', () => {
     expect(screen.getByRole('status').textContent).toMatch(/1 added.*not a photo/);
   });
 
+  it('says why in the current labels after they change', async () => {
+    const { input, rerender } = setup({
+      labels: { errors: { 'type-not-allowed': 'Not a photo' } },
+    });
+    rerender({ labels: { errors: { 'type-not-allowed': 'Pas une photo' } } });
+    await userEvent.upload(input(), fileOf(new Uint8Array([1, 2, 3]), 'x.gif', 'image/gif'), {
+      applyAccept: false,
+    });
+    expect(await screen.findByText(/Pas une photo/)).toBeTruthy();
+  });
+
   it('reports a rejected batch through onValueChange when nothing was accepted', async () => {
     const onValueChange = vi.fn();
     const { input } = setup({ onValueChange });
-    await userEvent.upload(input(), fileOf(new TextEncoder().encode('GIF89a'), 'x.gif', 'image/gif'), { applyAccept: false });
+    await userEvent.upload(
+      input(),
+      fileOf(new TextEncoder().encode('GIF89a'), 'x.gif', 'image/gif'),
+      { applyAccept: false },
+    );
     await waitFor(() => expect(onValueChange).toHaveBeenCalled());
-    expect(onValueChange.mock.calls[0]![1]).toMatchObject({ reason: 'rejected', rejected: [{ name: 'x.gif', error: { code: 'type-not-allowed' } }] });
+    expect(onValueChange.mock.calls[0]![1]).toMatchObject({
+      reason: 'rejected',
+      rejected: [{ name: 'x.gif', error: { code: 'type-not-allowed' } }],
+    });
   });
 
   it('closes the area at maxFiles and says so', async () => {
@@ -149,7 +205,9 @@ describe('adding photos', () => {
     await done();
     expect(input().disabled).toBe(true);
     expect(screen.getByText('You have added the most photos allowed.')).toBeTruthy();
-    expect(document.querySelector('[data-slot="photo-upload-dropzone"]')?.hasAttribute('data-full')).toBe(true);
+    expect(
+      document.querySelector('[data-slot="photo-upload-dropzone"]')?.hasAttribute('data-full'),
+    ).toBe(true);
   });
 
   it('takes dropped files, and ignores a drag of text', async () => {
@@ -161,7 +219,9 @@ describe('adding photos', () => {
     expect(onUpload).not.toHaveBeenCalled();
     fireEvent.dragEnter(zone, { dataTransfer: { types: ['Files'], files: [] } });
     expect(zone.getAttribute('data-drag')).toBe('over');
-    fireEvent.drop(zone, { dataTransfer: { types: ['Files'], files: [fileOf(jpeg(), 'dropped.jpg')] } });
+    fireEvent.drop(zone, {
+      dataTransfer: { types: ['Files'], files: [fileOf(jpeg(), 'dropped.jpg')] },
+    });
     await done();
     expect(zone.getAttribute('data-drag')).toBe('idle');
     expect(onUpload).toHaveBeenCalledTimes(1);
@@ -170,7 +230,9 @@ describe('adding photos', () => {
   it('takes pasted images and nothing else', async () => {
     const { onUpload } = setup();
     const root = screen.getByRole('group');
-    fireEvent.paste(root, { clipboardData: { files: [fileOf(new TextEncoder().encode('hi'), 'a.txt', 'text/plain')] } });
+    fireEvent.paste(root, {
+      clipboardData: { files: [fileOf(new TextEncoder().encode('hi'), 'a.txt', 'text/plain')] },
+    });
     expect(onUpload).not.toHaveBeenCalled();
     fireEvent.paste(root, { clipboardData: { files: [fileOf(jpeg(), 'shot.jpg', 'image/jpeg')] } });
     await done();
@@ -178,7 +240,9 @@ describe('adding photos', () => {
   });
 
   it('shows Take photo only on a touch device, after mount, and renders none on the server', async () => {
-    const server = renderToString(<PhotoUpload data-testid="s" onUpload={vi.fn()} capture="environment" />);
+    const server = renderToString(
+      <PhotoUpload data-testid="s" onUpload={vi.fn()} capture="environment" />,
+    );
     expect(server).not.toMatch(/Take photo/);
     setup({ capture: 'environment' });
     expect(screen.queryByText('Take photo')).toBeNull();
@@ -195,7 +259,9 @@ describe('uploading', () => {
   it('forwards progress as the progress bar value', async () => {
     let report: (n: number) => void = () => {};
     let finish: (v: unknown) => void = () => {};
-    const onUpload = vi.fn((_p, ctx) => new Promise((resolve) => ((report = ctx.onProgress), (finish = resolve))));
+    const onUpload = vi.fn(
+      (_p, ctx) => new Promise((resolve) => ((report = ctx.onProgress), (finish = resolve))),
+    );
     const { input } = setup({ onUpload });
     await userEvent.upload(input(), fileOf(jpeg(), 'a.jpg'));
     await waitFor(() => expect(onUpload).toHaveBeenCalled());
@@ -209,7 +275,10 @@ describe('uploading', () => {
   });
 
   it('retries without drawing the photo again', async () => {
-    const onUpload = vi.fn().mockRejectedValueOnce(new PhotoUploadError('nope', { retryable: false })).mockResolvedValue('ok');
+    const onUpload = vi
+      .fn()
+      .mockRejectedValueOnce(new PhotoUploadError('nope', { retryable: false }))
+      .mockResolvedValue('ok');
     const { input, runtime } = setup({ onUpload, processing: { maxEdge: 100 } });
     await userEvent.upload(input(), fileOf(jpeg(), 'a.jpg'));
     const alert = await screen.findByRole('alert');
@@ -224,7 +293,11 @@ describe('uploading', () => {
   it('retries a retryable failure by itself, 1 s then 2 s later, and stops after `retries`', async () => {
     const waits: number[] = [];
     const real = globalThis.setTimeout;
-    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms?: number, ...rest: unknown[]) => {
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+      fn: () => void,
+      ms?: number,
+      ...rest: unknown[]
+    ) => {
       if ((ms ?? 0) >= 1000) {
         waits.push(ms as number);
         return real(fn, 10, ...rest);
@@ -247,7 +320,9 @@ describe('uploading', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const onUpload = vi.fn().mockRejectedValue(new Error('boom'));
     const { input } = setup({ onUpload });
-    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).upload(input(), fileOf(jpeg(), 'a.jpg'));
+    await userEvent
+      .setup({ advanceTimers: vi.advanceTimersByTime })
+      .upload(input(), fileOf(jpeg(), 'a.jpg'));
     await screen.findByRole('alert');
     await act(async () => vi.advanceTimersByTime(30_000));
     expect(onUpload).toHaveBeenCalledTimes(1);
@@ -256,7 +331,9 @@ describe('uploading', () => {
   it('cancels at once, aborts the signal, and ignores a late result', async () => {
     let signal!: AbortSignal;
     let finish: (v: unknown) => void = () => {};
-    const onUpload = vi.fn((_p, ctx) => ((signal = ctx.signal), new Promise((resolve) => (finish = resolve))));
+    const onUpload = vi.fn(
+      (_p, ctx) => ((signal = ctx.signal), new Promise((resolve) => (finish = resolve))),
+    );
     const { input } = setup({ onUpload });
     await userEvent.upload(input(), fileOf(jpeg(), 'a.jpg'));
     await waitFor(() => expect(onUpload).toHaveBeenCalled());
@@ -272,20 +349,30 @@ describe('uploading', () => {
     const signals: AbortSignal[] = [];
     const onUpload = vi.fn((_p, ctx) => (signals.push(ctx.signal), new Promise(() => {})));
     const { input, runtime, view } = setup({ onUpload });
-    await userEvent.upload(input(), [fileOf(jpeg(), 'a.jpg'), fileOf(jpeg({ width: 10 }), 'b.jpg')]);
+    await userEvent.upload(input(), [
+      fileOf(jpeg(), 'a.jpg'),
+      fileOf(jpeg({ width: 10 }), 'b.jpg'),
+    ]);
     await waitFor(() => expect(signals).toHaveLength(2));
     view.unmount();
     expect(signals.every((s) => s.aborted)).toBe(true);
-    expect(runtime.revokeObjectURL).toHaveBeenCalledTimes(runtime.createObjectURL.mock.calls.length);
+    expect(runtime.revokeObjectURL).toHaveBeenCalledTimes(
+      runtime.createObjectURL.mock.calls.length,
+    );
   });
 
   it('gives back the preview when a photo is removed, and moves focus to the next Remove', async () => {
     const { input, runtime } = setup();
-    await userEvent.upload(input(), [fileOf(jpeg(), 'a.jpg'), fileOf(jpeg({ width: 10 }), 'b.jpg')]);
+    await userEvent.upload(input(), [
+      fileOf(jpeg(), 'a.jpg'),
+      fileOf(jpeg({ width: 10 }), 'b.jpg'),
+    ]);
     await waitFor(() => expect(screen.getAllByText('Uploaded')).toHaveLength(2));
     await userEvent.click(screen.getAllByRole('button', { name: /^Remove/ })[0]!);
     expect(runtime.revokeObjectURL).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(document.activeElement?.closest('li')?.textContent).toMatch(/b\.jpg/));
+    await waitFor(() =>
+      expect(document.activeElement?.closest('li')?.textContent).toMatch(/b\.jpg/),
+    );
     await userEvent.click(screen.getByRole('button', { name: /^Remove/ }));
     await waitFor(() => expect(document.activeElement).toBe(input()));
   });
@@ -321,7 +408,11 @@ describe('uploading', () => {
     const finishers: ((v: unknown) => void)[] = [];
     const onUpload = vi.fn(() => new Promise((resolve) => finishers.push(resolve)));
     const { input } = setup({ onUpload, concurrency: 2 });
-    await userEvent.upload(input(), [fileOf(jpeg(), 'a.jpg'), fileOf(jpeg({ width: 1 }), 'b.jpg'), fileOf(jpeg({ width: 2 }), 'c.jpg')]);
+    await userEvent.upload(input(), [
+      fileOf(jpeg(), 'a.jpg'),
+      fileOf(jpeg({ width: 1 }), 'b.jpg'),
+      fileOf(jpeg({ width: 2 }), 'c.jpg'),
+    ]);
     await waitFor(() => expect(onUpload).toHaveBeenCalledTimes(2));
     await act(async () => finishers[0]!('x'));
     await waitFor(() => expect(onUpload).toHaveBeenCalledTimes(3));
@@ -347,7 +438,8 @@ describe('states and parts', () => {
     const { input } = setup({ disabled: true });
     const hint = screen.getByText(/drag photos here/i);
     expect(hint.getAttribute('data-slot')).toBe('photo-upload-hint');
-    for (let el: Element | null = hint; el && el !== document.body; el = el.parentElement) expect(el.className).not.toMatch(/(^|\s)opacity-/);
+    for (let el: Element | null = hint; el && el !== document.body; el = el.parentElement)
+      expect(el.className).not.toMatch(/(^|\s)opacity-/);
     expect(input().disabled).toBe(true);
     expect(input().closest('label')!.className).toContain('has-[:disabled]:opacity-50');
   });
@@ -355,8 +447,19 @@ describe('states and parts', () => {
   it('is disabled and read-only without add, remove or crop', async () => {
     const value: PhotoItem[] = [
       {
-        id: 'x', name: 'x.jpg', status: 'done', progress: 1, attempt: 0, source: { bytes: 10, type: 'image/jpeg', width: 1, height: 1 },
-        output: null, previewUrl: null, alt: '', crop: { rect: null, quarter: 0 }, error: null, result: null, fingerprint: 'x',
+        id: 'x',
+        name: 'x.jpg',
+        status: 'done',
+        progress: 1,
+        attempt: 0,
+        source: { bytes: 10, type: 'image/jpeg', width: 1, height: 1 },
+        output: null,
+        previewUrl: null,
+        alt: '',
+        crop: { rect: null, quarter: 0 },
+        error: null,
+        result: null,
+        fingerprint: 'x',
       },
     ];
     const { rerender, input } = setup({ value, disabled: true });
@@ -398,7 +501,9 @@ describe('states and parts', () => {
     await done();
     const box = screen.getByPlaceholderText('Describe this photo');
     await userEvent.type(box, 'a hill');
-    expect(document.querySelector('img[data-slot="photo-upload-thumb"]')?.getAttribute('alt')).toBe('a hill');
+    expect(document.querySelector('img[data-slot="photo-upload-thumb"]')?.getAttribute('alt')).toBe(
+      'a hill',
+    );
   });
 
   it('lets an app substitute the item', async () => {
@@ -412,7 +517,9 @@ describe('states and parts', () => {
     const runtime = fakeRuntime({ decode: vi.fn(async () => null) });
     const { input } = setup({ runtime });
     await userEvent.upload(input(), fileOf(jpeg(), 'a.jpg'));
-    expect((await screen.findByRole('alert')).textContent).toBe('this browser cannot open that format');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'this browser cannot open that format',
+    );
     expect(screen.queryByRole('button', { name: /Try again/ })).toBeNull();
     cleanup();
     const broken = fakeRuntime({ encode: vi.fn(async () => Promise.reject(new Error('canvas'))) });
@@ -429,7 +536,9 @@ describe('what a screen reader hears', () => {
     const { input } = setup();
     const region = document.querySelector('[data-slot="photo-upload-announce"]')!;
     expect(region.textContent).toBe('');
-    await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).upload(input(), fileOf(jpeg(), 'a.jpg'));
+    await userEvent
+      .setup({ advanceTimers: vi.advanceTimersByTime })
+      .upload(input(), fileOf(jpeg(), 'a.jpg'));
     await act(async () => vi.advanceTimersByTime(500));
     await waitFor(() => expect(region.textContent).toMatch(/1 photo added/));
     expect(region.textContent).not.toMatch(/%|percent/);
@@ -443,7 +552,11 @@ describe('cropping', () => {
   beforeAll(() => import('../src/patterns/photo-upload-crop.js'));
 
   it('opens the cropper, applies a crop, draws once more with it, and returns focus', async () => {
-    const { input, runtime } = setup({ crop: { aspect: 1 }, manual: true, processing: { maxEdge: 4000 } });
+    const { input, runtime } = setup({
+      crop: { aspect: 1 },
+      manual: true,
+      processing: { maxEdge: 4000 },
+    });
     await userEvent.upload(input(), fileOf(jpeg({ width: 800, height: 600 }), 'a.jpg'));
     const open = await screen.findByRole('button', { name: /^Crop/ });
     await userEvent.click(open);
@@ -468,7 +581,9 @@ describe('cropping', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByText('a.jpg')).toBeNull());
     await userEvent.upload(input(), fileOf(jpeg({ width: 5 }), 'b.jpg'));
-    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Apply' }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Apply' }),
+    );
     await done();
     expect(onUpload).toHaveBeenCalledTimes(1);
   });

@@ -66,7 +66,6 @@ import { compareDuel, type DuelPlayer, type DuelSide } from './duel-model.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-
 // --- DuelInvite -------------------------------------------------------------------
 
 interface DuelInviteLabels {
@@ -131,10 +130,16 @@ function DuelInvite({ href, message, onShare, labels, className, ...props }: Due
     <div
       data-slot="duel-invite"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('border-border bg-card text-card-foreground grid gap-4 rounded-xl border p-6', className)}
+      className={cn(
+        'border-border bg-card text-card-foreground grid gap-4 rounded-xl border p-6',
+        className,
+      )}
       {...props}
     >
-      <p data-slot="duel-invite-title" className="font-heading flex items-center gap-2 font-semibold">
+      <p
+        data-slot="duel-invite-title"
+        className="font-heading flex items-center gap-2 font-semibold"
+      >
         <Swords aria-hidden className="text-primary size-5 shrink-0" />
         {labels?.title ?? 'Challenge a friend to the same game'}
       </p>
@@ -192,7 +197,17 @@ type DuelCardProps = Omit<React.ComponentProps<'section'>, 'children'> & {
   labels?: DuelCardLabels;
 };
 
-function DuelCard({ name, score, onAccept, description, format, locale, labels, className, ...props }: DuelCardProps) {
+function DuelCard({
+  name,
+  score,
+  onAccept,
+  description,
+  format,
+  locale,
+  labels,
+  className,
+  ...props
+}: DuelCardProps) {
   const headingId = React.useId();
   const nf = new Intl.NumberFormat(locale, format);
   return (
@@ -215,7 +230,13 @@ function DuelCard({ name, score, onAccept, description, format, locale, labels, 
       </p>
       {description ? <div className="text-muted-foreground text-sm">{description}</div> : null}
       {onAccept ? (
-        <Button data-slot="duel-card-accept" type="button" size="lg" className="mt-2" onClick={onAccept}>
+        <Button
+          data-slot="duel-card-accept"
+          type="button"
+          size="lg"
+          className="mt-2"
+          onClick={onAccept}
+        >
           {labels?.accept ?? 'Play the same game'}
         </Button>
       ) : null}
@@ -270,12 +291,25 @@ type DuelCompareProps = Omit<React.ComponentProps<'section'>, 'children'> & {
   labels?: DuelCompareLabels;
 };
 
-function Bar({ value, max, side, win }: { value: number | null; max: number; side: 'a' | 'b'; win: boolean }) {
+function Bar({
+  value,
+  max,
+  side,
+  win,
+}: {
+  value: number | null;
+  max: number;
+  side: 'a' | 'b';
+  win: boolean;
+}) {
   const pct = value === null || max <= 0 ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <span
       aria-hidden
-      className={cn('flex h-2 w-full @sm:w-auto @sm:flex-1', side === 'a' ? 'justify-end' : 'justify-start')}
+      className={cn(
+        'flex h-2 w-full @sm:w-auto @sm:flex-1',
+        side === 'a' ? 'justify-end' : 'justify-start',
+      )}
     >
       <span
         data-slot="duel-compare-bar"
@@ -338,7 +372,7 @@ function DuelCompare({
       running.forEach((r) => r.cancel());
     };
     // Once on mount: new a/b values update the bars in place and don't re-animate.
-    // eslint-disable-next-line react-features/hooks-exhaustive-deps -- youWon is read once, like a/b.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- youWon is read once, like a/b.
   }, [animate, reduced]);
 
   const verdict = (L.verdict ?? VERDICT)({
@@ -351,7 +385,9 @@ function DuelCompare({
   const head = (side: 'a' | 'b') => {
     const p = players[side];
     const won = result.winner === side;
-    const total = <span className="text-3xl font-semibold tabular-nums">{nf.format(result.totals[side])}</span>;
+    const total = (
+      <span className="text-3xl font-semibold tabular-nums">{nf.format(result.totals[side])}</span>
+    );
     return (
       <div
         data-slot="duel-compare-player"
@@ -384,7 +420,9 @@ function DuelCompare({
           total
         )}
         <span className="text-muted-foreground text-xs tabular-nums">
-          {(L.roundsWon ?? ((n: number) => (n === 1 ? '1 round won' : `${n} rounds won`)))(result.won[side])}
+          {(L.roundsWon ?? ((n: number) => (n === 1 ? '1 round won' : `${n} rounds won`)))(
+            result.won[side],
+          )}
         </span>
       </div>
     );
@@ -419,16 +457,25 @@ function DuelCompare({
       className={cn('@container grid gap-4', className)}
       {...props}
     >
-      <p data-slot="duel-compare-verdict" className="font-heading text-center text-xl font-semibold">
+      <p
+        data-slot="duel-compare-verdict"
+        className="font-heading text-center text-xl font-semibold"
+      >
         {verdict}
       </p>
-      <div data-slot="duel-compare-players" className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
+      <div
+        data-slot="duel-compare-players"
+        className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2"
+      >
         {head('a')}
         <span className="text-muted-foreground self-center text-sm">{L.versus ?? 'vs'}</span>
         {head('b')}
       </div>
       {result.rounds.length ? (
-        <table data-slot="duel-compare-rounds" className="w-full table-fixed border-collapse text-sm">
+        <table
+          data-slot="duel-compare-rounds"
+          className="w-full table-fixed border-collapse text-sm"
+        >
           <caption className="sr-only">{L.caption ?? 'Round by round'}</caption>
           <colgroup>
             <col />
@@ -444,9 +491,16 @@ function DuelCompare({
           </thead>
           <tbody>
             {result.rounds.map((r) => (
-              <tr key={r.round} data-winner={r.winner} className="border-border border-t first:border-t-0">
+              <tr
+                key={r.round}
+                data-winner={r.winner}
+                className="border-border border-t first:border-t-0"
+              >
                 {cell('a', r)}
-                <th scope="row" className="text-muted-foreground py-2 text-center text-xs font-normal">
+                <th
+                  scope="row"
+                  className="text-muted-foreground py-2 text-center text-xs font-normal"
+                >
                   {(L.round ?? ((n: number) => `Round ${n}`))(r.round)}
                 </th>
                 {cell('b', r)}
@@ -461,5 +515,12 @@ function DuelCompare({
 DuelCompare.displayName = 'DuelCompare';
 
 export { DuelInvite, DuelCard, DuelCompare };
-export type { DuelInviteProps, DuelInviteLabels, DuelCardProps, DuelCardLabels, DuelCompareProps, DuelCompareLabels };
+export type {
+  DuelInviteProps,
+  DuelInviteLabels,
+  DuelCardProps,
+  DuelCardLabels,
+  DuelCompareProps,
+  DuelCompareLabels,
+};
 export type { DuelSide };

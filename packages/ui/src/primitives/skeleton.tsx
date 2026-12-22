@@ -52,15 +52,11 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import {
-  SKELETON_VARIANT_CLASSES,
-  type SkeletonVariant,
-} from './skeleton-variants.js';
+import { SKELETON_VARIANT_CLASSES, type SkeletonVariant } from './skeleton-variants.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-interface SkeletonProps
-  extends Omit<React.ComponentProps<'div'>, 'role'> {
+interface SkeletonProps extends Omit<React.ComponentProps<'div'>, 'role'> {
   /**
    * Silhouette to paint. Defaults to `'rect'` — a generic full-width line
    * placeholder. Use the matching primitive/pattern name for a
@@ -294,10 +290,7 @@ function CompositeBody({ variant }: { variant: SkeletonVariant }) {
             {['items-start', 'items-end'].map((align) => (
               <div
                 key={align}
-                className={cn(
-                  'flex flex-col gap-2 rounded-xl border border-border p-6',
-                  align,
-                )}
+                className={cn('flex flex-col gap-2 rounded-xl border border-border p-6', align)}
               >
                 <div className="bg-muted-foreground/10 h-3 w-20 rounded-sm" />
                 <div className="bg-muted-foreground/10 h-5 w-3/4 rounded-sm" />
@@ -463,7 +456,7 @@ function CompositeBody({ variant }: { variant: SkeletonVariant }) {
             <div key={row} className="flex items-center gap-4">
               <div className="bg-muted-foreground/10 h-4 w-1/3 rounded-sm" />
               <div className="bg-muted-foreground/10 ms-auto h-4 w-10 rounded-sm" />
-              <div className="bg-muted-foreground/10 h-4 w-[90px] rounded-sm" />
+              <div className="bg-muted-foreground/10 h-4 w-22.5 rounded-sm" />
               <div className="bg-muted-foreground/10 h-4 w-12 rounded-sm" />
             </div>
           ))}
@@ -527,7 +520,4 @@ function SkeletonLabel({ children }: { children: React.ReactNode }) {
 
 export { Skeleton };
 export type { SkeletonProps };
-export {
-  SKELETON_VARIANTS,
-  type SkeletonVariant,
-} from './skeleton-variants.js';
+export { SKELETON_VARIANTS, type SkeletonVariant } from './skeleton-variants.js';

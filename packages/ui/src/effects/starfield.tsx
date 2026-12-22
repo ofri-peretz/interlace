@@ -310,6 +310,7 @@ export function Starfield({
       stopVisibility();
     };
   }, [
+    gateRef,
     density,
     twinkle,
     twMin,

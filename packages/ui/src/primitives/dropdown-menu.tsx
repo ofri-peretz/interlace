@@ -82,15 +82,11 @@ function DropdownMenu(props: React.ComponentProps<typeof BaseMenu.Root>) {
   return <BaseMenu.Root data-slot="dropdown-menu" {...props} />;
 }
 
-function DropdownMenuPortal(
-  props: React.ComponentProps<typeof BaseMenu.Portal>,
-) {
+function DropdownMenuPortal(props: React.ComponentProps<typeof BaseMenu.Portal>) {
   return <BaseMenu.Portal data-slot="dropdown-menu-portal" {...props} />;
 }
 
-function DropdownMenuTrigger(
-  props: React.ComponentProps<typeof BaseMenu.Trigger>,
-) {
+function DropdownMenuTrigger(props: React.ComponentProps<typeof BaseMenu.Trigger>) {
   return <BaseMenu.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
@@ -108,12 +104,7 @@ function DropdownMenuContent({
 }) {
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        className="z-popover"
-      >
+      <BaseMenu.Positioner side={side} sideOffset={sideOffset} align={align} className="z-popover">
         <BaseMenu.Popup
           data-slot="dropdown-menu-content"
           data-min-viewport={String(MIN_VIEWPORT)}
@@ -132,9 +123,7 @@ function DropdownMenuContent({
   );
 }
 
-function DropdownMenuGroup(
-  props: React.ComponentProps<typeof BaseMenu.Group>,
-) {
+function DropdownMenuGroup(props: React.ComponentProps<typeof BaseMenu.Group>) {
   return <BaseMenu.Group data-slot="dropdown-menu-group" {...props} />;
 }
 
@@ -187,12 +176,8 @@ function DropdownMenuCheckboxItem({
   );
 }
 
-function DropdownMenuRadioGroup(
-  props: React.ComponentProps<typeof BaseMenu.RadioGroup>,
-) {
-  return (
-    <BaseMenu.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
-  );
+function DropdownMenuRadioGroup(props: React.ComponentProps<typeof BaseMenu.RadioGroup>) {
+  return <BaseMenu.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
 }
 
 function DropdownMenuRadioItem({
@@ -236,19 +221,13 @@ function DropdownMenuLabel({
     <div
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn(
-        'px-2 py-2 text-sm font-medium data-[inset]:ps-8',
-        className,
-      )}
+      className={cn('px-2 py-2 text-sm font-medium data-[inset]:ps-8', className)}
       {...props}
     />
   );
 }
 
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dropdown-menu-separator"
@@ -259,25 +238,17 @@ function DropdownMenuSeparator({
   );
 }
 
-function DropdownMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<'span'>) {
+function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn(
-        'text-muted-foreground ms-auto text-xs tracking-widest',
-        className,
-      )}
+      className={cn('text-muted-foreground ms-auto text-xs tracking-widest', className)}
       {...props}
     />
   );
 }
 
-function DropdownMenuSub(
-  props: React.ComponentProps<typeof BaseMenu.SubmenuRoot>,
-) {
+function DropdownMenuSub(props: React.ComponentProps<typeof BaseMenu.SubmenuRoot>) {
   return <BaseMenu.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />;
 }
 
@@ -316,7 +287,7 @@ function DropdownMenuSubContent({
         <BaseMenu.Popup
           data-slot="dropdown-menu-sub-content"
           className={cn(
-            'bg-popover text-popover-foreground data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 min-w-[8rem] origin-(--transform-origin) overflow-hidden rounded-lg border p-2 shadow-lg',
+            'bg-popover text-popover-foreground data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 min-w-32 origin-(--transform-origin) overflow-hidden rounded-lg border p-2 shadow-lg',
             className,
           )}
           {...props}
@@ -400,9 +371,7 @@ function DropdownMenuCompose({
               }
             >
               {item.label}
-              {item.shortcut ? (
-                <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut>
-              ) : null}
+              {item.shortcut ? <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut> : null}
             </DropdownMenuItem>
           );
         })}
