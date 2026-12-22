@@ -19,6 +19,7 @@ import { Container } from '../primitives/container.js';
 import { SectionBoundary } from '../primitives/section-boundary.js';
 import { Stack } from '../primitives/stack.js';
 import { Typography } from '../primitives/typography.js';
+import { HeroStrand } from '../effects/hero-strand.js';
 import { Topbar } from '../patterns/topbar.js';
 import { Footer } from '../patterns/footer.js';
 import { StatGroup } from '../patterns/stat-group.js';
@@ -67,7 +68,9 @@ function StatsTemplate({
     >
       <Topbar {...topbar} />
 
-      <main>
+      <main id="main" tabIndex={-1} className="relative isolate">
+        {/* The thread enters above the title, in the top padding: no layout of its own. */}
+        <HeroStrand data-testid="stats-strand" className="top-0 bottom-auto z-backdrop h-16" />
         <Container size="content">
           <Stack gap="xl" className="py-16">
             <SectionBoundary name="stats-header" skeletonVariant="page-header">
@@ -84,36 +87,24 @@ function StatsTemplate({
             </SectionBoundary>
 
             {hero ? (
-              <SectionBoundary
-                name="stats-hero"
-                skeletonVariant="stat-card"
-              >
+              <SectionBoundary name="stats-hero" skeletonVariant="stat-card">
                 {/* Clamped into the Grid's actual variant range. The `as 2 | 3`
                     cast this replaces was a lie the compiler accepted: a
                     `hero` of 0 or 1 produced `cols={0}` / `cols={1}`, neither
                     of which is a cva variant, so Grid emitted NO grid-cols-*
                     class at all and the KPI row silently lost its track. */}
-                <StatGroup
-                  stats={hero}
-                  cols={hero.length >= 4 ? 4 : hero.length === 3 ? 3 : 2}
-                />
+                <StatGroup stats={hero} cols={hero.length >= 4 ? 4 : hero.length === 3 ? 3 : 2} />
               </SectionBoundary>
             ) : null}
 
             {children ? (
-              <SectionBoundary
-                name="stats-body"
-                skeletonVariant="card"
-              >
+              <SectionBoundary name="stats-body" skeletonVariant="card">
                 {children}
               </SectionBoundary>
             ) : null}
 
             {methodology ? (
-              <SectionBoundary
-                name="stats-methodology"
-                skeletonVariant="text"
-              >
+              <SectionBoundary name="stats-methodology" skeletonVariant="text">
                 <div className="border-border border-t pt-6">
                   <Typography variant="ui-sm" tone="muted">
                     {methodology}
@@ -141,10 +132,7 @@ StatsTemplate.displayName = 'StatsTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function StatsTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function StatsTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="stats-template-skeleton"
@@ -155,11 +143,7 @@ function StatsTemplateSkeleton({
       className={cn('bg-background text-foreground', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <Container size="content">
         <Stack gap="xl" className="py-16">
           <Skeleton variant="page-header" label={null} />

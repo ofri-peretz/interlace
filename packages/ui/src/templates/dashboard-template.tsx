@@ -21,6 +21,10 @@ import { Stack } from '../primitives/stack.js';
 
 export const MIN_VIEWPORT = 480 as const;
 
+/** Whatever nav fills the sidebar, its `aria-current="page"` item carries the thread. */
+const CURRENT_ITEM =
+  "**:aria-[current=page]:relative **:aria-[current=page]:text-foreground **:aria-[current=page]:font-semibold **:aria-[current=page]:after:absolute **:aria-[current=page]:after:inset-y-2 **:aria-[current=page]:after:start-0 **:aria-[current=page]:after:border-s-2 **:aria-[current=page]:after:border-strand-a **:aria-[current=page]:after:content-['']";
+
 interface DashboardTemplateProps extends React.ComponentProps<'div'> {
   topbar: React.ComponentProps<typeof Topbar>;
   /** Sidebar nav (typically a list of links). */
@@ -46,17 +50,17 @@ function DashboardTemplate({
     <div
       data-slot="dashboard-template"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn(
-        'bg-background text-foreground flex min-h-screen flex-col',
-        className,
-      )}
+      className={cn('bg-background text-foreground flex min-h-screen flex-col', className)}
       {...props}
     >
       <Topbar {...topbar} />
 
       <div className="flex flex-1">
         <aside
-          className="border-border bg-card hidden w-60 shrink-0 border-e md:block"
+          className={cn(
+            'border-border bg-card hidden w-60 shrink-0 border-e md:block',
+            CURRENT_ITEM,
+          )}
           aria-label={sidebarLabel}
         >
           <SectionBoundary name="dashboard-sidebar" skeletonVariant="card">
@@ -64,7 +68,7 @@ function DashboardTemplate({
           </SectionBoundary>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-10 sm:py-10">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-10 sm:py-10">
           {header ? (
             <SectionBoundary
               name="dashboard-header"
@@ -94,10 +98,7 @@ DashboardTemplate.displayName = 'DashboardTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function DashboardTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function DashboardTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dashboard-template-skeleton"
@@ -105,17 +106,10 @@ function DashboardTemplateSkeleton({
       role="status"
       aria-busy="true"
       aria-label="Loading dashboard…"
-      className={cn(
-        'bg-background text-foreground flex min-h-screen flex-col',
-        className,
-      )}
+      className={cn('bg-background text-foreground flex min-h-screen flex-col', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <div className="flex flex-1">
         <div className="border-border hidden w-60 shrink-0 border-e p-6 md:block">
           <Skeleton variant="text" count={6} label={null} />

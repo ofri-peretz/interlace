@@ -12,6 +12,7 @@ import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
 import { SectionBoundary } from '../primitives/section-boundary.js';
+import { HeroStrand } from '../effects/hero-strand.js';
 import { Topbar } from '../patterns/topbar.js';
 import { Footer } from '../patterns/footer.js';
 import { Skeleton } from '../primitives/skeleton.js';
@@ -53,7 +54,9 @@ function BlogHomeTemplate({
           the page body. Topbar emits <header>, Footer emits <footer>, and
           SectionBoundary renders `display: contents` — so without this the
           articles list belonged to no landmark at all. */}
-      <main id="main">
+      <main id="main" tabIndex={-1} className="relative isolate">
+        {/* The thread enters above the title, in the top padding: no layout of its own. */}
+        <HeroStrand data-testid="blog-home-strand" className="top-0 bottom-auto z-backdrop h-16" />
         {hero ? (
           <SectionBoundary name="blog-hero" skeletonVariant="page-header">
             {hero}
@@ -65,10 +68,7 @@ function BlogHomeTemplate({
         </SectionBoundary>
 
         {newsletter ? (
-          <SectionBoundary
-            name="blog-newsletter"
-            skeletonVariant="newsletter-form"
-          >
+          <SectionBoundary name="blog-newsletter" skeletonVariant="newsletter-form">
             {newsletter}
           </SectionBoundary>
         ) : null}
@@ -90,10 +90,7 @@ BlogHomeTemplate.displayName = 'BlogHomeTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function BlogHomeTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function BlogHomeTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="blog-home-template-skeleton"
@@ -104,11 +101,7 @@ function BlogHomeTemplateSkeleton({
       className={cn('bg-background text-foreground', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <Container size="content">
         <Stack gap="xl" className="py-16">
           <Skeleton variant="page-header" label={null} />

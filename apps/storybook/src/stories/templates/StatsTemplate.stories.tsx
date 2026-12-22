@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StatsTemplate } from '@interlace/ui/templates/stats-template';
+import { BrandLogo } from '@interlace/ui/patterns/brand-logo';
+import { TimeSeries } from '@interlace/ui/charts/time-series';
 import { withRtl } from '@/decorators';
+import { ANNOTATIONS, RISING } from '../charts/fixtures';
 
 const meta: Meta<typeof StatsTemplate> = {
   title: 'Templates/StatsTemplate',
@@ -11,18 +14,42 @@ const meta: Meta<typeof StatsTemplate> = {
     docs: {
       description: {
         component:
-          "Public metrics page — headline KPIs in a StatGroup above arbitrary chart or table content, with an optional methodology footnote. Each region sits in its own SectionBoundary, so the KPIs paint while slower detail queries are still in flight.",
+          'Public metrics page — headline KPIs in a StatGroup above arbitrary chart or table content, with an optional methodology footnote. Each region sits in its own SectionBoundary, so the KPIs paint while slower detail queries are still in flight.',
       },
     },
   },
   argTypes: {
-    topbar: { control: 'object', description: 'Props forwarded to Topbar.', table: { category: 'Data' } },
+    topbar: {
+      control: 'object',
+      description: 'Props forwarded to Topbar.',
+      table: { category: 'Data' },
+    },
     title: { control: 'text', description: 'Page heading.', table: { category: 'Content' } },
-    lead: { control: 'text', description: 'One-line framing under the heading — say what the numbers mean.', table: { category: 'Content' } },
-    hero: { control: 'object', description: 'Headline KPI stats (StatCardProps[]), rendered as a StatGroup.', table: { category: 'Data', type: { summary: 'StatCardProps[]' } } },
-    children: { control: false, description: 'Detail region — charts, tables, whatever the page needs.', table: { category: 'Slots', type: { summary: 'ReactNode' } } },
-    methodology: { control: 'text', description: 'How the numbers were collected. Omit to drop the footnote.', table: { category: 'Content' } },
-    footer: { control: 'object', description: 'Props forwarded to Footer.', table: { category: 'Data' } },
+    lead: {
+      control: 'text',
+      description: 'One-line framing under the heading — say what the numbers mean.',
+      table: { category: 'Content' },
+    },
+    hero: {
+      control: 'object',
+      description: 'Headline KPI stats (StatCardProps[]), rendered as a StatGroup.',
+      table: { category: 'Data', type: { summary: 'StatCardProps[]' } },
+    },
+    children: {
+      control: false,
+      description: 'Detail region — charts, tables, whatever the page needs.',
+      table: { category: 'Slots', type: { summary: 'ReactNode' } },
+    },
+    methodology: {
+      control: 'text',
+      description: 'How the numbers were collected. Omit to drop the footnote.',
+      table: { category: 'Content' },
+    },
+    footer: {
+      control: 'object',
+      description: 'Props forwarded to Footer.',
+      table: { category: 'Data' },
+    },
   },
 };
 
@@ -30,12 +57,8 @@ export default meta;
 type Story = StoryObj<typeof StatsTemplate>;
 
 const logo = (
-  <a href="/" className="flex items-center gap-2 font-semibold">
-    <span
-      aria-hidden
-      className="inline-block size-6 rounded-lg bg-linear-to-br from-primary to-chart-2"
-    />
-    <span>Interlace</span>
+  <a href="/">
+    <BrandLogo />
   </a>
 );
 
@@ -52,9 +75,14 @@ export const Default: Story = {
     ],
     children: (
       <div className="border-border bg-card rounded-xl border p-6">
-        <p className="text-muted-foreground text-sm">
-          (Charts and detail tables go here — consumer-supplied)
-        </p>
+        <TimeSeries
+          data-testid="stats-installs"
+          points={RISING}
+          annotations={ANNOTATIONS}
+          label="npm downloads"
+          unit="downloads"
+          height={220}
+        />
       </div>
     ),
     methodology:
