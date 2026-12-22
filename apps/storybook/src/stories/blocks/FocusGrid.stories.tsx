@@ -3,15 +3,30 @@ import { FocusGrid } from '@interlace/ui/patterns/focus-grid';
 import { withRtl } from '@/decorators';
 
 // Picture-free placeholders: a token gradient stands in for a photo, so the
-// story makes no claim about real places and needs no network.
+// story makes no claim about real projects and needs no network.
 const Swatch = ({ from, to }: { from: string; to: string }) => (
   <div aria-hidden className={`bg-linear-to-br ${from} ${to}`} />
 );
 
 const ITEMS = [
-  { title: 'The harbour walk', description: '45 minutes, flat', from: 'from-primary', to: 'to-chart-2' },
-  { title: 'Old town stairs', description: '1 hour, steep', from: 'from-chart-2', to: 'to-chart-4' },
-  { title: 'River gardens', description: '30 minutes, shaded', from: 'from-chart-4', to: 'to-highlight' },
+  {
+    title: 'The rule index',
+    description: '45 rules, by topic',
+    from: 'from-primary',
+    to: 'to-chart-2',
+  },
+  {
+    title: 'Build run logs',
+    description: '1 week, by job',
+    from: 'from-chart-2',
+    to: 'to-chart-4',
+  },
+  {
+    title: 'Release notes',
+    description: '30 releases, newest first',
+    from: 'from-chart-4',
+    to: 'to-highlight',
+  },
 ];
 
 const meta = {
@@ -28,7 +43,11 @@ const meta = {
   },
   args: { columns: 3 },
   argTypes: {
-    columns: { control: 'inline-radio', options: [2, 3, 4], table: { defaultValue: { summary: '3' } } },
+    columns: {
+      control: 'inline-radio',
+      options: [2, 3, 4],
+      table: { defaultValue: { summary: '3' } },
+    },
   },
   render: (args) => (
     <FocusGrid {...args}>

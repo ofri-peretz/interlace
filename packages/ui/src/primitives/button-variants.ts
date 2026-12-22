@@ -53,12 +53,20 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        // The woven pair (BRAND_PHILOSOPHY): on hover or keyboard focus strand-a
+        // is drawn along the top edge and strand-b returns along the bottom.
+        // Only the primary action weaves, so a view keeps one accent. Both
+        // strands sit just OUTSIDE the face: strand-a on `bg-primary` is the
+        // same hue and would vanish.
+        default: [
+          'bg-primary text-primary-foreground hover:bg-primary/90',
+          "before:pointer-events-none before:absolute before:inset-x-(--radius) before:bottom-full before:border-t-2 before:border-strand-a before:origin-left before:scale-x-0 before:transition-transform before:duration-(--duration-base) before:ease-move before:content-[''] rtl:before:origin-right motion-reduce:before:transition-none hover:before:scale-x-100 focus-visible:before:scale-x-100 focus-visible:before:-translate-y-1.5",
+          "after:pointer-events-none after:absolute after:inset-x-(--radius) after:top-full after:border-t-2 after:border-strand-b after:origin-right after:scale-x-0 after:transition-transform after:duration-(--duration-base) after:ease-move after:content-[''] rtl:after:origin-left motion-reduce:after:transition-none hover:after:scale-x-100 focus-visible:after:scale-x-100 focus-visible:after:translate-y-1.5",
+        ],
         // The warm call-to-action that is NOT the brand primary: the second
         // button on a hero, "start here" beside a primary "sign up". Opaque
         // face plus its own foreground, so it holds on any section surface.
-        highlight:
-          'bg-highlight text-highlight-foreground hover:bg-highlight/90',
+        highlight: 'bg-highlight text-highlight-foreground hover:bg-highlight/90',
         // No `dark:bg-destructive/60` here, unlike stock shadcn — see the
         // matching note in badge.tsx. Our dark destructive token is a light
         // red tuned for AAA on near-black; muting it to 60% drops the label
@@ -94,8 +102,7 @@ const buttonVariants = cva(
         // brandable backdrop rather than over the page background.
         outline:
           'border bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input',
-        secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         // No `dark:hover:bg-accent/50` here, for the reason spelled out on
         // `outline`: it declares `hover:text-accent-foreground`, so a 50% hover
         // surface let a `bg-primary` section through at 3.07:1. Opaque

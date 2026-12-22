@@ -101,6 +101,11 @@ test-report.junit.xml
 **/build/**
 **/out/**
 **/coverage/**
+# The coverage-tools benchmark, not a coverage report.
+!benchmarks/typescript/parity/coverage/
+!benchmarks/typescript/parity/coverage/**
+!benchmarks/typescript/results/ci/coverage/
+!benchmarks/typescript/results/ci/coverage/**
 **/.nyc_output/**
 **/test-results/**
 **/tmp/**

@@ -13,7 +13,7 @@
  *   Pagination                       (nav — aria-label=pagination, data-min-viewport=320)
  *     └─ PaginationContent           (ul — flex-wrap)
  *          └─ PaginationItem         (li)
- *               ├─ PaginationLink        (a — buttonVariants, active ⇒ outline + aria-current)
+ *               ├─ PaginationLink        (a — buttonVariants, active ⇒ strand + aria-current)
  *               ├─ PaginationPrevious    (a — chevron + label, label hidden below sm)
  *               ├─ PaginationNext        (a — label + chevron, label hidden below sm)
  *               └─ PaginationEllipsis    (span — aria-hidden icon + sr-only "More pages")
@@ -47,11 +47,7 @@
 
 import * as React from 'react';
 import { type VariantProps } from 'class-variance-authority';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MoreHorizontalIcon,
-} from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
 import { buttonVariants } from './button-variants.js';
@@ -75,20 +71,14 @@ function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   );
 }
 
-function PaginationContent({
-  className,
-  ...props
-}: React.ComponentProps<'ul'>) {
+function PaginationContent({ className, ...props }: React.ComponentProps<'ul'>) {
   return (
     <ul
       data-slot="pagination-content"
       // flex-wrap: without it an N-page bar is one unbreakable row that
       // overflows any container narrower than its content (a 9-page bar
       // measured 444px inside a 375px viewport and pushed the page sideways).
-      className={cn(
-        'flex flex-row flex-wrap items-center justify-center gap-2',
-        className,
-      )}
+      className={cn('flex flex-row flex-wrap items-center justify-center gap-2', className)}
       {...props}
     />
   );
@@ -101,7 +91,7 @@ function PaginationItem(props: React.ComponentProps<'li'>) {
 type PaginationLinkProps = {
   /**
    * Marks the link as the page the reader is on — renders `aria-current="page"`
-   * and the outline treatment.
+   * and the strand under it.
    *
    * @default false
    */
@@ -130,9 +120,12 @@ function PaginationLink({
       data-active={current}
       className={cn(
         buttonVariants({
-          variant: current ? 'outline' : 'ghost',
+          variant: 'ghost',
           size,
         }),
+        // The thread runs under the page you are on, as it does under the active tab.
+        current &&
+          "text-foreground relative after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:border-t-2 after:border-strand-a after:content-['']",
         className,
       )}
       {...props}

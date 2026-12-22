@@ -14,8 +14,16 @@ const meta: Meta<typeof UnderlineLink> = {
     },
   },
   argTypes: {
-    rest: { control: 'inline-radio', options: ['thin', 'none'], table: { defaultValue: { summary: 'thin' } } },
-    tone: { control: 'inline-radio', options: ['inherit', 'primary'], table: { defaultValue: { summary: 'inherit' } } },
+    rest: {
+      control: 'inline-radio',
+      options: ['thin', 'none'],
+      table: { defaultValue: { summary: 'thin' } },
+    },
+    tone: {
+      control: 'inline-radio',
+      options: ['inherit', 'primary'],
+      table: { defaultValue: { summary: 'inherit' } },
+    },
   },
 };
 
@@ -26,8 +34,9 @@ export const Default: Story = {
   args: { rest: 'thin', tone: 'primary', href: '#history' },
   render: (args) => (
     <p className="text-foreground max-w-prose text-lg leading-relaxed">
-      The bridge opened in the spring. You can read <UnderlineLink {...args}>how the river was surveyed</UnderlineLink>{' '}
-      before the first pier went in.
+      The rule shipped in the spring. You can read{' '}
+      <UnderlineLink {...args}>how the repositories were checked</UnderlineLink> before the first
+      release went out.
     </p>
   ),
 };
@@ -49,7 +58,11 @@ export const Navigation: Story = {
 export const RightToLeft: Story = {
   render: () => (
     <p dir="rtl" lang="ar" className="text-foreground max-w-prose text-lg">
-      اقرأ <UnderlineLink href="#survey" tone="primary">كيف جرى مسح النهر</UnderlineLink> قبل بناء الجسر.
+      اقرأ{' '}
+      <UnderlineLink href="#survey" tone="primary">
+        كيف جرى مسح النهر
+      </UnderlineLink>{' '}
+      قبل بناء الجسر.
     </p>
   ),
 };

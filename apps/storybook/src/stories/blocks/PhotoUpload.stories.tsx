@@ -34,10 +34,10 @@ const item = (over: Partial<PhotoItem> & { id: string; name: string }): PhotoIte
 });
 
 const SAMPLE: PhotoItem[] = [
-  item({ id: 'a', name: 'harbour-morning.jpg' }),
+  item({ id: 'a', name: 'release-summary.jpg' }),
   item({
     id: 'b',
-    name: 'dock-lines.jpg',
+    name: 'test-runs.jpg',
     status: 'uploading',
     progress: 0.62,
     output: { ...item({ id: 'x', name: 'x' }).output!, metadataRemoved: [], bytes: 640_000 },
@@ -45,7 +45,7 @@ const SAMPLE: PhotoItem[] = [
   }),
   item({
     id: 'c',
-    name: 'chart-table.png',
+    name: 'rule-table.png',
     status: 'error',
     progress: 0,
     source: { bytes: 2_100_000, type: 'image/png', width: 1600, height: 1200 },
@@ -111,7 +111,10 @@ export const Empty: Story = { args: { defaultValue: [] } };
 
 /** The most photos allowed are added: the area closes and says why. */
 export const Full: Story = {
-  args: { maxFiles: 3, defaultValue: SAMPLE.map((s) => ({ ...s, status: 'done' as const, error: null })) },
+  args: {
+    maxFiles: 3,
+    defaultValue: SAMPLE.map((s) => ({ ...s, status: 'done' as const, error: null })),
+  },
 };
 
 /** `manual`: photos wait, ready, for the person to press Upload. */
@@ -119,8 +122,14 @@ export const Manual: Story = {
   args: {
     manual: true,
     defaultValue: [
-      item({ id: 'a', name: 'harbour-morning.jpg', status: 'ready', progress: 0 }),
-      item({ id: 'b', name: 'dock-lines.jpg', status: 'ready', progress: 0, previewUrl: tile('#c29a7a', '#693f2d') }),
+      item({ id: 'a', name: 'release-summary.jpg', status: 'ready', progress: 0 }),
+      item({
+        id: 'b',
+        name: 'test-runs.jpg',
+        status: 'ready',
+        progress: 0,
+        previewUrl: tile('#c29a7a', '#693f2d'),
+      }),
     ],
   },
 };
@@ -155,7 +164,12 @@ export const Rtl: Story = { decorators: [withRtl] };
 
 /** Drop two files on the area: the picture is taken, the other file is skipped with its reason. */
 export const FileDropOnly: Story = {
-  args: { defaultValue: [], onUpload: async () => { throw new PhotoUploadError('demo', { retryable: false }); } },
+  args: {
+    defaultValue: [],
+    onUpload: async () => {
+      throw new PhotoUploadError('demo', { retryable: false });
+    },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText(/choose photos/i) as HTMLInputElement;

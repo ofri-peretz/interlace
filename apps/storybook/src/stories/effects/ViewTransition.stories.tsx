@@ -5,11 +5,26 @@ import { Morph, PageTransitions, useViewTransition } from '@interlace/ui/effects
 import { Button } from '@interlace/ui/button';
 import { withRtl } from '@/decorators';
 
-// Invented places, drawn with tokens: no images to load.
+// Invented pages, drawn with tokens: no images to load.
 const PLACES = [
-  { id: 'bridge', title: 'The river bridge', blurb: 'Steel arches over slow water.', tone: 'bg-primary' },
-  { id: 'market', title: 'The old market', blurb: 'Stalls under a long roof.', tone: 'bg-highlight' },
-  { id: 'harbour', title: 'The harbour wall', blurb: 'A walk out to the light.', tone: 'bg-info' },
+  {
+    id: 'rule',
+    title: 'The lint rule',
+    blurb: 'What it reports, and the fix.',
+    tone: 'bg-primary',
+  },
+  {
+    id: 'tests',
+    title: 'The test run',
+    blurb: 'Every test, passed or failed.',
+    tone: 'bg-highlight',
+  },
+  {
+    id: 'release',
+    title: 'The release log',
+    blurb: 'The changes in each version.',
+    tone: 'bg-info',
+  },
 ];
 
 function Gallery() {
@@ -30,8 +45,12 @@ function Gallery() {
           {place.blurb} The card grew into this page; going back shrinks it into its place.
         </p>
         <div>
-          <Button type="button" variant="outline" onClick={() => transition(() => setOpen(null), { types: ['back'] })}>
-            Back to all places
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => transition(() => setOpen(null), { types: ['back'] })}
+          >
+            Back to all pages
           </Button>
         </div>
       </article>
@@ -84,7 +103,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Open a place: its card grows into the page. */
+/** Open an entry: its card grows into the page. */
 export const Default: Story = {
   render: () => (
     <>
@@ -94,7 +113,7 @@ export const Default: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'The old market' })).toBeTruthy();
+    await expect(canvas.getByRole('button', { name: 'The test run' })).toBeTruthy();
   },
 };
 
@@ -103,10 +122,10 @@ export const OpenAndBack: Story = {
   render: Default.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'The river bridge' }));
-    await expect(await canvas.findByRole('heading', { name: 'The river bridge' })).toBeTruthy();
-    await userEvent.click(canvas.getByRole('button', { name: 'Back to all places' }));
-    await expect(await canvas.findByRole('button', { name: 'The harbour wall' })).toBeTruthy();
+    await userEvent.click(canvas.getByRole('button', { name: 'The lint rule' }));
+    await expect(await canvas.findByRole('heading', { name: 'The lint rule' })).toBeTruthy();
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to all pages' }));
+    await expect(await canvas.findByRole('button', { name: 'The release log' })).toBeTruthy();
   },
 };
 

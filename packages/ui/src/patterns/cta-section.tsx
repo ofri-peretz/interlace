@@ -148,8 +148,11 @@ function CTASection({
           data-slot="cta-section-surface"
           className={cn(
             card && [
-              'relative isolate overflow-hidden rounded-2xl px-6 py-12 xs:px-10 sm:px-16 sm:py-16',
+              'relative isolate overflow-hidden rounded-md px-6 py-12 xs:px-10 sm:px-16 sm:py-16',
               TONE_CLASSES[tone],
+              // The woven pair heads the panel. On `primary` the surface is already the accent.
+              tone !== 'primary' &&
+                "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t-2 before:border-strand-a before:content-[''] after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:translate-y-1 after:border-t-2 after:border-strand-b after:content-['']",
               tone === 'neutral' && 'border',
             ],
           )}

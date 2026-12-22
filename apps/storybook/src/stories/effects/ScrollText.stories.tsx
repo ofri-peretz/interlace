@@ -15,8 +15,14 @@ const meta: Meta<typeof ScrollText> = {
   },
   argTypes: {
     as: { control: 'select', options: ['p', 'h1', 'h2', 'h3', 'blockquote', 'div'] },
-    start: { control: { type: 'range', min: 0, max: 100, step: 5 }, table: { defaultValue: { summary: '20' } } },
-    end: { control: { type: 'range', min: 0, max: 100, step: 5 }, table: { defaultValue: { summary: '60' } } },
+    start: {
+      control: { type: 'range', min: 0, max: 100, step: 5 },
+      table: { defaultValue: { summary: '20' } },
+    },
+    end: {
+      control: { type: 'range', min: 0, max: 100, step: 5 },
+      table: { defaultValue: { summary: '60' } },
+    },
   },
 };
 
@@ -24,12 +30,15 @@ export default meta;
 type Story = StoryObj<typeof ScrollText>;
 
 const SENTENCE =
-  'A good bridge is one nobody notices: it opens on time, carries everyone who needs to cross, and is still standing a hundred years later.';
+  'A good lint rule is one nobody argues with: it reports on time, catches every case that matters, and is still useful a hundred releases later.';
 
 export const Default: Story = {
   args: { as: 'p', children: SENTENCE },
   render: (args) => (
-    <ScrollText {...args} className="max-w-prose text-3xl leading-tight font-semibold tracking-tight text-balance" />
+    <ScrollText
+      {...args}
+      className="max-w-prose text-3xl leading-tight font-semibold tracking-tight text-balance"
+    />
   ),
 };
 
@@ -37,7 +46,10 @@ export const Default: Story = {
 export const OnScroll: Story = {
   render: () => (
     <div className="flex max-w-prose flex-col gap-[70vh] py-[40vh]">
-      <ScrollText as="h2" className="text-4xl leading-tight font-semibold tracking-tight text-balance">
+      <ScrollText
+        as="h2"
+        className="text-4xl leading-tight font-semibold tracking-tight text-balance"
+      >
         {SENTENCE}
       </ScrollText>
     </div>

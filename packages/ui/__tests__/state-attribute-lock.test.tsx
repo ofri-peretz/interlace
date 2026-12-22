@@ -61,7 +61,11 @@ function selectorOf(variant: string): string | null {
 function applies(el: Element, utility: string): boolean {
   return [...el.classList].some((cls) => {
     const at = cls.lastIndexOf(':');
-    const selector = at > 0 && cls.slice(at + 1) === utility ? selectorOf(cls.slice(0, at)) : null;
+    const selector =
+      at > 0 && cls.slice(at + 1) === utility
+        ? // A drawn line lives on `::after`; the state it waits for is still the element's own.
+          selectorOf(cls.slice(0, at).replace(/:(before|after)$/, ''))
+        : null;
     return selector !== null && el.matches(selector);
   });
 }
@@ -188,7 +192,7 @@ describe('disabled controls look disabled', () => {
 });
 
 describe('selected state', () => {
-  it('raises only the active tab', () => {
+  it('draws the strand under only the active tab', () => {
     render(
       <Tabs defaultValue="b">
         <TabsList>
@@ -197,8 +201,8 @@ describe('selected state', () => {
         </TabsList>
       </Tabs>,
     );
-    expect(applies(screen.getByRole('tab', { name: 'B' }), 'bg-background')).toBe(true);
-    expect(applies(screen.getByRole('tab', { name: 'A' }), 'bg-background')).toBe(false);
+    expect(applies(screen.getByRole('tab', { name: 'B' }), 'scale-x-100')).toBe(true);
+    expect(applies(screen.getByRole('tab', { name: 'A' }), 'scale-x-100')).toBe(false);
   });
 });
 

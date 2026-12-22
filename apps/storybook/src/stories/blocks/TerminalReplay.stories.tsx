@@ -21,7 +21,7 @@ const meta: Meta<typeof TerminalReplay> = {
     steps: [
       { prompt: 'npx interlace-ui init', output: 'Wrote components.json' },
       { prompt: 'npx interlace-ui add @interlace/button', output: '+ components/ui/button.tsx' },
-      { prompt: 'npm run build', output: 'Compiled in 2.1s' },
+      { prompt: 'npm run build', output: 'Compiled in 2.1s', exitCode: 0 },
     ],
   },
 };
@@ -41,5 +41,16 @@ export const Default: Story = {
     await expect(pause).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(pause);
     await expect(pause).toHaveAttribute('aria-pressed', 'false');
+  },
+};
+
+/** A failing command says so in words as well as colour. */
+export const ExitStatus: Story = {
+  args: {
+    title: '~/app',
+    steps: [
+      { prompt: 'npx eslint .', output: 'src/validate.ts:2  no-eval', exitCode: 1 },
+      { prompt: 'npx eslint . --fix', output: '1 problem fixed', exitCode: 0 },
+    ],
   },
 };
