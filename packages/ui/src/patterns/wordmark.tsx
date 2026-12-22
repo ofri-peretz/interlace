@@ -170,13 +170,23 @@ function warnIfLabelMissesLines(label: string, children: React.ReactNode) {
   }
 }
 
-function Wordmark({ label, hint, variant = 'framed', size = 'md', href, className, children, ...props }: WordmarkProps) {
+function Wordmark({
+  label,
+  hint,
+  variant = 'framed',
+  size = 'md',
+  href,
+  className,
+  children,
+  ...props
+}: WordmarkProps) {
   const classes = cn(
     'group/wordmark font-heading inline-flex shrink-0 flex-col items-center leading-[1.05] whitespace-nowrap',
     VARIANT[variant],
     variant === 'framed' && FRAME[size],
     // The focus ring is a box-shadow, so the framed plate keeps its inset rule.
-    href && 'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    href &&
+      'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     href && variant === 'plain' && 'focus-visible:outline-hidden',
     className,
   );
@@ -219,7 +229,7 @@ function WordmarkLine({ className, children, ...props }: WordmarkLineProps) {
     <span
       data-slot="wordmark-line"
       className={cn(
-        'block text-base font-extrabold first:text-lg [&:lang(en)]:tracking-wide',
+        'block text-base font-bold first:text-lg [&:lang(en)]:tracking-wide',
         // The size lives on the Wordmark; a line reads it from there.
         'group-data-[size=sm]/wordmark:text-xs group-data-[size=sm]/wordmark:first:text-sm',
         'max-md:group-data-[size=responsive]/wordmark:text-xs max-md:group-data-[size=responsive]/wordmark:first:text-sm',

@@ -64,15 +64,11 @@ function AlertDialog(props: React.ComponentProps<typeof BaseAlertDialog.Root>) {
   return <BaseAlertDialog.Root data-slot="alert-dialog" {...props} />;
 }
 
-function AlertDialogTrigger(
-  props: React.ComponentProps<typeof BaseAlertDialog.Trigger>,
-) {
+function AlertDialogTrigger(props: React.ComponentProps<typeof BaseAlertDialog.Trigger>) {
   return <BaseAlertDialog.Trigger data-slot="alert-dialog-trigger" {...props} />;
 }
 
-function AlertDialogPortal(
-  props: React.ComponentProps<typeof BaseAlertDialog.Portal>,
-) {
+function AlertDialogPortal(props: React.ComponentProps<typeof BaseAlertDialog.Portal>) {
   return <BaseAlertDialog.Portal data-slot="alert-dialog-portal" {...props} />;
 }
 
@@ -135,9 +131,7 @@ function AlertDialogDescription({
   );
 }
 
-function AlertDialogClose(
-  props: React.ComponentProps<typeof BaseAlertDialog.Close>,
-) {
+function AlertDialogClose(props: React.ComponentProps<typeof BaseAlertDialog.Close>) {
   return <BaseAlertDialog.Close data-slot="alert-dialog-close" {...props} />;
 }
 
@@ -177,7 +171,7 @@ interface AlertDialogComposeProps {
 }
 
 const ACTION =
-  'rounded-lg px-6 py-2 font-medium motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'rounded-lg px-6 py-2 font-medium motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 function AlertDialogCompose({
   trigger,
@@ -198,13 +192,13 @@ function AlertDialogCompose({
         <AlertDialogBackdrop />
         <AlertDialogPopup className={className}>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          {description ? (
-            <AlertDialogDescription>{description}</AlertDialogDescription>
-          ) : null}
+          {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}
           <div className="mt-6 flex justify-end gap-4">
             {/* ENG-54: the way out matches the way in — same size class,
                 weight and full-contrast text, told apart only by fill. */}
-            <AlertDialogClose className={`${ACTION} border border-border text-foreground hover:bg-muted`}>
+            <AlertDialogClose
+              className={`${ACTION} border border-border text-foreground hover:bg-muted`}
+            >
               {cancelLabel}
             </AlertDialogClose>
             <AlertDialogClose

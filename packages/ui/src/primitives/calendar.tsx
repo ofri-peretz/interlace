@@ -471,11 +471,13 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
                         state === 'today' &&
                           'text-primary font-semibold hover:bg-accent hover:text-accent-foreground',
                         state === 'selected' &&
-                          'bg-primary text-primary-foreground font-semibold motion-safe:active:scale-[0.97]',
+                          'bg-primary text-primary-foreground hover:bg-primary/90 font-semibold motion-safe:active:scale-[0.97]',
                         state === 'unavailable' &&
                           'text-muted-foreground cursor-not-allowed line-through decoration-from-font',
-                        state === 'outside' && 'text-muted-foreground cursor-not-allowed opacity-60',
-                        (state === 'open' || state === 'today') && 'motion-safe:active:scale-[0.97]',
+                        state === 'outside' &&
+                          'text-muted-foreground cursor-not-allowed opacity-60',
+                        (state === 'open' || state === 'today') &&
+                          'motion-safe:active:scale-[0.97]',
                       )}
                     >
                       {fmt.day.format(toUtcDate(date))}
