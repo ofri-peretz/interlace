@@ -2,10 +2,20 @@
   "category": "lint",
   "title": "Linting",
   "incumbent": "eslint",
-  "measures": "Wall time to lint the corpus with the recommended rule set of each tool, and with type-aware rules where the tool has them. Rule counts are shown beside the time, because tools that run fewer rules do less work.",
+  "measures": "Wall time to lint the corpus with the same rules in every tool, whatever config the codebase has: three rules that need only the file's syntax, and one rule that needs types. A tool is timed only on a rule set it passes the parity check for.",
   "parity": {
     "kind": "planted",
-    "note": "Each linter must report the violations in fixtures/planted-lint.ts (debugger, == null misuse, unused variable, floating promise). A linter that misses one is published with *."
+    "note": "Each linter must report the planted violations in fixtures/planted-lint.ts for the rule set it is timed on: debugger, an unused variable and == undefined for the syntax rules, a floating promise for the typed rule. A linter that misses one is not timed on that set. Every linter reads the same kinds of file: JavaScript and TypeScript for the syntax rules, TypeScript only for the typed rule.",
+    "sets": {
+      "syntax": {
+        "title": "Syntax rules (3 rules: no-debugger, no-unused-vars, eqeqeq)",
+        "lines": [3, 4, 6]
+      },
+      "typed": {
+        "title": "Typed rule (1 rule: no-floating-promises)",
+        "lines": [5]
+      }
+    }
   },
   "contenders": [
     {
@@ -15,19 +25,26 @@
       "version": "10.17.0",
       "bin": "eslint",
       "extraPackages": {
-        "typescript-eslint": "8.76.0"
+        "typescript-eslint": "8.76.0",
+        "typescript-6": "npm:typescript@6.0.3"
       },
       "description": "The JavaScript linter, with typescript-eslint for TypeScript syntax and type-aware rules.",
       "unique": "The largest rule and plugin ecosystem; type-aware rules through the TypeScript program.",
       "incremental": "yes",
       "commands": {
-        "repo": {
-          "cold": "eslint . --no-cache",
-          "warm": "eslint . --cache --cache-location .bench-cache/eslint"
+        "syntax": {
+          "cold": "BENCH_LINT=syntax eslint -c {fixtures}/lint/eslint.mjs --pass-on-unpruned-suppressions --no-cache .",
+          "warm": "BENCH_LINT=syntax eslint -c {fixtures}/lint/eslint.mjs --pass-on-unpruned-suppressions --cache --cache-location .bench-cache/eslint-syntax ."
+        },
+        "typed": {
+          "cold": "BENCH_LINT=typed eslint -c {fixtures}/lint/eslint.mjs --pass-on-unpruned-suppressions --no-cache .",
+          "warm": "BENCH_LINT=typed eslint -c {fixtures}/lint/eslint.mjs --pass-on-unpruned-suppressions --cache --cache-location .bench-cache/eslint-typed ."
         }
       },
       "gaps": [
-        "typescript-eslint 8.76.0 declares a typescript peer below 6.1; it is installed beside TypeScript 7.1.2 with --legacy-peer-deps."
+        "typed: typescript-eslint 8.76.0 refuses TypeScript 7, so its types come from TypeScript 6.0.3.",
+        "typed: types come from one program over every tracked TypeScript file, not from each package's tsconfig.",
+        "Inline disable comments are ignored: they name rules this config does not load."
       ]
     },
     {
@@ -43,14 +60,18 @@
       "unique": "Ports of the most used ESLint rules running in parallel; type-aware rules without a JavaScript TypeScript program.",
       "incremental": "no",
       "commands": {
-        "repo": {
-          "cold": "oxlint --type-aware ."
+        "syntax": {
+          "cold": "oxlint -c {fixtures}/lint/oxlintrc.json -A all -W no-debugger -W no-unused-vars -W eqeqeq ."
+        },
+        "typed": {
+          "cold": "oxlint -c {fixtures}/lint/oxlint-typed.json --type-aware ."
         }
       },
       "gaps": [
-        "Runs the rules it has ported; ESLint plugins it has not ported are not run.",
-        "No cache: warm equals cold."
-      ]
+        "No cache: warm equals cold.",
+        "typed: exits 1 when a codebase's tsconfig uses an option TypeScript 7 removed (burgee vendors two that set baseUrl), so exit 1 counts as a finished run."
+      ],
+      "okExit": [0, 1]
     },
     {
       "id": "biome-lint",
@@ -62,12 +83,12 @@
       "unique": "Rules inspired by ESLint, typescript-eslint and others under one binary.",
       "incremental": "no",
       "commands": {
-        "repo": {
-          "cold": "biome lint ."
+        "syntax": {
+          "cold": "biome lint --config-path={fixtures}/lint/biome --vcs-enabled=true --vcs-client-kind=git --vcs-use-ignore-file=true --vcs-root=\"$PWD\" --max-diagnostics=none ."
         }
       },
       "gaps": [
-        "Type-aware rules are limited to Biome's own type inference, not the TypeScript checker.",
+        "Not in the typed table: its floating-promise rule uses Biome's own type inference, not the TypeScript checker.",
         "No cache: warm equals cold."
       ]
     },
@@ -81,12 +102,16 @@
       "unique": "Zero config, with a JavaScript plugin API.",
       "incremental": "yes",
       "commands": {
-        "repo": {
-          "cold": "DENO_DIR=.bench-cache/deno deno lint --no-config .",
-          "warm": "deno lint --no-config ."
+        "syntax": {
+          "cold": "DENO_DIR=.bench-cache/deno deno lint --no-config --rules-tags= --rules-include=no-debugger,no-unused-vars,eqeqeq .",
+          "warm": "deno lint --no-config --rules-tags= --rules-include=no-debugger,no-unused-vars,eqeqeq ."
         }
       },
-      "gaps": ["No type-aware rules."]
+      "gaps": [
+        "Not in the typed table: it has no typed rules.",
+        "Exits 1 when it finds a violation and has no warning level, so exit 1 counts as a finished run."
+      ],
+      "okExit": [0, 1]
     },
     {
       "id": "tsrs-lint",
@@ -98,14 +123,20 @@
       "unique": "Type-aware lint and type check from one Rust program.",
       "incremental": "no",
       "commands": {
-        "repo": {
-          "cold": "tsrs-lint ."
+        "typed": {
+          "cold": "OXLINT_TSGOLINT_PATH=$(command -v tsrs-lint) oxlint -c {fixtures}/lint/oxlint-typed.json --type-aware ."
         }
       },
       "gaps": [
-        "Small rule set compared with ESLint's.",
-        "No incremental mode: the warm column repeats a cold run."
-      ]
+        "typed: it takes no paths of its own, so it runs as the type-aware engine of oxlint, in place of tsgolint.",
+        "Not in the syntax table: it has only typed rules.",
+        "No incremental mode: the warm column repeats a cold run.",
+        "typed: exits 1 when a codebase's tsconfig uses an option TypeScript 7 removed (burgee vendors two that set baseUrl), so exit 1 counts as a finished run."
+      ],
+      "extraPackages": {
+        "oxlint": "1.98.0"
+      },
+      "okExit": [0, 1]
     }
   ]
 }

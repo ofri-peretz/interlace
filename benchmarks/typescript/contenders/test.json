@@ -5,7 +5,8 @@
   "measures": "Wall time of the corpus's own test suite, cold and in watch-free re-run.",
   "parity": {
     "kind": "exit",
-    "note": "Each runner runs the tests of burgee's linegauge package (1,439 tests), which uses no `vi` API (vi.mock, vi.fn, ...), and must exit 0. They pass `expect` a second, message argument, which only Vitest, Rstest and Bun accept. Its check.test.ts (18 tests) is left out for every runner: it imports modules from disk mid-test, which depends on the runner's module loader. The other packages and the root scripts suite are left out too."
+    "tests": true,
+    "note": "Each runner runs the tests of burgee's linegauge package (1,439 tests), which uses no `vi` API (vi.mock, vi.fn, ...), and must exit 0 and report that it ran tests. They pass `expect` a second, message argument, which only Vitest, Rstest and Bun accept. Its check.test.ts (18 tests) is left out for every runner: it imports modules from disk mid-test, which depends on the runner's module loader. The other packages and the root scripts suite are left out too."
   },
   "contenders": [
     {

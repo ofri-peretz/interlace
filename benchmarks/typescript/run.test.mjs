@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   validate,
+  plantedLines,
   categories,
   parseDiagnostics,
   compareDiagnostics,
@@ -135,6 +136,104 @@ test('a formatter that crashes fails share-identical parity', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+const inRepo = (fn) => {
+  const dir = mkdtempSync(join(tmpdir(), 'parity-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+const repoCorpus = { mode: 'repo', targets: ['.'] };
+
+test('a linter passes a rule set only when it reports every planted line of that set', () => {
+  const says = (...lines) => ({
+    cold: lines.map((n) => `echo __planted_lint__.ts:${n}:1`).join(';') || 'true',
+  });
+  const cat = {
+    incumbent: 'both',
+    parity: { kind: 'planted', sets: { syntax: { lines: [3, 4] }, typed: { lines: [5] } } },
+    contenders: [
+      { id: 'both', version: '1', commands: { syntax: says(3, 4), typed: says(5) } },
+      { id: 'no-promise', version: '1', commands: { syntax: says(3, 4), typed: says(3, 4) } },
+      { id: 'syntax-only', version: '1', commands: { syntax: says(3, 4) } },
+      {
+        id: 'exits-1',
+        version: '1',
+        okExit: [0, 1],
+        commands: { syntax: { cold: `${says(3, 4).cold}; exit 1` } },
+      },
+      {
+        id: 'killed',
+        version: '1',
+        commands: { syntax: { cold: `${says(3, 4).cold}; kill -9 $$` } },
+      },
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.set, r.contender, r.pass]),
+    [
+      ['syntax', 'both', true],
+      ['syntax', 'no-promise', true],
+      ['syntax', 'syntax-only', true],
+      ['syntax', 'exits-1', true],
+      ['syntax', 'killed', false],
+      ['typed', 'both', true],
+      ['typed', 'no-promise', false],
+    ],
+  );
+});
+
+test("planted lines are read from both a path:line format and ESLint's own", () => {
+  const stylish =
+    '/x/__planted_lint__.ts\n  3:3  warning  a  b\n  4:9  warning  c  d\n\n/x/y.ts\n  9:1  warning  e  f\n';
+  assert.deepEqual(plantedLines(stylish), [3, 4]);
+  assert.deepEqual(
+    plantedLines('\x1b[36m./__planted_lint__.ts\x1b[39m:\x1b[33m5\x1b[39m:3 x\n/x/y.ts:7:1'),
+    [5],
+  );
+});
+
+test('a test runner that ran no tests fails, whatever it exits with', () => {
+  const run = (id, cold) => ({ id, version: '1', commands: { repo: { cold } } });
+  const cat = {
+    incumbent: 'ran',
+    parity: { kind: 'exit', tests: true },
+    contenders: [
+      run('ran', 'echo "Test Files  2 passed"; echo "Tests  14 passed"'),
+      run('node', 'echo "ℹ pass 14"'),
+      run('empty', 'echo "ℹ pass 0"'),
+      run('silent', 'true'),
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.contender, r.pass, r.tests]),
+    [
+      ['ran', true, 14],
+      ['node', true, 14],
+      ['empty', false, 0],
+      ['silent', false, 0],
+    ],
+  );
+});
+
+test('a row timed on a rule set needs a passing record for that set', () => {
+  const cat = categories().find((c) => c.category === 'lint');
+  const eslint = cat.contenders.find((x) => x.id === 'eslint');
+  const row = (set) => ({ contender: 'eslint', version: eslint.version, set });
+  const errs = validate(
+    [cat],
+    [{ file: 'f', category: 'lint', corpus: 'burgee', rows: [row('syntax'), row('typed'), row()] }],
+    [{ category: 'lint', corpus: 'burgee', contender: 'eslint', set: 'syntax', pass: true }],
+  );
+  assert.equal(errs.length, 2, errs.join('\n'));
+  assert.match(errs[0], /typed.*without a passing parity record/);
+  assert.match(errs[1], /no rule set/);
 });
 
 test('a command that outlives the cap is killed and fails', () => {
