@@ -81,8 +81,7 @@ export interface HeroCosmicEffects {
   meteorDuration?: readonly [number, number];
 }
 
-export interface HeroCosmicProps
-  extends Omit<React.ComponentProps<'div'>, 'children' | 'title'> {
+export interface HeroCosmicProps extends Omit<React.ComponentProps<'div'>, 'children' | 'title'> {
   /** Eyebrow content rendered above the headline (e.g. a trust chip). */
   eyebrow?: React.ReactNode;
   /** Main headline. Pass JSX (`<>foo<br/>bar</>`) for multi-line headlines with gradient spans. */
@@ -136,109 +135,105 @@ const EFFECT_DEFAULTS: Required<HeroCosmicEffects> = {
  * Cosmic landing-hero preset — see the file header for the effect layer, the
  * token-resolution gate, and the reduced-motion behaviour.
  */
-export const HeroCosmic = React.forwardRef<HTMLDivElement, HeroCosmicProps>(
-  function HeroCosmic(
-    {
-      eyebrow,
-      headline,
-      tagline,
-      primaryCta,
-      secondaryCta,
-      footer,
-      className,
-      effects,
-      'data-testid': testId,
-      ...props
-    },
-    ref,
-  ) {
-    const e = { ...EFFECT_DEFAULTS, ...effects };
+export const HeroCosmic = React.forwardRef<HTMLDivElement, HeroCosmicProps>(function HeroCosmic(
+  {
+    eyebrow,
+    headline,
+    tagline,
+    primaryCta,
+    secondaryCta,
+    footer,
+    className,
+    effects,
+    'data-testid': testId,
+    ...props
+  },
+  ref,
+) {
+  const e = { ...EFFECT_DEFAULTS, ...effects };
 
-    return (
-      <div
-        ref={ref}
-        data-slot="hero-cosmic"
-        data-min-viewport={String(MIN_VIEWPORT)}
-        data-testid={testId}
-        className={cn('relative', className)}
-        // Dynamic-only inline style (R18 exception): `contain` and
-        // `clip-path: inset(0)` have no Tailwind utility, and both are
-        // load-bearing — they stop the absolutely-positioned canvas layers
-        // from painting outside the hero and forcing a page-wide repaint.
-        style={{ contain: 'paint', clipPath: 'inset(0)' }}
-        {...props}
-      >
-        {/* The hero owns its surface in BOTH colour schemes — see the
+  return (
+    <div
+      ref={ref}
+      data-slot="hero-cosmic"
+      data-min-viewport={String(MIN_VIEWPORT)}
+      data-testid={testId}
+      className={cn('relative', className)}
+      // Dynamic-only inline style (R18 exception): `contain` and
+      // `clip-path: inset(0)` have no Tailwind utility, and both are
+      // load-bearing — they stop the absolutely-positioned canvas layers
+      // from painting outside the hero and forcing a page-wide repaint.
+      style={{ contain: 'paint', clipPath: 'inset(0)' }}
+      {...props}
+    >
+      {/* The hero owns its surface in BOTH colour schemes — see the
             `--hero-*` token block in brand/interlace.css for why these
             don't invert. `text-hero-foreground` here is what every nested
             slot inherits, so the copy stays 16.4:1 in light mode too. */}
-        <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-b from-primary/20 via-hero-surface to-hero-surface-deep text-hero-foreground">
-          <div
-            aria-hidden
-            data-slot="hero-cosmic-effects"
-            data-testid={`${testId}-effects`}
-            className="pointer-events-none absolute inset-0"
-          >
-            <Starfield
-              density={e.starDensity}
-              twinkle={e.twinkleProbability}
-              shootingStars={e.shootingStars}
-              meteors={e.meteorCount}
-              meteorDuration={e.meteorDuration}
-              starColor="var(--hero-star)"
-              streakColor="var(--hero-meteor)"
-            />
-          </div>
-
-          <Container
-            size="content"
-            data-slot="hero-cosmic-body"
-            className="relative z-raised py-10 text-center md:py-16 lg:py-24"
-          >
-            {eyebrow ? (
-              <div
-                data-slot="hero-cosmic-eyebrow"
-                className="mb-6 inline-flex"
-              >
-                {eyebrow}
-              </div>
-            ) : null}
-
-            <h1
-              data-slot="hero-cosmic-headline"
-              data-testid={`${testId}-headline`}
-              className="mb-4 font-heading text-4xl font-extrabold tracking-tight xs:text-5xl md:text-6xl lg:text-7xl"
-            >
-              {headline}
-            </h1>
-
-            {tagline ? (
-              <p
-                data-slot="hero-cosmic-tagline"
-                className="mx-auto mb-16 max-w-prose text-base leading-relaxed text-hero-foreground/90 drop-shadow xs:text-lg md:text-xl"
-              >
-                {tagline}
-              </p>
-            ) : null}
-
-            {(primaryCta || secondaryCta) && (
-              <div
-                data-slot="hero-cosmic-actions"
-                className="flex flex-col items-center justify-center gap-4 xs:flex-row"
-              >
-                {renderCta(primaryCta)}
-                {renderCta(secondaryCta)}
-              </div>
-            )}
-
-            {footer ? (
-              <div data-slot="hero-cosmic-footer" className="mt-6">
-                {footer}
-              </div>
-            ) : null}
-          </Container>
+      <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-b from-primary/20 via-hero-surface to-hero-surface-deep text-hero-foreground">
+        {/* Not aria-hidden: the starfield's canvas hides itself, and its pause
+              button has to stay reachable. */}
+        <div
+          data-slot="hero-cosmic-effects"
+          data-testid={`${testId}-effects`}
+          className="pointer-events-none absolute inset-0"
+        >
+          <Starfield
+            density={e.starDensity}
+            twinkle={e.twinkleProbability}
+            shootingStars={e.shootingStars}
+            meteors={e.meteorCount}
+            meteorDuration={e.meteorDuration}
+            starColor="var(--hero-star)"
+            streakColor="var(--hero-meteor)"
+          />
         </div>
+
+        <Container
+          size="content"
+          data-slot="hero-cosmic-body"
+          className="relative z-raised py-10 text-center md:py-16 lg:py-24"
+        >
+          {eyebrow ? (
+            <div data-slot="hero-cosmic-eyebrow" className="mb-6 inline-flex">
+              {eyebrow}
+            </div>
+          ) : null}
+
+          <h1
+            data-slot="hero-cosmic-headline"
+            data-testid={`${testId}-headline`}
+            className="mb-4 font-heading text-4xl font-extrabold tracking-tight xs:text-5xl md:text-6xl lg:text-7xl"
+          >
+            {headline}
+          </h1>
+
+          {tagline ? (
+            <p
+              data-slot="hero-cosmic-tagline"
+              className="mx-auto mb-16 max-w-prose text-base leading-relaxed text-hero-foreground/90 drop-shadow xs:text-lg md:text-xl"
+            >
+              {tagline}
+            </p>
+          ) : null}
+
+          {(primaryCta || secondaryCta) && (
+            <div
+              data-slot="hero-cosmic-actions"
+              className="flex flex-col items-center justify-center gap-4 xs:flex-row"
+            >
+              {renderCta(primaryCta)}
+              {renderCta(secondaryCta)}
+            </div>
+          )}
+
+          {footer ? (
+            <div data-slot="hero-cosmic-footer" className="mt-6">
+              {footer}
+            </div>
+          ) : null}
+        </Container>
       </div>
-    );
-  },
-);
+    </div>
+  );
+});

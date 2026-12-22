@@ -951,6 +951,12 @@
       "updated": "2026-12-08"
     },
     {
+      "name": "pause-control",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-22"
+    },
+    {
       "name": "photo-upload",
       "version": "1.1.0",
       "since": "2.1.0",

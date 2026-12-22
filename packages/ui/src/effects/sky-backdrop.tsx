@@ -24,7 +24,8 @@
  * ## Motion
  *
  * Clouds drift right to left on 60 to 120 second loops through the Web
- * Animations API, and pause while the sky is out of view. Under
+ * Animations API, and pause while the sky is out of view or its
+ * pause button is pressed. Under
  * `prefers-reduced-motion: reduce` they stay where they are.
  *
  * | Rule | Concept                 | Where in this file                                   |
@@ -41,12 +42,12 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
+import { PauseControl, playWhileVisible, usePause, type PauseLabels } from './pause-control.js';
 
 export type SkySun = 'top-left' | 'top-right' | 'none';
 
-export interface SkyBackdropProps extends React.ComponentPropsWithoutRef<'div'> {
+export interface SkyBackdropProps extends React.ComponentPropsWithoutRef<'div'>, PauseLabels {
   /** Where the sun glows, or `none`. @default 'top-right' */
   sun?: SkySun;
   /** Number of clouds, 0 to 8. @default 4 */
@@ -91,6 +92,8 @@ export function SkyBackdrop({
   sunColor = 'var(--highlight)',
   cloudColor = 'var(--card)',
   animated = true,
+  pauseLabel,
+  playLabel,
   className,
   children,
   ...props
@@ -98,6 +101,7 @@ export function SkyBackdrop({
   const layerRef = React.useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const moving = animated && !reduced;
+  const { gateRef, control } = usePause();
 
   const cloudList = React.useMemo(() => {
     const rand = seeded(seed);
@@ -120,7 +124,9 @@ export function SkyBackdrop({
   React.useEffect(() => {
     const layer = layerRef.current;
     if (!layer || !moving) return;
-    const nodes = Array.from(layer.querySelectorAll<HTMLElement>('[data-slot="sky-backdrop-cloud"]'));
+    const nodes = Array.from(
+      layer.querySelectorAll<HTMLElement>('[data-slot="sky-backdrop-cloud"]'),
+    );
     if (!nodes.every((n) => typeof n.animate === 'function')) return;
     const width = layer.clientWidth;
     const animations = nodes.map((node, i) => {
@@ -142,19 +148,7 @@ export function SkyBackdrop({
         { duration: cloud.seconds * 1000, iterations: Infinity, easing: 'linear' },
       );
     });
-    const stopIo = observeIntersection(
-      layer,
-      (entry) => {
-        for (const a of animations) {
-          if (entry.isIntersecting) a.play();
-          else a.pause();
-        }
-      },
-    );
-    return () => {
-      stopIo();
-      for (const a of animations) a.cancel();
-    };
+    return playWhileVisible(layer, animations, gateRef.current);
   }, [moving, cloudList]);
 
   return (
@@ -197,6 +191,7 @@ export function SkyBackdrop({
           {children}
         </div>
       ) : null}
+      {moving ? <PauseControl {...control} pauseLabel={pauseLabel} playLabel={playLabel} /> : null}
     </div>
   );
 }

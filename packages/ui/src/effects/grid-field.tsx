@@ -55,10 +55,10 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import { observeIntersection } from '../lib/observe.js';
 import { listen } from '../lib/events.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionDuration, motionEase } from '../lib/motion-token.js';
+import { PauseControl, playWhileVisible, usePause, type PauseLabels } from './pause-control.js';
 
 const FADE = {
   none: '',
@@ -100,7 +100,8 @@ export function gridFieldCells(count: number, seed: number, cols = COLS, rows = 
   return cells;
 }
 
-export interface GridFieldProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'aria-hidden' | 'children'> {
+export interface GridFieldProps
+  extends Omit<React.ComponentPropsWithoutRef<'div'>, 'aria-hidden' | 'children'>, PauseLabels {
   /** Draw the grid as lines or as dots at the crossings. @default 'lines' */
   mark?: 'lines' | 'dots';
   /** Size of one cell, in pixels. @default 40 */
@@ -136,6 +137,8 @@ export function GridField({
   intensity = 0.18,
   fade = 'radial',
   animated = true,
+  pauseLabel,
+  playLabel,
   interactive = false,
   className,
   ...props
@@ -146,6 +149,7 @@ export function GridField({
   const svgRef = React.useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion();
   const moving = animated && !reduced;
+  const { gateRef, control } = usePause();
   const seededCells = React.useMemo(() => gridFieldCells(lit, seed), [lit, seed]);
   const cells = chosenCells ?? seededCells;
   // Keyed by value, so an inline `cells={[[0, 0]]}` does not restart the breathing each render.
@@ -167,19 +171,7 @@ export function GridField({
         easing: motionEase(rect, 'move'),
       }),
     );
-    const stopIo = observeIntersection(
-      svg,
-      (entry) => {
-        for (const a of animations) {
-          if (entry.isIntersecting) a.play();
-          else a.pause();
-        }
-      },
-    );
-    return () => {
-      stopIo();
-      for (const a of animations) a.cancel();
-    };
+    return playWhileVisible(svg, animations, gateRef.current);
   }, [moving, cellsKey, seed, peak]);
 
   React.useEffect(() => {
@@ -207,48 +199,64 @@ export function GridField({
   }, [interactive, cell, peak]);
 
   return (
-    <div
-      ref={rootRef}
-      data-slot="grid-field"
-      className={cn('pointer-events-none absolute inset-0 z-backdrop overflow-hidden', FADE[fade], className)}
-      {...props}
-      aria-hidden
-    >
-      <svg ref={svgRef} className="absolute inset-0 size-full">
-        <defs>
-          <pattern id={`${id}-grid`} width={cell} height={cell} patternUnits="userSpaceOnUse">
-            {mark === 'dots' ? (
-              <circle cx={0.5} cy={0.5} r={1.25} fill={lineColor} />
-            ) : (
-              <path d={`M ${cell} 0 L 0 0 0 ${cell}`} fill="none" stroke={lineColor} strokeWidth={1} />
-            )}
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#${id}-grid)`} />
-        {cells.map(([c, r]) => (
-          <rect
-            key={`${c}:${r}`}
-            data-slot="grid-field-cell"
-            x={c * cell + 1}
-            y={r * cell + 1}
-            width={cell - 1}
-            height={cell - 1}
-            fill={litColor}
-            opacity={moving ? 0 : peak * 0.6}
-          />
-        ))}
-        {interactive ? (
-          <rect
-            ref={hoverRef}
-            data-slot="grid-field-hover"
-            width={cell - 1}
-            height={cell - 1}
-            fill={litColor}
-            style={{ opacity: 0 }}
-            className={reduced ? undefined : 'transition-opacity duration-(--duration-medium) ease-enter'}
-          />
-        ) : null}
-      </svg>
-    </div>
+    <>
+      <div
+        ref={rootRef}
+        data-slot="grid-field"
+        className={cn(
+          'pointer-events-none absolute inset-0 z-backdrop overflow-hidden',
+          FADE[fade],
+          className,
+        )}
+        {...props}
+        aria-hidden
+      >
+        <svg ref={svgRef} className="absolute inset-0 size-full">
+          <defs>
+            <pattern id={`${id}-grid`} width={cell} height={cell} patternUnits="userSpaceOnUse">
+              {mark === 'dots' ? (
+                <circle cx={0.5} cy={0.5} r={1.25} fill={lineColor} />
+              ) : (
+                <path
+                  d={`M ${cell} 0 L 0 0 0 ${cell}`}
+                  fill="none"
+                  stroke={lineColor}
+                  strokeWidth={1}
+                />
+              )}
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${id}-grid)`} />
+          {cells.map(([c, r]) => (
+            <rect
+              key={`${c}:${r}`}
+              data-slot="grid-field-cell"
+              x={c * cell + 1}
+              y={r * cell + 1}
+              width={cell - 1}
+              height={cell - 1}
+              fill={litColor}
+              opacity={moving ? 0 : peak * 0.6}
+            />
+          ))}
+          {interactive ? (
+            <rect
+              ref={hoverRef}
+              data-slot="grid-field-hover"
+              width={cell - 1}
+              height={cell - 1}
+              fill={litColor}
+              style={{ opacity: 0 }}
+              className={
+                reduced ? undefined : 'transition-opacity duration-(--duration-medium) ease-enter'
+              }
+            />
+          ) : null}
+        </svg>
+      </div>
+      {moving && cells.length > 0 ? (
+        <PauseControl {...control} pauseLabel={pauseLabel} playLabel={playLabel} />
+      ) : null}
+    </>
   );
 }
