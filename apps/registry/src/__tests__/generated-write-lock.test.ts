@@ -85,9 +85,13 @@ describe('registry generators write atomically', () => {
   });
 });
 
-describe('writeGenerated', () => {
+// Every check here is about what is on disk, never how fast. A loaded machine takes seconds per
+// write, so the default 5s limit failed pushes at random; this one only catches a hang.
+const DISK_TIMEOUT = 60_000;
+
+describe('writeGenerated', { timeout: DISK_TIMEOUT }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'write-generated-'));
-  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }), DISK_TIMEOUT);
 
   it('leaves a file alone when the content is the same', async () => {
     const file = join(dir, 'same.json');
@@ -116,33 +120,39 @@ describe('writeGenerated', () => {
   it.each([
     ['writeGenerated', (f: string, c: string) => writeGenerated(f, c)],
     ['writeGeneratedSync', async (f: string, c: string) => writeGeneratedSync(f, c)],
-  ])('%s: halfway through a rewrite the target is still the whole old file', async (_name, write) => {
-    const file = join(dir, `${_name}.json`);
-    await write(file, OLD);
-    probe.target = file;
-    probe.seen = [];
-    try {
-      await write(file, NEW);
-    } finally {
-      probe.target = '';
-    }
-    expect(probe.seen).toEqual([OLD]);
-    expect(readFileSync(file, 'utf8')).toBe(NEW);
-  });
+  ])(
+    '%s: halfway through a rewrite the target is still the whole old file',
+    async (_name, write) => {
+      const file = join(dir, `${_name}.json`);
+      await write(file, OLD);
+      probe.target = file;
+      probe.seen = [];
+      try {
+        await write(file, NEW);
+      } finally {
+        probe.target = '';
+      }
+      expect(probe.seen).toEqual([OLD]);
+      expect(readFileSync(file, 'utf8')).toBe(NEW);
+    },
+  );
 
   it.each([
     ['writeGenerated', (f: string, c: string) => writeGenerated(f, c)],
     ['writeGeneratedSync', async (f: string, c: string) => writeGeneratedSync(f, c)],
-  ])('%s: a file written for the first time does not exist until it is whole', async (_name, write) => {
-    const file = join(dir, `first-${_name}.json`);
-    probe.target = file;
-    probe.seen = [];
-    try {
-      await write(file, NEW);
-    } finally {
-      probe.target = '';
-    }
-    expect(probe.seen).toEqual(['<missing>']);
-    expect(readFileSync(file, 'utf8')).toBe(NEW);
-  });
+  ])(
+    '%s: a file written for the first time does not exist until it is whole',
+    async (_name, write) => {
+      const file = join(dir, `first-${_name}.json`);
+      probe.target = file;
+      probe.seen = [];
+      try {
+        await write(file, NEW);
+      } finally {
+        probe.target = '';
+      }
+      expect(probe.seen).toEqual(['<missing>']);
+      expect(readFileSync(file, 'utf8')).toBe(NEW);
+    },
+  );
 });

@@ -486,7 +486,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
                           aria-hidden="true"
                           data-slot="calendar-day-mark"
                           className={cn(
-                            'absolute bottom-2 start-1/2 h-1 -translate-x-1/2 rounded-full rtl:translate-x-1/2',
+                            'absolute bottom-0 start-1/2 h-1 -translate-x-1/2 -translate-y-1 rounded-full rtl:translate-x-1/2',
                             isToday && !marked ? 'w-3' : 'w-1',
                             selected ? 'bg-primary-foreground' : 'bg-primary',
                           )}

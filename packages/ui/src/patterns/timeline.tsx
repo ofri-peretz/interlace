@@ -143,8 +143,8 @@ function TimelineItem({
         aria-hidden
         data-slot="timeline-dot"
         className={cn(
-          'absolute start-px top-2 z-raised size-4.5 rounded-full border-4',
-          '@3xl/timeline:top-2 @3xl/timeline:start-0',
+          'absolute start-px top-0 translate-y-0.75 z-raised size-4.5 rounded-full border-4',
+          '@3xl/timeline:top-2 @3xl/timeline:start-0 @3xl/timeline:translate-y-0',
           DOT[marker],
         )}
       />
