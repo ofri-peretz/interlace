@@ -94,6 +94,8 @@ function StatusTemplate({
   const nameOf = (id: string) => components.find((c) => c.id === id)?.name ?? id;
   return (
     <main
+      id="main"
+      tabIndex={-1}
       data-slot="status-template"
       data-min-viewport={String(MIN_VIEWPORT)}
       data-state={down ? 'degraded' : 'operational'}

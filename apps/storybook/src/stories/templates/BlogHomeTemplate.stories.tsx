@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BlogHomeTemplate } from '@interlace/ui/templates/blog-home-template';
 import { ArticleListGrid } from '@interlace/ui/patterns/article-list-grid';
 import { NewsletterForm } from '@interlace/ui/patterns/newsletter-form';
+import { ThreadMark } from '@interlace/ui/thread-mark';
 import { withRtl } from '@/decorators';
 
 const meta: Meta<typeof BlogHomeTemplate> = {
@@ -13,16 +14,36 @@ const meta: Meta<typeof BlogHomeTemplate> = {
     docs: {
       description: {
         component:
-          "Blog index surface: topbar, greeting hero, featured + recent article grid, optional newsletter capture, footer. The default shape for a personal or company blog home. For a filtered index use `TagTemplate`; for a single post use `ArticleTemplate`.",
+          'Blog index surface: topbar, greeting hero, featured + recent article grid, optional newsletter capture, footer. The default shape for a personal or company blog home. For a filtered index use `TagTemplate`; for a single post use `ArticleTemplate`.',
       },
     },
   },
   argTypes: {
-    topbar: { control: 'object', description: 'Props forwarded to Topbar.', table: { category: 'Data' } },
-    hero: { control: false, description: 'Optional greeting / about block above the grid.', table: { category: 'Slots', type: { summary: 'ReactNode' } } },
-    articles: { control: false, description: 'Required. The rendered post list — normally an ArticleListGrid.', table: { category: 'Slots', type: { summary: 'ReactNode' } } },
-    newsletter: { control: false, description: 'Optional capture form. Omit to drop the section entirely.', table: { category: 'Slots', type: { summary: 'ReactNode' } } },
-    footer: { control: 'object', description: 'Props forwarded to Footer.', table: { category: 'Data' } },
+    topbar: {
+      control: 'object',
+      description: 'Props forwarded to Topbar.',
+      table: { category: 'Data' },
+    },
+    hero: {
+      control: false,
+      description: 'Optional greeting / about block above the grid.',
+      table: { category: 'Slots', type: { summary: 'ReactNode' } },
+    },
+    articles: {
+      control: false,
+      description: 'Required. The rendered post list — normally an ArticleListGrid.',
+      table: { category: 'Slots', type: { summary: 'ReactNode' } },
+    },
+    newsletter: {
+      control: false,
+      description: 'Optional capture form. Omit to drop the section entirely.',
+      table: { category: 'Slots', type: { summary: 'ReactNode' } },
+    },
+    footer: {
+      control: 'object',
+      description: 'Props forwarded to Footer.',
+      table: { category: 'Data' },
+    },
   },
 };
 
@@ -31,21 +52,42 @@ type Story = StoryObj<typeof BlogHomeTemplate>;
 
 const logo = (
   <a href="/" className="flex items-center gap-2 font-semibold">
-    <span
-      aria-hidden
-      className="inline-block size-6 rounded-lg bg-linear-to-br from-primary to-chart-2"
-    />
+    <ThreadMark size="sm" />
     <span>Ofri&apos;s Blog</span>
   </a>
 );
 
-const samplePost = {
-  title: 'Templates are the distribution surface',
-  description: 'Why we ship full pages, not just primitives.',
-  href: '/articles/templates-distribution',
-  tags: ['ds', 'arch'],
-  'data-testid': 'blog-article-card',
-};
+const posts = [
+  {
+    title: 'Read the syntax tree, not the printed source',
+    description: 'A regex over source text passed every test and still missed the bug.',
+    href: '/articles/syntax-tree',
+    imageUrl: '/images/cover-a.svg',
+    tags: ['eslint', 'ast'],
+    'data-testid': 'blog-featured',
+  },
+  {
+    title: 'Your test passes on the broken code',
+    description: 'Run it against the old version first. If it is green there, it proves nothing.',
+    href: '/articles/test-the-test',
+    tags: ['testing'],
+    'data-testid': 'blog-post-test',
+  },
+  {
+    title: 'What a lockfile diff tells a reviewer',
+    description: 'Three lines worth reading in a two-thousand-line change.',
+    href: '/articles/lockfile-diff',
+    tags: ['npm', 'security'],
+    'data-testid': 'blog-post-lockfile',
+  },
+  {
+    title: 'Exit codes are an interface',
+    description: 'A command that fails with 0 breaks every script that trusts it.',
+    href: '/articles/exit-codes',
+    tags: ['cli'],
+    'data-testid': 'blog-post-exit-codes',
+  },
+];
 
 export const Default: Story = {
   args: {
@@ -56,17 +98,7 @@ export const Default: Story = {
         { href: '/about', label: 'About' },
       ],
     },
-    articles: (
-      <ArticleListGrid
-        title="Latest posts"
-        featured={samplePost}
-        posts={[
-          samplePost,
-          { ...samplePost, title: 'Lock tests as documentation' },
-          { ...samplePost, title: 'The 5-layer DS architecture' },
-        ]}
-      />
-    ),
+    articles: <ArticleListGrid title="Latest posts" featured={posts[0]} posts={posts.slice(1)} />,
     newsletter: (
       <div className="mx-auto max-w-prose px-6 py-16">
         <NewsletterForm

@@ -16,6 +16,7 @@ import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
 import { SectionBoundary } from '../primitives/section-boundary.js';
+import { HeroStrand } from '../effects/hero-strand.js';
 import { Topbar } from '../patterns/topbar.js';
 import { Footer } from '../patterns/footer.js';
 import { Skeleton } from '../primitives/skeleton.js';
@@ -74,10 +75,14 @@ function LandingTemplate({
           of the page was outside any landmark, and SkipLink had nothing to skip
           TO. AuthorTemplate / TagTemplate / StatsTemplate already wrap; this is
           the marketing page catching up. */}
-      <main id="main">
-        <SectionBoundary name="landing-hero" skeletonVariant="page-header">
-          {hero}
-        </SectionBoundary>
+      <main id="main" tabIndex={-1}>
+        {/* The page opens on the thread: it runs along the foot of the hero, behind it. */}
+        <div className="relative isolate">
+          <HeroStrand data-testid="landing-strand" counter className="z-backdrop" />
+          <SectionBoundary name="landing-hero" skeletonVariant="page-header">
+            {hero}
+          </SectionBoundary>
+        </div>
 
         {children}
 

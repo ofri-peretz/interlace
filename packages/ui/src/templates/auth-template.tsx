@@ -72,13 +72,12 @@ function AuthTemplate({
 }: AuthTemplateProps) {
   return (
     <main
+      id="main"
+      tabIndex={-1}
       data-slot="auth-template"
       data-min-viewport={String(MIN_VIEWPORT)}
       data-variant={variant}
-      className={cn(
-        'bg-background flex min-h-screen items-center justify-center py-16',
-        className,
-      )}
+      className={cn('bg-background flex min-h-screen items-center justify-center py-16', className)}
       {...props}
     >
       <Container size="prose">
@@ -90,11 +89,7 @@ function AuthTemplate({
                 {title ?? DEFAULT_TITLE[variant]}
               </Typography>
               {description ? (
-                <Typography
-                  variant="body"
-                  tone="muted"
-                  className="max-w-prose text-center"
-                >
+                <Typography variant="body" tone="muted" className="max-w-prose text-center">
                   {description}
                 </Typography>
               ) : null}
@@ -102,16 +97,12 @@ function AuthTemplate({
           </SectionBoundary>
 
           <SectionBoundary name="auth-form" skeletonVariant="newsletter-form">
-            <div className="border-border bg-card rounded-xl border p-10">
-              {form}
-            </div>
+            <div className="border-border bg-card rounded-xl border p-10">{form}</div>
           </SectionBoundary>
 
           {footer ? (
             <SectionBoundary name="auth-footer" skeletonVariant="text">
-              <div className="text-muted-foreground text-center text-sm">
-                {footer}
-              </div>
+              <div className="text-muted-foreground text-center text-sm">{footer}</div>
             </SectionBoundary>
           ) : null}
         </Stack>
@@ -131,10 +122,7 @@ AuthTemplate.displayName = 'AuthTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function AuthTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function AuthTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="auth-template-skeleton"
@@ -142,10 +130,7 @@ function AuthTemplateSkeleton({
       role="status"
       aria-busy="true"
       aria-label="Loading…"
-      className={cn(
-        'bg-background flex min-h-screen items-center justify-center py-16',
-        className,
-      )}
+      className={cn('bg-background flex min-h-screen items-center justify-center py-16', className)}
       {...props}
     >
       <Container size="prose">

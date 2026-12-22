@@ -58,7 +58,7 @@ function TagTemplate({
     >
       <Topbar {...topbar} />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <Container size="content">
           <Stack gap="xl" className="py-16">
             <SectionBoundary name="tag-header" skeletonVariant="page-header">
@@ -77,18 +77,12 @@ function TagTemplate({
               </Stack>
             </SectionBoundary>
 
-            <SectionBoundary
-              name="tag-articles"
-              skeletonVariant="article-card"
-            >
+            <SectionBoundary name="tag-articles" skeletonVariant="article-card">
               {articles}
             </SectionBoundary>
 
             {relatedTags ? (
-              <SectionBoundary
-                name="tag-related"
-                skeletonVariant="text"
-              >
+              <SectionBoundary name="tag-related" skeletonVariant="text">
                 <Stack gap="sm">
                   <Typography variant="h3" as="h2">
                     Related tags
@@ -117,10 +111,7 @@ TagTemplate.displayName = 'TagTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function TagTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function TagTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="tag-template-skeleton"
@@ -131,11 +122,7 @@ function TagTemplateSkeleton({
       className={cn('bg-background text-foreground', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <Container size="content">
         <Stack gap="xl" className="py-16">
           <Skeleton variant="page-header" label={null} />
