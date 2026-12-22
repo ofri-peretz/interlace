@@ -20,42 +20,42 @@
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 27.94,
-        "min": 27.744,
+        "median": 27.339,
+        "min": 26.885,
         "n": 5
       },
       "warm": {
-        "median": 0.117,
-        "min": 0.113,
+        "median": 0.115,
+        "min": 0.114,
         "n": 5
       },
       "oneFile": {
-        "median": 27.945,
-        "min": 27.216,
+        "median": 26.976,
+        "min": 26.858,
         "n": 5
       },
-      "rssMB": 967,
+      "rssMB": 1027,
       "incremental": "yes"
     },
     {
       "contender": "tsgo",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 86.591,
-        "min": 83.804,
+        "median": 86.575,
+        "min": 85.187,
         "n": 5
       },
       "warm": {
-        "median": 0.124,
-        "min": 0.123,
+        "median": 0.123,
+        "min": 0.12,
         "n": 5
       },
       "oneFile": {
-        "median": 86.92,
-        "min": 84.26,
+        "median": 85.671,
+        "min": 85.001,
         "n": 5
       },
-      "rssMB": 1590,
+      "rssMB": 1604,
       "incremental": "yes",
       "star": true,
       "footnote": "Nightly: the pinned build can differ from tsc 7.1.2 in diagnostics; the parity record says where."
@@ -64,42 +64,42 @@
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 3.257,
-        "min": 3.235,
+        "median": 3.23,
+        "min": 3.167,
         "n": 5
       },
       "warm": {
-        "median": 0.103,
-        "min": 0.099,
+        "median": 0.101,
+        "min": 0.098,
         "n": 5
       },
       "oneFile": {
-        "median": 3.229,
-        "min": 3.137,
+        "median": 3.09,
+        "min": 3.076,
         "n": 5
       },
-      "rssMB": 359,
+      "rssMB": 360,
       "incremental": "yes"
     },
     {
       "contender": "tsc-rs",
       "version": "0.8.0",
       "cold": {
-        "median": 13.452,
-        "min": 13.14,
+        "median": 13.18,
+        "min": 12.848,
         "n": 5
       },
       "warm": {
-        "median": 0.061,
-        "min": 0.054,
+        "median": 0.06,
+        "min": 0.055,
         "n": 5
       },
       "oneFile": {
-        "median": 13.687,
-        "min": 13.08,
+        "median": 12.992,
+        "min": 12.805,
         "n": 5
       },
-      "rssMB": 658,
+      "rssMB": 647,
       "incremental": "no",
       "star": true,
       "footnote": "Binaries for Linux x64 and macOS arm64 only. No incremental mode: the warm and one-file columns show a cold run."
@@ -108,21 +108,21 @@
       "contender": "bun",
       "version": "1.4.5",
       "cold": {
-        "median": 36.868,
-        "min": 36.37,
+        "median": 36.489,
+        "min": 36.313,
         "n": 5
       },
       "warm": {
-        "median": 36.149,
-        "min": 35.661,
+        "median": 36.986,
+        "min": 35.996,
         "n": 5
       },
       "oneFile": {
-        "median": 36.815,
-        "min": 35.865,
+        "median": 37.056,
+        "min": 36.271,
         "n": 5
       },
-      "rssMB": 1563,
+      "rssMB": 1635,
       "incremental": "no",
       "star": true,
       "footnote": "Build mode writes no declaration files, while tsc -b and tsrs -b must (tsc rejects -b --noEmit with TS6310), so it does less work there. No incremental mode: the warm and one-file columns show a cold run."

@@ -1,0 +1,140 @@
+{
+  "category": "lint",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "set": "syntax",
+      "contender": "eslint",
+      "version": "10.17.0",
+      "cold": {
+        "median": 25.414,
+        "min": 24.785,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.979,
+        "min": 0.967,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 2803,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Inline disable comments are ignored: they name rules this config does not load."
+    },
+    {
+      "set": "syntax",
+      "contender": "oxlint",
+      "version": "1.98.0",
+      "cold": {
+        "median": 0.35,
+        "min": 0.332,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.363,
+        "min": 0.355,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 240,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache: warm equals cold."
+    },
+    {
+      "set": "syntax",
+      "contender": "biome-lint",
+      "version": "2.6.11",
+      "cold": {
+        "median": 51.556,
+        "min": 51.212,
+        "n": 5
+      },
+      "warm": {
+        "median": 51.993,
+        "min": 51.723,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 5086,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Not in the typed table: its floating-promise rule uses Biome's own type inference, not the TypeScript checker. No cache: warm equals cold."
+    },
+    {
+      "set": "typed",
+      "contender": "eslint",
+      "version": "10.17.0",
+      "cold": {
+        "median": 9.43,
+        "min": 9.393,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.614,
+        "min": 0.609,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 1348,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "typescript-eslint 8.76.0 refuses TypeScript 7, so its types come from TypeScript 6.0.3. types come from one program over every tracked TypeScript file, not from each package's tsconfig. Inline disable comments are ignored: they name rules this config does not load."
+    },
+    {
+      "set": "typed",
+      "contender": "oxlint",
+      "version": "1.98.0",
+      "cold": {
+        "median": 0.547,
+        "min": 0.539,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.547,
+        "min": 0.53,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 337,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache: warm equals cold. exits 1 when a codebase's tsconfig uses an option TypeScript 7 removed (burgee vendors two that set baseUrl), so exit 1 counts as a finished run."
+    },
+    {
+      "set": "typed",
+      "contender": "tsrs-lint",
+      "version": "7.1.0",
+      "cold": {
+        "median": 0.557,
+        "min": 0.534,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.537,
+        "min": 0.53,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 330,
+      "incremental": "no",
+      "star": true,
+      "footnote": "it takes no paths of its own, so it runs as the type-aware engine of oxlint, in place of tsgolint. Not in the syntax table: it has only typed rules. No incremental mode: the warm column repeats a cold run. exits 1 when a codebase's tsconfig uses an option TypeScript 7 removed (burgee vendors two that set baseUrl), so exit 1 counts as a finished run."
+    }
+  ]
+}

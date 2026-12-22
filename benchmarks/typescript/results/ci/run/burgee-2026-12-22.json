@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,18 +20,18 @@
       "contender": "node",
       "version": "24",
       "cold": {
-        "median": 0.049,
-        "min": 0.047,
+        "median": 0.075,
+        "min": 0.075,
         "n": 5
       },
       "warm": {
-        "median": 0.055,
-        "min": 0.051,
+        "median": 0.085,
+        "min": 0.08,
         "n": 5
       },
       "oneFile": {
-        "median": 0.052,
-        "min": 0.051,
+        "median": 0.081,
+        "min": 0.079,
         "n": 5
       },
       "rssMB": 64,
@@ -43,18 +43,18 @@
       "contender": "tsx",
       "version": "4.23.16",
       "cold": {
-        "median": 0.092,
-        "min": 0.088,
+        "median": 0.138,
+        "min": 0.134,
         "n": 5
       },
       "warm": {
-        "median": 0.097,
-        "min": 0.091,
+        "median": 0.143,
+        "min": 0.141,
         "n": 5
       },
       "oneFile": {
-        "median": 0.096,
-        "min": 0.09,
+        "median": 0.142,
+        "min": 0.142,
         "n": 5
       },
       "rssMB": 60,
@@ -64,39 +64,39 @@
       "contender": "bun-run",
       "version": "1.4.5",
       "cold": {
-        "median": 0.011,
-        "min": 0.01,
+        "median": 0.013,
+        "min": 0.012,
         "n": 5
       },
       "warm": {
-        "median": 0.009,
-        "min": 0.008,
+        "median": 0.013,
+        "min": 0.011,
         "n": 5
       },
       "oneFile": {
-        "median": 0.008,
-        "min": 0.008,
+        "median": 0.01,
+        "min": 0.01,
         "n": 5
       },
-      "rssMB": 29,
+      "rssMB": 27,
       "incremental": "no"
     },
     {
       "contender": "deno-run",
       "version": "2.9.9",
       "cold": {
-        "median": 0.026,
-        "min": 0.022,
+        "median": 0.036,
+        "min": 0.031,
         "n": 5
       },
       "warm": {
-        "median": 0.025,
-        "min": 0.023,
+        "median": 0.037,
+        "min": 0.032,
         "n": 5
       },
       "oneFile": {
-        "median": 0.027,
-        "min": 0.024,
+        "median": 0.035,
+        "min": 0.032,
         "n": 5
       },
       "rssMB": 37,
@@ -106,18 +106,18 @@
       "contender": "ts-node",
       "version": "10.9.2",
       "cold": {
-        "median": 0.139,
-        "min": 0.138,
+        "median": 0.214,
+        "min": 0.212,
         "n": 5
       },
       "warm": {
-        "median": 0.139,
-        "min": 0.137,
+        "median": 0.213,
+        "min": 0.212,
         "n": 5
       },
       "oneFile": {
-        "median": 0.139,
-        "min": 0.137,
+        "median": 0.213,
+        "min": 0.211,
         "n": 5
       },
       "rssMB": 109,
@@ -129,18 +129,18 @@
       "contender": "ts-blank-space",
       "version": "0.10.1",
       "cold": {
-        "median": 0.177,
-        "min": 0.174,
+        "median": 0.279,
+        "min": 0.276,
         "n": 5
       },
       "warm": {
-        "median": 0.175,
-        "min": 0.174,
+        "median": 0.278,
+        "min": 0.275,
         "n": 5
       },
       "oneFile": {
-        "median": 0.174,
-        "min": 0.173,
+        "median": 0.278,
+        "min": 0.276,
         "n": 5
       },
       "rssMB": 114,

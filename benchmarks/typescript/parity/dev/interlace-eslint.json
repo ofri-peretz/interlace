@@ -1,0 +1,43 @@
+{
+  "category": "dev",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "contender": "webpack",
+      "version": "6.4.1",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "vite",
+      "version": "8.4.5",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "rsbuild",
+      "version": "2.3.10",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "parcel",
+      "version": "2.16.4",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "bun",
+      "version": "1.4.5",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    }
+  ]
+}

@@ -55,12 +55,12 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "mkdir -p .moon/tasks && cp {fixtures}/moon/*.yml .moon/ && cp {fixtures}/moon/tasks/all.yml .moon/tasks/ && moon run :typecheck --force",
-          "warm": "mkdir -p .moon/tasks && cp {fixtures}/moon/*.yml .moon/ && cp {fixtures}/moon/tasks/all.yml .moon/tasks/ && moon run :typecheck"
+          "cold": "mkdir -p .moon/tasks && cp {fixtures}/moon/*.yml .moon/ && cp {fixtures}/moon/tasks/all.yml .moon/tasks/ && { ls packages/*/moon.yml >/dev/null 2>&1 || node {fixtures}/moon/projects.mjs; } && moon run :typecheck --force",
+          "warm": "mkdir -p .moon/tasks && cp {fixtures}/moon/*.yml .moon/ && cp {fixtures}/moon/tasks/all.yml .moon/tasks/ && { ls packages/*/moon.yml >/dev/null 2>&1 || node {fixtures}/moon/projects.mjs; } && moon run :typecheck"
         }
       },
       "gaps": [
-        "Tasks inferred from package.json scripts; the harness copies a minimal .moon config with the same build dependencies as turbo.json."
+        "Tasks inferred from package.json scripts; the harness copies a minimal .moon config with the same build dependencies as turbo.json, and lists each package's workspace dependencies in its moon.yml, because moon does not link packages by version range (^1.2.3)."
       ]
     },
     {

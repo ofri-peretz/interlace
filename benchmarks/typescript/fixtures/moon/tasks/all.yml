@@ -1,6 +1,15 @@
-# Same graph as burgee's turbo.json: typecheck and test need this project's and its dependencies' builds.
+# Same graph as turbo.json: a build waits for its dependencies' builds, and typecheck and test need
+# this project's and its dependencies' builds. "hash": rerun when a dependency's build reran.
+# "optional": as in turbo, a package without a build script is skipped, not an error.
 tasks:
+  build:
+    outputs: ['dist']
+    deps: [{ target: '^:build', optional: true, cacheStrategy: 'hash' }]
   typecheck:
-    deps: ['~:build', '^:build']
+    deps:
+      - { target: '~:build', optional: true, cacheStrategy: 'hash' }
+      - { target: '^:build', optional: true, cacheStrategy: 'hash' }
   test:
-    deps: ['~:build', '^:build']
+    deps:
+      - { target: '~:build', optional: true, cacheStrategy: 'hash' }
+      - { target: '^:build', optional: true, cacheStrategy: 'hash' }

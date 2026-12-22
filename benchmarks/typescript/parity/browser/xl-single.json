@@ -1,0 +1,40 @@
+{
+  "category": "browser",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "contender": "cypress",
+      "version": "16.6.0",
+      "pass": true,
+      "plantCaught": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "playwright",
+      "version": "1.66.1",
+      "pass": true,
+      "plantCaught": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "webdriverio",
+      "version": "10.2.0",
+      "pass": true,
+      "plantCaught": true,
+      "status": 0,
+      "strict": false
+    },
+    {
+      "contender": "vitest-browser",
+      "version": "5.1.2",
+      "pass": true,
+      "plantCaught": true,
+      "status": 0,
+      "strict": false
+    }
+  ]
+}

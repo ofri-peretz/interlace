@@ -1,0 +1,116 @@
+{
+  "category": "emit",
+  "corpus": "xl-single",
+  "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "set": "js",
+      "contender": "tsc",
+      "version": "7.1.2",
+      "pass": true,
+      "status": 0,
+      "files": 12577,
+      "missing": 0
+    },
+    {
+      "set": "js",
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "pass": true,
+      "status": 0,
+      "files": 12577,
+      "missing": 0
+    },
+    {
+      "set": "js",
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "pass": true,
+      "status": 0,
+      "files": 12577,
+      "missing": 0
+    },
+    {
+      "set": "js",
+      "contender": "oxc-transform",
+      "version": "0.163.0",
+      "pass": true,
+      "status": 0,
+      "files": 12577,
+      "missing": 0
+    },
+    {
+      "set": "js",
+      "contender": "swc",
+      "version": "0.8.2",
+      "pass": false,
+      "status": null,
+      "files": 12577,
+      "missing": 8690
+    },
+    {
+      "set": "js",
+      "contender": "esbuild",
+      "version": "0.28.2",
+      "pass": true,
+      "status": 0,
+      "files": 12577,
+      "missing": 0
+    },
+    {
+      "set": "js",
+      "contender": "bun-emit",
+      "version": "1.4.5",
+      "pass": true,
+      "status": 0,
+      "files": 12577,
+      "missing": 0
+    },
+    {
+      "set": "js",
+      "contender": "babel",
+      "version": "8.1.8",
+      "pass": false,
+      "status": 1,
+      "files": 12577,
+      "missing": 3216
+    },
+    {
+      "set": "dts",
+      "contender": "tsc",
+      "version": "7.1.2",
+      "pass": false,
+      "status": 1,
+      "files": 12577,
+      "missing": 4
+    },
+    {
+      "set": "dts",
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "pass": false,
+      "status": 1,
+      "files": 12577,
+      "missing": 4
+    },
+    {
+      "set": "dts",
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "pass": false,
+      "status": 1,
+      "files": 12577,
+      "missing": 4
+    },
+    {
+      "set": "dts",
+      "contender": "oxc-transform",
+      "version": "0.163.0",
+      "pass": false,
+      "status": 1,
+      "files": 12577,
+      "missing": 0
+    }
+  ]
+}

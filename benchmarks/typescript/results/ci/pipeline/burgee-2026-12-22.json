@@ -1,0 +1,194 @@
+{
+  "category": "pipeline",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "shape": "monorepo",
+  "loc": {
+    "files": 3798,
+    "lines": 541354
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "classic",
+      "version": "npm 11.6.2, TypeScript 7.1 (tsc) 7.1.2, ESLint 10 + typescript-eslint 10.17.0, Prettier 3.10.3, Jest 30 30.5.2, webpack 5.114.2",
+      "cold": {
+        "median": 88.435,
+        "min": 87.672,
+        "n": 5
+      },
+      "warm": {
+        "median": 59.137,
+        "min": 58.812,
+        "n": 5
+      },
+      "oneFile": null,
+      "steps": {
+        "install": {
+          "cold": 23.734,
+          "warm": 19.747
+        },
+        "typecheck": {
+          "cold": 6.101,
+          "warm": 3.227
+        },
+        "lint": {
+          "cold": 25.178,
+          "warm": 1.291
+        },
+        "format": {
+          "cold": 27.048,
+          "warm": 28.284
+        },
+        "test": {
+          "cold": 5.319,
+          "warm": 5.496
+        },
+        "bundle": {
+          "cold": 1.055,
+          "warm": 1.092
+        }
+      },
+      "rssMB": 827,
+      "incremental": "yes"
+    },
+    {
+      "contender": "voidzero",
+      "version": "pnpm 12.30.1, tsgo (native preview) 7.0.0-dev.20260707.2, oxlint + tsgolint 1.98.0, oxfmt 0.83.0, Vitest 5.1.2, Vite 8 (Rolldown) 8.4.4",
+      "cold": {
+        "median": 18.235,
+        "min": 17.935,
+        "n": 5
+      },
+      "warm": {
+        "median": 9.688,
+        "min": 9.401,
+        "n": 5
+      },
+      "oneFile": null,
+      "steps": {
+        "install": {
+          "cold": 5.419,
+          "warm": 1.27
+        },
+        "typecheck": {
+          "cold": 8.066,
+          "warm": 3.561
+        },
+        "lint": {
+          "cold": 0.254,
+          "warm": 0.285
+        },
+        "format": {
+          "cold": 0.439,
+          "warm": 0.444
+        },
+        "test": {
+          "cold": 3.843,
+          "warm": 3.906
+        },
+        "bundle": {
+          "cold": 0.214,
+          "warm": 0.222
+        }
+      },
+      "rssMB": 1130,
+      "incremental": "yes"
+    },
+    {
+      "contender": "biome",
+      "version": "pnpm 12.30.1, TypeScript 7.1 (tsc) 7.1.2, Biome lint 2.6.11, Biome 2.6.11, Vitest 5.1.2, Rspack 2 2.3.7",
+      "cold": {
+        "median": 17.948,
+        "min": 17.497,
+        "n": 5
+      },
+      "warm": {
+        "median": 11.354,
+        "min": 11.08,
+        "n": 5
+      },
+      "oneFile": null,
+      "steps": {
+        "install": {
+          "cold": 5.212,
+          "warm": 1.223
+        },
+        "typecheck": {
+          "cold": 5.644,
+          "warm": 3.093
+        },
+        "lint": {
+          "cold": 1.695,
+          "warm": 1.702
+        },
+        "format": {
+          "cold": 1.347,
+          "warm": 1.37
+        },
+        "test": {
+          "cold": 3.871,
+          "warm": 3.798
+        },
+        "bundle": {
+          "cold": 0.179,
+          "warm": 0.168
+        }
+      },
+      "rssMB": 1145,
+      "incremental": "yes"
+    },
+    {
+      "contender": "bun",
+      "version": "bun install 1.4.5, bun check 1.4.5, ESLint 10 + typescript-eslint 10.17.0, bun fmt 1.4.5, bun test 1.4.5, Bun build 1.4.5",
+      "cold": {
+        "median": 31.354,
+        "min": 30.95,
+        "n": 5
+      },
+      "warm": {
+        "median": 6.101,
+        "min": 6.024,
+        "n": 5
+      },
+      "oneFile": null,
+      "steps": {
+        "install": {
+          "cold": 2.292,
+          "warm": 0.377
+        },
+        "typecheck": {
+          "cold": 2.502,
+          "warm": 2.544
+        },
+        "lint": {
+          "cold": 24.713,
+          "warm": 1.444
+        },
+        "format": {
+          "cold": 0.283,
+          "warm": 0.278
+        },
+        "test": {
+          "cold": 1.543,
+          "warm": 1.442
+        },
+        "bundle": {
+          "cold": 0.021,
+          "warm": 0.016
+        }
+      },
+      "rssMB": 740,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "lint runs ESLint 10 + typescript-eslint: Bun has no linter."
+    }
+  ]
+}
