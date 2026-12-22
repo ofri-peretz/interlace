@@ -109,13 +109,13 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "lock": "mv package-lock.json .bench-npm-lock; DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --lockfile-only; s=$?; mv .bench-npm-lock package-lock.json; exit $s",
+          "lock": "mkdir -p .bench-locks; mv package-lock.json pnpm-lock.yaml yarn.lock bun.lock .bench-locks/ 2>/dev/null; DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --lockfile-only; s=$?; mv .bench-locks/* .; exit $s",
           "cold": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --frozen-lockfile",
           "warm": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --frozen-lockfile"
         }
       },
       "gaps": [
-        "Resolves its lockfile afresh instead of from npm's, which it cannot read when a package is installed under an alias, so versions may be newer."
+        "Resolves its lockfile afresh instead of from npm's or pnpm's, which it cannot read when a package is installed under an alias or linked, so versions may be newer."
       ]
     },
     {

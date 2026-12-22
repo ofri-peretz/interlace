@@ -28,6 +28,7 @@
         "typescript-eslint": "8.76.0",
         "typescript-6": "npm:typescript@6.0.3"
       },
+      "okExit": [0, 1],
       "description": "The JavaScript linter, with typescript-eslint for TypeScript syntax and type-aware rules.",
       "unique": "The largest rule and plugin ecosystem; type-aware rules through the TypeScript program.",
       "incremental": "yes",
@@ -79,6 +80,7 @@
       "package": "@biomejs/biome",
       "version": "2.6.11",
       "bin": "biome",
+      "okExit": [0, 1],
       "description": "Biome's linter, sharing a parser and config with its formatter.",
       "unique": "Rules inspired by ESLint, typescript-eslint and others under one binary.",
       "incremental": "no",

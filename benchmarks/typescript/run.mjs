@@ -455,7 +455,7 @@ export function timeOnce(cmd, dir) {
 }
 
 // A round whose tool exited non-zero is dropped, not timed: a crash must not enter the median.
-// okExit: a tool whose findings can't be downgraded to warnings (deno lint) exits 1 when it worked.
+// okExit: a linter that found an error exits 1 when it worked; a crash exits 2 or more.
 export const passed = (sample, label, okExit = [0]) => {
   if (okExit.includes(sample.status)) return [sample.s];
   console.error(
@@ -625,11 +625,33 @@ function linePcts(reports) {
 
 // ---------- parity ----------
 // A category with a file list (format) runs on the files it names, not on whatever `.` holds:
-// corpora keep deliberately broken fixtures, and no formatter should be timed on those.
+// corpora keep deliberately broken fixtures, and no formatter should be timed on those. A file the
+// incumbent cannot parse is dropped for every tool: one is enough to fail its whole run.
+const unreadable = new Map(); // per checkout: a pipeline round writes the list again
 export function writeFileList(cat, dir) {
-  if (cat.files)
-    writeFileSync(join(dir, '.bench-files'), git(['ls-files', '--', ...cat.files], dir).stdout);
+  if (!cat.files) return;
+  const list = join(dir, '.bench-files');
+  const files = git(['ls-files', '--', ...cat.files], dir).stdout;
+  writeFileSync(list, files);
+  if (!cat.unreadable) return;
+  if (!unreadable.has(dir)) {
+    const r = sh(expand(cat.unreadable, { targets: [] }, dir), dir, toolsEnv());
+    const bad = (r.stdout + r.stderr).matchAll(/^\[error\] (.+?): SyntaxError/gm);
+    unreadable.set(dir, new Set([...bad].map((m) => m[1])));
+  }
+  const bad = unreadable.get(dir);
+  writeFileSync(
+    list,
+    files
+      .split('\n')
+      .filter((f) => !bad.has(f))
+      .join('\n'),
+  );
 }
+
+// Each rule set is timed on its own parity, so one the incumbent fails does not cancel the rest.
+export const incumbentPassed = (cat, records) =>
+  records.some((r) => r.contender === cat.incumbent && r.pass);
 
 // The planted file's lines a linter reported, as `path:line:col` or as ESLint's path line
 // followed by indented `line:col` rows.
@@ -741,11 +763,10 @@ export function parity(cat, corpus, dir) {
       }
     }
   } else if (cat.parity.kind === 'share-identical') {
-    const total = (
-      cat.files ? git(['ls-files', '--', ...cat.files], dir) : git(['ls-files'], dir)
-    ).stdout
-      .trim()
-      .split('\n').length;
+    const listed = cat.files
+      ? readFileSync(join(dir, '.bench-files'), 'utf8')
+      : git(['ls-files'], dir).stdout;
+    const total = listed.trim().split('\n').length;
     // The baseline is the incumbent's own output, staged in the index: corpora are not
     // Prettier-clean, so "identical" means identical to what Prettier writes, not to HEAD.
     const write = (x) => sh(expand(commandsFor(x, corpus).write, corpus, dir), dir, toolsEnv());
@@ -782,11 +803,15 @@ export function parity(cat, corpus, dir) {
     const lcov = {};
     for (const x of xs) {
       rmSync(join(dir, '.bench-out'), { recursive: true, force: true });
-      makeLock(commandsFor(x, corpus), corpus, dir);
+      const lock = makeLock(commandsFor(x, corpus), corpus, dir);
       if (cat.reset) sh(cat.reset, dir);
       let r = run(x);
       // The tool says it worked; the probe looks at what it left behind.
       if (r.status === 0 && cat.parity.probe) r = sh(expand(cat.parity.probe, corpus, dir), dir);
+      if (r.status !== 0) {
+        const said = [lock, r].map((z) => z && (z.stdout + z.stderr).trim().slice(-600));
+        console.error(`${x.id}: exited ${r.status}\n${said.filter(Boolean).join('\n--- run\n')}`);
+      }
       if (cat.parity.lcov) lcov[x.id] = lcovLines(join(dir, '.bench-out', 'lcov.info'));
       const out = r.status === 0 ? outputSize(join(dir, '.bench-out')) : null;
       // A runner whose glob matched nothing also exits 0, so count the tests it says passed.
@@ -924,7 +949,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
     for (const r of records)
       console.log(`${r.pass ? '✓' : '✗'} ${r.set ? `${r.set} ` : ''}${r.contender}`);
-    process.exit(records.some((r) => r.contender === cat.incumbent && !r.pass) ? 1 : 0);
+    process.exit(incumbentPassed(cat, records) ? 0 : 1);
   }
   const env = arg('env', 'local');
   const sets = cat.parity.sets ? Object.keys(cat.parity.sets) : [undefined];
