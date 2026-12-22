@@ -61,11 +61,9 @@ describe('ranking-model', () => {
 
   it('breaks ties by first places, then by the given order', () => {
     // All three tie on 2 points; b was never first, so it goes last; a and c keep the given order.
-    expect(tallyRankings({ p: ['a', 'b', 'c'], q: ['c', 'b', 'a'] }, ids).items.map((r) => r.id)).toEqual([
-      'a',
-      'c',
-      'b',
-    ]);
+    expect(
+      tallyRankings({ p: ['a', 'b', 'c'], q: ['c', 'b', 'a'] }, ids).items.map((r) => r.id),
+    ).toEqual(['a', 'c', 'b']);
     expect(tallyRankings({}, ids).items.map((r) => [r.id, r.meanPlace])).toEqual([
       ['a', null],
       ['b', null],
@@ -101,14 +99,17 @@ describe('RankChoices', () => {
         onOrderChange={onOrderChange}
       />,
     );
-    expect(container.querySelector('[data-slot="rank-choices"]')?.getAttribute('data-min-viewport')).toBe(
-      String(MIN_VIEWPORT),
-    );
+    expect(
+      container.querySelector('[data-slot="rank-choices"]')?.getAttribute('data-min-viewport'),
+    ).toBe(String(MIN_VIEWPORT));
     expect(screen.getByRole('list', { name: 'What first?' })).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Move Food up' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: 'Move Food up' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Move Food down' }));
     expect(onOrderChange).toHaveBeenLastCalledWith(['b', 'a', 'c']);
-    const announce = () => container.querySelector('[data-slot="rank-choices-announce"]')?.textContent;
+    const announce = () =>
+      container.querySelector('[data-slot="rank-choices-announce"]')?.textContent;
     expect(announce()).toBe('Food, now 2 of 3');
     const handle = screen.getByRole('button', { name: /^Tech, 3 of 3/ });
     handle.focus();
@@ -125,12 +126,16 @@ describe('RankChoices', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send my order' }));
     expect(onSend).toHaveBeenCalledWith(['b', 'a', 'c']);
     expect(screen.getByText('Sent. Thank you.')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Move Food down' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: 'Move Food down' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it('starts from a seeded order, the same for everyone', () => {
     const order = () =>
-      [...document.querySelectorAll('[data-handle]')].map((el) => el.getAttribute('data-handle')).join('');
+      [...document.querySelectorAll('[data-handle]')]
+        .map((el) => el.getAttribute('data-handle'))
+        .join('');
     render(<RankChoices question="Q" options={options} seed="s1" />);
     const first = order();
     cleanup();
@@ -157,12 +162,29 @@ describe('RankChoices', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: /^Tech/ }), { key: 'ArrowDown' });
     expect(onOrderChange).not.toHaveBeenCalled();
   });
+
+  it('lets a long word break, so a row never outgrows a phone at large text', () => {
+    render(
+      <RankChoices
+        question="Q"
+        options={[
+          { id: 'a', label: 'Dependencies' },
+          { id: 'b', label: 'Docs' },
+        ]}
+      />,
+    );
+    const label = screen.getByText('Dependencies');
+    expect(label.classList.contains('wrap-anywhere')).toBe(true);
+    expect(label.classList.contains('hyphens-auto')).toBe(true);
+  });
 });
 
 describe('RankResults', () => {
   it('reads each row as one line, in the room order', () => {
     const { items } = tallyRankings({ p: ['b', 'a', 'c'], q: ['b', 'c', 'a'] }, ids);
-    const { container } = render(<RankResults items={items} options={options} size="stage" locale="en-US" />);
+    const { container } = render(
+      <RankResults items={items} options={options} size="stage" locale="en-US" />,
+    );
     expect([...container.querySelectorAll('li .sr-only')].map((el) => el.textContent)).toEqual([
       'Music: place 1, average place 1, first for 2 people',
       'Food: place 2, average place 2.5, first for 0 people',
@@ -177,13 +199,17 @@ describe('RankResults', () => {
       />,
     );
     expect(screen.getByText('ø 1')).toBeTruthy();
-    expect(document.querySelector('li .sr-only')?.textContent).toBe('z: place 1, average place 1, first for 1 person');
+    expect(document.querySelector('li .sr-only')?.textContent).toBe(
+      'z: place 1, average place 1, first for 1 person',
+    );
   });
 
   it('says no average while nobody has ranked', () => {
     const { items } = tallyRankings({}, ids);
     const { container } = render(<RankResults items={items} options={options} locale="en-US" />);
-    expect(container.querySelector('li .sr-only')?.textContent).toBe('Food: place 1, first for 0 people');
+    expect(container.querySelector('li .sr-only')?.textContent).toBe(
+      'Food: place 1, first for 0 people',
+    );
     expect(container.textContent).not.toContain('avg');
   });
 });
