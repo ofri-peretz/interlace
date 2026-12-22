@@ -60,8 +60,8 @@ const buttonVariants = cva(
         // same hue and would vanish.
         default: [
           'bg-primary text-primary-foreground hover:bg-primary/90',
-          "before:pointer-events-none before:absolute before:inset-x-(--radius) before:bottom-full before:border-t-2 before:border-strand-a before:origin-left before:scale-x-0 before:transition-transform before:duration-(--duration-medium) before:ease-move before:content-[''] rtl:before:origin-right motion-reduce:before:transition-none hover:before:scale-x-100 focus-visible:before:scale-x-100 focus-visible:before:-translate-y-1.5",
-          "after:pointer-events-none after:absolute after:inset-x-(--radius) after:top-full after:border-t-2 after:border-strand-b after:origin-right after:scale-x-0 after:transition-transform after:duration-(--duration-medium) after:ease-move after:content-[''] rtl:after:origin-left motion-reduce:after:transition-none hover:after:scale-x-100 focus-visible:after:scale-x-100 focus-visible:after:translate-y-1.5",
+          "before:pointer-events-none before:absolute before:inset-x-(--radius) before:bottom-full before:border-t-2 before:border-strand-a before:origin-left before:scale-x-0 before:transition-transform before:duration-(--duration-base) before:ease-move before:content-[''] rtl:before:origin-right motion-reduce:before:transition-none hover:before:scale-x-100 focus-visible:before:scale-x-100 focus-visible:before:-translate-y-1.5",
+          "after:pointer-events-none after:absolute after:inset-x-(--radius) after:top-full after:border-t-2 after:border-strand-b after:origin-right after:scale-x-0 after:transition-transform after:duration-(--duration-base) after:ease-move after:content-[''] rtl:after:origin-left motion-reduce:after:transition-none hover:after:scale-x-100 focus-visible:after:scale-x-100 focus-visible:after:translate-y-1.5",
         ],
         // The warm call-to-action that is NOT the brand primary: the second
         // button on a hero, "start here" beside a primary "sign up". Opaque
