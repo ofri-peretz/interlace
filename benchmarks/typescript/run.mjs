@@ -585,10 +585,23 @@ export function parity(cat, corpus, dir) {
         cat.parity.tests && warm
           ? testCount(sh(expand(warm, corpus, dir), dir, toolsEnv()))
           : tests;
+      // With one failing test planted, a runner that still exits 0 is not checking anything.
+      const plantCaught =
+        cat.parity.plant &&
+        sh(expand(commandsFor(x, corpus).cold, corpus, dir), dir, {
+          ...toolsEnv(),
+          BENCH_PLANT: '1',
+        }).status !== 0;
       records.push({
         contender: x.id,
         version: x.version,
-        pass: r.status === 0 && out?.parses !== false && tests !== 0 && warmTests === tests,
+        pass:
+          r.status === 0 &&
+          out?.parses !== false &&
+          tests !== 0 &&
+          warmTests === tests &&
+          plantCaught !== false,
+        ...(cat.parity.plant && { plantCaught }),
         status: r.status,
         ...(cat.parity.tests && { tests }),
         strict: false,

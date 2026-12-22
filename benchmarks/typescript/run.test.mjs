@@ -267,6 +267,28 @@ test('a coverage tool whose line coverage is over 2 points off the incumbent is 
   );
 });
 
+test('a browser test tool must fail the planted test, not just pass the clean ones', () => {
+  const tool = (id, cold) => ({ id, version: '1', commands: { repo: { cold } } });
+  const cat = {
+    incumbent: 'honest',
+    parity: { kind: 'exit', plant: true },
+    contenders: [
+      tool('honest', 'test -z "$BENCH_PLANT"'),
+      tool('blind', 'true'),
+      tool('broken', 'false'),
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.contender, r.pass, r.plantCaught]),
+    [
+      ['honest', true, true],
+      ['blind', false, false],
+      ['broken', false, true],
+    ],
+  );
+});
+
 test('a row timed on a rule set needs a passing record for that set', () => {
   const cat = categories().find((c) => c.category === 'lint');
   const eslint = cat.contenders.find((x) => x.id === 'eslint');

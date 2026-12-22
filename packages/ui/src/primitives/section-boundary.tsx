@@ -118,13 +118,9 @@ function SectionBoundary({
   className,
   ...props
 }: SectionBoundaryProps) {
-  const fallback =
-    skeleton ?? <Skeleton variant={skeletonVariant ?? 'card'} />;
+  const fallback = skeleton ?? <Skeleton variant={skeletonVariant ?? 'card'} />;
   const errorFallback = error ?? (
-    <p
-      role="alert"
-      className="text-destructive font-body text-ui p-6"
-    >
+    <p role="alert" className="text-destructive font-body text-ui p-6">
       Section failed to load.
     </p>
   );
@@ -136,7 +132,8 @@ function SectionBoundary({
       data-min-viewport={String(MIN_VIEWPORT)}
       role="region"
       aria-label={name}
-      className={cn('contents', className)}
+      // `display: contents` ignores margins, so a styled section becomes a box.
+      className={cn(!className && 'contents', className)}
       {...props}
     >
       <SectionErrorBoundary fallback={errorFallback} name={name} onError={onError}>
