@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 export default {
   include: ['src/**/*.test.ts'],
-  exclude: ['**/check.test.ts'],
+  exclude: ['**/{check,cli-truncate}.test.ts'],
   // Installed packages are external by default, which would skip the alias and load the real Vitest.
   output: { bundleDependencies: ['vitest'] },
   resolve: {

@@ -10,6 +10,7 @@
       "mode": "project",
       "targets": ["packages/*/tsconfig.json"],
       "editFile": "packages/burgee/src/index.ts",
+      "entry": "packages/linegauge/src/index.ts",
       "tests": "npx vitest run"
     },
     {
@@ -21,7 +22,7 @@
       "setup": "npm ci --ignore-scripts",
       "mode": "build",
       "targets": ["tsconfig.solution.json"],
-      "editFile": "packages/eslint-devkit/src/index.ts",
+      "editFile": "packages/eslint-devkit/src/ast-node-types.ts",
       "tests": "npx vitest run"
     },
     {
@@ -67,7 +68,7 @@
     {
       "id": "app-vite-react",
       "shape": "app",
-      "description": "Bundle corpus: three.js at a pinned commit, built from its src/Three.js entry. Only the bundle, minify, install and editor categories use it.",
+      "description": "Bundle corpus: three.js at a pinned commit, built from its src/Three.js entry. Only the bundle, minify, install, editor, dev server and browser categories use it.",
       "repo": "https://github.com/mrdoob/three.js",
       "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
       "mode": "repo",
