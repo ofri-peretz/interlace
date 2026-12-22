@@ -55,6 +55,7 @@ export default defineConfig({
         'stage.spec.ts',
         'reduced-motion.spec.ts',
         'topbar-row.spec.ts',
+        'marks-on-target.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'] },
     },

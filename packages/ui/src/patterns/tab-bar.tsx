@@ -179,7 +179,11 @@ function TabBar({
                 ...(active ? { 'aria-current': 'page' as const, 'data-active': '' as const } : {}),
                 children: (
                   <>
-                    <span aria-hidden data-slot="tab-bar-icon" className="relative flex h-8 w-14 items-center justify-center">
+                    <span
+                      aria-hidden
+                      data-slot="tab-bar-icon"
+                      className="relative flex h-8 w-14 items-center justify-center"
+                    >
                       <span
                         aria-hidden
                         data-slot="tab-bar-pill"
@@ -202,17 +206,22 @@ function TabBar({
                           className={cn(
                             'bg-primary text-primary-foreground ring-background absolute rounded-full ring-2',
                             item.badge === true
-                              ? 'end-4 top-2 size-2.5'
-                              : 'start-[calc(50%+0.5rem)] -top-2 min-w-5 px-2 text-center text-[0.6875rem] leading-5 font-semibold tabular-nums',
+                              ? 'end-4 top-0 size-2.5 translate-x-1 translate-y-0.5 rtl:-translate-x-1'
+                              : 'start-1/2 top-0 min-w-5 translate-x-1 -translate-y-0.5 rtl:-translate-x-1 px-2 text-center text-[0.6875rem] leading-5 font-semibold tabular-nums',
                           )}
                         >
                           {item.badge === true ? null : badgeText(item.badge as number)}
                         </span>
                       ) : null}
                     </span>
-                    <span data-slot="tab-bar-label" className="max-w-full text-center leading-tight hyphens-auto">
+                    <span
+                      data-slot="tab-bar-label"
+                      className="max-w-full text-center leading-tight hyphens-auto"
+                    >
                       {item.label}
-                      {hasBadge && item.badgeLabel ? <span className="sr-only">, {item.badgeLabel}</span> : null}
+                      {hasBadge && item.badgeLabel ? (
+                        <span className="sr-only">, {item.badgeLabel}</span>
+                      ) : null}
                     </span>
                   </>
                 ),
