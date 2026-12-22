@@ -196,6 +196,10 @@ The stored comparison of a **Contender**'s diagnostics or output with the **Incu
 required before its time is published.
 _Avoid_: Compat check, conformance
 
+**Stack**:
+A named set of tools that together do every step of a CI pipeline, timed as one **Contender**.
+_Avoid_: Toolchain (that is the whole field), preset, bundle
+
 **Drop-in**:
 A package that replaces its **Incumbent** with no code change.
 _Avoid_: Compatible, alternative
