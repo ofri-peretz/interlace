@@ -555,14 +555,14 @@ const renderPlainImage = ({ alt, ...rest }: ArticleCardImageProps) => <img alt={
 
 function CoverImage({
   imageUrl,
-  placeholder = 'scrim',
+  fallback = 'scrim',
   className,
   priority = false,
   renderImage = renderPlainImage,
 }: {
   imageUrl?: string;
   /** What fills the cover without an `imageUrl`: the thread, or the plain scrim under a full-bleed card. */
-  placeholder?: 'thread' | 'scrim';
+  fallback?: 'thread' | 'scrim';
   className?: string;
   /**
    * When true, eager-load the cover image and hint the browser to fetch
@@ -603,10 +603,10 @@ function CoverImage({
     <div
       className={cn(
         'flex h-full w-full items-center justify-center',
-        placeholder === 'thread' ? 'bg-muted' : 'bg-scrim',
+        fallback === 'thread' ? 'bg-muted' : 'bg-scrim',
       )}
     >
-      {placeholder === 'thread' ? <ThreadMark size="lg" /> : null}
+      {fallback === 'thread' ? <ThreadMark size="lg" /> : null}
     </div>
   );
 }
@@ -717,7 +717,7 @@ function StackBody({
       <div className="relative aspect-[1000/420] w-full shrink-0 overflow-hidden">
         <CoverImage
           imageUrl={imageUrl}
-          placeholder="thread"
+          fallback="thread"
           priority={priority}
           renderImage={renderImage}
         />
