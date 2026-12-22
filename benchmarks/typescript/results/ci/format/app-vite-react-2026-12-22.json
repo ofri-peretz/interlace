@@ -1,0 +1,113 @@
+{
+  "category": "format",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "prettier",
+      "version": "3.10.3",
+      "cold": {
+        "median": 25.619,
+        "min": 25.216,
+        "n": 5
+      },
+      "warm": {
+        "median": 25.744,
+        "min": 25.624,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 1113,
+      "incremental": "yes"
+    },
+    {
+      "contender": "biome",
+      "version": "2.6.11",
+      "cold": {
+        "median": 1.068,
+        "min": 1.057,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.07,
+        "min": 1.056,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 232,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical."
+    },
+    {
+      "contender": "oxfmt",
+      "version": "0.83.0",
+      "cold": {
+        "median": 0.558,
+        "min": 0.556,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.559,
+        "min": 0.547,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 341,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Pre-1.0. No cache: warm equals cold."
+    },
+    {
+      "contender": "dprint",
+      "version": "0.67.1",
+      "cold": {
+        "median": 1.477,
+        "min": 1.467,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.132,
+        "min": 0.13,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 542,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted). Default style differs from Prettier, so the identical share is low by design."
+    },
+    {
+      "contender": "bun-fmt",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.367,
+        "min": 0.364,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.371,
+        "min": 0.366,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 204,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache: warm equals cold."
+    }
+  ]
+}
