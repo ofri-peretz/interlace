@@ -6,7 +6,9 @@ import { expect, within } from 'storybook/test';
 
 // Placeholder content: the publishers are fictional and every URL points at
 // example.com.
-const SOURCE = [{ publisher: 'Example Gazette', url: 'https://example.com/a', quote: 'The quoted line.' }];
+const SOURCE = [
+  { publisher: 'Example Gazette', url: 'https://example.com/a', quote: 'The quoted line.' },
+];
 
 const meta: Meta<typeof List> = {
   title: 'Primitives/List',
@@ -16,14 +18,14 @@ const meta: Meta<typeof List> = {
     docs: {
       description: {
         component:
-          'A list whose markers carry the voice of the page. `bullet` for plain lists, `number` (a real `ol`, numbered by the browser) for claims read in order, `check` for what is true or included, `cross` for what is not claimed. Markers are drawn in CSS and centre on the first line, whatever the item holds. They are decoration: put a heading above a list of crosses that says what the crosses mean.',
+          'A list whose markers carry the voice of the page. `bullet` for plain lists, `number` (a real `ol`, numbered by the browser) for claims read in order, `check` for what is true or included, `cross` for what is not claimed, `tree` for files and dependencies. Markers are drawn in CSS and centre on the first line, whatever the item holds. They are decoration: put a heading above a list of crosses that says what the crosses mean.',
       },
     },
   },
   argTypes: {
     marker: {
       control: 'inline-radio',
-      options: ['bullet', 'number', 'check', 'cross'],
+      options: ['bullet', 'number', 'check', 'cross', 'tree'],
       table: { defaultValue: { summary: 'bullet' } },
     },
     density: {
@@ -36,7 +38,9 @@ const meta: Meta<typeof List> = {
   render: (args) => (
     <List {...args} aria-label="Example list">
       <ListItem>The bridge reopened on Monday.</ListItem>
-      <ListItem>Traffic is expected to be back to normal by Friday, after six weeks of repairs.</ListItem>
+      <ListItem>
+        Traffic is expected to be back to normal by Friday, after six weeks of repairs.
+      </ListItem>
       <ListItem>The city will publish the final cost next month.</ListItem>
     </List>
   ),
@@ -97,9 +101,36 @@ export const Sizes: Story = {
       {(['text-sm', 'text-base', 'text-xl'] as const).map((size) => (
         <List key={size} marker="number" className={size} aria-label={size}>
           <ListItem>One line at {size}.</ListItem>
-          <ListItem>A longer item that wraps onto a second line so the marker stays put on the first.</ListItem>
+          <ListItem>
+            A longer item that wraps onto a second line so the marker stays put on the first.
+          </ListItem>
         </List>
       ))}
     </div>
   ),
+};
+
+/** Branch lines for anything that nests: files, dependencies, call paths. */
+export const Tree: Story = {
+  render: () => (
+    <List
+      marker="tree"
+      density="compact"
+      aria-label="Project files"
+      className="font-mono text-code"
+    >
+      <ListItem>
+        src
+        <List marker="tree" density="compact" aria-label="src">
+          <ListItem>rules/no-eval.ts</ListItem>
+          <ListItem>index.ts</ListItem>
+        </List>
+      </ListItem>
+      <ListItem>eslint.config.mjs</ListItem>
+      <ListItem>package.json</ListItem>
+    </List>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getAllByRole('listitem')).toHaveLength(5);
+  },
 };

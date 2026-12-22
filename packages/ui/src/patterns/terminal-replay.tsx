@@ -57,6 +57,8 @@ interface TerminalStep {
   prompt: string;
   /** What the command printed; newlines are kept. */
   output?: string;
+  /** The status it exited with: `0` reads as success, anything else as failure. */
+  exitCode?: number;
 }
 
 interface TerminalReplayProps extends Omit<React.ComponentProps<'figure'>, 'title'> {
@@ -73,6 +75,8 @@ interface TerminalReplayLabels {
   pause: string;
   replay: string;
 }
+
+const exitText = (code: number) => `exit ${code}`;
 
 function Step({ step, animate }: { step: TerminalStep; animate: boolean }) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -93,6 +97,14 @@ function Step({ step, animate }: { step: TerminalStep; animate: boolean }) {
       <span className="select-none text-muted-foreground">$ </span>
       <span className="text-foreground">{step.prompt}</span>
       {step.output ? <div className="text-muted-foreground">{step.output}</div> : null}
+      {step.exitCode === undefined ? null : (
+        <div
+          data-slot="terminal-replay-exit"
+          className={step.exitCode === 0 ? 'text-success' : 'text-destructive'}
+        >
+          {exitText(step.exitCode)}
+        </div>
+      )}
     </div>
   );
 }
@@ -157,16 +169,34 @@ function TerminalReplay({
         <CodeWindowTitleBar title={title} actions={control} />
         <pre
           data-slot="terminal-replay-screen"
+          dir="ltr"
           aria-hidden
           className="m-0 min-h-48 overflow-x-auto whitespace-pre p-4 font-mono text-code leading-relaxed"
         >
           {steps.slice(0, shown).map((step, i) => (
             <Step key={i} step={step} animate={!reduce} />
           ))}
+          {/* The session is over and the prompt waits. Still, not blinking: a
+              blink would be a loop, and every loop needs a pause control. */}
+          {done ? (
+            <div>
+              <span className="select-none text-muted-foreground">$ </span>
+              <span
+                data-slot="terminal-replay-caret"
+                className="inline-block h-[1lh] w-[1ch] align-bottom bg-strand-a"
+              />
+            </div>
+          ) : null}
         </pre>
       </CodeWindow>
       <figcaption className="sr-only">
-        {steps.map((s) => `$ ${s.prompt}${s.output ? `\n${s.output}` : ''}`).join('\n')}
+        {steps
+          .flatMap((s) => [
+            `$ ${s.prompt}`,
+            ...(s.output ? [s.output] : []),
+            ...(s.exitCode === undefined ? [] : [exitText(s.exitCode)]),
+          ])
+          .join('\n')}
       </figcaption>
     </figure>
   );
