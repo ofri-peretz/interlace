@@ -1,17 +1,5 @@
 {
-  "phone/charts-distribution--audience-clock": [
-    "reflow"
-  ],
-  "phone/charts-metrictable--default": [
-    "reflow"
-  ],
-  "text-150/charts-distribution--audience-clock": [
-    "reflow"
-  ],
-  "text-150/charts-metrictable--default": [
-    "reflow"
-  ],
-  "text-150/primitives-statstrip--default": [
-    "reflow"
-  ]
+  "phone/charts-metrictable--default": ["reflow"],
+  "text-150/charts-metrictable--default": ["reflow"],
+  "text-150/primitives-statstrip--default": ["reflow"]
 }
