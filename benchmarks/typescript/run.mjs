@@ -218,7 +218,9 @@ export function timeOnce(cmd, dir) {
 // A round whose tool exited non-zero is dropped, not timed: a crash must not enter the median.
 export const passed = (sample, label) => {
   if (sample.status === 0) return [sample.s];
-  console.error(`dropped a failed round: ${label} exited ${sample.status}`);
+  console.error(
+    `dropped a failed round: ${label} exited ${sample.status}\n${(sample.out ?? '').slice(-600)}`,
+  );
   return [];
 };
 
@@ -229,6 +231,16 @@ export const stats = (xs) => {
   const median = n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
   return { median: +median.toFixed(3), min: +a[0].toFixed(3), n };
 };
+
+// One rewrite is not always a fixed point: on burgee Prettier, oxfmt and bun fmt need two before
+// their own check passes, Biome three. Untimed. ponytail: 5 passes, raise if a tool needs more.
+export function settle(write, check, dir) {
+  for (let i = 0; i < 5; i++) {
+    sh(write, dir, toolsEnv());
+    if (sh(check, dir, toolsEnv()).status === 0) return true;
+  }
+  return false;
+}
 
 // Interleaved rounds, order rotated each round, so machine-load drift hits every contender alike.
 function time(cat, corpus, dir, rounds) {
@@ -254,10 +266,11 @@ function time(cat, corpus, dir, rounds) {
       const x = xs[(k + r) % xs.length],
         c = commandsFor(x, corpus),
         a = acc[x.id];
+      // A formatter is timed checking a tree in its own style, as CI runs it; restored below.
+      if (c.write) settle(expand(c.write, corpus, dir), expand(c.cold, corpus, dir), dir);
+      // After settling, whose checks may fill the cache a cold run must not have.
       rmSync(join(dir, '.bench-cache'), { recursive: true, force: true });
       mkdirSync(join(dir, '.bench-cache'), { recursive: true });
-      // A formatter is timed checking a tree in its own style, as CI runs it; restored below.
-      if (c.write) sh(expand(c.write, corpus, dir), dir, toolsEnv());
       const cold = timeOnce(expand(c.cold, corpus, dir), dir);
       a.cold.push(...passed(cold, `${x.id} cold, round ${r}`));
       if (cold.status === 0) a.rss = Math.max(a.rss, cold.rssMB ?? 0);

@@ -11,6 +11,7 @@ import {
   compareDiagnostics,
   stats,
   passed,
+  settle,
   parity,
   timeOnce,
   outputSize,
@@ -91,6 +92,21 @@ test('a failed timing round is dropped, and no rounds at all give no stats', () 
   assert.deepEqual(passed({ s: 1.5, status: 0 }, 'x'), [1.5]);
   assert.deepEqual(passed({ s: 0.1, status: 1 }, 'x'), []);
   assert.equal(stats([]), null);
+});
+
+test('a formatter is rewritten until its own check passes, and gives up on one that never does', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'settle-'));
+  try {
+    const writes = () => readFileSync(join(dir, 'n'), 'utf8').length;
+    // Biome needs three passes on burgee before its own check accepts the tree.
+    assert.equal(settle('printf x >> n', 'test $(wc -c < n) -ge 3', dir), true);
+    assert.equal(writes(), 3);
+    rmSync(join(dir, 'n'));
+    assert.equal(settle('printf x >> n', 'false', dir), false);
+    assert.equal(writes(), 5);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a formatter that crashes fails share-identical parity', () => {
