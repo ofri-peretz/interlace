@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
  * the page never scrolls sideways.
  *
  * Needs the built Storybook, like the rest of this folder: `npm run build-storybook`, then
- * `npx playwright test --project=topbar-row`.
+ * `npx playwright test --project=a11y topbar-row`.
  */
 const STORIES = ['blocks-topbar--phone-row-signed-out', 'blocks-topbar--phone-row-signed-in'];
 
