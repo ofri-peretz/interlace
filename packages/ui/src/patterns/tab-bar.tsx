@@ -186,11 +186,11 @@ function TabBar({
                     >
                       <span
                         aria-hidden
-                        data-slot="tab-bar-pill"
+                        data-slot="tab-bar-strand"
                         className={cn(
-                          'bg-muted absolute inset-0 scale-x-50 rounded-full opacity-0',
-                          'group-data-active/tab:scale-x-100 group-data-active/tab:opacity-100',
-                          'motion-safe:transition-[scale,opacity] motion-safe:duration-(--duration-base) motion-safe:ease-enter',
+                          'border-strand-a absolute inset-x-0 -top-2 origin-left scale-x-0 border-t-2 rtl:origin-right',
+                          'group-data-active/tab:scale-x-100',
+                          'motion-safe:transition-[scale] motion-safe:duration-(--duration-base) motion-safe:ease-move',
                         )}
                       />
                       <span

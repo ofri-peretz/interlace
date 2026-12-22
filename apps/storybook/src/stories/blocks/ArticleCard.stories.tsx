@@ -26,8 +26,7 @@ const meta: Meta<typeof ArticleCard> = {
   argTypes: {
     title: {
       control: 'text',
-      description:
-        'Article headline. Clamped to two lines, and reused as the gradient fallback when there is no cover. Optional only while `loading`.',
+      description: 'Article headline. Clamped to two lines. Optional only while `loading`.',
       table: { category: 'Content', type: { summary: 'string' } },
     },
     description: {
@@ -50,7 +49,7 @@ const meta: Meta<typeof ArticleCard> = {
     imageUrl: {
       control: 'text',
       description:
-        'Cover image URL. When omitted the card paints a brand gradient with the title centred on it, so a missing cover is still a designed state.',
+        'Cover image URL. When omitted the card shows the woven thread on a flat surface, so a missing cover is still a designed state.',
       table: { category: 'Media', type: { summary: 'string' } },
     },
     tags: {
@@ -479,7 +478,7 @@ export const Parity: Story = {
           {...lockArgs}
           data-testid="parity-tile-2"
           imageUrl={undefined}
-          title="Third tile uses the gradient title fallback"
+          title="Third tile has no cover"
         />
       </div>
     </div>

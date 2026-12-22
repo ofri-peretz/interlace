@@ -134,6 +134,9 @@ const EFFECT_DEFAULTS: Required<HeroCosmicEffects> = {
 /**
  * Cosmic landing-hero preset — see the file header for the effect layer, the
  * token-resolution gate, and the reduced-motion behaviour.
+ *
+ * @deprecated A starfield is not part of the Interlace identity. Use `Hero`
+ * with `HeroStrand` in its `media` slot. Removed in 4.0.0.
  */
 export const HeroCosmic = React.forwardRef<HTMLDivElement, HeroCosmicProps>(function HeroCosmic(
   {

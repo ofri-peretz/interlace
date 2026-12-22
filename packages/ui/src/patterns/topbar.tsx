@@ -220,20 +220,31 @@ const CONTAINER_CLASSES = {
   prose: 'max-w-(--container-prose)',
 } as const;
 
-/** Link styles per place. Current = foreground + underline, never colour alone. */
+/** The thread down the start edge of the current item in a list, clear of the rounded corners. */
+const RAIL =
+  "aria-[current=page]:after:absolute aria-[current=page]:after:inset-y-2 aria-[current=page]:after:start-0 aria-[current=page]:after:border-s-2 aria-[current=page]:after:border-strand-a aria-[current=page]:after:content-['']";
+
+/** Link styles per place. Current = the thread plus foreground or weight, never colour alone. */
 const LINK = {
   row: cn(
     TOPBAR_ROW_ITEM,
-    'aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[1.15rem]',
+    'aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-strand-a aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[1.15rem]',
   ),
-  wrap: 'text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 inline-flex min-h-11 items-center transition-colors',
-  menu: 'text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:font-semibold',
+  wrap: 'text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-strand-a aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 inline-flex min-h-11 items-center transition-colors',
+  menu: cn(
+    'text-foreground hover:bg-muted relative flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:font-semibold',
+    RAIL,
+  ),
   /** An item in a group's panel: icon, label and description in one target. */
-  panel:
-    'hover:bg-muted focus-visible:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring flex gap-4 rounded-lg p-4 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden',
+  panel: cn(
+    'hover:bg-muted focus-visible:bg-muted focus-visible:ring-ring relative flex gap-4 rounded-lg p-4 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden',
+    RAIL,
+  ),
   /** An item in a group's section of the small-screen menu. */
-  section:
-    'text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 gap-4 rounded-md px-4 py-2 aria-[current=page]:font-semibold',
+  section: cn(
+    'text-foreground hover:bg-muted relative flex min-h-11 gap-4 rounded-md px-4 py-2 aria-[current=page]:font-semibold',
+    RAIL,
+  ),
 } as const;
 
 /**

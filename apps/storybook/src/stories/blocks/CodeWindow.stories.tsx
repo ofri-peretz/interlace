@@ -43,11 +43,9 @@ const meta: Meta<CodeWindowStoryArgs> = {
     docs: {
       description: {
         component:
-          'Window chrome for code, terminal output, or an editor preview. The three ' +
-          'traffic-light dots are decorative and `aria-hidden` — the title slot carries ' +
-          'the accessible name — and they paint from the `--window-control-*` brand ' +
-          'tokens rather than raw hex, so a consumer forking the brand restyles the ' +
-          'chrome from CSS. It is a still container: no typing animation, no prompt.',
+          'Editor chrome for code, terminal output, or an editor preview. The title is the ' +
+          'open file, shown as a tab marked by the strand. It is a still container: no ' +
+          'typing animation, no prompt.',
       },
     },
   },
