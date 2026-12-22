@@ -20,34 +20,42 @@
       "contender": "turbo",
       "version": "2.11.17",
       "cold": {
-        "median": 169.192,
-        "min": 149.466,
+        "median": 175.356,
+        "min": 147.822,
         "n": 5
       },
       "warm": {
-        "median": 0.647,
-        "min": 0.6,
+        "median": 0.61,
+        "min": 0.588,
         "n": 5
       },
-      "oneFile": null,
-      "rssMB": 643,
+      "oneFile": {
+        "median": 173.128,
+        "min": 172.159,
+        "n": 5
+      },
+      "rssMB": 651,
       "incremental": "yes"
     },
     {
       "contender": "nx",
       "version": "24.1.1",
       "cold": {
-        "median": 178.829,
-        "min": 178.123,
+        "median": 180.435,
+        "min": 178.035,
         "n": 5
       },
       "warm": {
-        "median": 0.636,
-        "min": 0.617,
+        "median": 0.664,
+        "min": 0.63,
         "n": 5
       },
-      "oneFile": null,
-      "rssMB": 646,
+      "oneFile": {
+        "median": 179.091,
+        "min": 176.257,
+        "n": 5
+      },
+      "rssMB": 641,
       "incremental": "yes",
       "star": true,
       "footnote": "Targets inferred from package.json scripts; the harness copies a minimal nx.json mirroring turbo.json and links the pinned nx into node_modules, since Nx loads itself from the workspace."
@@ -56,17 +64,21 @@
       "contender": "lage",
       "version": "2.17.2",
       "cold": {
-        "median": 198.793,
-        "min": 198.021,
+        "median": 200.052,
+        "min": 196.041,
         "n": 5
       },
       "warm": {
-        "median": 1.128,
-        "min": 1.121,
+        "median": 1.149,
+        "min": 1.119,
         "n": 5
       },
-      "oneFile": null,
-      "rssMB": 665,
+      "oneFile": {
+        "median": 197.724,
+        "min": 195.869,
+        "n": 5
+      },
+      "rssMB": 673,
       "incremental": "yes",
       "star": true,
       "footnote": "The harness copies a lage.config.js mirroring turbo.json; packages are named with --scope, as lage has no directory filter."
@@ -75,17 +87,21 @@
       "contender": "pnpm-r",
       "version": "12.30.1",
       "cold": {
-        "median": 196.154,
-        "min": 194.155,
+        "median": 195.681,
+        "min": 194.188,
         "n": 5
       },
       "warm": {
-        "median": 196.622,
-        "min": 195.341,
+        "median": 196.221,
+        "min": 194.396,
         "n": 5
       },
-      "oneFile": null,
-      "rssMB": 621,
+      "oneFile": {
+        "median": 194.659,
+        "min": 193.776,
+        "n": 5
+      },
+      "rssMB": 646,
       "incremental": "no",
       "star": true,
       "footnote": "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all. The corpus uses npm workspaces, so the harness copies a pnpm-workspace.yaml. No incremental mode: the warm column repeats a cold run."
@@ -94,17 +110,21 @@
       "contender": "bun-filter",
       "version": "1.4.5",
       "cold": {
-        "median": 194.998,
-        "min": 191.252,
+        "median": 199.255,
+        "min": 192.576,
         "n": 5
       },
       "warm": {
-        "median": 195.142,
-        "min": 193.665,
+        "median": 197.656,
+        "min": 190.416,
         "n": 5
       },
-      "oneFile": null,
-      "rssMB": 611,
+      "oneFile": {
+        "median": 195.938,
+        "min": 191.726,
+        "n": 5
+      },
+      "rssMB": 638,
       "incremental": "no",
       "star": true,
       "footnote": "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all. No incremental mode: the warm column repeats a cold run."

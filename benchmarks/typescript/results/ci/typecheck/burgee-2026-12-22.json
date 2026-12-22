@@ -10,49 +10,49 @@
   "env": "ci",
   "date": "2026-12-22",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 5.854,
-        "min": 5.784,
+        "median": 3.528,
+        "min": 3.503,
         "n": 5
       },
       "warm": {
-        "median": 3.028,
-        "min": 2.978,
+        "median": 1.938,
+        "min": 1.9,
         "n": 5
       },
       "oneFile": {
-        "median": 3.234,
-        "min": 3.179,
+        "median": 2.045,
+        "min": 2.019,
         "n": 5
       },
-      "rssMB": 254,
+      "rssMB": 261,
       "incremental": "yes"
     },
     {
       "contender": "tsgo",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 8.452,
-        "min": 8.322,
+        "median": 5.455,
+        "min": 5.328,
         "n": 5
       },
       "warm": {
-        "median": 3.498,
-        "min": 3.45,
+        "median": 2.263,
+        "min": 2.253,
         "n": 5
       },
       "oneFile": {
-        "median": 3.835,
-        "min": 3.783,
+        "median": 2.489,
+        "min": 2.473,
         "n": 5
       },
       "rssMB": 529,
@@ -64,42 +64,42 @@
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 2.628,
-        "min": 2.609,
+        "median": 1.839,
+        "min": 1.824,
         "n": 5
       },
       "warm": {
-        "median": 1.605,
-        "min": 1.585,
+        "median": 1.11,
+        "min": 1.107,
         "n": 5
       },
       "oneFile": {
-        "median": 1.657,
-        "min": 1.64,
+        "median": 1.156,
+        "min": 1.143,
         "n": 5
       },
-      "rssMB": 120,
+      "rssMB": 119,
       "incremental": "yes"
     },
     {
       "contender": "bun",
       "version": "1.4.5",
       "cold": {
-        "median": 2.565,
-        "min": 2.555,
+        "median": 1.496,
+        "min": 1.485,
         "n": 5
       },
       "warm": {
-        "median": 2.555,
-        "min": 2.519,
+        "median": 1.498,
+        "min": 1.478,
         "n": 5
       },
       "oneFile": {
-        "median": 2.554,
-        "min": 2.522,
+        "median": 1.51,
+        "min": 1.482,
         "n": 5
       },
-      "rssMB": 142,
+      "rssMB": 139,
       "incremental": "no",
       "star": true,
       "footnote": "No incremental mode: the warm and one-file columns show a cold run."

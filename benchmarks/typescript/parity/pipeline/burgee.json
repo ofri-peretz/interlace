@@ -27,8 +27,7 @@
     {
       "contender": "deno",
       "version": "deno install 2.9.9, TypeScript 7.1 (tsc) 7.1.2, deno lint 2.9.9, deno fmt 2.9.9, Jest 30 30.5.2, webpack 5.114.2",
-      "pass": false,
-      "unproven": ["install"]
+      "pass": true
     }
   ]
 }

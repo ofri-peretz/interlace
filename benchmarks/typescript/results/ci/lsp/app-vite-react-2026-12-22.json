@@ -21,21 +21,21 @@
       "contender": "tsc-ls",
       "version": "7.1.2",
       "cold": {
-        "median": 0.152,
-        "min": 0.152,
+        "median": 0.158,
+        "min": 0.157,
         "n": 5
       },
       "warm": {
-        "median": 0.154,
-        "min": 0.147,
+        "median": 0.161,
+        "min": 0.157,
         "n": 5
       },
       "oneFile": {
-        "median": 0.011,
+        "median": 0.01,
         "min": 0.009,
         "n": 5
       },
-      "rssMB": 130,
+      "rssMB": 129,
       "incremental": "yes"
     },
     {
@@ -43,13 +43,13 @@
       "contender": "tsgo-ls",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 0.168,
-        "min": 0.166,
+        "median": 0.179,
+        "min": 0.173,
         "n": 5
       },
       "warm": {
-        "median": 0.172,
-        "min": 0.168,
+        "median": 0.179,
+        "min": 0.173,
         "n": 5
       },
       "oneFile": {
@@ -67,18 +67,18 @@
       "contender": "biome-ls",
       "version": "2.6.11",
       "cold": {
-        "median": 0.359,
-        "min": 0.358,
+        "median": 0.363,
+        "min": 0.363,
         "n": 5
       },
       "warm": {
-        "median": 0.361,
-        "min": 0.358,
+        "median": 0.363,
+        "min": 0.36,
         "n": 5
       },
       "oneFile": {
         "median": 0.253,
-        "min": 0.253,
+        "min": 0.252,
         "n": 5
       },
       "rssMB": 71,
@@ -89,13 +89,13 @@
       "contender": "oxc-ls",
       "version": "1.98.0",
       "cold": {
-        "median": 0.118,
-        "min": 0.116,
+        "median": 0.061,
+        "min": 0.059,
         "n": 5
       },
       "warm": {
-        "median": 0.118,
-        "min": 0.112,
+        "median": 0.063,
+        "min": 0.057,
         "n": 5
       },
       "oneFile": {
@@ -103,7 +103,7 @@
         "min": 0.001,
         "n": 5
       },
-      "rssMB": 94,
+      "rssMB": 92,
       "incremental": "yes"
     }
   ]
