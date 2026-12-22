@@ -18,14 +18,14 @@ const meta: Meta<typeof List> = {
     docs: {
       description: {
         component:
-          'A list whose markers carry the voice of the page. `bullet` for plain lists, `number` (a real `ol`, numbered by the browser) for claims read in order, `check` for what is true or included, `cross` for what is not claimed. Markers are drawn in CSS and centre on the first line, whatever the item holds. They are decoration: put a heading above a list of crosses that says what the crosses mean.',
+          'A list whose markers carry the voice of the page. `bullet` for plain lists, `number` (a real `ol`, numbered by the browser) for claims read in order, `check` for what is true or included, `cross` for what is not claimed, `tree` for files and dependencies. Markers are drawn in CSS and centre on the first line, whatever the item holds. They are decoration: put a heading above a list of crosses that says what the crosses mean.',
       },
     },
   },
   argTypes: {
     marker: {
       control: 'inline-radio',
-      options: ['bullet', 'number', 'check', 'cross'],
+      options: ['bullet', 'number', 'check', 'cross', 'tree'],
       table: { defaultValue: { summary: 'bullet' } },
     },
     density: {
@@ -108,4 +108,29 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
+};
+
+/** Branch lines for anything that nests: files, dependencies, call paths. */
+export const Tree: Story = {
+  render: () => (
+    <List
+      marker="tree"
+      density="compact"
+      aria-label="Project files"
+      className="font-mono text-code"
+    >
+      <ListItem>
+        src
+        <List marker="tree" density="compact" aria-label="src">
+          <ListItem>rules/no-eval.ts</ListItem>
+          <ListItem>index.ts</ListItem>
+        </List>
+      </ListItem>
+      <ListItem>eslint.config.mjs</ListItem>
+      <ListItem>package.json</ListItem>
+    </List>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getAllByRole('listitem')).toHaveLength(5);
+  },
 };
