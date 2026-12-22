@@ -74,9 +74,11 @@ function table(c, r, set) {
             ? `${kb(p.rawBytes)} KB, ${kb(p.gzipBytes)} KB gzip`
             : p?.linePct != null
               ? `${p.linePct}% of lines${row.off ? `, ${(row.cold.median / row.off.median).toFixed(1)}× the time without coverage` : ''}`
-              : p?.tests
-                ? `${p.tests.toLocaleString('en')} tests`
-                : '';
+              : p?.plantCaught && row.off
+                ? `${s(row.off)} with one test`
+                : p?.tests
+                  ? `${p.tests.toLocaleString('en')} tests`
+                  : '';
       return `<tr><th scope="row">${esc(x.name)}${mark}</th><td>${esc(row.version)}</td><td>${s(row.cold)}${ratio}</td><td>${x.incremental === 'yes' ? s(row.warm) : 'no'}</td><td>${x.incremental === 'yes' ? s(row.oneFile) : 'no'}</td><td>${row.rssMB ?? '—'} MB</td><td>${extra}</td></tr>`;
     });
   // A tool without a row is named with the reason, so none goes missing unnoticed.
@@ -103,7 +105,7 @@ function table(c, r, set) {
   ].filter(Boolean);
   const k = corp.find((q) => q.id === r.corpus);
   const title = c.parity.sets?.[set]?.title;
-  return `<section><h3>${esc(k?.name ?? r.corpus)}${title ? `: ${esc(title)}` : ''} <small>${esc(r.shape ?? k?.shape)} · ${r.loc?.lines?.toLocaleString('en')} lines in ${r.loc?.files?.toLocaleString('en')} files · <code>${esc(r.sha?.slice(0, 10))}</code></small></h3>
+  return `<section><h3>${esc(c.subject ?? k?.name ?? r.corpus)}${title ? `: ${esc(title)}` : ''} <small>${c.subject ? 'our own tests' : `${esc(r.shape ?? k?.shape)} · ${r.loc?.lines?.toLocaleString('en')} lines in ${r.loc?.files?.toLocaleString('en')} files · <code>${esc(r.sha?.slice(0, 10))}</code>`}</small></h3>
 <p><small>${esc(r.env === 'ci' ? 'CI' : 'Local')} · ${esc(r.machine?.cpu)} · ${r.machine?.cores} cores · ${esc(r.date)} · median of ${mine[0]?.cold.n} interleaved rounds</small></p>
 <table><thead><tr><th>Tool</th><th>Version</th><th>Cold</th><th>Warm</th><th>One file edited</th><th>Peak memory</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
 ${notes.length ? `<ol class="notes">${notes.join('')}</ol>` : ''}${unranked.length ? `<p class="notes">Not ranked here: ${unranked.join('; ')}.</p>` : ''}</section>`;
