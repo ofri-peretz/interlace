@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,30 +20,30 @@
       "contender": "turbo",
       "version": "2.11.17",
       "cold": {
-        "median": 44.71,
-        "min": 44.055,
+        "median": 53.587,
+        "min": 53.233,
         "n": 5
       },
       "warm": {
-        "median": 0.163,
-        "min": 0.148,
+        "median": 0.248,
+        "min": 0.182,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 672,
+      "rssMB": 682,
       "incremental": "yes"
     },
     {
       "contender": "nx",
       "version": "24.1.1",
       "cold": {
-        "median": 44.943,
-        "min": 44.779,
+        "median": 55.611,
+        "min": 54.918,
         "n": 5
       },
       "warm": {
-        "median": 0.734,
-        "min": 0.695,
+        "median": 0.698,
+        "min": 0.688,
         "n": 5
       },
       "oneFile": null,
@@ -56,17 +56,17 @@
       "contender": "lage",
       "version": "2.17.2",
       "cold": {
-        "median": 43.397,
-        "min": 43.048,
+        "median": 53.746,
+        "min": 53.188,
         "n": 5
       },
       "warm": {
-        "median": 1.249,
-        "min": 1.198,
+        "median": 1.668,
+        "min": 1.649,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 669,
+      "rssMB": 693,
       "incremental": "yes",
       "star": true,
       "footnote": "The harness copies a lage.config.js mirroring turbo.json; packages are named with --scope, as lage has no directory filter."
@@ -75,17 +75,17 @@
       "contender": "pnpm-r",
       "version": "12.30.1",
       "cold": {
-        "median": 40.006,
-        "min": 39.913,
+        "median": 49.106,
+        "min": 48.985,
         "n": 5
       },
       "warm": {
-        "median": 40.561,
-        "min": 39.841,
+        "median": 49.133,
+        "min": 48.997,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 674,
+      "rssMB": 683,
       "incremental": "no",
       "star": true,
       "footnote": "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all. The corpus uses npm workspaces, so the harness copies a pnpm-workspace.yaml. No incremental mode: the warm column repeats a cold run."
@@ -94,17 +94,17 @@
       "contender": "bun-filter",
       "version": "1.4.5",
       "cold": {
-        "median": 41.618,
-        "min": 41.432,
+        "median": 51.108,
+        "min": 50.729,
         "n": 5
       },
       "warm": {
-        "median": 41.596,
-        "min": 41.17,
+        "median": 51.053,
+        "min": 50.851,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 656,
+      "rssMB": 679,
       "incremental": "no",
       "star": true,
       "footnote": "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all. No incremental mode: the warm column repeats a cold run."

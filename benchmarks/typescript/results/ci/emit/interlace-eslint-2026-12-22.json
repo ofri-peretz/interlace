@@ -1,0 +1,236 @@
+{
+  "category": "emit",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "shape": "monorepo",
+  "loc": {
+    "files": 8583,
+    "lines": 952446
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "set": "js",
+      "contender": "tsc",
+      "version": "7.1.2",
+      "cold": {
+        "median": 1.772,
+        "min": 1.647,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.719,
+        "min": 1.704,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 1.715,
+        "min": 1.687,
+        "n": 5
+      },
+      "rssMB": 510,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Incremental builds need a project, not a file list; the type check page times them."
+    },
+    {
+      "set": "js",
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "cold": {
+        "median": 2.118,
+        "min": 2.06,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.158,
+        "min": 2.04,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 2.072,
+        "min": 2.032,
+        "n": 5
+      },
+      "rssMB": 680,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Incremental builds need a project, not a file list; the type check page times them."
+    },
+    {
+      "set": "js",
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "cold": {
+        "median": 0.716,
+        "min": 0.701,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.709,
+        "min": 0.701,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.707,
+        "min": 0.698,
+        "n": 5
+      },
+      "rssMB": 221,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Incremental builds need a project, not a file list; the type check page times them."
+    },
+    {
+      "set": "js",
+      "contender": "oxc-transform",
+      "version": "0.163.0",
+      "cold": {
+        "median": 0.65,
+        "min": 0.647,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.657,
+        "min": 0.655,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.656,
+        "min": 0.652,
+        "n": 5
+      },
+      "rssMB": 171,
+      "incremental": "no",
+      "star": true,
+      "footnote": "A library with no command: run by a 30-line Node script, whose start-up is in the time. No incremental mode: the warm column repeats a cold run."
+    },
+    {
+      "set": "js",
+      "contender": "esbuild",
+      "version": "0.28.2",
+      "cold": {
+        "median": 1.391,
+        "min": 1.324,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.472,
+        "min": 1.393,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 1.423,
+        "min": 1.275,
+        "n": 5
+      },
+      "rssMB": 684,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Writes no .d.ts. No incremental mode: the warm column repeats a cold run."
+    },
+    {
+      "set": "js",
+      "contender": "bun-emit",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.639,
+        "min": 0.628,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.629,
+        "min": 0.624,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.629,
+        "min": 0.625,
+        "n": 5
+      },
+      "rssMB": 96,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Writes no .d.ts. No incremental mode: the warm column repeats a cold run."
+    },
+    {
+      "set": "dts",
+      "contender": "tsc",
+      "version": "7.1.2",
+      "cold": {
+        "median": 9.763,
+        "min": 9.707,
+        "n": 5
+      },
+      "warm": {
+        "median": 9.851,
+        "min": 9.642,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 9.864,
+        "min": 9.52,
+        "n": 5
+      },
+      "rssMB": 1358,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Incremental builds need a project, not a file list; the type check page times them."
+    },
+    {
+      "set": "dts",
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "cold": {
+        "median": 16.237,
+        "min": 16.046,
+        "n": 5
+      },
+      "warm": {
+        "median": 16.179,
+        "min": 15.789,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 16.34,
+        "min": 16.115,
+        "n": 5
+      },
+      "rssMB": 1656,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Incremental builds need a project, not a file list; the type check page times them."
+    },
+    {
+      "set": "dts",
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "cold": {
+        "median": 1.612,
+        "min": 1.588,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.633,
+        "min": 1.554,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 1.632,
+        "min": 1.589,
+        "n": 5
+      },
+      "rssMB": 423,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Incremental builds need a project, not a file list; the type check page times them."
+    }
+  ]
+}

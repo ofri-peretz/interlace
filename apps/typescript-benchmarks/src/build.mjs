@@ -131,7 +131,7 @@ function table(c, r, set) {
       .join(', ');
   const unranked = [
     missing(false) && `${missing(false)} (did not pass the same-result check)`,
-    missing(true) && `${missing(true)} (passed the check, but no timed run succeeded)`,
+    missing(true) && `${missing(true)} (passed the check, no time published yet)`,
   ].filter(Boolean);
   const k = corp.find((q) => q.id === r.corpus);
   const title = c.parity.sets?.[set]?.title;

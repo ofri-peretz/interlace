@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,38 +20,42 @@
       "contender": "prettier",
       "version": "3.10.3",
       "cold": {
-        "median": 17.793,
-        "min": 17.011,
+        "median": 28.001,
+        "min": 27.283,
         "n": 5
       },
-      "warm": null,
+      "warm": {
+        "median": 4.439,
+        "min": 4.407,
+        "n": 5
+      },
       "oneFile": {
-        "median": 2.626,
-        "min": 2.607,
+        "median": 4.499,
+        "min": 4.397,
         "n": 5
       },
-      "rssMB": 592,
+      "rssMB": 474,
       "incremental": "yes"
     },
     {
       "contender": "biome",
       "version": "2.6.11",
       "cold": {
-        "median": 0.726,
-        "min": 0.713,
+        "median": 1.334,
+        "min": 1.321,
         "n": 5
       },
       "warm": {
-        "median": 0.717,
-        "min": 0.709,
+        "median": 1.341,
+        "min": 1.33,
         "n": 5
       },
       "oneFile": {
-        "median": 0.712,
-        "min": 0.709,
+        "median": 1.33,
+        "min": 1.327,
         "n": 5
       },
-      "rssMB": 248,
+      "rssMB": 246,
       "incremental": "no",
       "star": true,
       "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical."
@@ -60,21 +64,21 @@
       "contender": "oxfmt",
       "version": "0.83.0",
       "cold": {
-        "median": 0.248,
-        "min": 0.246,
+        "median": 0.445,
+        "min": 0.438,
         "n": 5
       },
       "warm": {
-        "median": 0.249,
-        "min": 0.246,
+        "median": 0.443,
+        "min": 0.435,
         "n": 5
       },
       "oneFile": {
-        "median": 0.252,
-        "min": 0.245,
+        "median": 0.439,
+        "min": 0.436,
         "n": 5
       },
-      "rssMB": 117,
+      "rssMB": 116,
       "incremental": "no",
       "star": true,
       "footnote": "Pre-1.0. No cache: warm equals cold."
@@ -83,21 +87,21 @@
       "contender": "dprint",
       "version": "0.67.1",
       "cold": {
-        "median": 0.515,
-        "min": 0.503,
+        "median": 0.994,
+        "min": 0.989,
         "n": 5
       },
       "warm": {
-        "median": 0.101,
-        "min": 0.096,
+        "median": 0.185,
+        "min": 0.178,
         "n": 5
       },
       "oneFile": {
-        "median": 0.1,
-        "min": 0.096,
+        "median": 0.188,
+        "min": 0.177,
         "n": 5
       },
-      "rssMB": 80,
+      "rssMB": 79,
       "incremental": "yes",
       "star": true,
       "footnote": "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted). Default style differs from Prettier, so the identical share is low by design."
@@ -106,18 +110,18 @@
       "contender": "bun-fmt",
       "version": "1.4.5",
       "cold": {
-        "median": 0.146,
-        "min": 0.14,
+        "median": 0.276,
+        "min": 0.274,
         "n": 5
       },
       "warm": {
-        "median": 0.15,
-        "min": 0.139,
+        "median": 0.275,
+        "min": 0.272,
         "n": 5
       },
       "oneFile": {
-        "median": 0.146,
-        "min": 0.141,
+        "median": 0.28,
+        "min": 0.272,
         "n": 5
       },
       "rssMB": 50,
@@ -129,21 +133,21 @@
       "contender": "deno-fmt",
       "version": "2.9.9",
       "cold": {
-        "median": 1.705,
-        "min": 1.649,
+        "median": 2.861,
+        "min": 2.823,
         "n": 5
       },
       "warm": {
-        "median": 0.19,
-        "min": 0.188,
+        "median": 0.341,
+        "min": 0.335,
         "n": 5
       },
       "oneFile": {
-        "median": 0.193,
-        "min": 0.183,
+        "median": 0.333,
+        "min": 0.329,
         "n": 5
       },
-      "rssMB": 537,
+      "rssMB": 509,
       "incremental": "yes",
       "star": true,
       "footnote": "dprint's style, not Prettier's: the identical share is low by design."

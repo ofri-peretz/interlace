@@ -1,0 +1,109 @@
+{
+  "category": "install",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "npm",
+      "version": "11.6.2",
+      "cold": {
+        "median": 19.032,
+        "min": 18.942,
+        "n": 5
+      },
+      "warm": {
+        "median": 3.084,
+        "min": 3.073,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 519,
+      "incremental": "yes"
+    },
+    {
+      "contender": "pnpm",
+      "version": "12.30.1",
+      "cold": {
+        "median": 1.149,
+        "min": 1.119,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.182,
+        "min": 0.181,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 686,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Ignores the corpus's packageManager pin, which names npm."
+    },
+    {
+      "contender": "bun-install",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.322,
+        "min": 0.315,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.06,
+        "min": 0.05,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 135,
+      "incremental": "yes"
+    },
+    {
+      "contender": "vlt",
+      "version": "1.10.1",
+      "cold": {
+        "median": 1.262,
+        "min": 1.23,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.533,
+        "min": 0.524,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 384,
+      "incremental": "yes"
+    },
+    {
+      "contender": "deno-install",
+      "version": "2.9.9",
+      "cold": {
+        "median": 0.783,
+        "min": 0.763,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.132,
+        "min": 0.125,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 173,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Resolves its lockfile afresh instead of from npm's, which it cannot read when a package is installed under an alias, so versions may be newer."
+    }
+  ]
+}

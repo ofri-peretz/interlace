@@ -20,18 +20,18 @@
       "contender": "node",
       "version": "24",
       "cold": {
+        "median": 0.077,
+        "min": 0.074,
+        "n": 5
+      },
+      "warm": {
         "median": 0.082,
         "min": 0.081,
         "n": 5
       },
-      "warm": {
-        "median": 0.087,
-        "min": 0.086,
-        "n": 5
-      },
       "oneFile": {
-        "median": 0.087,
-        "min": 0.086,
+        "median": 0.084,
+        "min": 0.082,
         "n": 5
       },
       "rssMB": 64,
@@ -43,18 +43,18 @@
       "contender": "tsx",
       "version": "4.23.16",
       "cold": {
-        "median": 0.159,
-        "min": 0.153,
+        "median": 0.147,
+        "min": 0.146,
         "n": 5
       },
       "warm": {
-        "median": 0.171,
-        "min": 0.169,
+        "median": 0.154,
+        "min": 0.153,
         "n": 5
       },
       "oneFile": {
-        "median": 0.168,
-        "min": 0.157,
+        "median": 0.153,
+        "min": 0.148,
         "n": 5
       },
       "rssMB": 61,
@@ -64,39 +64,39 @@
       "contender": "bun-run",
       "version": "1.4.5",
       "cold": {
-        "median": 0.015,
-        "min": 0.013,
+        "median": 0.013,
+        "min": 0.012,
         "n": 5
       },
       "warm": {
-        "median": 0.013,
-        "min": 0.012,
+        "median": 0.012,
+        "min": 0.01,
         "n": 5
       },
       "oneFile": {
-        "median": 0.013,
-        "min": 0.012,
+        "median": 0.012,
+        "min": 0.01,
         "n": 5
       },
-      "rssMB": 32,
+      "rssMB": 29,
       "incremental": "no"
     },
     {
       "contender": "deno-run",
       "version": "2.9.9",
       "cold": {
-        "median": 0.035,
-        "min": 0.033,
+        "median": 0.032,
+        "min": 0.029,
         "n": 5
       },
       "warm": {
-        "median": 0.035,
-        "min": 0.034,
+        "median": 0.034,
+        "min": 0.032,
         "n": 5
       },
       "oneFile": {
-        "median": 0.035,
-        "min": 0.033,
+        "median": 0.036,
+        "min": 0.034,
         "n": 5
       },
       "rssMB": 37,
@@ -106,18 +106,18 @@
       "contender": "ts-node",
       "version": "10.9.2",
       "cold": {
-        "median": 0.231,
-        "min": 0.231,
+        "median": 0.215,
+        "min": 0.213,
         "n": 5
       },
       "warm": {
-        "median": 0.234,
-        "min": 0.231,
+        "median": 0.217,
+        "min": 0.216,
         "n": 5
       },
       "oneFile": {
-        "median": 0.232,
-        "min": 0.231,
+        "median": 0.218,
+        "min": 0.215,
         "n": 5
       },
       "rssMB": 109,
@@ -129,18 +129,18 @@
       "contender": "ts-blank-space",
       "version": "0.10.1",
       "cold": {
-        "median": 0.3,
-        "min": 0.298,
+        "median": 0.283,
+        "min": 0.28,
         "n": 5
       },
       "warm": {
-        "median": 0.302,
-        "min": 0.3,
+        "median": 0.283,
+        "min": 0.281,
         "n": 5
       },
       "oneFile": {
-        "median": 0.301,
-        "min": 0.299,
+        "median": 0.281,
+        "min": 0.278,
         "n": 5
       },
       "rssMB": 114,

@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
     "cores": 4,
     "memGB": 16
   },
@@ -20,13 +20,13 @@
       "contender": "node",
       "version": "24",
       "cold": {
-        "median": 0.074,
-        "min": 0.072,
+        "median": 0.076,
+        "min": 0.07,
         "n": 5
       },
       "warm": {
-        "median": 0.08,
-        "min": 0.077,
+        "median": 0.075,
+        "min": 0.075,
         "n": 5
       },
       "oneFile": null,
@@ -39,13 +39,13 @@
       "contender": "tsx",
       "version": "4.23.16",
       "cold": {
-        "median": 0.142,
-        "min": 0.135,
+        "median": 0.139,
+        "min": 0.137,
         "n": 5
       },
       "warm": {
-        "median": 0.142,
-        "min": 0.141,
+        "median": 0.138,
+        "min": 0.135,
         "n": 5
       },
       "oneFile": null,
@@ -57,12 +57,12 @@
       "version": "1.4.5",
       "cold": {
         "median": 0.01,
-        "min": 0.01,
+        "min": 0.009,
         "n": 5
       },
       "warm": {
-        "median": 0.011,
-        "min": 0.011,
+        "median": 0.01,
+        "min": 0.009,
         "n": 5
       },
       "oneFile": null,
@@ -73,30 +73,30 @@
       "contender": "deno-run",
       "version": "2.9.9",
       "cold": {
-        "median": 0.036,
-        "min": 0.03,
+        "median": 0.031,
+        "min": 0.029,
         "n": 5
       },
       "warm": {
         "median": 0.033,
-        "min": 0.032,
+        "min": 0.03,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 36,
+      "rssMB": 37,
       "incremental": "no"
     },
     {
       "contender": "ts-node",
       "version": "10.9.2",
       "cold": {
-        "median": 0.216,
-        "min": 0.214,
+        "median": 0.207,
+        "min": 0.203,
         "n": 5
       },
       "warm": {
-        "median": 0.214,
-        "min": 0.212,
+        "median": 0.207,
+        "min": 0.206,
         "n": 5
       },
       "oneFile": null,
@@ -109,13 +109,13 @@
       "contender": "ts-blank-space",
       "version": "0.10.1",
       "cold": {
-        "median": 0.28,
-        "min": 0.275,
+        "median": 0.269,
+        "min": 0.267,
         "n": 5
       },
       "warm": {
-        "median": 0.277,
-        "min": 0.276,
+        "median": 0.268,
+        "min": 0.268,
         "n": 5
       },
       "oneFile": null,

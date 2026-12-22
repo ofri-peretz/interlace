@@ -86,10 +86,11 @@
       "incremental": "no",
       "commands": {
         "syntax": {
-          "cold": "biome lint --config-path={fixtures}/lint/biome --vcs-enabled=true --vcs-client-kind=git --vcs-use-ignore-file=true --vcs-root=\"$PWD\" --max-diagnostics=none ."
+          "cold": "biome lint --config-path={fixtures}/lint/biome --vcs-enabled=true --vcs-client-kind=git --vcs-use-ignore-file=true --vcs-root=\"$PWD\" --max-diagnostics=none --reporter=concise ."
         }
       },
       "gaps": [
+        "Reports every finding, as the others do; by default Biome stops at 20. On minified files the reporting, not the linting, takes most of its time.",
         "Not in the typed table: its floating-promise rule uses Biome's own type inference, not the TypeScript checker.",
         "No cache: warm equals cold."
       ]

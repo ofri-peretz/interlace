@@ -9,6 +9,7 @@
       "version": "5.1.2",
       "pass": false,
       "status": 1,
+      "tests": 0,
       "strict": false
     },
     {
@@ -16,6 +17,7 @@
       "version": "30.5.2",
       "pass": false,
       "status": 1,
+      "tests": 0,
       "strict": false
     },
     {
@@ -23,13 +25,15 @@
       "version": "1.4.5",
       "pass": false,
       "status": 1,
+      "tests": 0,
       "strict": false
     },
     {
       "contender": "node-test",
       "version": "24",
-      "pass": true,
+      "pass": false,
       "status": 0,
+      "tests": 0,
       "strict": false
     },
     {
@@ -37,6 +41,7 @@
       "version": "0.12.6",
       "pass": false,
       "status": 1,
+      "tests": 0,
       "strict": false
     },
     {
@@ -44,6 +49,7 @@
       "version": "12.0.3",
       "pass": false,
       "status": 1,
+      "tests": 0,
       "strict": false
     }
   ]
