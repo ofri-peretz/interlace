@@ -1,0 +1,36 @@
+{
+  "category": "minify",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "contender": "terser",
+      "version": "5.51.4",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "esbuild-minify",
+      "version": "0.28.2",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "swc-minify",
+      "version": "1.16.32",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    },
+    {
+      "contender": "oxc-minify",
+      "version": "0.163.0",
+      "pass": false,
+      "status": 1,
+      "strict": false
+    }
+  ]
+}
