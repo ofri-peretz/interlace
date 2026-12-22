@@ -1,0 +1,62 @@
+{
+  "category": "coverage",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "contender": "jest",
+      "version": "30.5.2",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "vitest-v8",
+      "version": "5.1.2",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "vitest-istanbul",
+      "version": "5.1.2",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "bun-test",
+      "version": "1.4.5",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "node-test",
+      "version": "24",
+      "pass": false,
+      "status": 0,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "c8",
+      "version": "12.0.0",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    }
+  ]
+}

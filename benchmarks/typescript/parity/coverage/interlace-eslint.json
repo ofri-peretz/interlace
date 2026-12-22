@@ -1,0 +1,62 @@
+{
+  "category": "coverage",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "contender": "jest",
+      "version": "30.5.2",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "vitest-v8",
+      "version": "5.1.2",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "vitest-istanbul",
+      "version": "5.1.2",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "bun-test",
+      "version": "1.4.5",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "node-test",
+      "version": "24",
+      "pass": false,
+      "status": 0,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    },
+    {
+      "contender": "c8",
+      "version": "12.0.0",
+      "pass": false,
+      "status": 1,
+      "tests": 0,
+      "strict": false,
+      "linePct": null
+    }
+  ]
+}

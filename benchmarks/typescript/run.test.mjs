@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -525,6 +525,18 @@ test('moon gets the package links it does not infer from version ranges', () => 
   for (const d of deps) assert.match(d, /cacheStrategy: 'hash'/);
   const moon = cats.find((c) => c.category === 'tasks').contenders.find((c) => c.id === 'moon');
   for (const cmd of Object.values(moon.commands.repo)) assert.match(cmd, /moon\/projects\.mjs/);
+});
+
+test("git ignores no category's results, so publishing cannot drop a page", () => {
+  const files = cats.flatMap((c) =>
+    ['parity', 'results/ci'].map((d) => `${d}/${c.category}/x.json`),
+  );
+  const r = spawnSync('git', ['check-ignore', '--no-index', ...files], {
+    cwd: import.meta.dirname,
+    encoding: 'utf8',
+  });
+  assert.equal(r.stdout, '');
+  assert.equal(r.status, 1); // 1: none ignored; 128: git failed
 });
 
 test('every one-file edit is new, so a runner that caches by content has to rebuild', () => {
