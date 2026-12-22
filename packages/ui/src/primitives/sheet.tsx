@@ -78,9 +78,7 @@ function Sheet(props: React.ComponentProps<typeof BaseDialog.Root>) {
   return <BaseDialog.Root data-slot="sheet" {...props} />;
 }
 
-function SheetTrigger(
-  props: React.ComponentProps<typeof BaseDialog.Trigger>,
-) {
+function SheetTrigger(props: React.ComponentProps<typeof BaseDialog.Trigger>) {
   return <BaseDialog.Trigger data-slot="sheet-trigger" {...props} />;
 }
 
@@ -92,10 +90,7 @@ function SheetPortal(props: React.ComponentProps<typeof BaseDialog.Portal>) {
   return <BaseDialog.Portal data-slot="sheet-portal" {...props} />;
 }
 
-function SheetOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof BaseDialog.Backdrop>) {
+function SheetOverlay({ className, ...props }: React.ComponentProps<typeof BaseDialog.Backdrop>) {
   return (
     <BaseDialog.Backdrop
       data-slot="sheet-overlay"
@@ -166,7 +161,7 @@ function SheetContent({
         {children}
         <BaseDialog.Close
           data-slot="sheet-close-x"
-          className="ring-offset-background focus-visible:ring-ring data-[open]:bg-secondary absolute top-2 end-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
+          className="ring-offset-background focus-visible:ring-ring absolute top-2 end-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
         >
           <XIcon className="size-4" />
           <span className="sr-only">{closeLabel}</span>
@@ -196,10 +191,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof BaseDialog.Title>) {
+function SheetTitle({ className, ...props }: React.ComponentProps<typeof BaseDialog.Title>) {
   return (
     <BaseDialog.Title
       data-slot="sheet-title"
@@ -277,9 +269,7 @@ function SheetCompose({
         {(title || description) && (
           <SheetHeader>
             {title ? <SheetTitle>{title}</SheetTitle> : null}
-            {description ? (
-              <SheetDescription>{description}</SheetDescription>
-            ) : null}
+            {description ? <SheetDescription>{description}</SheetDescription> : null}
           </SheetHeader>
         )}
         {children}
