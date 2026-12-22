@@ -26,8 +26,13 @@ import { cn } from '../lib/cn.js';
  * non-scaling-stroke` — Chromium computes dashes in screen space under
  * it and discards pathLength, which is exactly the bug that shipped in
  * the first weave. Strokes therefore scale with the viewBox under
- * `preserveAspectRatio="none"`; at hero proportions the thickening is
- * gentle and intended (the ribbon breathes with the section).
+ * `preserveAspectRatio="none"`, so the svg is exactly as tall as its
+ * viewBox (`h-24`, 96px): vertical scale 1, and a 2px strand is 2px.
+ *
+ * ### Placement: under the words, never through them
+ *
+ * The strand rests on the section's bottom edge. Give the section at least
+ * `pb-24` and the band is clear of the copy at every width.
  */
 
 export interface HeroStrandProps
@@ -59,27 +64,24 @@ export function HeroStrand({
   // must not win (review). The test contract pins this.
   return (
     <svg
-      viewBox="0 0 1200 160"
+      viewBox="0 0 1200 96"
       preserveAspectRatio="none"
       data-slot="hero-strand"
       data-testid={testId}
-      className={cn(
-        'pointer-events-none absolute inset-0 h-full w-full',
-        className,
-      )}
+      className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full', className)}
       {...rest}
       aria-hidden="true"
     >
       <path
         data-slot="hero-strand-lead"
-        d="M -20 96 C 200 40, 420 150, 640 88 S 1060 30, 1220 76"
+        d="M -20 64 C 200 8, 420 118, 640 56 S 1060 -2, 1220 44"
         pathLength={100}
         className="animate-strand-draw fill-none stroke-strand-a stroke-2 [stroke-dasharray:100] [stroke-dashoffset:100]"
       />
       {counter && (
         <path
           data-slot="hero-strand-counter"
-          d="M -20 60 C 240 130, 480 20, 720 100 S 1080 140, 1220 44"
+          d="M -20 28 C 240 84, 480 8, 720 52 S 1080 92, 1220 12"
           pathLength={100}
           className="animate-strand-draw fill-none stroke-strand-b stroke-1 opacity-60 [animation-delay:200ms] [stroke-dasharray:100] [stroke-dashoffset:100]"
         />

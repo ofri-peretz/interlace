@@ -48,7 +48,14 @@ const stage = (container: HTMLElement): HTMLElement =>
 /** jsdom's zero-size boxes would no-op the tilt math. */
 function withLayout() {
   return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
-    left: 0, top: 0, width: 800, height: 400, right: 800, bottom: 400, x: 0, y: 0,
+    left: 0,
+    top: 0,
+    width: 800,
+    height: 400,
+    right: 800,
+    bottom: 400,
+    x: 0,
+    y: 0,
     toJSON: () => ({}),
   } as DOMRect);
 }
@@ -101,8 +108,9 @@ describe('the depth model', () => {
       points: series(1, 2, 3),
     }));
     const { container } = render(<StrandField data-testid="f" series={seven} />);
-    const zs = [...container.querySelectorAll<HTMLElement>('[data-slot="strand-field-plane"]')]
-      .map((p) => Number(/translateZ\((-?[\d.]+)px\)/.exec(p.style.transform)?.[1]));
+    const zs = [...container.querySelectorAll<HTMLElement>('[data-slot="strand-field-plane"]')].map(
+      (p) => Number(/translateZ\((-?[\d.]+)px\)/.exec(p.style.transform)?.[1]),
+    );
     expect(Math.max(...zs)).toBe(46);
     expect(Math.min(...zs)).toBe(-46);
     expect(zs.every((z) => Math.abs(z) <= 46)).toBe(true);
@@ -135,8 +143,8 @@ describe('the depth model', () => {
     // container's overflow-hidden (found at 375/320 in the blog).
     const { container } = render(<StrandField data-testid="f" series={THREADS} />);
     const plane = container.querySelector('[data-slot="strand-field-plane"]');
-    expect(plane?.className).toContain('top-6');
-    expect(plane?.className).toContain('bottom-6');
+    expect(plane?.className).toContain('top-14');
+    expect(plane?.className).toContain('bottom-10');
     expect(plane?.className).not.toContain('inset-0');
   });
 
@@ -166,10 +174,7 @@ describe('pointer tilt', () => {
 
   it('does not tilt at all under prefers-reduced-motion', () => {
     const spy = withLayout();
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockReturnValue({ matches: true } as MediaQueryList),
-    );
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true } as MediaQueryList));
     const { container } = render(<StrandField data-testid="f" series={THREADS} />);
     fireEvent.pointerMove(field(container), { clientX: 0, clientY: 0 });
     expect(stage(container).style.transform).toBe('rotateX(18deg) rotateY(-12deg)');
@@ -191,9 +196,7 @@ describe('selection shortcut', () => {
     const { container } = render(
       <StrandField data-testid="f" series={THREADS} onStrandSelect={onSelect} />,
     );
-    fireEvent.click(
-      container.querySelector('[data-strand-id="b"]') as Element,
-    );
+    fireEvent.click(container.querySelector('[data-strand-id="b"]') as Element);
     expect(onSelect).toHaveBeenCalledWith('b');
   });
 
@@ -239,9 +242,7 @@ describe('the entrance is the strand-draw verb', () => {
 
 describe('composition', () => {
   it('merges className onto the field root', () => {
-    const { container } = render(
-      <StrandField data-testid="f" series={THREADS} className="h-96" />,
-    );
+    const { container } = render(<StrandField data-testid="f" series={THREADS} className="h-96" />);
     expect(field(container).className).toContain('h-96');
   });
 

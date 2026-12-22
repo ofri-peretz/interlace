@@ -12,14 +12,14 @@ const meta: Meta<typeof HeroStrand> = {
     docs: {
       description: {
         component:
-          "The thread at page scale: one strand-a ribbon drawn across a hero section, optionally " +
-          "crossed by the strand-b counter — the fourth and final scale of \"One thread, every " +
-          "scale\". A server component with zero client JS: the draw is the `strand-draw` CSS " +
+          'The thread at page scale: one strand-a ribbon drawn across a hero section, optionally ' +
+          'crossed by the strand-b counter — the fourth and final scale of "One thread, every ' +
+          'scale". A server component with zero client JS: the draw is the `strand-draw` CSS ' +
           "keyframe (600ms, the doctrine's motion ceiling), so the preflight reduced-motion clamp " +
-          "reaches it and reduced-motion users see the strand instantly drawn. Paths normalize " +
-          "with `pathLength=100` — one keyframe serves any geometry, and `vector-effect` is " +
+          'reaches it and reduced-motion users see the strand instantly drawn. Paths normalize ' +
+          'with `pathLength=100` — one keyframe serves any geometry, and `vector-effect` is ' +
           "deliberately absent (Chromium's screen-space dashes discard pathLength; the first " +
-          "production weave shipped that bug).",
+          'production weave shipped that bug).',
       },
     },
   },
@@ -51,8 +51,8 @@ const renderHero = (args: React.ComponentProps<typeof HeroStrand>) => (
         Tools that let you move at scale, at velocity — peacefully.
       </h1>
       <p className="mt-4 text-lg text-muted-foreground">
-        The strand draws itself behind the words: the brand&apos;s only
-        motion verb, at section scale, with zero client JavaScript.
+        The strand draws itself beneath the words: the brand&apos;s only motion verb, at section
+        scale, with zero client JavaScript.
       </p>
     </div>
   </section>
@@ -69,13 +69,9 @@ export const Default: Story = {
     expect(paths[0].getAttribute('pathLength')).toBe('100');
     // The draw completes: computed dashoffset lands at 0 (or is clamped
     // there instantly under prefers-reduced-motion).
-    await waitFor(
-      () =>
-        expect(
-          parseFloat(getComputedStyle(paths[0]).strokeDashoffset),
-        ).toBe(0),
-      { timeout: 2000 },
-    );
+    await waitFor(() => expect(parseFloat(getComputedStyle(paths[0]).strokeDashoffset)).toBe(0), {
+      timeout: 2000,
+    });
   },
 };
 
@@ -89,8 +85,7 @@ export const WovenCrossing: Story = {
     // Both strands finish drawn; the counter trails by 200ms.
     await waitFor(
       () => {
-        for (const p of paths)
-          expect(parseFloat(getComputedStyle(p).strokeDashoffset)).toBe(0);
+        for (const p of paths) expect(parseFloat(getComputedStyle(p).strokeDashoffset)).toBe(0);
       },
       { timeout: 3000 },
     );
