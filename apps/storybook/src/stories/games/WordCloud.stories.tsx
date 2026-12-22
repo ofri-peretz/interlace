@@ -7,23 +7,33 @@ import { withRtl } from '@/decorators';
 
 // Invented answers to a neutral prompt, so the demo makes no claim about anyone.
 const ENTRIES = [
-  ...Array(9).fill('Coffee'),
-  ...Array(7).fill('Friends'),
-  ...Array(5).fill('sleep'),
-  ...Array(4).fill('Hiking'),
-  ...Array(3).fill('Music'),
-  ...Array(3).fill('Books'),
-  ...Array(2).fill('Cooking'),
-  ...Array(2).fill('Beach'),
-  'Markets',
-  'Cycling',
-  'Family dinner',
-  'Board games',
-  'Gardening',
-  'Museums',
+  ...Array(9).fill('Tests'),
+  ...Array(7).fill('Types'),
+  ...Array(5).fill('speed'),
+  ...Array(4).fill('Linting'),
+  ...Array(3).fill('Caching'),
+  ...Array(3).fill('Reviews'),
+  ...Array(2).fill('Docs'),
+  ...Array(2).fill('Hooks'),
+  'Presets',
+  'Autofix',
+  'Code owners',
+  'Dead code',
+  'Changelogs',
+  'Monorepos',
 ].map((text, i) => ({ text, by: `p${i}` }));
 
-const MORE = ['Friends', 'Coffee', 'Sunsets', 'Music', 'Friends', 'Hiking', 'Picnics', 'Friends', 'Friends'];
+const MORE = [
+  'Types',
+  'Tests',
+  'Releases',
+  'Caching',
+  'Types',
+  'Linting',
+  'Profiles',
+  'Types',
+  'Types',
+];
 
 const meta = {
   title: 'Games/WordCloud',
@@ -35,7 +45,7 @@ const meta = {
       description: {
         component:
           'The room’s words, live. Phones send a word with `WordEntry`; the shared screen shows a `WordCloud` in which repeated words grow, the biggest sit in the middle, and every change glides into place.\n\n' +
-          '**Grouping.** `games/word-cloud-model` folds case, accents and marks, so “Coffee” and “coffee” are one word shown in the spelling most people used. Sizes follow a square-root scale, so one runaway word does not shrink the rest.\n\n' +
+          '**Grouping.** `games/word-cloud-model` folds case, accents and marks, so “Tests” and “tests” are one word shown in the spelling most people used. Sizes follow a square-root scale, so one runaway word does not shrink the rest.\n\n' +
           '**Safety.** `games/text-safety-model` refuses links, email addresses, phone numbers and the consumer’s `blocklist` (matched whole, after folding letter swaps and spelled-out letters) before a word leaves the phone. Interlace ships no word list. Run the same check on the server.\n\n' +
           '**Reading order.** The DOM is in rank order, each word read with its count; only the visual order is centre-out.\n\n' +
           '**Motion.** Words glide to new places (FlipGroup, 400ms), a word that gained a vote pulses once (250ms, transform only). Under reduced motion they simply take their place.',
@@ -63,7 +73,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Coffee, 9')).toBeTruthy();
+    await expect(canvas.getByText('Tests, 9')).toBeTruthy();
     await expect(canvas.getByText(/41 words from the room/)).toBeTruthy();
   },
 };
@@ -96,7 +106,12 @@ function EntryDemo() {
   const [sent, setSent] = React.useState<string[]>([]);
   return (
     <div className="grid max-w-prose gap-8">
-      <WordEntry sent={sent} onWord={(w) => setSent((s) => [...s, w])} blocklist={['badword']} placeholder="One word" />
+      <WordEntry
+        sent={sent}
+        onWord={(w) => setSent((s) => [...s, w])}
+        blocklist={['badword']}
+        placeholder="One word"
+      />
       <WordCloud entries={sent.map((text) => ({ text, by: 'me' }))} viewer="me" locale="en-US" />
     </div>
   );
@@ -111,7 +126,7 @@ export const Entry: Story = {
     await userEvent.type(field, 'www.example.com{Enter}');
     await expect(canvas.getByText('Links cannot be sent here.')).toBeTruthy();
     await userEvent.clear(field);
-    await userEvent.type(field, 'Coffee{Enter}');
+    await userEvent.type(field, 'Tests{Enter}');
     await expect(canvas.getByText('You can send 2 more.')).toBeTruthy();
   },
 };
@@ -119,5 +134,8 @@ export const Entry: Story = {
 /** Right to left. */
 export const RightToLeft: Story = {
   decorators: [withRtl],
-  args: { entries: ['שלום', 'שלום', 'קפה', 'ים', 'ים', 'ים', 'חברים', 'مرحبا', 'مرحبا'], locale: 'he-IL' },
+  args: {
+    entries: ['שלום', 'שלום', 'קפה', 'ים', 'ים', 'ים', 'חברים', 'مرحبا', 'مرحبا'],
+    locale: 'he-IL',
+  },
 };

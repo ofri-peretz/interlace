@@ -74,19 +74,23 @@ const meta = {
     },
   },
   args: {
-    brand: 'Field Atlas',
+    brand: 'Example Lint',
     label: 'Guide',
-    kicker: 'Field notes',
-    title: 'How tide tables are worked out, and why they are sometimes wrong',
+    kicker: 'Rule notes',
+    title: 'How lint rules are worked out, and why they are sometimes wrong',
     description:
-      'Harmonic constituents, local surveys and the weather: what goes into a tide prediction, and where it fails.',
-    site: 'atlas.example',
+      'Syntax trees, type information and your config: what goes into a lint finding, and where it can fail.',
+    site: 'lint.example',
     footnote: '4 sources',
     theme: PAPER,
   },
   argTypes: {
     size: { control: 'inline-radio', options: ['og', 'square'], table: { category: 'Layout' } },
-    dir: { control: 'inline-radio', options: ['auto', 'ltr', 'rtl'], table: { category: 'Layout' } },
+    dir: {
+      control: 'inline-radio',
+      options: ['auto', 'ltr', 'rtl'],
+      table: { category: 'Layout' },
+    },
     theme: { control: false },
     brand: { control: 'text' },
     visual: { control: false },
@@ -100,10 +104,10 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText(/How tide tables are worked out/)).toBeTruthy();
-    await expect(canvasElement.querySelector('[data-slot="share-image"]')?.getAttribute('data-size')).toBe(
-      'og',
-    );
+    await expect(canvas.getByText(/How lint rules are worked out/)).toBeTruthy();
+    await expect(
+      canvasElement.querySelector('[data-slot="share-image"]')?.getAttribute('data-size'),
+    ).toBe('og');
   },
 };
 
@@ -111,10 +115,10 @@ export const Default: Story = {
 export const Stat: Story = {
   args: {
     label: 'Dataset',
-    kicker: 'Coastline',
-    title: 'Share of the coast that is protected',
+    kicker: 'Coverage',
+    title: 'Share of the rules that have a fix',
     description: undefined,
-    stat: { value: '38%', label: 'of 2,400 km, in 2025' },
+    stat: { value: '38%', label: 'of 240 rules, in 2025' },
     footnote: 'Updated 24 Nov 2026',
   },
 };
@@ -125,12 +129,12 @@ export const SquareBars: Story = {
     size: 'square',
     label: 'Survey',
     kicker: 'Readers',
-    title: 'Which tide forecast do you trust?',
+    title: 'Which lint preset do you use?',
     description: undefined,
     bars: [
-      { label: 'Harbour office', value: 46, display: '46%' },
-      { label: 'Weather app', value: 31, display: '31%' },
-      { label: 'Printed table', value: 15, display: '15%' },
+      { label: 'Recommended', value: 46, display: '46%' },
+      { label: 'Strict', value: 31, display: '31%' },
+      { label: 'Our own', value: 15, display: '15%' },
     ],
     footnote: 'n = 1,204',
   },

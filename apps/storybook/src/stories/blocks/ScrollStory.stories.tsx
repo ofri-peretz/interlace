@@ -4,22 +4,22 @@ import { DotPlot, type DotRow, type DotSeries } from '@interlace/ui/charts/dot-p
 import { ScrollStory, ScrollStoryStep } from '@interlace/ui/patterns/scroll-story';
 import { withRtl } from '@/decorators';
 
-// An invented survey: share of residents who walk or cycle to work, by district, ten years apart.
-const BEFORE: DotSeries = { id: 'before', label: 'Ten years ago' };
+// An invented survey: share of pull requests that pass first time, by repository, a year apart.
+const BEFORE: DotSeries = { id: 'before', label: 'A year ago' };
 const NOW: DotSeries = { id: 'now', label: 'This year' };
 
 const ROWS: DotRow[] = [
-  { label: 'Old Town', values: { before: 0.31, now: 0.47 } },
-  { label: 'Riverside', values: { before: 0.18, now: 0.33 } },
-  { label: 'Harbour', values: { before: 0.22, now: 0.29 } },
-  { label: 'Hillcrest', values: { before: 0.09, now: 0.21 } },
-  { label: 'Parkside', values: { before: 0.12, now: 0.16 } },
+  { label: 'web-app', values: { before: 0.31, now: 0.47 } },
+  { label: 'api-server', values: { before: 0.18, now: 0.33 } },
+  { label: 'cli', values: { before: 0.22, now: 0.29 } },
+  { label: 'docs-site', values: { before: 0.09, now: 0.21 } },
+  { label: 'mobile', values: { before: 0.12, now: 0.16 } },
 ];
 
 /** One chart state per step: the past, then the change, then the change sorted. */
 const graphic = (step: number) => (
   <DotPlot
-    label="Walk or cycle to work, by district (invented data)"
+    label="Pull requests passing first time, by repository (invented data)"
     series={step === 0 ? [BEFORE] : [BEFORE, NOW]}
     rows={ROWS}
     order={step >= 2 ? 'change' : 'given'}
@@ -58,13 +58,15 @@ const meta = {
   render: (args) => (
     <ScrollStory {...args}>
       <ScrollStoryStep>
-        <p>Ten years ago, fewer than one resident in three walked or cycled to work in every district.</p>
+        <p>
+          A year ago, fewer than one pull request in three passed first time in every repository.
+        </p>
       </ScrollStoryStep>
       <ScrollStoryStep>
-        <p>This year the share is higher in all five. Old Town passed 45%.</p>
+        <p>This year the share is higher in all five. web-app passed 45%.</p>
       </ScrollStoryStep>
       <ScrollStoryStep>
-        <p>Sorted by the change, Old Town and Riverside rose most, and Parkside least.</p>
+        <p>Sorted by the change, web-app and api-server rose most, and mobile least.</p>
       </ScrollStoryStep>
     </ScrollStory>
   ),
@@ -77,7 +79,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('[data-slot="scroll-story-step"]')).toHaveLength(3);
-    await expect(canvasElement.querySelector('[data-slot="scroll-story-step"]')?.hasAttribute('data-active')).toBe(true);
+    await expect(
+      canvasElement.querySelector('[data-slot="scroll-story-step"]')?.hasAttribute('data-active'),
+    ).toBe(true);
   },
 };
 

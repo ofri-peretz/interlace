@@ -3,15 +3,15 @@ import { Prose } from '@interlace/ui/prose';
 import { ReadingLayout } from '@interlace/ui/patterns/reading-layout';
 
 const TOC = [
-  { id: 'closing', label: 'Why the bridge closed', level: 2 as const },
-  { id: 'bearings', label: 'The bearings', level: 3 as const },
-  { id: 'parts', label: 'Waiting for parts', level: 3 as const },
-  { id: 'detour', label: 'The detour', level: 2 as const },
-  { id: 'reopening', label: 'Reopening', level: 2 as const },
+  { id: 'change', label: 'Why the rule changed', level: 2 as const },
+  { id: 'parser', label: 'The parser', level: 3 as const },
+  { id: 'fix', label: 'Waiting for a fix', level: 3 as const },
+  { id: 'workaround', label: 'The workaround', level: 2 as const },
+  { id: 'rollout', label: 'The rollout', level: 2 as const },
 ];
 
 const PARA =
-  'The city published the dates on its notice board and its site. Residents remember it differently, and both memories are worth taking seriously, because the detour added twenty minutes to every crossing.';
+  'The team published the dates in its changelog and its release notes. Users remember it differently, and both memories are worth taking seriously, because the workaround added twenty minutes to every build.';
 
 function Article() {
   return (
@@ -100,13 +100,17 @@ export const BelowStickyHeader: Story = {
   ),
 };
 
-const LONG_TOC = ['Why the bridge closed', 'The bearings', 'Waiting for parts', 'The detour', 'Reopening'].flatMap(
-  (label, s) => [
-    { id: `l${s}`, label, level: 2 as const },
-    { id: `l${s}a`, label: 'What the city said', level: 3 as const },
-    { id: `l${s}b`, label: 'What residents remember', level: 3 as const },
-  ],
-);
+const LONG_TOC = [
+  'Why the rule changed',
+  'The parser',
+  'Waiting for a fix',
+  'The workaround',
+  'The rollout',
+].flatMap((label, s) => [
+  { id: `l${s}`, label, level: 2 as const },
+  { id: `l${s}a`, label: 'What the team said', level: 3 as const },
+  { id: `l${s}b`, label: 'What users remember', level: 3 as const },
+]);
 
 function LongArticle() {
   return (

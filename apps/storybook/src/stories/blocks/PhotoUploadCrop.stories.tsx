@@ -10,7 +10,7 @@ const TILE = `data:image/svg+xml,${encodeURIComponent(
 
 const ITEM: PhotoItem = {
   id: 'a',
-  name: 'harbour-morning.jpg',
+  name: 'release-summary.jpg',
   status: 'ready',
   progress: 0,
   attempt: 0,
