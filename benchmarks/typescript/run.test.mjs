@@ -17,6 +17,7 @@ import {
   validate,
   plantedLines,
   categories,
+  corpora,
   parseDiagnostics,
   compareDiagnostics,
   stats,
@@ -27,6 +28,10 @@ import {
   time,
   outputSize,
   linkBins,
+  PIPELINE,
+  stackParity,
+  timeStacks,
+  medianRound,
   sh,
 } from './run.mjs';
 
@@ -95,6 +100,22 @@ test('diagnostics parse the same from tsc and bun output, and a missed planted e
     ),
     ['src/a.ts(1,14) TS2322'],
   );
+});
+
+test("deno check's errors parse to the same key as tsc's", () => {
+  const out = [
+    '\x1b[0m\x1b[1mTS2322 \x1b[0m[ERROR]: Type string is not assignable to type number.',
+    "export const a: number = 'x';",
+    '\x1b[0m\x1b[31m             ^\x1b[0m',
+    '    at \x1b[0m\x1b[36mfile:///repo/src/a.ts\x1b[0m:\x1b[0m\x1b[33m1\x1b[0m:\x1b[0m\x1b[33m14\x1b[0m',
+    '',
+    'TS7006 [ERROR]: Parameter b implicitly has an any type.',
+    '    at file:///repo/src/b.ts:2:3',
+  ].join('\n');
+  assert.deepEqual(parseDiagnostics(out, '/repo'), [
+    'src/a.ts(1,14) TS2322',
+    'src/b.ts(2,3) TS7006',
+  ]);
 });
 
 test('median of an even count averages the middle two', () => {
@@ -287,6 +308,133 @@ test('a browser test tool must fail the planted test, not just pass the clean on
       ['broken', false, true],
     ],
   );
+});
+
+// Six one-tool categories and two stacks; `lint` commands are keyed by rule set, as the real ones are.
+function fakeStacks(bad = 'true') {
+  const cats = PIPELINE.map((category) => {
+    const tool = (id, cold) => ({
+      id,
+      name: id,
+      version: '1',
+      commands: { [category === 'lint' ? 'syntax' : 'repo']: { cold } },
+    });
+    return { category, contenders: [tool('good', 'true'), tool('other', bad)] };
+  });
+  const steps = Object.fromEntries(PIPELINE.map((s) => [s, 'good']));
+  const about = { description: 'd', unique: 'u', incremental: 'yes', gaps: [] };
+  const cat = {
+    category: 'pipeline',
+    incumbent: 'classic',
+    parity: { kind: 'pipeline' },
+    contenders: [
+      { ...about, id: 'classic', name: 'Classic', steps },
+      { ...about, id: 'mixed', name: 'Mixed', steps: { ...steps, format: 'other' } },
+    ],
+  };
+  const known = cats.flatMap((c) =>
+    c.contenders.map((x) => ({
+      category: c.category,
+      corpus: repoCorpus.id,
+      contender: x.id,
+      ...(c.category === 'lint' && { set: 'syntax' }),
+      pass: true,
+    })),
+  );
+  return { cat, cats, known };
+}
+
+test('a stack naming an unknown tool, or borrowing a step without saying why, is refused', () => {
+  const { cat, cats } = fakeStacks();
+  const errs = () => validate([...cats, cat], [], []).filter((e) => e.startsWith('pipeline/'));
+  assert.deepEqual(errs(), []);
+  cat.contenders[1].steps.test = 'nope';
+  cat.contenders[1].borrowed = { lint: '' };
+  assert.deepEqual(errs(), [
+    'pipeline/mixed: test: nope is not a contender in test',
+    'pipeline/mixed: lint: * without a footnote',
+  ]);
+});
+
+test('a stack passes only if every step passed on its own page and all six pass in a row', () => {
+  const { cat, cats, known } = fakeStacks('false');
+  const run = (k) =>
+    inRepo((dir) => stackParity(cat, repoCorpus, dir, cats, k)).map((r) => [
+      r.contender,
+      r.pass,
+      r.failed ?? r.unproven,
+    ]);
+  assert.deepEqual(run(known), [
+    ['classic', true, undefined],
+    ['mixed', false, 'format'],
+  ]);
+  assert.deepEqual(run(known.filter((p) => p.category !== 'lint'))[0], [
+    'classic',
+    false,
+    ['lint'],
+  ]);
+});
+
+test('only the format step sees the reformatted tree, with file times that keep warm caches valid', () => {
+  const { cat, cats, known } = fakeStacks();
+  const use = (step, repo) => {
+    cats.find((c) => c.category === step).contenders[0].commands = { repo };
+  };
+  const unchanged = 'test ! a.ts -nt .bench-cache/ran';
+  use('format', {
+    write: 'echo "// formatted" >> a.ts',
+    cold: 'grep -q formatted a.ts',
+    warm: `grep -q formatted a.ts && ${unchanged}`,
+  });
+  use('test', {
+    cold: '! grep -q formatted a.ts && touch .bench-cache/ran',
+    warm: `! grep -q formatted a.ts && ${unchanged}`,
+  });
+  const [r] = inRepo((dir) => {
+    writeFileSync(join(dir, 'a.ts'), 'export {};\n');
+    execFileSync('git', ['add', 'a.ts'], { cwd: dir });
+    return stackParity(cat, repoCorpus, dir, cats, known);
+  });
+  assert.deepEqual([r.pass, r.failed], [true, undefined]);
+});
+
+test("a stack starts without the last one's lockfile, hides its caches from linters, and fails when its own lock step does", () => {
+  const { cat, cats, known } = fakeStacks();
+  const use = (step, repo) => {
+    const key = step === 'lint' ? 'syntax' : 'repo';
+    cats.find((c) => c.category === step).contenders[0].commands = { [key]: repo };
+  };
+  const run = () =>
+    inRepo((dir) => {
+      writeFileSync(join(dir, 'last-stack.lock'), '');
+      return stackParity(cat, repoCorpus, dir, cats, known)[0];
+    });
+  use('install', {
+    lock: 'test ! -f last-stack.lock && touch own.lock',
+    cold: 'test -f own.lock && mkdir -p .bench-cache/pm && touch .bench-cache/pm/dep.ts',
+  });
+  use('lint', { cold: 'test -z "$(git ls-files -o --exclude-standard .bench-cache)"' });
+  const clean = run();
+  assert.deepEqual([clean.pass, clean.failed], [true, undefined]);
+  use('install', { lock: 'false', cold: 'true' });
+  const locked = run();
+  assert.deepEqual([locked.pass, locked.failed], [false, 'install']);
+});
+
+test("a stack's total is one real round, so its steps add up to it", () => {
+  assert.equal(medianRound([{ total: 9 }, { total: 1 }, { total: 4 }]).total, 4);
+  const { cat, cats } = fakeStacks('sleep 0.05');
+  const ok = new Set(['classic', 'mixed']);
+  const rows = inRepo((dir) => timeStacks(cat, repoCorpus, dir, 2, cats, ok));
+  assert.equal(rows.length, 2);
+  const result = { category: 'pipeline', corpus: repoCorpus.id, file: 'f', rows };
+  const passes = rows.map((r) => ({ ...result, contender: r.contender, pass: true }));
+  assert.deepEqual(
+    validate([...cats, cat], [result], passes).filter((e) => e.startsWith('f:')),
+    [],
+  );
+  rows[0].steps.test.cold += 1;
+  assert.match(validate([...cats, cat], [result], passes).join(), /cold steps add up to/);
 });
 
 test('a row timed on a rule set needs a passing record for that set', () => {
@@ -560,15 +708,34 @@ test('a timed command reaches the inner shell unexpanded, so a file list stays o
   assert.ok(r.out.startsWith('a,b,'), r.out);
 });
 
-test('the CI loop restores the corpus before each category and runs install last', () => {
+test('CI runs every category once per corpus, from a clean tree, with install then pipeline last', () => {
   const wf = readFileSync(
     join(import.meta.dirname, '../../.github/workflows/typescript-benchmarks.yml'),
     'utf8',
   );
-  const loop = wf.match(/for c in ([a-z ]+); do\n(.*)\n/);
-  assert.ok(loop, 'category loop not found');
-  assert.equal(loop[1].split(' ').at(-1), 'install');
-  assert.match(loop[2], /git -C corpus checkout -q -- \./);
+  const jobs = [...wf.matchAll(/^ +- '([a-z ]+)'$/gm)].map((m) => m[1].split(' '));
+  assert.deepEqual(
+    jobs.flat().sort(),
+    categories()
+      .map((c) => c.category)
+      .sort(),
+  );
+  const last = jobs.find((j) => j.includes('install'));
+  assert.deepEqual(last.slice(-2), ['install', 'pipeline']);
+  // The pipeline reads the parity its steps earned in the same job; task runners are not a step.
+  assert.ok(PIPELINE.every((c) => last.includes(c)));
+  // A corpus may track the file being removed (VS Code does), so the restore comes after it.
+  const [, loop] = wf.match(/for c in \$CATEGORIES; do\n([\s\S]*?)\n +node /);
+  assert.ok(
+    loop.indexOf('rm -f corpus/pnpm-workspace.yaml') <
+      loop.indexOf('git -C corpus checkout -q -- .'),
+  );
+  assert.ok(loop.includes('rm -f corpus/pnpm-workspace.yaml'));
+});
+
+test('the one-file edit goes into a module, never a barrel a build may check', () => {
+  for (const c of corpora().filter((c) => c.mode === 'build'))
+    assert.doesNotMatch(c.editFile, /\/index\.ts$/, c.id);
 });
 
 test('output size counts only JavaScript and flags output that does not parse', () => {

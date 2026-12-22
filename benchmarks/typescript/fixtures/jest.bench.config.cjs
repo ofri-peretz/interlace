@@ -4,8 +4,8 @@ const { join } = require('node:path');
 module.exports = {
   rootDir: process.cwd(),
   testMatch: ['**/*.test.ts'],
-  // check.test.ts is left out for every runner; contenders/test.json says why.
-  testPathIgnorePatterns: ['/node_modules/', '/dist/', '/check\\.test\\.ts$'],
+  // Two files are left out for every runner; contenders/test.json says why.
+  testPathIgnorePatterns: ['/node_modules/', '/dist/', '/(check|cli-truncate)\\.test\\.ts$'],
   // ESM-only dependencies (wrap-ansi, strip-ansi, …) go through @swc/jest too.
   transformIgnorePatterns: [],
   transform: {

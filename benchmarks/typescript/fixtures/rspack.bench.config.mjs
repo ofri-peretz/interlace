@@ -9,6 +9,17 @@ export default {
     module: true,
     library: { type: 'module' },
   },
+  // linegauge is TypeScript that imports its siblings as `.js`.
+  resolve: { extensionAlias: { '.js': ['.ts', '.js'] } },
+  module: {
+    rules: [
+      {
+        test: /\.ts$/,
+        loader: 'builtin:swc-loader',
+        options: { jsc: { parser: { syntax: 'typescript' } } },
+      },
+    ],
+  },
   experiments: { outputModule: true },
   stats: 'errors-only',
 };

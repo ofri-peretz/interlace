@@ -34,7 +34,37 @@ const results = loadResults(),
   parity = loadParity(),
   corp = corpora();
 
+// A stack's row is its six steps and their total, so it gets a table of its own.
+function stacksTable(c, r) {
+  const names = ['Install', 'Type check', 'Lint', 'Format', 'Test', 'Build'];
+  const rows = [...r.rows].sort((a, b) => a.cold.median - b.cold.median);
+  const stack = (row) => c.contenders.find((x) => x.id === row.contender);
+  const body = (run) =>
+    rows
+      .map((row) => {
+        const cells = Object.entries(row.steps).map(
+          ([step, z]) =>
+            `<td>${s({ median: z[run] })}${stack(row).borrowed?.[step] ? `<a href="#n-${row.contender}">*</a>` : ''}</td>`,
+        );
+        return `<tr><th scope="row">${esc(stack(row).name)}</th>${cells.join('')}<td><strong>${s(row[run])}</strong></td><td>${row.rssMB} MB</td></tr>`;
+      })
+      .join('');
+  const one = (run, title) =>
+    `<h4>${title}</h4><table><thead><tr><th>Stack</th>${names.map((n) => `<th>${n}</th>`).join('')}<th>Total</th><th>Peak memory</th></tr></thead><tbody>${body(run)}</tbody></table>`;
+  const notes = rows
+    .filter((row) => row.star)
+    .map((row) => `<li id="n-${row.contender}">${esc(stack(row).name)}: ${esc(row.footnote)}</li>`);
+  const out = parity
+    .filter((p) => p.category === c.category && p.corpus === r.corpus && !p.pass)
+    .map((p) => `${stack(p).name} (${p.failed ?? p.unproven?.join(', ')} did not pass)`);
+  return `<section><h3>${esc(corp.find((q) => q.id === r.corpus)?.name ?? r.corpus)} <small>${r.loc?.lines?.toLocaleString('en')} lines in ${r.loc?.files?.toLocaleString('en')} files · <code>${esc(r.sha?.slice(0, 10))}</code></small></h3>
+<p><small>${esc(r.env === 'ci' ? 'CI' : 'Local')} · ${esc(r.machine?.cpu)} · ${r.machine?.cores} cores · ${esc(r.date)} · median of ${rows[0]?.cold.n} interleaved rounds</small></p>
+${one('cold', 'Cold')}${one('warm', 'Warm')}
+${notes.length ? `<ol class="notes">${notes.join('')}</ol>` : ''}${out.length ? `<p class="notes">Not ranked here: ${esc(out.join('; '))}.</p>` : ''}</section>`;
+}
+
 function table(c, r, set) {
+  if (c.category === 'pipeline') return stacksTable(c, r);
   const notes = [];
   const mine = r.rows.filter((z) => z.set === set);
   const rows = [...mine]
@@ -121,7 +151,7 @@ function render(c) {
   const cards = c.contenders
     .map(
       (x) =>
-        `<article><h3>${esc(x.name)} <small>${esc(x.package)}@${esc(x.version)}</small></h3><p>${esc(x.description)}</p><p><strong>What sets it apart:</strong> ${esc(x.unique)}</p><p>Incremental: <strong>${x.incremental}</strong>${x.status ? ` · <em>${esc(x.status)}</em>` : ''}</p>${x.gaps.length ? `<ul>${x.gaps.map((g) => `<li>${esc(g.replace(/^(build|project|repo|syntax|typed): /, (_, m) => `${m} mode: `))}</li>`).join('')}</ul>` : ''}</article>`,
+        `<article><h3>${esc(x.name)}${x.package ? ` <small>${esc(x.package)}@${esc(x.version)}</small>` : ''}</h3><p>${esc(x.description)}</p><p><strong>What sets it apart:</strong> ${esc(x.unique)}</p><p>Incremental: <strong>${x.incremental}</strong>${x.status ? ` · <em>${esc(x.status)}</em>` : ''}</p>${x.gaps.length ? `<ul>${x.gaps.map((g) => `<li>${esc(g.replace(/^(build|project|repo|syntax|typed): /, (_, m) => `${m} mode: `))}</li>`).join('')}</ul>` : ''}</article>`,
     )
     .join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.title)} · TypeScript toolchain benchmarks</title><style>
