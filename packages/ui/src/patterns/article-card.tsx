@@ -561,7 +561,7 @@ function CoverImage({
   renderImage = renderPlainImage,
 }: {
   imageUrl?: string;
-  /** What fills the cover without an `imageUrl`: the thread, or the plain scrim under a full-bleed card. */
+  /** What sits behind the thread without an `imageUrl`: the muted surface, or the scrim under a full-bleed card. */
   fallback?: 'thread' | 'scrim';
   className?: string;
   /**
@@ -602,11 +602,18 @@ function CoverImage({
   return (
     <div
       className={cn(
-        'flex h-full w-full items-center justify-center',
-        fallback === 'thread' ? 'bg-muted' : 'bg-scrim',
+        'flex h-full w-full justify-center',
+        // Full-bleed copy fills the bottom, and the start side once the card is
+        // wide, so there the thread takes the top, then the end corner.
+        fallback === 'thread'
+          ? 'items-center bg-muted'
+          : 'items-start bg-scrim pt-24 md:justify-end md:pe-8',
       )}
     >
-      {fallback === 'thread' ? <ThreadMark size="lg" /> : null}
+      <ThreadMark
+        size="lg"
+        className={fallback === 'scrim' ? '[&_circle]:fill-scrim-foreground' : undefined}
+      />
     </div>
   );
 }
