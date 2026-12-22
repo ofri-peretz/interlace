@@ -38,7 +38,7 @@ export const OnABrandBand: Story = {
   render: (args) => (
     <Section as="header" tone="brand" spacing="tight">
       <h1 className="font-heading mb-6 text-4xl font-bold tracking-tight">
-        &quot;The bridge was closed for months.&quot;
+        &quot;The rule was off for months.&quot;
       </h1>
       <StatusPills aria-label="About this answer" {...args}>
         <StatusPills.Item tone="ok">Reviewed</StatusPills.Item>

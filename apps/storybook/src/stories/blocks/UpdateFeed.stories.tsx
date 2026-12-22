@@ -3,36 +3,36 @@ import { expect, within } from 'storybook/test';
 import { UpdateFeed } from '@interlace/ui/patterns/update-feed';
 import { withRtl } from '@/decorators';
 
-// Neutral sample entries for an invented publication.
+// Neutral sample entries for an invented lint tool.
 const ENTRIES = [
   {
-    id: 'tides',
+    id: 'logs',
     date: '2026-11-24',
     kind: 'Article',
-    title: 'Reading a tide table in five minutes',
-    description: 'High water, low water, and why the times move each day.',
-    href: '#tides',
+    title: 'Reading a build log in five minutes',
+    description: 'Errors, warnings, and why the counts change each run.',
+    href: '#logs',
   },
   {
     id: 'v2',
     date: '2026-11-24',
     kind: 'Release',
-    title: 'Search now covers every chart',
-    description: 'Type a harbour name and jump to its chart.',
+    title: 'Search now covers every rule',
+    description: 'Type a rule name and jump to its page.',
     href: '#v2',
   },
   {
-    id: 'knots',
+    id: 'presets',
     date: '2026-11-20',
     kind: 'Guide',
-    title: 'Six knots and when to use them',
-    href: '#knots',
+    title: 'Six presets and when to use them',
+    href: '#presets',
   },
   {
     id: 'workshop',
     date: '2026-11-12',
     kind: 'Event',
-    title: 'Evening workshop: planning a coastal trip',
+    title: 'Evening workshop: writing a lint rule',
     description: 'Ninety minutes, online, for beginners.',
     href: '#workshop',
   },
@@ -40,7 +40,7 @@ const ENTRIES = [
     id: 'autumn',
     date: '2026-10-02',
     kind: 'Notice',
-    title: 'Autumn opening hours',
+    title: 'Autumn release schedule',
   },
 ];
 

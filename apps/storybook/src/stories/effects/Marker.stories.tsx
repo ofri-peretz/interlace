@@ -25,15 +25,23 @@ const meta: Meta<typeof Marker> = {
       options: ['highlight', 'primary'],
       table: { defaultValue: { summary: 'highlight' } },
     },
-    duration: { control: { type: 'number', min: 0, step: 50 }, table: { defaultValue: { summary: '700' } } },
-    delay: { control: { type: 'number', min: 0, step: 50 }, table: { defaultValue: { summary: '150' } } },
+    duration: {
+      control: { type: 'number', min: 0, step: 50 },
+      table: { defaultValue: { summary: '700' } },
+    },
+    delay: {
+      control: { type: 'number', min: 0, step: 50 },
+      table: { defaultValue: { summary: '150' } },
+    },
   },
   // Every stroke is down before the accessibility scan and the screenshot.
   play: async ({ canvasElement }) => {
     const marks = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot="marker"]')];
     await expect(marks.length).toBeGreaterThan(0);
     await waitFor(() => expect(marks[0]!.dataset.marked).toBe('true'));
-    await Promise.all(marks.flatMap((m) => m.getAnimations()).map((a) => a.finished.catch(() => undefined)));
+    await Promise.all(
+      marks.flatMap((m) => m.getAnimations()).map((a) => a.finished.catch(() => undefined)),
+    );
   },
 };
 
@@ -44,9 +52,9 @@ export const Default: Story = {
   args: { variant: 'band', tone: 'highlight' },
   render: (args) => (
     <p className="text-foreground max-w-prose text-lg leading-relaxed">
-      The bridge took eleven years to build. Most of that time went into the foundations, and{' '}
-      <Marker {...args}>the river moved twice before the first pier was set</Marker>, so the plans were drawn three
-      times.
+      The release took eleven weeks to build. Most of that time went into the parser work, and{' '}
+      <Marker {...args}>the config format changed twice before any rule was written</Marker>, so the
+      plans were drawn three times.
     </p>
   ),
 };

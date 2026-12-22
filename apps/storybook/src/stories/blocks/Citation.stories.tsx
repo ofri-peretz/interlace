@@ -6,17 +6,17 @@ import { Citation } from '@interlace/ui/patterns/citation';
 // example.com, so the story makes no claim about the real world.
 const SOURCES = [
   {
-    publisher: 'The Example Gazette',
-    url: 'https://example.com/gazette/report',
-    kind: 'news report',
-    quote: 'The bridge reopened to traffic on Monday morning after six weeks of repairs.',
+    publisher: 'Example Lint changelog',
+    url: 'https://example.com/lint/changelog',
+    kind: 'changelog',
+    quote: 'The rule no longer reports a promise that already ends in catch.',
   },
   {
-    publisher: 'City Transport Office',
-    url: 'https://example.com/transport/notice-14',
-    kind: 'official record',
-    note: 'notice 14',
-    quote: 'All lanes of the bridge are open from 06:00 on 3 March.',
+    publisher: 'Example Lint rule docs',
+    url: 'https://example.com/lint/rules/no-floating-promises',
+    kind: 'documentation',
+    note: 'since 3.0',
+    quote: 'A call followed by catch counts as handled since 3.0.',
   },
 ];
 
@@ -59,7 +59,11 @@ const meta = {
     number: {
       control: { type: 'number', min: 1 },
       description: 'The footnote number shown for `marker="number"`.',
-      table: { category: 'Appearance', type: { summary: 'number' }, defaultValue: { summary: '1' } },
+      table: {
+        category: 'Appearance',
+        type: { summary: 'number' },
+        defaultValue: { summary: '1' },
+      },
     },
     chipLabel: {
       control: 'text',
@@ -89,12 +93,11 @@ const meta = {
     sources: SOURCES,
     marker: 'number',
     number: 1,
-    children: 'The bridge reopened on Monday.',
+    children: 'handled promises are no longer reported.',
   },
   render: (args) => (
     <p className="max-w-prose text-base">
-      After six weeks of work, <Citation {...args} /> Traffic is expected to return to normal
-      by the end of the week.
+      Since 3.0, <Citation {...args} /> You can remove the disable comments you added for 2.3.
     </p>
   ),
 } satisfies Meta<typeof Citation>;
@@ -105,7 +108,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Underline: Story = {
-  args: { marker: 'underline', children: 'the bridge reopened to traffic on Monday morning' },
+  args: { marker: 'underline', children: 'handled promises are no longer reported' },
 };
 
 /** A pill names the source, so the reader sees who backs the line before opening it. */
@@ -117,11 +120,11 @@ export const Chip: Story = {
 export const ChipsInProse: Story = {
   render: () => (
     <p className="max-w-prose text-base">
-      <Citation marker="chip" chipLabel="Gazette" sources={SOURCES.slice(0, 1)}>
-        The bridge reopened on Monday;
+      <Citation marker="chip" chipLabel="Changelog" sources={SOURCES.slice(0, 1)}>
+        The false positive is fixed;
       </Citation>{' '}
       <Citation marker="chip" sources={SOURCES.slice(1)}>
-        the city says traffic will be back to normal by Friday.
+        the docs list every way to handle a promise.
       </Citation>
     </p>
   ),
@@ -151,12 +154,14 @@ export const Keyboard: Story = {
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     const body = within(canvasElement.ownerDocument.body);
-    await expect(await body.findByText('The Example Gazette')).toBeInTheDocument();
+    await expect(await body.findByText('Example Lint changelog')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     // Wait for the popup to unmount: while it is open, Base UI keeps focus
     // guards beside the trigger, and the axe pass runs after this function.
     await waitFor(() =>
-      expect(canvasElement.ownerDocument.querySelector('[data-slot="citation-content"]')).toBeNull(),
+      expect(
+        canvasElement.ownerDocument.querySelector('[data-slot="citation-content"]'),
+      ).toBeNull(),
     );
     await waitFor(() => expect(trigger).toHaveFocus());
   },

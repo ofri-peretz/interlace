@@ -25,10 +25,10 @@ const meta = {
   render: (args) => (
     <SideBySide {...args}>
       <SideBySide.Column title="What you hear" tone="warning">
-        <p>&ldquo;The bridge has been closed for months.&rdquo;</p>
+        <p>&ldquo;The rule has been off for months.&rdquo;</p>
       </SideBySide.Column>
       <SideBySide.Column title="What the record shows" tone="success">
-        <p>It closed on 20 January and reopened on 3 March, six weeks later.</p>
+        <p>It was switched off on 20 January and back on 3 March, six weeks later.</p>
       </SideBySide.Column>
     </SideBySide>
   ),
@@ -42,12 +42,12 @@ export const Default: Story = {};
 export const ThreeColumns: Story = {
   render: () => (
     <SideBySide>
-      <SideBySide.Column title="January">Closed for repairs.</SideBySide.Column>
+      <SideBySide.Column title="January">Switched off for a fix.</SideBySide.Column>
       <SideBySide.Column title="February" tone="info">
-        One lane open at night.
+        On again for new files.
       </SideBySide.Column>
       <SideBySide.Column title="March" tone="success">
-        All lanes open.
+        On for every file.
       </SideBySide.Column>
     </SideBySide>
   ),
