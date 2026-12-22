@@ -2,10 +2,11 @@
   "category": "install",
   "title": "Package managers",
   "incumbent": "npm",
-  "measures": "Wall time of a clean install from the corpus's lockfile (cold cache) and with a warm cache. Measured in CI only, so the network is the same for everyone.",
+  "measures": "Wall time of a clean install from the tool's own lockfile, with node_modules deleted before every run. Cold: empty download cache. Warm: the cache the cold run filled. The lockfile is made from npm's before the clock starts. Install scripts are off for every tool.",
   "parity": {
     "kind": "exit",
-    "note": "The installed tree has the same name@version set as npm's (npm ls --all, normalized), and the corpus's type check still passes."
+    "probe": "node {fixtures}/deps-installed.mjs",
+    "note": "Each tool must exit 0, and every dependency the root and the workspaces declare must then be found from their folders."
   },
   "contenders": [
     {
@@ -19,8 +20,8 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "npm ci --ignore-scripts --cache .bench-cache/npm-empty",
-          "warm": "npm ci --ignore-scripts"
+          "cold": "npm ci --ignore-scripts --cache \"$PWD/.bench-cache/npm\"",
+          "warm": "npm ci --ignore-scripts --cache \"$PWD/.bench-cache/npm\""
         }
       },
       "gaps": []
@@ -36,11 +37,12 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "pnpm import && pnpm install --frozen-lockfile --ignore-scripts --store-dir .bench-cache/pnpm-empty",
-          "warm": "pnpm install --frozen-lockfile --ignore-scripts"
+          "lock": "pnpm_config_pm_on_fail=ignore pnpm_config_link_workspace_packages=true pnpm_config_store_dir=\"$PWD/.bench-cache/pnpm\" pnpm_config_cache_dir=\"$PWD/.bench-cache/pnpm-meta\" pnpm install --lockfile-only --ignore-scripts; pnpm_config_pm_on_fail=ignore pnpm_config_link_workspace_packages=true pnpm_config_store_dir=\"$PWD/.bench-cache/pnpm\" pnpm_config_cache_dir=\"$PWD/.bench-cache/pnpm-meta\" pnpm import",
+          "cold": "pnpm_config_pm_on_fail=ignore pnpm_config_link_workspace_packages=true pnpm_config_store_dir=\"$PWD/.bench-cache/pnpm\" pnpm_config_cache_dir=\"$PWD/.bench-cache/pnpm-meta\" pnpm install --frozen-lockfile --ignore-scripts",
+          "warm": "pnpm_config_pm_on_fail=ignore pnpm_config_link_workspace_packages=true pnpm_config_store_dir=\"$PWD/.bench-cache/pnpm\" pnpm_config_cache_dir=\"$PWD/.bench-cache/pnpm-meta\" pnpm install --frozen-lockfile --ignore-scripts"
         }
       },
-      "gaps": ["Imports npm's lockfile first; the import time is excluded and shown separately."]
+      "gaps": ["Ignores the corpus's packageManager pin, which names npm."]
     },
     {
       "id": "yarn",
@@ -53,11 +55,12 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "yarn install --mode=skip-build",
-          "warm": "yarn install --mode=skip-build"
+          "lock": "YARN_NODE_LINKER=node-modules YARN_GLOBAL_FOLDER=\"$PWD/.bench-cache/yarn\" YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install --mode=update-lockfile",
+          "cold": "YARN_NODE_LINKER=node-modules YARN_GLOBAL_FOLDER=\"$PWD/.bench-cache/yarn\" yarn install --immutable --mode=skip-build",
+          "warm": "YARN_NODE_LINKER=node-modules YARN_GLOBAL_FOLDER=\"$PWD/.bench-cache/yarn\" yarn install --immutable --mode=skip-build"
         }
       },
-      "gaps": ["Converts npm's lockfile on first run; excluded from timing."]
+      "gaps": []
     },
     {
       "id": "bun-install",
@@ -70,8 +73,9 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "bun install --frozen-lockfile --ignore-scripts --no-cache",
-          "warm": "bun install --frozen-lockfile --ignore-scripts"
+          "lock": "BUN_INSTALL_CACHE_DIR=\"$PWD/.bench-cache/bun\" bun install --lockfile-only --ignore-scripts",
+          "cold": "BUN_INSTALL_CACHE_DIR=\"$PWD/.bench-cache/bun\" bun install --frozen-lockfile --ignore-scripts",
+          "warm": "BUN_INSTALL_CACHE_DIR=\"$PWD/.bench-cache/bun\" bun install --frozen-lockfile --ignore-scripts"
         }
       },
       "gaps": []
@@ -87,11 +91,32 @@
       "incremental": "yes",
       "commands": {
         "repo": {
-          "cold": "vlt install",
-          "warm": "vlt install"
+          "lock": "vlt install --lockfile-only --no-migrate-workspaces --cache=\"$PWD/.bench-cache/vlt\"",
+          "cold": "vlt install --frozen-lockfile --no-migrate-workspaces --cache=\"$PWD/.bench-cache/vlt\"",
+          "warm": "vlt install --frozen-lockfile --no-migrate-workspaces --cache=\"$PWD/.bench-cache/vlt\""
         }
       },
-      "gaps": ["Lockfile conversion excluded from timing."]
+      "gaps": []
+    },
+    {
+      "id": "deno-install",
+      "name": "deno install",
+      "package": "deno",
+      "version": "2.9.9",
+      "bin": "deno",
+      "description": "Deno's package manager, installing a package.json project.",
+      "unique": "Reads package.json as it is; no Deno config file needed, and install scripts never run unless allowed.",
+      "incremental": "yes",
+      "commands": {
+        "repo": {
+          "lock": "mkdir -p .bench-locks; mv package-lock.json bun.lock pnpm-lock.yaml yarn.lock vlt-lock.json .bench-locks/ 2>/dev/null; DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --lockfile-only; mv .bench-locks/* .",
+          "cold": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --frozen-lockfile",
+          "warm": "DENO_DIR=\"$PWD/.bench-cache/deno\" deno install --node-modules-dir=auto --frozen-lockfile"
+        }
+      },
+      "gaps": [
+        "Resolves its lockfile afresh instead of from npm's, which it cannot read when a package is installed under an alias, so versions may be newer."
+      ]
     },
     {
       "id": "aube",
@@ -112,5 +137,6 @@
       ],
       "status": "skipped"
     }
-  ]
+  ],
+  "reset": "find . -name node_modules -prune -exec rm -rf {} +; git checkout -q -- ."
 }

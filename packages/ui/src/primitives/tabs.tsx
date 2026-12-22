@@ -11,10 +11,10 @@
  *
  *   Tabs                             (Tabs.Root — flex-col gap-2, data-min-viewport=320)
  *     ├─ TabsList                    (Tabs.List — bg-muted pill, min-h-control, grows to hold its triggers)
- *     │    └─ TabsTrigger            (Tabs.Tab — flex-1, raised on data-[selected])
+ *     │    └─ TabsTrigger            (Tabs.Tab — flex-1, raised on data-[active])
  *     └─ TabsContent                 (Tabs.Panel)
  *
- * The selected tab is drawn by `data-[selected]` state attributes rather than
+ * The selected tab is drawn by `data-[active]` state attributes rather than
  * by a prop, so selection stays entirely upstream's — nothing in this file
  * reads or stores it.
  *
@@ -54,10 +54,7 @@ import { cn } from '../lib/cn.js';
  */
 export const MIN_VIEWPORT = 320 as const;
 
-function Tabs({
-  className,
-  ...props
-}: React.ComponentProps<typeof BaseTabs.Root>) {
+function Tabs({ className, ...props }: React.ComponentProps<typeof BaseTabs.Root>) {
   return (
     <BaseTabs.Root
       data-slot="tabs"
@@ -68,10 +65,7 @@ function Tabs({
   );
 }
 
-function TabsList({
-  className,
-  ...props
-}: React.ComponentProps<typeof BaseTabs.List>) {
+function TabsList({ className, ...props }: React.ComponentProps<typeof BaseTabs.List>) {
   return (
     <BaseTabs.List
       data-slot="tabs-list"
@@ -84,15 +78,12 @@ function TabsList({
   );
 }
 
-function TabsTrigger({
-  className,
-  ...props
-}: React.ComponentProps<typeof BaseTabs.Tab>) {
+function TabsTrigger({ className, ...props }: React.ComponentProps<typeof BaseTabs.Tab>) {
   return (
     <BaseTabs.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "data-[selected]:bg-background dark:data-[selected]:text-foreground focus-visible:border-ring focus-visible:ring-ring focus-visible:outline-ring dark:data-[selected]:border-input dark:data-[selected]:bg-input/30 text-foreground dark:text-muted-foreground inline-flex min-h-target flex-1 items-center justify-center gap-2 rounded-lg border border-transparent px-2 py-2 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[selected]:shadow-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "data-[active]:bg-background dark:data-[active]:text-foreground focus-visible:border-ring focus-visible:ring-ring focus-visible:outline-ring dark:data-[active]:border-input dark:data-[active]:bg-input/30 text-foreground dark:text-muted-foreground inline-flex min-h-target flex-1 items-center justify-center gap-2 rounded-lg border border-transparent px-2 py-2 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-1 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[active]:shadow-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -100,10 +91,7 @@ function TabsTrigger({
   );
 }
 
-function TabsContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof BaseTabs.Panel>) {
+function TabsContent({ className, ...props }: React.ComponentProps<typeof BaseTabs.Panel>) {
   return (
     <BaseTabs.Panel
       data-slot="tabs-content"

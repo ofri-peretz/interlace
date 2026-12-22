@@ -16,6 +16,7 @@ import {
   copyFileSync,
   rmSync,
   globSync,
+  symlinkSync,
 } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,16 +81,23 @@ export function validate(cats = categories(), results = loadResults(), parity = 
       }
       if (row.version !== x.version)
         errs.push(`${at}: version ${row.version} is not the pinned ${x.version}`);
+      if (cat.parity.sets && !cat.parity.sets[row.set]) {
+        errs.push(`${at}: no rule set; expected ${Object.keys(cat.parity.sets).join(' or ')}`);
+        continue;
+      }
       if (
         !parity.some(
           (p) =>
             p.category === r.category &&
             p.corpus === r.corpus &&
             p.contender === row.contender &&
+            p.set === row.set &&
             p.pass,
         )
       )
-        errs.push(`${at}: published without a passing parity record for ${r.corpus}`);
+        errs.push(
+          `${at}${row.set ? ` (${row.set})` : ''}: published without a passing parity record for ${r.corpus}`,
+        );
       if (row.star && !row.footnote) errs.push(`${at}: * without a footnote`);
     }
   }
@@ -186,7 +194,9 @@ function expand(cmd, corpus, dir) {
     .map((t, n) => cmd.replaceAll('{target}', t).replaceAll('{n}', String(n)))
     .join(' ; ');
 }
-function commandsFor(x, corpus) {
+// A category with rule sets (lint) keys its commands by set, not by corpus mode.
+function commandsFor(x, corpus, set) {
+  if (set) return x.commands[set];
   return x.commands[corpus.mode] ?? x.commands.project ?? x.commands.repo;
 }
 const toolsEnv = () => ({
@@ -216,9 +226,12 @@ export function timeOnce(cmd, dir) {
 }
 
 // A round whose tool exited non-zero is dropped, not timed: a crash must not enter the median.
-export const passed = (sample, label) => {
-  if (sample.status === 0) return [sample.s];
-  console.error(`dropped a failed round: ${label} exited ${sample.status}`);
+// okExit: a tool whose findings can't be downgraded to warnings (deno lint) exits 1 when it worked.
+export const passed = (sample, label, okExit = [0]) => {
+  if (okExit.includes(sample.status)) return [sample.s];
+  console.error(
+    `dropped a failed round: ${label} exited ${sample.status}\n${(sample.out ?? '').slice(-600)}`,
+  );
   return [];
 };
 
@@ -230,39 +243,70 @@ export const stats = (xs) => {
   return { median: +median.toFixed(3), min: +a[0].toFixed(3), n };
 };
 
+// One rewrite is not always a fixed point: on burgee Prettier, oxfmt and bun fmt need two before
+// their own check passes, Biome three. Untimed. ponytail: 5 passes, raise if a tool needs more.
+export function settle(write, check, dir) {
+  for (let i = 0; i < 5; i++) {
+    sh(write, dir, toolsEnv());
+    if (sh(check, dir, toolsEnv()).status === 0) return true;
+  }
+  return false;
+}
+
+const GAP_SCOPE = /^(build|project|repo|syntax|typed): /;
+
 // Interleaved rounds, order rotated each round, so machine-load drift hits every contender alike.
-function time(cat, corpus, dir, rounds) {
-  // Only tools whose output matched the incumbent on this corpus are timed: run --parity first.
-  const ok = new Set(
+// Only tools whose output matched the incumbent on this corpus are timed: run --parity first.
+const passedParity = (cat, corpus, set) =>
+  new Set(
     loadParity()
-      .filter((p) => p.category === cat.category && p.corpus === corpus.id && p.pass)
+      .filter(
+        (p) => p.category === cat.category && p.corpus === corpus.id && p.set === set && p.pass,
+      )
       .map((p) => p.contender),
   );
-  const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus) && ok.has(x.id));
+
+// Off the clock: the tool's own lockfile, made once from the corpus's.
+const makeLock = (c, corpus, dir) => c.lock && sh(expand(c.lock, corpus, dir), dir, toolsEnv());
+
+export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpus, set)) {
+  const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus, set) && ok.has(x.id));
   if (!xs.length) {
     console.error(
-      `no contender passed parity for ${cat.category}/${corpus.id}; run --parity first`,
+      `no contender passed parity for ${[cat.category, set, corpus.id].filter(Boolean).join('/')}; run --parity first`,
     );
-    process.exit(2);
+    return [];
   }
   const acc = Object.fromEntries(
     xs.map((x) => [x.id, { cold: [], warm: [], oneFile: [], rss: 0 }]),
   );
-  const edit = corpus.editFile && join(dir, corpus.editFile);
+  // An install tool must not start from the tree the last one left behind.
+  const reset = () => cat.reset && sh(cat.reset, dir);
+  for (const x of xs) makeLock(commandsFor(x, corpus, set), corpus, dir);
+  // The one-file column has no meaning for an install, and the edit would run it again.
+  const edit = !cat.reset && corpus.editFile && join(dir, corpus.editFile);
   for (let r = 0; r < rounds; r++) {
     for (let k = 0; k < xs.length; k++) {
       const x = xs[(k + r) % xs.length],
-        c = commandsFor(x, corpus),
+        c = commandsFor(x, corpus, set),
         a = acc[x.id];
+      // A formatter is timed checking a tree in its own style, as CI runs it; restored below.
+      if (c.write) settle(expand(c.write, corpus, dir), expand(c.cold, corpus, dir), dir);
+      // After settling, whose checks may fill the cache a cold run must not have.
       rmSync(join(dir, '.bench-cache'), { recursive: true, force: true });
       mkdirSync(join(dir, '.bench-cache'), { recursive: true });
-      // A formatter is timed checking a tree in its own style, as CI runs it; restored below.
-      if (c.write) sh(expand(c.write, corpus, dir), dir, toolsEnv());
+      reset();
       const cold = timeOnce(expand(c.cold, corpus, dir), dir);
-      a.cold.push(...passed(cold, `${x.id} cold, round ${r}`));
-      if (cold.status === 0) a.rss = Math.max(a.rss, cold.rssMB ?? 0);
+      a.cold.push(...passed(cold, `${x.id} cold, round ${r}`, x.okExit));
+      if ((x.okExit ?? [0]).includes(cold.status)) a.rss = Math.max(a.rss, cold.rssMB ?? 0);
       const warmCmd = expand(c.warm ?? c.cold, corpus, dir);
-      a.warm.push(...passed(timeOnce(warmCmd, dir), `${x.id} warm, round ${r}`));
+      // Off the clock: a cold run that skips the cache (`--no-cache`) leaves nothing for warm to find.
+      if (c.warm) {
+        reset();
+        sh(warmCmd, dir, toolsEnv());
+      }
+      reset();
+      a.warm.push(...passed(timeOnce(warmCmd, dir), `${x.id} warm, round ${r}`, x.okExit));
       if (edit) {
         let src;
         try {
@@ -272,7 +316,7 @@ function time(cat, corpus, dir, rounds) {
           continue; // the corpus has no edit file: the one-file column stays empty
         }
         writeFileSync(edit, `${src}\nexport const __benchEdit = 1;\n`);
-        a.oneFile.push(...passed(timeOnce(warmCmd, dir), `${x.id} one-file, round ${r}`));
+        a.oneFile.push(...passed(timeOnce(warmCmd, dir), `${x.id} one-file, round ${r}`, x.okExit));
         git(['checkout', '--', corpus.editFile], dir);
       }
       if (c.write) git(['checkout', '--', '.'], dir);
@@ -282,6 +326,7 @@ function time(cat, corpus, dir, rounds) {
     .map((x) => {
       const a = acc[x.id];
       const row = {
+        ...(set && { set }),
         contender: x.id,
         version: x.version,
         cold: stats(a.cold),
@@ -290,10 +335,11 @@ function time(cat, corpus, dir, rounds) {
         rssMB: a.rss || null,
         incremental: x.incremental,
       };
-      // A gap may name the corpus mode it applies to: "build: ..." shows only on build-mode corpora.
+      // A gap may name the corpus mode or rule set it applies to: "build: ..." shows only on
+      // build-mode corpora, "typed: ..." only in the typed table.
       const gaps = (x.gaps ?? [])
-        .filter((g) => !/^(build|project|repo): /.test(g) || g.startsWith(`${corpus.mode}: `))
-        .map((g) => g.replace(/^(build|project|repo): /, ''));
+        .filter((g) => !GAP_SCOPE.test(g) || g.startsWith(`${set ?? corpus.mode}: `))
+        .map((g) => g.replace(GAP_SCOPE, ''));
       if (gaps.length) Object.assign(row, { star: true, footnote: gaps.join(' ') });
       return row;
     })
@@ -319,6 +365,29 @@ export function writeFileList(cat, dir) {
   if (cat.files)
     writeFileSync(join(dir, '.bench-files'), git(['ls-files', '--', ...cat.files], dir).stdout);
 }
+
+// The planted file's lines a linter reported, as `path:line:col` or as ESLint's path line
+// followed by indented `line:col` rows.
+export function plantedLines(output) {
+  const lines = new Set();
+  let under = false;
+  for (const l of output.replace(/\x1b\[[0-9;]*m/g, '').split('\n')) {
+    const at = l.match(/__planted_lint__\.ts:(\d+)/);
+    if (at) lines.add(+at[1]);
+    under = l.trimEnd().endsWith('__planted_lint__.ts') || (under && l.trim() !== '');
+    const row = under && l.match(/^\s+(\d+):\d+\s/);
+    if (row) lines.add(+row[1]);
+  }
+  return [...lines].sort((a, b) => a - b);
+}
+
+const testCount = (r) =>
+  Math.max(
+    0,
+    ...[
+      ...(r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, '').matchAll(/(\d+) pass|\bpass (\d+)/g),
+    ].map((m) => +(m[1] ?? m[2])),
+  );
 
 export function parity(cat, corpus, dir) {
   writeFileList(cat, dir);
@@ -364,15 +433,19 @@ export function parity(cat, corpus, dir) {
     const planted = join(dir, '__planted_lint__.ts');
     copyFileSync(join(HERE, 'fixtures', 'planted-lint.ts'), planted);
     try {
-      for (const x of xs) {
-        const r = run(x);
-        const found = (r.stdout + r.stderr).includes('__planted_lint__');
-        records.push({
-          contender: x.id,
-          version: x.version,
-          pass: found && r.status !== 0,
-          status: r.status,
-        });
+      for (const [set, { lines: expected }] of Object.entries(cat.parity.sets)) {
+        for (const x of cat.contenders.filter((x) => !x.status && commandsFor(x, corpus, set))) {
+          const r = sh(expand(commandsFor(x, corpus, set).cold, corpus, dir), dir, toolsEnv());
+          const lines = plantedLines(r.stdout + r.stderr);
+          records.push({
+            set,
+            contender: x.id,
+            version: x.version,
+            pass: (x.okExit ?? [0]).includes(r.status) && expected.every((l) => lines.includes(l)),
+            status: r.status,
+            lines,
+          });
+        }
       }
     } finally {
       rmSync(planted, { force: true });
@@ -409,13 +482,26 @@ export function parity(cat, corpus, dir) {
     // ponytail: exit-code parity only; the per-category stricter parity in the spec replaces this per category.
     for (const x of xs) {
       rmSync(join(dir, '.bench-out'), { recursive: true, force: true });
-      const r = run(x);
+      makeLock(commandsFor(x, corpus), corpus, dir);
+      if (cat.reset) sh(cat.reset, dir);
+      let r = run(x);
+      // The tool says it worked; the probe looks at what it left behind.
+      if (r.status === 0 && cat.parity.probe) r = sh(expand(cat.parity.probe, corpus, dir), dir);
       const out = r.status === 0 ? outputSize(join(dir, '.bench-out')) : null;
+      // A runner whose glob matched nothing also exits 0, so count the tests it says passed.
+      const tests = cat.parity.tests && testCount(r);
+      // The warm column must be the same work: `--changed` on a clean tree runs nothing and looks fast.
+      const { warm } = commandsFor(x, corpus);
+      const warmTests =
+        cat.parity.tests && warm
+          ? testCount(sh(expand(warm, corpus, dir), dir, toolsEnv()))
+          : tests;
       records.push({
         contender: x.id,
         version: x.version,
-        pass: r.status === 0 && out?.parses !== false,
+        pass: r.status === 0 && out?.parses !== false && tests !== 0 && warmTests === tests,
         status: r.status,
+        ...(cat.parity.tests && { tests }),
         strict: false,
         ...(out && { rawBytes: out.rawBytes, gzipBytes: out.gzipBytes }),
       });
@@ -425,13 +511,28 @@ export function parity(cat, corpus, dir) {
 }
 
 // ---------- install pinned tools ----------
+// typescript and typescript-6 both ship a `tsc`, and npm links whichever it reaches last.
+export function linkBins(dir, packages) {
+  for (const p of packages) {
+    const { bin } = JSON.parse(readFileSync(join(dir, 'node_modules', p, 'package.json'), 'utf8'));
+    const bins = typeof bin === 'string' ? { [p.split('/').pop()]: bin } : (bin ?? {});
+    for (const [name, file] of Object.entries(bins)) {
+      const link = join(dir, 'node_modules/.bin', name);
+      rmSync(link, { force: true });
+      symlinkSync(join('..', p, file), link);
+    }
+  }
+}
+
 function install() {
   const deps = {};
   const overrides = {};
+  const measured = new Set();
   for (const c of categories())
     for (const x of c.contenders) {
       if (x.status || ['bun', 'deno', 'node', 'npm'].includes(x.package)) continue;
       deps[x.package] = x.version;
+      measured.add(x.package);
       Object.assign(deps, x.extraPackages ?? {});
       Object.assign(overrides, x.overrides ?? {}); // a transitive pin a tool needs; its gap says why
     }
@@ -440,11 +541,12 @@ function install() {
     join(HERE, '.tools', 'package.json'),
     JSON.stringify({ private: true, dependencies: deps, overrides }, null, 2),
   );
-  // typescript-eslint pins a typescript peer below 7; the lint footnote says so.
+  // typescript-eslint pins a typescript peer below 7; it gets the typescript-6 beside it.
   const r = spawnSync('npm', ['install', '--no-audit', '--no-fund', '--legacy-peer-deps'], {
     cwd: join(HERE, '.tools'),
     stdio: 'inherit',
   });
+  if (r.status === 0) linkBins(join(HERE, '.tools'), measured);
   process.exit(r.status ?? 1);
 }
 
@@ -497,11 +599,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         2,
       ) + '\n',
     );
-    for (const r of records) console.log(`${r.pass ? '✓' : '✗'} ${r.contender}`);
+    for (const r of records)
+      console.log(`${r.pass ? '✓' : '✗'} ${r.set ? `${r.set} ` : ''}${r.contender}`);
     process.exit(records.some((r) => r.contender === cat.incumbent && !r.pass) ? 1 : 0);
   }
   const env = arg('env', 'local');
-  const rows = time(cat, corpus, dir, Number(arg('rounds', 5)));
+  const sets = cat.parity.sets ? Object.keys(cat.parity.sets) : [undefined];
+  const rows = sets.flatMap((set) => time(cat, corpus, dir, Number(arg('rounds', 5)), set));
+  if (!rows.length) process.exit(2);
   const out = join(HERE, 'results', env, cat.category, `${corpus.id}-${date}.json`);
   mkdirSync(dirname(out), { recursive: true });
   const machine = {

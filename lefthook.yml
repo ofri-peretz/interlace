@@ -17,7 +17,7 @@
 # `npm run ci:local` runs the pre-push battery over every file, as CI does.
 remotes:
   - git_url: https://github.com/ofri-peretz/burgee
-    ref: hookset@1.15.0
+    ref: hookset@1.15.1
     configs:
       - packages/hookset/presets/lefthook/commit-msg.yml
       - packages/hookset/presets/lefthook/pre-commit.yml
@@ -28,7 +28,7 @@ pre-commit:
     # Format what is staged, so style never reaches review (.oxfmtrc.json; same options as .prettierrc.json).
     oxfmt:
       glob: "*.{ts,tsx,mts,js,jsx,mjs,json,css}"
-      run: npx --no-install oxfmt {staged_files}
+      run: npx --no-install oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     # The repo is public: no private employer system named on an added line (check-no-private-refs.mjs).
     no-private-refs:

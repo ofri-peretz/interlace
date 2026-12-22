@@ -2,49 +2,97 @@
   "category": "bundle",
   "corpus": "app-vite-react",
   "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "records": [
     {
       "contender": "vite",
       "version": "8.4.4",
       "pass": true,
       "status": 0,
-      "strict": false
+      "strict": false,
+      "rawBytes": 919912,
+      "gzipBytes": 208893
     },
     {
       "contender": "rolldown",
       "version": "1.5.1",
       "pass": true,
       "status": 0,
-      "strict": false
+      "strict": false,
+      "rawBytes": 770544,
+      "gzipBytes": 194841
     },
     {
       "contender": "esbuild-bundle",
       "version": "0.28.2",
       "pass": true,
       "status": 0,
-      "strict": false
+      "strict": false,
+      "rawBytes": 773588,
+      "gzipBytes": 200883
     },
     {
       "contender": "rspack",
       "version": "2.3.7",
       "pass": true,
       "status": 0,
-      "strict": false
+      "strict": false,
+      "rawBytes": 771488,
+      "gzipBytes": 198672
     },
     {
       "contender": "bun-build",
       "version": "1.4.5",
       "pass": true,
       "status": 0,
-      "strict": false
+      "strict": false,
+      "rawBytes": 778586,
+      "gzipBytes": 200876
     },
     {
       "contender": "parcel",
       "version": "2.16.4",
       "pass": true,
       "status": 0,
-      "strict": false
+      "strict": false,
+      "rawBytes": 985893,
+      "gzipBytes": 230406
+    },
+    {
+      "contender": "webpack",
+      "version": "5.114.2",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 777480,
+      "gzipBytes": 195147
+    },
+    {
+      "contender": "rollup",
+      "version": "5.2.0",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 783827,
+      "gzipBytes": 196486
+    },
+    {
+      "contender": "tsdown",
+      "version": "0.23.11",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 770544,
+      "gzipBytes": 194841
+    },
+    {
+      "contender": "tsup",
+      "version": "9.0.0",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 773611,
+      "gzipBytes": 200939
     }
   ]
 }

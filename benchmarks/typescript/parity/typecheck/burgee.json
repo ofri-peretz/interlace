@@ -2,7 +2,7 @@
   "category": "typecheck",
   "corpus": "burgee",
   "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "records": [
     {
       "contender": "tsc",
@@ -52,15 +52,11 @@
       "pass": false,
       "clean": {
         "missing": [],
-        "extra": [
-          "packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"
-        ]
+        "extra": ["packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"]
       },
       "planted": {
         "missing": [],
-        "extra": [
-          "packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"
-        ]
+        "extra": ["packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"]
       },
       "plantedFound": 8
     },

@@ -1,19 +1,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   validate,
+  plantedLines,
   categories,
   parseDiagnostics,
   compareDiagnostics,
   stats,
   passed,
+  settle,
   parity,
   timeOnce,
+  time,
   outputSize,
+  linkBins,
+  sh,
 } from './run.mjs';
 
 const cats = categories();
@@ -93,6 +107,21 @@ test('a failed timing round is dropped, and no rounds at all give no stats', () 
   assert.equal(stats([]), null);
 });
 
+test('a formatter is rewritten until its own check passes, and gives up on one that never does', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'settle-'));
+  try {
+    const writes = () => readFileSync(join(dir, 'n'), 'utf8').length;
+    // Biome needs three passes on burgee before its own check accepts the tree.
+    assert.equal(settle('printf x >> n', 'test $(wc -c < n) -ge 3', dir), true);
+    assert.equal(writes(), 3);
+    rmSync(join(dir, 'n'));
+    assert.equal(settle('printf x >> n', 'false', dir), false);
+    assert.equal(writes(), 5);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a formatter that crashes fails share-identical parity', () => {
   const dir = mkdtempSync(join(tmpdir(), 'parity-'));
   try {
@@ -121,6 +150,104 @@ test('a formatter that crashes fails share-identical parity', () => {
   }
 });
 
+const inRepo = (fn) => {
+  const dir = mkdtempSync(join(tmpdir(), 'parity-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+const repoCorpus = { mode: 'repo', targets: ['.'] };
+
+test('a linter passes a rule set only when it reports every planted line of that set', () => {
+  const says = (...lines) => ({
+    cold: lines.map((n) => `echo __planted_lint__.ts:${n}:1`).join(';') || 'true',
+  });
+  const cat = {
+    incumbent: 'both',
+    parity: { kind: 'planted', sets: { syntax: { lines: [3, 4] }, typed: { lines: [5] } } },
+    contenders: [
+      { id: 'both', version: '1', commands: { syntax: says(3, 4), typed: says(5) } },
+      { id: 'no-promise', version: '1', commands: { syntax: says(3, 4), typed: says(3, 4) } },
+      { id: 'syntax-only', version: '1', commands: { syntax: says(3, 4) } },
+      {
+        id: 'exits-1',
+        version: '1',
+        okExit: [0, 1],
+        commands: { syntax: { cold: `${says(3, 4).cold}; exit 1` } },
+      },
+      {
+        id: 'killed',
+        version: '1',
+        commands: { syntax: { cold: `${says(3, 4).cold}; kill -9 $$` } },
+      },
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.set, r.contender, r.pass]),
+    [
+      ['syntax', 'both', true],
+      ['syntax', 'no-promise', true],
+      ['syntax', 'syntax-only', true],
+      ['syntax', 'exits-1', true],
+      ['syntax', 'killed', false],
+      ['typed', 'both', true],
+      ['typed', 'no-promise', false],
+    ],
+  );
+});
+
+test("planted lines are read from both a path:line format and ESLint's own", () => {
+  const stylish =
+    '/x/__planted_lint__.ts\n  3:3  warning  a  b\n  4:9  warning  c  d\n\n/x/y.ts\n  9:1  warning  e  f\n';
+  assert.deepEqual(plantedLines(stylish), [3, 4]);
+  assert.deepEqual(
+    plantedLines('\x1b[36m./__planted_lint__.ts\x1b[39m:\x1b[33m5\x1b[39m:3 x\n/x/y.ts:7:1'),
+    [5],
+  );
+});
+
+test('a test runner that ran no tests fails, whatever it exits with', () => {
+  const run = (id, cold) => ({ id, version: '1', commands: { repo: { cold } } });
+  const cat = {
+    incumbent: 'ran',
+    parity: { kind: 'exit', tests: true },
+    contenders: [
+      run('ran', 'echo "Test Files  2 passed"; echo "Tests  14 passed"'),
+      run('node', 'echo "ℹ pass 14"'),
+      run('empty', 'echo "ℹ pass 0"'),
+      run('silent', 'true'),
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => [r.contender, r.pass, r.tests]),
+    [
+      ['ran', true, 14],
+      ['node', true, 14],
+      ['empty', false, 0],
+      ['silent', false, 0],
+    ],
+  );
+});
+
+test('a row timed on a rule set needs a passing record for that set', () => {
+  const cat = categories().find((c) => c.category === 'lint');
+  const eslint = cat.contenders.find((x) => x.id === 'eslint');
+  const row = (set) => ({ contender: 'eslint', version: eslint.version, set });
+  const errs = validate(
+    [cat],
+    [{ file: 'f', category: 'lint', corpus: 'burgee', rows: [row('syntax'), row('typed'), row()] }],
+    [{ category: 'lint', corpus: 'burgee', contender: 'eslint', set: 'syntax', pass: true }],
+  );
+  assert.equal(errs.length, 2, errs.join('\n'));
+  assert.match(errs[0], /typed.*without a passing parity record/);
+  assert.match(errs[1], /no rule set/);
+});
+
 test('a command that outlives the cap is killed and fails', () => {
   const t = Date.now();
   const r = execFileSync(
@@ -133,6 +260,128 @@ test('a command that outlives the cap is killed and fails', () => {
   );
   assert.equal(r.trim(), 'killed');
   assert.ok(Date.now() - t < 25_000, 'killed near the cap, not after sleep finished');
+});
+
+test('a test runner whose warm run executes no tests fails parity', () => {
+  const cat = {
+    category: 'test',
+    incumbent: 'full',
+    parity: { kind: 'exit', tests: true },
+    contenders: [
+      { id: 'full', commands: { repo: { cold: 'echo 3 passed', warm: 'echo 3 passed' } } },
+      { id: 'skips', commands: { repo: { cold: 'echo 3 passed', warm: 'echo no tests' } } },
+    ],
+  };
+  const records = inRepo((dir) => parity(cat, repoCorpus, dir));
+  assert.deepEqual(
+    records.map((r) => r.pass),
+    [true, false],
+  );
+});
+
+test('a warm run finds the cache its own command fills, even when the cold run skips the cache', () => {
+  const cat = {
+    category: 'fake',
+    contenders: [
+      {
+        id: 'cached',
+        version: '1',
+        incremental: 'yes',
+        commands: {
+          repo: {
+            cold: 'true',
+            warm: 'test -f .bench-cache/c || { touch .bench-cache/c; exit 1; }',
+          },
+        },
+      },
+    ],
+  };
+  const rows = inRepo((dir) => time(cat, repoCorpus, dir, 1, undefined, new Set(['cached'])));
+  assert.ok(rows[0].warm, 'the timed warm run was the one that filled the cache');
+});
+
+test('the install reset undoes what the last tool did to tracked files', () => {
+  const { reset } = categories().find((c) => c.category === 'install');
+  inRepo((dir) => {
+    const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+    mkdirSync(join(dir, 'vendor/node_modules/a'), { recursive: true });
+    writeFileSync(join(dir, 'vendor/node_modules/a/index.js'), '1');
+    writeFileSync(join(dir, 'package.json'), '{}');
+    git('add', '-f', '.');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x');
+    writeFileSync(join(dir, 'package.json'), '{"reformatted":true}');
+    mkdirSync(join(dir, 'node_modules/b'), { recursive: true });
+    sh(reset, dir);
+    assert.equal(git('status', '--short'), '');
+    assert.ok(!existsSync(join(dir, 'node_modules')));
+  });
+});
+
+test('a command name two pinned packages share belongs to the tool being measured', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bins-'));
+  try {
+    for (const p of ['typescript', 'typescript-6']) {
+      mkdirSync(join(dir, 'node_modules', p), { recursive: true });
+      writeFileSync(join(dir, 'node_modules', p, 'package.json'), '{"bin":{"tsc":"./bin/tsc"}}');
+    }
+    mkdirSync(join(dir, 'node_modules/.bin'));
+    symlinkSync('../typescript-6/bin/tsc', join(dir, 'node_modules/.bin/tsc'));
+    linkBins(dir, ['typescript']);
+    assert.equal(readlinkSync(join(dir, 'node_modules/.bin/tsc')), '../typescript/bin/tsc');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an install tool starts from an empty tree, with its lockfile made off the clock', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'install-'));
+  const git = (...args) => execFileSync('git', args, { cwd: dir });
+  try {
+    git('init', '-q');
+    writeFileSync(join(dir, 'package.json'), '{"dependencies":{"a":"1"}}');
+    git('add', '.');
+    git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x');
+    const cat = {
+      category: 'install',
+      incumbent: 'good',
+      reset: 'rm -rf node_modules',
+      parity: { kind: 'exit', probe: 'node {fixtures}/deps-installed.mjs' },
+      contenders: [
+        // Needs its own lockfile, and refuses a tree another tool left behind.
+        {
+          id: 'good',
+          commands: {
+            repo: {
+              lock: 'touch good.lock',
+              cold: 'test -f good.lock && test ! -d node_modules && mkdir -p node_modules/a && echo {} > node_modules/a/package.json',
+            },
+          },
+        },
+        { id: 'does-nothing', commands: { repo: { cold: 'true' } } },
+      ],
+    };
+    const records = parity(cat, { id: 't', mode: 'repo', targets: [] }, dir);
+    assert.deepEqual(
+      records.map((r) => [r.contender, r.pass]),
+      [
+        ['good', true],
+        ['does-nothing', false],
+      ],
+    );
+    // Cold, warm: each starts without node_modules, or `good` would exit 1 and lose the round.
+    const rows = time(
+      cat,
+      { id: 't', mode: 'repo', targets: [] },
+      dir,
+      2,
+      undefined,
+      new Set(['good']),
+    );
+    assert.equal(rows[0].cold.n, 2);
+    assert.equal(rows[0].warm.n, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a formatter is compared with the incumbent output, only on the listed files', () => {

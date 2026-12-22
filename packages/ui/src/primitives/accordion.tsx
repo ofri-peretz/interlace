@@ -59,22 +59,13 @@ import { cn } from '../lib/cn.js';
  */
 export const MIN_VIEWPORT = 320 as const;
 
-function Accordion(
-  props: React.ComponentProps<typeof BaseAccordion.Root>,
-) {
+function Accordion(props: React.ComponentProps<typeof BaseAccordion.Root>) {
   return (
-    <BaseAccordion.Root
-      data-slot="accordion"
-      data-min-viewport={String(MIN_VIEWPORT)}
-      {...props}
-    />
+    <BaseAccordion.Root data-slot="accordion" data-min-viewport={String(MIN_VIEWPORT)} {...props} />
   );
 }
 
-function AccordionItem({
-  className,
-  ...props
-}: React.ComponentProps<typeof BaseAccordion.Item>) {
+function AccordionItem({ className, ...props }: React.ComponentProps<typeof BaseAccordion.Item>) {
   return (
     <BaseAccordion.Item
       data-slot="accordion-item"
@@ -94,7 +85,7 @@ function AccordionTrigger({
       <BaseAccordion.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          'focus-visible:border-ring focus-visible:ring-ring flex flex-1 items-start justify-between gap-4 rounded-lg py-4 text-start text-sm font-medium transition-[box-shadow] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&[data-panel-open]>svg]:rotate-180',
+          'focus-visible:border-ring focus-visible:ring-ring flex flex-1 items-start justify-between gap-4 rounded-lg py-4 text-start text-sm font-medium transition-[box-shadow] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-disabled:pointer-events-none aria-disabled:opacity-50 [&[data-panel-open]>svg]:rotate-180',
           className,
         )}
         {...props}
@@ -119,18 +110,21 @@ function AccordionContent({
       // inner padding `div` instead, which left the animated box unreachable
       // from a call site: restyling it meant editing this file.
       className={cn(
-        'data-[open]:animate-accordion-down data-[closed]:animate-accordion-up overflow-hidden text-sm',
+        'grid grid-rows-[1fr] overflow-hidden text-sm transition-[grid-template-rows] duration-(--duration-medium) ease-move data-[ending-style]:grid-rows-[0fr] data-[starting-style]:grid-rows-[0fr]',
         className,
       )}
       {...props}
     >
       {/*
-       * The padding is its own node so the Panel's animation can measure a
-       * stable box. It carries a `data-slot` (R6) so a consumer can reach the
-       * padding without fighting the animation.
+       * The Panel is a one-row grid whose track runs 0fr to 1fr, as in
+       * Collapsible; this node clips and shrinks with it. The padding sits
+       * inside, on its own node, or it would hold the closed row open. It
+       * carries a `data-slot` (R6) so a consumer can reach it.
        */}
-      <div data-slot="accordion-content-inner" className="pt-0 pb-4">
-        {children}
+      <div data-slot="accordion-content-clip" className="min-h-0 overflow-hidden">
+        <div data-slot="accordion-content-inner" className="pt-0 pb-4">
+          {children}
+        </div>
       </div>
     </BaseAccordion.Panel>
   );

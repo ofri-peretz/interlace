@@ -34,9 +34,10 @@ const results = loadResults(),
   parity = loadParity(),
   corp = corpora();
 
-function table(c, r) {
+function table(c, r, set) {
   const notes = [];
-  const rows = [...r.rows]
+  const mine = r.rows.filter((z) => z.set === set);
+  const rows = [...mine]
     .sort((a, b) => a.cold.median - b.cold.median)
     .map((row) => {
       const x = c.contenders.find((y) => y.id === row.contender);
@@ -47,7 +48,7 @@ function table(c, r) {
             q.corpus === r.corpus &&
             q.rows.some((z) => z.contender === c.incumbent),
         )
-        ?.rows.find((z) => z.contender === c.incumbent);
+        ?.rows.find((z) => z.contender === c.incumbent && z.set === set);
       const ratio =
         inc && row.contender !== c.incumbent
           ? ` <small>(${(inc.cold.median / row.cold.median).toFixed(1)}×)</small>`
@@ -55,26 +56,52 @@ function table(c, r) {
       let mark = '';
       if (row.star) {
         notes.push(
-          `<li id="n-${r.corpus}-${row.contender}">${esc(x.name)}: ${esc(row.footnote)}</li>`,
+          `<li id="n-${r.corpus}-${set ?? 'all'}-${row.contender}">${esc(x.name)}: ${esc(row.footnote)}</li>`,
         );
-        mark = `<a href="#n-${r.corpus}-${row.contender}">*</a>`;
+        mark = `<a href="#n-${r.corpus}-${set ?? 'all'}-${row.contender}">*</a>`;
       }
       const p = parity.find(
-        (q) => q.category === c.category && q.corpus === r.corpus && q.contender === row.contender,
+        (q) =>
+          q.category === c.category &&
+          q.corpus === r.corpus &&
+          q.contender === row.contender &&
+          q.set === set,
       );
       const extra =
         p?.identicalShare != null
           ? `${(p.identicalShare * 100).toFixed(1)}% same as Prettier`
           : p?.rawBytes
             ? `${kb(p.rawBytes)} KB, ${kb(p.gzipBytes)} KB gzip`
-            : '';
+            : p?.tests
+              ? `${p.tests.toLocaleString('en')} tests`
+              : '';
       return `<tr><th scope="row">${esc(x.name)}${mark}</th><td>${esc(row.version)}</td><td>${s(row.cold)}${ratio}</td><td>${x.incremental === 'yes' ? s(row.warm) : 'no'}</td><td>${x.incremental === 'yes' ? s(row.oneFile) : 'no'}</td><td>${row.rssMB ?? '—'} MB</td><td>${extra}</td></tr>`;
     });
+  // A tool without a row is named with the reason, so none goes missing unnoticed.
+  const missing = (pass) =>
+    parity
+      .filter(
+        (q) =>
+          q.category === c.category &&
+          q.corpus === r.corpus &&
+          !!q.pass === pass &&
+          q.set === set &&
+          !mine.some((z) => z.contender === q.contender),
+      )
+      .map((q) => c.contenders.find((y) => y.id === q.contender)?.name)
+      .filter(Boolean)
+      .map(esc)
+      .join(', ');
+  const unranked = [
+    missing(false) && `${missing(false)} (did not pass the same-result check)`,
+    missing(true) && `${missing(true)} (passed the check, but no timed run succeeded)`,
+  ].filter(Boolean);
   const k = corp.find((q) => q.id === r.corpus);
-  return `<section><h3>${esc(k?.name ?? r.corpus)} <small>${esc(r.shape ?? k?.shape)} · ${r.loc?.lines?.toLocaleString('en')} lines in ${r.loc?.files?.toLocaleString('en')} files · <code>${esc(r.sha?.slice(0, 10))}</code></small></h3>
-<p><small>${esc(r.env === 'ci' ? 'CI' : 'Local')} · ${esc(r.machine?.cpu)} · ${r.machine?.cores} cores · ${esc(r.date)} · median of ${r.rows[0]?.cold.n} interleaved rounds</small></p>
+  const title = c.parity.sets?.[set]?.title;
+  return `<section><h3>${esc(k?.name ?? r.corpus)}${title ? `: ${esc(title)}` : ''} <small>${esc(r.shape ?? k?.shape)} · ${r.loc?.lines?.toLocaleString('en')} lines in ${r.loc?.files?.toLocaleString('en')} files · <code>${esc(r.sha?.slice(0, 10))}</code></small></h3>
+<p><small>${esc(r.env === 'ci' ? 'CI' : 'Local')} · ${esc(r.machine?.cpu)} · ${r.machine?.cores} cores · ${esc(r.date)} · median of ${mine[0]?.cold.n} interleaved rounds</small></p>
 <table><thead><tr><th>Tool</th><th>Version</th><th>Cold</th><th>Warm</th><th>One file edited</th><th>Peak memory</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
-${notes.length ? `<ol class="notes">${notes.join('')}</ol>` : ''}</section>`;
+${notes.length ? `<ol class="notes">${notes.join('')}</ol>` : ''}${unranked.length ? `<p class="notes">Not ranked here: ${unranked.join('; ')}.</p>` : ''}</section>`;
 }
 
 function render(c) {
@@ -87,7 +114,7 @@ function render(c) {
   const cards = c.contenders
     .map(
       (x) =>
-        `<article><h3>${esc(x.name)} <small>${esc(x.package)}@${esc(x.version)}</small></h3><p>${esc(x.description)}</p><p><strong>What sets it apart:</strong> ${esc(x.unique)}</p><p>Incremental: <strong>${x.incremental}</strong>${x.status ? ` · <em>${esc(x.status)}</em>` : ''}</p>${x.gaps.length ? `<ul>${x.gaps.map((g) => `<li>${esc(g.replace(/^(build|project|repo): /, (_, m) => `${m} mode: `))}</li>`).join('')}</ul>` : ''}</article>`,
+        `<article><h3>${esc(x.name)} <small>${esc(x.package)}@${esc(x.version)}</small></h3><p>${esc(x.description)}</p><p><strong>What sets it apart:</strong> ${esc(x.unique)}</p><p>Incremental: <strong>${x.incremental}</strong>${x.status ? ` · <em>${esc(x.status)}</em>` : ''}</p>${x.gaps.length ? `<ul>${x.gaps.map((g) => `<li>${esc(g.replace(/^(build|project|repo|syntax|typed): /, (_, m) => `${m} mode: `))}</li>`).join('')}</ul>` : ''}</article>`,
     )
     .join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.title)} · TypeScript toolchain benchmarks</title><style>
@@ -98,7 +125,18 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 @media (prefers-color-scheme:dark){body{background:#111;color:#eee}th,td,article{border-color:#333}a{color:#8cf}}
 </style></head><body><header><p><strong>TypeScript toolchain benchmarks</strong></p><nav>${nav}</nav></header><main>
 <h1>${esc(c.title)}</h1><p>${esc(c.measures)}</p><p><strong>Same result as ${esc(c.contenders.find((x) => x.id === c.incumbent).name)}:</strong> ${esc(c.parity.note)} A tool is only listed for a codebase where that check passed.</p>
-<h2>Results</h2>${mine.length ? mine.map((r) => `<div class="wrap">${table(c, r)}</div>`).join('') : '<p>No results yet: the first CI run publishes them.</p>'}
+<h2>Results</h2>${
+    mine.length
+      ? mine
+          .flatMap((r) =>
+            Object.keys(c.parity.sets ?? { all: 0 })
+              .map((k) => (c.parity.sets ? k : undefined))
+              .filter((set) => r.rows.some((z) => z.set === set))
+              .map((set) => `<div class="wrap">${table(c, r, set)}</div>`),
+          )
+          .join('')
+      : '<p>No results yet: the first CI run publishes them.</p>'
+  }
 <h2>The tools</h2>${cards}</main>
 <footer><p><small>Every number comes from <code>benchmarks/typescript/run.mjs</code> in <a href="https://github.com/ofri-peretz/interlace">ofri-peretz/interlace</a>; <a data-cta="primary" href="https://github.com/ofri-peretz/interlace/tree/main/benchmarks/typescript">rerun it to check one</a>.</small></p></footer></body></html>`;
 }

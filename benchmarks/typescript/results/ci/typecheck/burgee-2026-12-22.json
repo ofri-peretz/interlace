@@ -1,0 +1,96 @@
+{
+  "category": "typecheck",
+  "corpus": "burgee",
+  "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
+  "shape": "monorepo",
+  "loc": {
+    "files": 3798,
+    "lines": 541354
+  },
+  "env": "ci",
+  "date": "2026-12-22",
+  "machine": {
+    "os": "linux 7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cores": 4,
+    "memGB": 16
+  },
+  "rows": [
+    {
+      "contender": "tsc",
+      "version": "7.1.2",
+      "cold": {
+        "median": 3.189,
+        "min": 3.158,
+        "n": 5
+      },
+      "warm": null,
+      "oneFile": {
+        "median": 1.962,
+        "min": 1.898,
+        "n": 5
+      },
+      "rssMB": 261,
+      "incremental": "yes"
+    },
+    {
+      "contender": "tsgo",
+      "version": "7.0.0-dev.20260707.2",
+      "cold": {
+        "median": 5.04,
+        "min": 4.953,
+        "n": 5
+      },
+      "warm": null,
+      "oneFile": {
+        "median": 2.379,
+        "min": 2.297,
+        "n": 5
+      },
+      "rssMB": 534,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Nightly: the pinned build can differ from tsc 7.1.2 in diagnostics; the parity record says where."
+    },
+    {
+      "contender": "tsrs",
+      "version": "7.1.0",
+      "cold": {
+        "median": 1.68,
+        "min": 1.643,
+        "n": 5
+      },
+      "warm": null,
+      "oneFile": {
+        "median": 1.104,
+        "min": 1.067,
+        "n": 5
+      },
+      "rssMB": 118,
+      "incremental": "yes"
+    },
+    {
+      "contender": "bun",
+      "version": "1.4.5",
+      "cold": {
+        "median": 1.327,
+        "min": 1.304,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.346,
+        "min": 1.304,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 1.344,
+        "min": 1.293,
+        "n": 5
+      },
+      "rssMB": 141,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No incremental mode: the warm and one-file columns show a cold run."
+    }
+  ]
+}

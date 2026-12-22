@@ -42,21 +42,22 @@ import { cn } from '../lib/cn.js';
 /** Smallest viable viewport (CSS px) for this primitive. */
 export const MIN_VIEWPORT = 320 as const;
 
-const Label = React.forwardRef<HTMLLabelElement, React.ComponentProps<'label'>>(
-  function Label({ className, ...props }, ref) {
-    return (
-      <label
-        ref={ref}
-        data-slot="label"
-        data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn(
-          'flex select-none items-center gap-2 text-sm font-medium leading-snug peer-disabled:cursor-not-allowed peer-disabled:opacity-50 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50',
-          className,
-        )}
-        {...props}
-      />
-    );
-  },
-);
+const Label = React.forwardRef<HTMLLabelElement, React.ComponentProps<'label'>>(function Label(
+  { className, ...props },
+  ref,
+) {
+  return (
+    <label
+      ref={ref}
+      data-slot="label"
+      data-min-viewport={String(MIN_VIEWPORT)}
+      className={cn(
+        'flex select-none items-center gap-2 text-sm font-medium leading-snug peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-data-[disabled]:cursor-not-allowed peer-data-[disabled]:opacity-50 group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50',
+        className,
+      )}
+      {...props}
+    />
+  );
+});
 
 export { Label };
