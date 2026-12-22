@@ -70,11 +70,29 @@ function table(c, r) {
             : '';
       return `<tr><th scope="row">${esc(x.name)}${mark}</th><td>${esc(row.version)}</td><td>${s(row.cold)}${ratio}</td><td>${x.incremental === 'yes' ? s(row.warm) : 'no'}</td><td>${x.incremental === 'yes' ? s(row.oneFile) : 'no'}</td><td>${row.rssMB ?? '—'} MB</td><td>${extra}</td></tr>`;
     });
+  // A tool without a row is named with the reason, so none goes missing unnoticed.
+  const missing = (pass) =>
+    parity
+      .filter(
+        (q) =>
+          q.category === c.category &&
+          q.corpus === r.corpus &&
+          !!q.pass === pass &&
+          !r.rows.some((z) => z.contender === q.contender),
+      )
+      .map((q) => c.contenders.find((y) => y.id === q.contender)?.name)
+      .filter(Boolean)
+      .map(esc)
+      .join(', ');
+  const unranked = [
+    missing(false) && `${missing(false)} (did not pass the same-result check)`,
+    missing(true) && `${missing(true)} (passed the check, but no timed run succeeded)`,
+  ].filter(Boolean);
   const k = corp.find((q) => q.id === r.corpus);
   return `<section><h3>${esc(k?.name ?? r.corpus)} <small>${esc(r.shape ?? k?.shape)} · ${r.loc?.lines?.toLocaleString('en')} lines in ${r.loc?.files?.toLocaleString('en')} files · <code>${esc(r.sha?.slice(0, 10))}</code></small></h3>
 <p><small>${esc(r.env === 'ci' ? 'CI' : 'Local')} · ${esc(r.machine?.cpu)} · ${r.machine?.cores} cores · ${esc(r.date)} · median of ${r.rows[0]?.cold.n} interleaved rounds</small></p>
 <table><thead><tr><th>Tool</th><th>Version</th><th>Cold</th><th>Warm</th><th>One file edited</th><th>Peak memory</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
-${notes.length ? `<ol class="notes">${notes.join('')}</ol>` : ''}</section>`;
+${notes.length ? `<ol class="notes">${notes.join('')}</ol>` : ''}${unranked.length ? `<p class="notes">Not ranked here: ${unranked.join('; ')}.</p>` : ''}</section>`;
 }
 
 function render(c) {
