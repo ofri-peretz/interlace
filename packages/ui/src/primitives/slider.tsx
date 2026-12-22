@@ -48,7 +48,7 @@
  * reinforcement. Do not "fix" the fill/rail row by lightening the rail —
  * that reintroduces the invisible-track failure, which is the worse one.
  *
- * `disabled:opacity-50` is exempt (inactive component).
+ * `data-[disabled]:opacity-50` is exempt (inactive component).
  *
  * | Rule | Concept                          | Where in this file                                          |
  * | ---- | -------------------------------- | ----------------------------------------------------------- |
@@ -92,7 +92,8 @@ const SliderControl = React.forwardRef<
   <BaseSlider.Control
     ref={ref}
     data-slot="slider-control"
-    className={cn('relative flex w-full items-center', className)}
+    // Dimmed as one group: a translucent thumb alone shows the rail through it.
+    className={cn('relative flex w-full items-center data-[disabled]:opacity-50', className)}
     {...props}
   />
 ));
@@ -144,7 +145,7 @@ const SliderThumb = React.forwardRef<
       // the thumb itself never matches :focus-visible. Draw the same ring
       // when the input inside it has keyboard focus.
       'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
-      'disabled:pointer-events-none disabled:opacity-50',
+      'data-[disabled]:pointer-events-none',
       // A transparent hit area around the 20px knob: 24px (SC 2.5.8 AA),
       // 44px under data-density="comfortable" (SC 2.5.5 AAA). The knob's
       // look is unchanged.
@@ -168,8 +169,10 @@ SliderThumb.displayName = 'SliderThumb';
  * about 90% of slider call-sites; the compositional API stays for the
  * remaining 10% that need per-part customisation.
  * ──────────────────────────────────────────────────────────────── */
-interface SimpleSliderProps
-  extends Omit<React.ComponentProps<typeof BaseSlider.Root>, 'defaultValue'> {
+interface SimpleSliderProps extends Omit<
+  React.ComponentProps<typeof BaseSlider.Root>,
+  'defaultValue'
+> {
   /** Accessible label propagated to every thumb's aria-label. Required. */
   label: string;
   /**
@@ -179,12 +182,7 @@ interface SimpleSliderProps
   defaultValue?: number | [number, number];
 }
 
-function SimpleSlider({
-  label,
-  defaultValue = 0,
-  className,
-  ...props
-}: SimpleSliderProps) {
+function SimpleSlider({ label, defaultValue = 0, className, ...props }: SimpleSliderProps) {
   const isRange = Array.isArray(defaultValue);
   const thumbs = isRange ? 2 : 1;
   const getAriaLabel = (i: number) =>
@@ -192,12 +190,7 @@ function SimpleSlider({
   const rootValue = Array.isArray(defaultValue) ? defaultValue : [defaultValue];
 
   return (
-    <Slider
-      defaultValue={rootValue}
-      aria-label={label}
-      className={className}
-      {...props}
-    >
+    <Slider defaultValue={rootValue} aria-label={label} className={className} {...props}>
       <SliderControl>
         <SliderTrack>
           <SliderIndicator />
@@ -210,12 +203,5 @@ function SimpleSlider({
   );
 }
 
-export {
-  Slider,
-  SliderControl,
-  SliderTrack,
-  SliderIndicator,
-  SliderThumb,
-  SimpleSlider,
-};
+export { Slider, SliderControl, SliderTrack, SliderIndicator, SliderThumb, SimpleSlider };
 export type { SimpleSliderProps };

@@ -134,10 +134,7 @@
  */
 
 import * as React from 'react';
-import {
-  Combobox as BaseCombobox,
-  type ComboboxRootProps,
-} from '@base-ui/react/combobox';
+import { Combobox as BaseCombobox, type ComboboxRootProps } from '@base-ui/react/combobox';
 import { SearchIcon } from 'lucide-react';
 
 import { cn } from '../lib/cn.js';
@@ -161,11 +158,10 @@ const CommandPaletteTrigger = DialogTrigger;
 const CommandPaletteTitle = DialogTitle;
 const CommandPaletteDescription = DialogDescription;
 
-interface CommandPaletteContentProps<Value>
-  extends Omit<
-    ComboboxRootProps<Value, false>,
-    'inline' | 'open' | 'defaultOpen' | 'onOpenChange' | 'modal'
-  > {
+interface CommandPaletteContentProps<Value> extends Omit<
+  ComboboxRootProps<Value, false>,
+  'inline' | 'open' | 'defaultOpen' | 'onOpenChange' | 'modal'
+> {
   /** Override the panel className (width, offset, padding). */
   className?: string;
   children?: React.ReactNode;
@@ -266,22 +262,20 @@ function CommandPaletteInput({
   return (
     <div
       data-slot="command-palette-input-wrapper"
-      className="border-border flex h-12 items-center gap-2 border-b px-4"
+      className="border-border flex h-13 items-center gap-2 border-b px-4"
     >
-      <SearchIcon
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0"
-      />
+      <SearchIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
       <BaseCombobox.Input
         data-slot="command-palette-input"
         className={cn(
-          // `h-10` inside the `h-12` row, not `h-full`: the DS focus ring is
-          // `outline: 2px` at `outline-offset: 2px`, so it needs 4px of
-          // clearance on each side. At `h-full` the panel's `overflow-hidden`
+          // `h-10` inside the `h-13` row, not `h-full`: the DS focus ring is
+          // `outline: 2px` (3px under data-contrast="more") at
+          // `outline-offset: 2px`, so it needs 5px of clearance on each side,
+          // and the row's border takes 1px. At `h-full` the panel's `overflow-hidden`
           // shears the top of the ring off — a 2px clip that reads as a
           // rendering glitch and cannot be seen in jsdom, where every box is
           // 0×0. Measured in Chromium.
-          'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground h-10 w-full min-w-0 bg-transparent text-base focus-visible:outline-hidden md:text-sm',
+          'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground h-10 w-full min-w-0 bg-transparent text-base md:text-sm',
           'disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
@@ -348,10 +342,7 @@ function CommandPaletteGroupLabel({
   return (
     <BaseCombobox.GroupLabel
       data-slot="command-palette-group-label"
-      className={cn(
-        'text-muted-foreground px-4 pt-4 pb-2 text-xs font-medium',
-        className,
-      )}
+      className={cn('text-muted-foreground px-4 pt-4 pb-2 text-xs font-medium', className)}
       {...props}
     />
   );
@@ -372,10 +363,7 @@ function CommandPaletteEmpty({
   return (
     <BaseCombobox.Empty
       data-slot="command-palette-empty"
-      className={cn(
-        'text-muted-foreground px-4 py-10 text-center text-sm empty:py-0',
-        className,
-      )}
+      className={cn('text-muted-foreground px-4 py-10 text-center text-sm empty:py-0', className)}
       {...props}
     />
   );
@@ -395,17 +383,11 @@ function CommandPaletteSeparator({
 }
 
 /** The trailing ⌘K-style hint on a row. Decorative — never the only cue. */
-function CommandPaletteShortcut({
-  className,
-  ...props
-}: React.ComponentProps<'kbd'>) {
+function CommandPaletteShortcut({ className, ...props }: React.ComponentProps<'kbd'>) {
   return (
     <kbd
       data-slot="command-palette-shortcut"
-      className={cn(
-        'text-muted-foreground ms-auto font-sans text-xs tracking-widest',
-        className,
-      )}
+      className={cn('text-muted-foreground ms-auto font-sans text-xs tracking-widest', className)}
       {...props}
     />
   );

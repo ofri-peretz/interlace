@@ -53,8 +53,7 @@ const meta: Meta<typeof Tabs> = {
     },
     children: {
       control: false,
-      description:
-        'One `TabsList` of `TabsTrigger`s plus one `TabsContent` per `value`.',
+      description: 'One `TabsList` of `TabsTrigger`s plus one `TabsContent` per `value`.',
       table: { category: 'Slots', type: { summary: 'ReactNode' } },
     },
     className: {
@@ -114,6 +113,24 @@ export const Default: Story = {
   },
 };
 
+/** One disabled tab: it dims, while the selected tab keeps its raised surface. */
+export const Disabled: Story = {
+  render: () => (
+    <Tabs defaultValue={PANELS[0].value}>
+      <TabsList>
+        {PANELS.map((panel, i) => (
+          <TabsTrigger key={panel.value} value={panel.value} disabled={i === PANELS.length - 1}>
+            {panel.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value={PANELS[0].value} className="text-muted-foreground p-3 text-sm">
+        {PANELS[0].body}
+      </TabsContent>
+    </Tabs>
+  ),
+};
+
 /**
  * Keyboard-only flow per the APG tabs pattern, **manual activation** variant:
  *
@@ -171,17 +188,13 @@ export const KeyboardFlow: Story = {
 
     await step('Enter activates the focused tab', async () => {
       await userEvent.keyboard('{Enter}');
-      await waitFor(() =>
-        expect(tabs[1].getAttribute('aria-selected')).toBe('true'),
-      );
+      await waitFor(() => expect(tabs[1].getAttribute('aria-selected')).toBe('true'));
       expect(tabs[0].getAttribute('aria-selected')).toBe('false');
     });
 
     await step('End / Home move focus to the ends', async () => {
       await userEvent.keyboard('{End}');
-      await waitFor(() =>
-        expect(document.activeElement).toBe(tabs[tabs.length - 1]),
-      );
+      await waitFor(() => expect(document.activeElement).toBe(tabs[tabs.length - 1]));
       await userEvent.keyboard('{Home}');
       await waitFor(() => expect(document.activeElement).toBe(tabs[0]));
     });
