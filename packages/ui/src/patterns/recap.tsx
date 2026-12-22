@@ -100,7 +100,10 @@ function RecapSection({
   const id = React.useId();
   return (
     <section data-slot={slot} aria-labelledby={id} className="grid gap-4 border-t pt-6">
-      <Heading id={id} className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
+      <Heading
+        id={id}
+        className="text-muted-foreground text-sm font-semibold tracking-wide uppercase"
+      >
         {title}
       </Heading>
       {children}
@@ -136,11 +139,15 @@ function Recap({
       </header>
 
       {covered?.length ? (
-        <RecapSection slot="recap-covered" title={labels?.covered ?? 'What we covered'} as={section}>
+        <RecapSection
+          slot="recap-covered"
+          title={labels?.covered ?? 'What we covered'}
+          as={section}
+        >
           <ul className="grid gap-2">
             {covered.map((c, i) => (
               <li key={i} className="flex items-start gap-4">
-                <Check aria-hidden="true" className="text-primary mt-2 size-4 shrink-0" />
+                <Check aria-hidden="true" className="text-primary h-lh w-4 shrink-0" />
                 <span className="text-pretty">{c}</span>
               </li>
             ))}
@@ -162,13 +169,23 @@ function Recap({
       ) : null}
 
       {commitment ? (
-        <RecapSection slot="recap-commitment" title={labels?.commitment ?? 'Your one thing this week'} as={section}>
-          <p className="border-primary border-s-2 ps-4 text-lg font-medium text-pretty">{commitment}</p>
+        <RecapSection
+          slot="recap-commitment"
+          title={labels?.commitment ?? 'Your one thing this week'}
+          as={section}
+        >
+          <p className="border-primary border-s-2 ps-4 text-lg font-medium text-pretty">
+            {commitment}
+          </p>
         </RecapSection>
       ) : null}
 
       {interests?.length ? (
-        <RecapSection slot="recap-interests" title={labels?.interests ?? 'You asked for more on'} as={section}>
+        <RecapSection
+          slot="recap-interests"
+          title={labels?.interests ?? 'You asked for more on'}
+          as={section}
+        >
           <ul className="flex flex-wrap gap-2">
             {interests.map((t, i) => (
               <li key={i} className="bg-muted rounded-full px-4 py-2 text-sm">
@@ -192,7 +209,9 @@ function Recap({
                     {l.label}
                     <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
                   </span>
-                  {l.description ? <span className="text-muted-foreground text-sm">{l.description}</span> : null}
+                  {l.description ? (
+                    <span className="text-muted-foreground text-sm">{l.description}</span>
+                  ) : null}
                 </a>
               </li>
             ))}

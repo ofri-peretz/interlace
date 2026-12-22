@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * @interlace/ui — TopbarMenu
@@ -24,62 +24,55 @@
  * | R26  | A11y from native el     | `<button>` with a text label, `<nav>` landmark        |
  */
 
-import { MenuIcon } from "lucide-react";
-import * as React from "react";
+import { MenuIcon } from 'lucide-react';
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
+import { cn } from '../lib/cn.js';
 import {
   Drawer,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "../primitives/drawer.js";
+} from '../primitives/drawer.js';
 
 export interface TopbarMenuProps {
   /** The links, already rendered. Usually a list of anchors. */
   children: React.ReactNode;
-  /** Visible label of the menu button, also the panel's title. @default 'Menu' */
+  /** Name of the menu button (its text is shown from `xs` up), also the panel's title. @default 'Menu' */
   label?: string;
   /** Accessible name of the navigation inside the panel. @default 'Primary' */
   navLabel?: string;
   /** The edge the panel opens from; a drag back toward it closes it. @default 'right' */
-  side?: "right" | "left" | "bottom" | "full";
+  side?: 'right' | 'left' | 'bottom' | 'full';
   /** Extra classes for the trigger button. */
   className?: string;
 }
 
 export function TopbarMenu({
   children,
-  label = "Menu",
-  navLabel = "Primary",
-  side = "right",
+  label = 'Menu',
+  navLabel = 'Primary',
+  side = 'right',
   className,
 }: TopbarMenuProps) {
   const [open, setOpen] = React.useState(false);
   return (
-    <Drawer
-      open={open}
-      onOpenChange={setOpen}
-      direction={side === "full" ? "top" : side}
-    >
+    <Drawer open={open} onOpenChange={setOpen} direction={side === 'full' ? 'top' : side}>
       <DrawerTrigger
         data-slot="topbar-menu-trigger"
         className={cn(
-          "text-foreground motion-safe:transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden",
+          'text-foreground motion-safe:transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md text-sm xs:px-4 font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden',
           className,
         )}
       >
         <MenuIcon aria-hidden className="size-5" />
-        {label}
+        {/* Icon only on a phone, where the word took the room the brand mark needs. */}
+        <span className="sr-only xs:not-sr-only">{label}</span>
       </DrawerTrigger>
       <DrawerContent
-        data-full={side === "full" ? "" : undefined}
-        className={
-          side === "full"
-            ? "h-dvh max-h-dvh rounded-none border-b-0"
-            : undefined
-        }
+        data-full={side === 'full' ? '' : undefined}
+        className={side === 'full' ? 'h-dvh max-h-dvh rounded-none border-b-0' : undefined}
       >
         <DrawerHeader>
           <DrawerTitle>{label}</DrawerTitle>
@@ -88,14 +81,14 @@ export function TopbarMenu({
           aria-label={navLabel}
           data-slot="topbar-menu-nav"
           className={cn(
-            "flex flex-col px-2 pb-6 text-base",
+            'flex flex-col px-2 pb-6 text-base',
             // The links arrive in a quick cascade, inside the 150ms stagger window.
-            "motion-safe:[&>*]:animate-in motion-safe:[&>*]:fade-in-0 motion-safe:[&>*]:slide-in-from-top-1 motion-safe:[&>*]:fill-mode-both motion-safe:[&>*]:duration-(--duration-base) motion-safe:[&>*]:ease-enter",
-            "[&>*:nth-child(2)]:delay-20 [&>*:nth-child(3)]:delay-40 [&>*:nth-child(4)]:delay-60 [&>*:nth-child(5)]:delay-80 [&>*:nth-child(6)]:delay-100 [&>*:nth-child(7)]:delay-120 [&>*:nth-child(n+8)]:delay-140",
-            side === "full" && "px-4 text-lg",
+            'motion-safe:[&>*]:animate-in motion-safe:[&>*]:fade-in-0 motion-safe:[&>*]:slide-in-from-top-1 motion-safe:[&>*]:fill-mode-both motion-safe:[&>*]:duration-(--duration-base) motion-safe:[&>*]:ease-enter',
+            '[&>*:nth-child(2)]:delay-20 [&>*:nth-child(3)]:delay-40 [&>*:nth-child(4)]:delay-60 [&>*:nth-child(5)]:delay-80 [&>*:nth-child(6)]:delay-100 [&>*:nth-child(7)]:delay-120 [&>*:nth-child(n+8)]:delay-140',
+            side === 'full' && 'px-4 text-lg',
           )}
           onClick={(event) => {
-            if ((event.target as HTMLElement).closest("a")) setOpen(false);
+            if ((event.target as HTMLElement).closest('a')) setOpen(false);
           }}
         >
           {children}
