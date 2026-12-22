@@ -46,6 +46,8 @@ Tick each box, or strike it through (`~~item~~`) and give the reason it doesn't 
 - [ ] Changeset added (`npm run changeset`) if `packages/ui` changed
 - [ ] Stories cover every new state
 
+Signature: <!-- where the thread appears and its verb (draw or decode), or "quiet" and why -->
+
 ## Visual evidence
 
 <!-- Required when the PR changes a .tsx, .jsx or .css file under apps/*/src or packages/ui

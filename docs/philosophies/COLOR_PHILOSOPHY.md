@@ -387,7 +387,7 @@ CI gates that prevent drift:
 - **Color-only-state lint.** A custom ESLint rule (in our own
   `eslint-plugin-react-a11y`) flags status-colored elements without
   text or icon siblings.
-- **Hex-code lint.** A regex rule (`no-raw-color`) bans hex codes in
+- **Raw colours.** No lint rule covers this yet: review rejects hex codes in
   JSX outside the allowed-list (the gradient/brand exceptions).
 - **Token diff in PR.** Any change to `@theme` is shown as its own
   visual diff in PR (rendered swatches in a comment).

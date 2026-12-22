@@ -63,7 +63,13 @@ Patterns, templates and charts follow the same shape in their own folders.
 | How an AI-authored PR is verified, and the review checklist | [docs/AI_SDLC.md](docs/AI_SDLC.md)                                                       |
 
 DESIGN_PRINCIPLES and BRAND_PHILOSOPHY describe the Interlace house brand (burnt orange, the
-thread). They govern interlace.tools surfaces, not what a consumer's site must look like.
+thread). The thread's structure ships in the components, to everyone. Its colours are tokens, so a
+consumer's site takes the consumer's palette.
+
+A new visual element answers the ownership gate in
+[BRAND_PHILOSOPHY.md](BRAND_PHILOSOPHY.md) before it ships: is it the thread in one of our two verbs,
+in our palette, from at most one reference, and recognisably ours in a screenshot on its own? A
+component that carries no thread is declared quiet in `signature-lock`.
 
 ## Checks
 
