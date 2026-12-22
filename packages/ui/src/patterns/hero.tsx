@@ -10,7 +10,7 @@
  *
  *   Hero                             (section — data-min-viewport=320)
  *     ├─ Stack                       (text column)
- *     │   ├─ {eyebrow}               (Typography variant=ui-sm tone=primary)
+ *     │   ├─ {eyebrow}               (mono Typography tone=primary, led by a woven ThreadMark)
  *     │   ├─ Typography variant=h1   (headline)
  *     │   ├─ Typography variant=long (subhead, max-w-prose)
  *     │   └─ {actions}               (Cluster of Buttons — primary first)
@@ -46,15 +46,16 @@
  * | R26  | A11y landmark                    | `<section aria-labelledby>` is the rendered element         |
  */
 
-import * as React from "react";
+import * as React from 'react';
 
-import { cn } from "../lib/cn.js";
-import { Stack } from "../primitives/stack.js";
-import { Typography } from "../primitives/typography.js";
+import { cn } from '../lib/cn.js';
+import { Stack } from '../primitives/stack.js';
+import { ThreadMark } from '../primitives/thread-mark.js';
+import { Typography } from '../primitives/typography.js';
 
 export const MIN_VIEWPORT = 320 as const;
 
-type HeroProps = React.ComponentProps<"section"> & {
+type HeroProps = React.ComponentProps<'section'> & {
   /** Small accent line above the headline — e.g. "v2.0 · February 2026". */
   eyebrow?: React.ReactNode;
   /** Big display headline. */
@@ -71,7 +72,7 @@ type HeroProps = React.ComponentProps<"section"> & {
    * meaningful image needs. `decorative` hides it, for ornament that repeats
    * nothing and holds nothing focusable. @default 'content'
    */
-  mediaRole?: "content" | "decorative";
+  mediaRole?: 'content' | 'decorative';
 };
 
 export function Hero({
@@ -81,7 +82,7 @@ export function Hero({
   body,
   actions,
   media,
-  mediaRole = "content",
+  mediaRole = 'content',
   ...props
 }: HeroProps) {
   // useId is allowed in a server component: it holds no state.
@@ -92,8 +93,8 @@ export function Hero({
       data-slot="hero"
       data-min-viewport={String(MIN_VIEWPORT)}
       className={cn(
-        "py-section-comfortable relative isolate w-full",
-        media ? "grid gap-10 lg:grid-cols-2 lg:items-center" : "",
+        'py-section-comfortable relative isolate w-full',
+        media ? 'grid gap-10 lg:grid-cols-2 lg:items-center' : '',
         className,
       )}
       {...props}
@@ -103,8 +104,10 @@ export function Hero({
           <Typography
             variant="ui-sm"
             tone="primary"
-            className="font-semibold uppercase tracking-wider"
+            data-slot="hero-eyebrow"
+            className="flex items-center gap-2 font-mono font-medium uppercase tracking-wider"
           >
+            <ThreadMark size="sm" />
             {eyebrow}
           </Typography>
         ) : null}
@@ -116,16 +119,14 @@ export function Hero({
             {body}
           </Typography>
         ) : null}
-        {actions ? (
-          <div className="flex flex-wrap items-center gap-4">{actions}</div>
-        ) : null}
+        {actions ? <div className="flex flex-wrap items-center gap-4">{actions}</div> : null}
       </Stack>
       {media ? (
         <div
           data-slot="hero-media"
           data-media-role={mediaRole}
           className="relative w-full"
-          aria-hidden={mediaRole === "decorative" ? true : undefined}
+          aria-hidden={mediaRole === 'decorative' ? true : undefined}
         >
           {media}
         </div>
