@@ -20,7 +20,7 @@ function classesOf(node: React.ReactElement, slot: string): string[] {
   const tag = renderToStaticMarkup(node).match(new RegExp(`<[^>]*data-slot="${slot}"[^>]*>`))?.[0];
   const list = tag?.match(/class="([^"]*)"/)?.[1];
   if (!list) throw new Error(`no classes on ${slot}`);
-  return list.replaceAll('&amp;', '&').replaceAll('&#x27;', "'").split(/\s+/);
+  return list.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').split(/\s+/);
 }
 
 const tabs = (
