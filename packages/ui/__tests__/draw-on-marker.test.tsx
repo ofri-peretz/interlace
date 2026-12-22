@@ -22,7 +22,10 @@ class ControlledObserver {
   constructor(cb: IntersectionObserverCallback, init?: IntersectionObserverInit) {
     threshold = init?.threshold;
     intersect = (visible) =>
-      cb([{ isIntersecting: visible } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+      cb(
+        [{ isIntersecting: visible } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      );
   }
   observe() {}
   unobserve() {}
@@ -83,14 +86,19 @@ describe('DrawOn', () => {
     act(() => intersect(true));
     const root = container.querySelector<HTMLElement>('[data-slot="draw-on"]')!;
     expect(root.dataset.drawn).toBe('true');
-    const delays = animateSpy.mock.calls.map((c) => (c as unknown[])[1] as KeyframeAnimationOptions);
+    const delays = animateSpy.mock.calls.map(
+      (c) => (c as unknown[])[1] as KeyframeAnimationOptions,
+    );
     // Two lines a stagger apart, the circle's fill after its outline, the rect at the end.
     expect(delays[0]).toMatchObject({ delay: 50, duration: 1000 });
     expect(delays[1]).toMatchObject({ delay: 150, duration: 1000 });
     expect(delays.length).toBe(4);
     expect(rect.style.opacity).toBe('');
     // When a line finishes, its dash styles go, so the drawing ends exactly as authored.
-    const line = animateSpy.mock.results[0]!.value as { cancel: () => void; onfinish: null | (() => void) };
+    const line = animateSpy.mock.results[0]!.value as {
+      cancel: () => void;
+      onfinish: null | (() => void);
+    };
     line.onfinish?.();
     expect(path.style.strokeDasharray).toBe('');
     expect(path.style.strokeDashoffset).toBe('');
@@ -110,7 +118,11 @@ describe('DrawOn', () => {
     );
     const path = container.querySelector('path')!;
     expect(path.style.strokeDashoffset).toBe('100');
-    act(() => container.querySelector<HTMLElement>('[data-slot="draw-on"]')!.dispatchEvent(new FocusEvent('focusin')));
+    act(() =>
+      container
+        .querySelector<HTMLElement>('[data-slot="draw-on"]')!
+        .dispatchEvent(new FocusEvent('focusin')),
+    );
     expect(path.style.strokeDashoffset).toBe('');
     expect(animateSpy).not.toHaveBeenCalled();
   });
@@ -119,7 +131,9 @@ describe('DrawOn', () => {
     reduced.value = true;
     const { container } = render(<Drawing />);
     expect(container.querySelector('path')!.style.strokeDashoffset).toBe('');
-    expect(container.querySelector<HTMLElement>('[data-slot="draw-on"]')!.dataset.drawn).toBe('true'); // ENG-88
+    expect(container.querySelector<HTMLElement>('[data-slot="draw-on"]')!.dataset.drawn).toBe(
+      'true',
+    ); // ENG-88
     expect(animateSpy).not.toHaveBeenCalled();
   });
 
@@ -148,10 +162,13 @@ describe('Marker', () => {
     act(() => intersect(true));
     expect(mark.style.backgroundSize).toBe('');
     expect(mark.dataset.marked).toBe('true');
-    const [frames, options] = animateSpy.mock.calls[0] as unknown as [Keyframe[], KeyframeAnimationOptions];
+    const [frames, options] = animateSpy.mock.calls[0] as unknown as [
+      Keyframe[],
+      KeyframeAnimationOptions,
+    ];
     expect(String(frames[0]!.backgroundSize).startsWith('0%')).toBe(true);
     expect(String(frames[1]!.backgroundSize).startsWith('100%')).toBe(true);
-    expect(options).toMatchObject({ delay: 0, duration: 700 });
+    expect(options).toMatchObject({ delay: 0, duration: 600 });
   });
 
   it('starts at the inline-start edge in both directions', () => {

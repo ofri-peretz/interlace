@@ -59,7 +59,7 @@ export interface CountUpProps extends Omit<React.ComponentPropsWithoutRef<'span'
   value: number;
   /** Where the count starts. @default 0 */
   from?: number;
-  /** Length of the count, in milliseconds. @default 1200 */
+  /** Length of the count, in milliseconds. @default 600 */
   duration?: number;
   /** How to write the number: any `Intl.NumberFormat` options. @default {} */
   format?: Intl.NumberFormatOptions;
@@ -78,7 +78,7 @@ const decimalsOf = (n: number) => (String(n).split('.')[1] ?? '').length;
 export function CountUp({
   value,
   from = 0,
-  duration = 1200,
+  duration = 600,
   format,
   locale,
   start = 'visible',

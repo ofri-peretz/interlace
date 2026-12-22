@@ -3,7 +3,7 @@
 /**
  * @interlace/ui — Sheen
  *
- * A soft band of light that crosses its parent every few seconds. Drop it
+ * A soft band of light that crosses its parent when it comes into view. Drop it
  * inside the one button or card a page most wants pressed:
  *
  *   <Button variant="default">
@@ -27,8 +27,9 @@
  *
  * ## Motion
  *
- * One Web Animations API sweep, then a rest of `rest` seconds, repeated. It
- * pauses off screen. Under `prefers-reduced-motion: reduce` it renders
+ * One Web Animations API sweep, then a rest of `rest` seconds, repeated only as
+ * often as fits in five seconds (once, by default), because a longer loop would
+ * need a pause button (WCAG 2.2.2). It pauses off screen. Under `prefers-reduced-motion: reduce` it renders
  * nothing: a still band would look like a smudge.
  *
  * | Rule | Concept                 | Where in this file                                   |
@@ -48,14 +49,17 @@ import { observeIntersection } from '../lib/observe.js';
 import { useReducedMotion } from '../lib/use-reduced-motion.js';
 import { motionEase } from '../lib/motion-token.js';
 
-export interface SheenProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'aria-hidden' | 'children'> {
+export interface SheenProps extends Omit<
+  React.ComponentPropsWithoutRef<'span'>,
+  'aria-hidden' | 'children'
+> {
   /** Colour of the band. @default 'var(--primary-foreground)' */
   color?: string;
   /** How bright the band is, 0 to 1. @default 0.35 */
   strength?: number;
   /** Seconds for the band to cross. @default 1.2 */
   duration?: number;
-  /** Seconds between crossings. @default 3 */
+  /** Seconds between crossings. A shorter rest fits more crossings into the five seconds. @default 3 */
   rest?: number;
 }
 
@@ -82,16 +86,19 @@ export function Sheen({
         { transform: 'translateX(250%) skewX(-20deg)', offset: crossing / total },
         { transform: 'translateX(250%) skewX(-20deg)', offset: 1 },
       ],
-      { duration: total, iterations: Infinity, easing: motionEase(band, 'move') },
-    );
-    // The band moves past the edges; the layer it sits in never does.
-    const stopIo = observeIntersection(
-      band.parentElement ?? band,
-      (entry) => {
-        if (entry.isIntersecting) animation.play();
-        else animation.pause();
+      {
+        duration: total,
+        iterations: Math.max(1, Math.floor(5000 / total)),
+        easing: motionEase(band, 'move'),
       },
     );
+    // The band moves past the edges; the layer it sits in never does.
+    const stopIo = observeIntersection(band.parentElement ?? band, (entry) => {
+      // Playing a finished animation would start it again.
+      if (animation.playState === 'finished') return;
+      if (entry.isIntersecting) animation.play();
+      else animation.pause();
+    });
     return () => {
       stopIo();
       animation.cancel();
@@ -103,7 +110,10 @@ export function Sheen({
   return (
     <span
       data-slot="sheen"
-      className={cn('pointer-events-none absolute inset-0 z-backdrop overflow-hidden rounded-[inherit]', className)}
+      className={cn(
+        'pointer-events-none absolute inset-0 z-backdrop overflow-hidden rounded-[inherit]',
+        className,
+      )}
       style={style}
       {...props}
       aria-hidden
