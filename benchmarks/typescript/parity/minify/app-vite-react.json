@@ -1,0 +1,44 @@
+{
+  "category": "minify",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "date": "2026-12-22",
+  "records": [
+    {
+      "contender": "terser",
+      "version": "5.51.4",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 395485,
+      "gzipBytes": 104011
+    },
+    {
+      "contender": "esbuild-minify",
+      "version": "0.28.2",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 395915,
+      "gzipBytes": 106560
+    },
+    {
+      "contender": "swc-minify",
+      "version": "1.16.32",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 390850,
+      "gzipBytes": 102792
+    },
+    {
+      "contender": "oxc-minify",
+      "version": "0.163.0",
+      "pass": true,
+      "status": 0,
+      "strict": false,
+      "rawBytes": 390225,
+      "gzipBytes": 102776
+    }
+  ]
+}

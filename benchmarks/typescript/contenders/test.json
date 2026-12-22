@@ -2,7 +2,7 @@
   "category": "test",
   "title": "Test runners",
   "incumbent": "vitest",
-  "measures": "Wall time of the corpus's own test suite, cold and in watch-free re-run.",
+  "measures": "Wall time of the corpus's own test suite, cold and run again with the runner's cache kept. Both runs execute every test.",
   "parity": {
     "kind": "exit",
     "tests": true,
@@ -17,14 +17,15 @@
       "bin": "vitest",
       "description": "The Vite-native test runner the corpora already use.",
       "unique": "Jest-compatible API with Vite's transform pipeline and native ESM.",
-      "incremental": "yes",
+      "incremental": "no",
       "commands": {
         "repo": {
-          "cold": "cd packages/linegauge && vitest run --exclude '**/check.test.ts'",
-          "warm": "cd packages/linegauge && vitest run --exclude '**/check.test.ts' --changed"
+          "cold": "cd packages/linegauge && vitest run --exclude '**/check.test.ts'"
         }
       },
-      "gaps": []
+      "gaps": [
+        "No incremental full run: the warm column repeats a cold run. `--changed` is not used, because on a clean checkout it runs no tests."
+      ]
     },
     {
       "id": "jest",

@@ -24,11 +24,7 @@
         "min": 4.204,
         "n": 5
       },
-      "warm": {
-        "median": 4.551,
-        "min": 4.508,
-        "n": 5
-      },
+      "warm": null,
       "oneFile": {
         "median": 2.452,
         "min": 2.433,
@@ -45,11 +41,7 @@
         "min": 6.46,
         "n": 5
       },
-      "warm": {
-        "median": 6.556,
-        "min": 6.396,
-        "n": 5
-      },
+      "warm": null,
       "oneFile": {
         "median": 2.995,
         "min": 2.938,
@@ -68,11 +60,7 @@
         "min": 2.057,
         "n": 5
       },
-      "warm": {
-        "median": 2.188,
-        "min": 2.145,
-        "n": 5
-      },
+      "warm": null,
       "oneFile": {
         "median": 1.368,
         "min": 1.325,

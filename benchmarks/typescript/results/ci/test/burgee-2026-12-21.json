@@ -24,16 +24,8 @@
         "min": 2.4,
         "n": 5
       },
-      "warm": {
-        "median": 0.441,
-        "min": 0.422,
-        "n": 5
-      },
-      "oneFile": {
-        "median": 0.44,
-        "min": 0.43,
-        "n": 5
-      },
+      "warm": null,
+      "oneFile": null,
       "rssMB": 178,
       "incremental": "yes"
     },

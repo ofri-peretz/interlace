@@ -16,6 +16,7 @@ import {
   copyFileSync,
   rmSync,
   globSync,
+  symlinkSync,
 } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -255,15 +256,20 @@ export function settle(write, check, dir) {
 const GAP_SCOPE = /^(build|project|repo|syntax|typed): /;
 
 // Interleaved rounds, order rotated each round, so machine-load drift hits every contender alike.
-function time(cat, corpus, dir, rounds, set) {
-  // Only tools whose output matched the incumbent on this corpus are timed: run --parity first.
-  const ok = new Set(
+// Only tools whose output matched the incumbent on this corpus are timed: run --parity first.
+const passedParity = (cat, corpus, set) =>
+  new Set(
     loadParity()
       .filter(
         (p) => p.category === cat.category && p.corpus === corpus.id && p.set === set && p.pass,
       )
       .map((p) => p.contender),
   );
+
+// Off the clock: the tool's own lockfile, made once from the corpus's.
+const makeLock = (c, corpus, dir) => c.lock && sh(expand(c.lock, corpus, dir), dir, toolsEnv());
+
+export function time(cat, corpus, dir, rounds, set, ok = passedParity(cat, corpus, set)) {
   const xs = cat.contenders.filter((x) => !x.status && commandsFor(x, corpus, set) && ok.has(x.id));
   if (!xs.length) {
     console.error(
@@ -274,7 +280,11 @@ function time(cat, corpus, dir, rounds, set) {
   const acc = Object.fromEntries(
     xs.map((x) => [x.id, { cold: [], warm: [], oneFile: [], rss: 0 }]),
   );
-  const edit = corpus.editFile && join(dir, corpus.editFile);
+  // An install tool must not start from the tree the last one left behind.
+  const reset = () => cat.reset && sh(cat.reset, dir);
+  for (const x of xs) makeLock(commandsFor(x, corpus, set), corpus, dir);
+  // The one-file column has no meaning for an install, and the edit would run it again.
+  const edit = !cat.reset && corpus.editFile && join(dir, corpus.editFile);
   for (let r = 0; r < rounds; r++) {
     for (let k = 0; k < xs.length; k++) {
       const x = xs[(k + r) % xs.length],
@@ -285,10 +295,17 @@ function time(cat, corpus, dir, rounds, set) {
       // After settling, whose checks may fill the cache a cold run must not have.
       rmSync(join(dir, '.bench-cache'), { recursive: true, force: true });
       mkdirSync(join(dir, '.bench-cache'), { recursive: true });
+      reset();
       const cold = timeOnce(expand(c.cold, corpus, dir), dir);
       a.cold.push(...passed(cold, `${x.id} cold, round ${r}`, x.okExit));
       if ((x.okExit ?? [0]).includes(cold.status)) a.rss = Math.max(a.rss, cold.rssMB ?? 0);
       const warmCmd = expand(c.warm ?? c.cold, corpus, dir);
+      // Off the clock: a cold run that skips the cache (`--no-cache`) leaves nothing for warm to find.
+      if (c.warm) {
+        reset();
+        sh(warmCmd, dir, toolsEnv());
+      }
+      reset();
       a.warm.push(...passed(timeOnce(warmCmd, dir), `${x.id} warm, round ${r}`, x.okExit));
       if (edit) {
         let src;
@@ -363,6 +380,14 @@ export function plantedLines(output) {
   }
   return [...lines].sort((a, b) => a - b);
 }
+
+const testCount = (r) =>
+  Math.max(
+    0,
+    ...[
+      ...(r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, '').matchAll(/(\d+) pass|\bpass (\d+)/g),
+    ].map((m) => +(m[1] ?? m[2])),
+  );
 
 export function parity(cat, corpus, dir) {
   writeFileList(cat, dir);
@@ -457,23 +482,24 @@ export function parity(cat, corpus, dir) {
     // ponytail: exit-code parity only; the per-category stricter parity in the spec replaces this per category.
     for (const x of xs) {
       rmSync(join(dir, '.bench-out'), { recursive: true, force: true });
-      const r = run(x);
+      makeLock(commandsFor(x, corpus), corpus, dir);
+      if (cat.reset) sh(cat.reset, dir);
+      let r = run(x);
+      // The tool says it worked; the probe looks at what it left behind.
+      if (r.status === 0 && cat.parity.probe) r = sh(expand(cat.parity.probe, corpus, dir), dir);
       const out = r.status === 0 ? outputSize(join(dir, '.bench-out')) : null;
       // A runner whose glob matched nothing also exits 0, so count the tests it says passed.
-      const tests =
-        cat.parity.tests &&
-        Math.max(
-          0,
-          ...[
-            ...(r.stdout + r.stderr)
-              .replace(/\x1b\[[0-9;]*m/g, '')
-              .matchAll(/(\d+) pass|\bpass (\d+)/g),
-          ].map((m) => +(m[1] ?? m[2])),
-        );
+      const tests = cat.parity.tests && testCount(r);
+      // The warm column must be the same work: `--changed` on a clean tree runs nothing and looks fast.
+      const { warm } = commandsFor(x, corpus);
+      const warmTests =
+        cat.parity.tests && warm
+          ? testCount(sh(expand(warm, corpus, dir), dir, toolsEnv()))
+          : tests;
       records.push({
         contender: x.id,
         version: x.version,
-        pass: r.status === 0 && out?.parses !== false && tests !== 0,
+        pass: r.status === 0 && out?.parses !== false && tests !== 0 && warmTests === tests,
         status: r.status,
         ...(cat.parity.tests && { tests }),
         strict: false,
@@ -485,13 +511,28 @@ export function parity(cat, corpus, dir) {
 }
 
 // ---------- install pinned tools ----------
+// typescript and typescript-6 both ship a `tsc`, and npm links whichever it reaches last.
+export function linkBins(dir, packages) {
+  for (const p of packages) {
+    const { bin } = JSON.parse(readFileSync(join(dir, 'node_modules', p, 'package.json'), 'utf8'));
+    const bins = typeof bin === 'string' ? { [p.split('/').pop()]: bin } : (bin ?? {});
+    for (const [name, file] of Object.entries(bins)) {
+      const link = join(dir, 'node_modules/.bin', name);
+      rmSync(link, { force: true });
+      symlinkSync(join('..', p, file), link);
+    }
+  }
+}
+
 function install() {
   const deps = {};
   const overrides = {};
+  const measured = new Set();
   for (const c of categories())
     for (const x of c.contenders) {
       if (x.status || ['bun', 'deno', 'node', 'npm'].includes(x.package)) continue;
       deps[x.package] = x.version;
+      measured.add(x.package);
       Object.assign(deps, x.extraPackages ?? {});
       Object.assign(overrides, x.overrides ?? {}); // a transitive pin a tool needs; its gap says why
     }
@@ -505,6 +546,7 @@ function install() {
     cwd: join(HERE, '.tools'),
     stdio: 'inherit',
   });
+  if (r.status === 0) linkBins(join(HERE, '.tools'), measured);
   process.exit(r.status ?? 1);
 }
 

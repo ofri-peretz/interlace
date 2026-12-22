@@ -2,7 +2,7 @@
   "category": "emit",
   "corpus": "interlace-eslint",
   "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "records": [
     {
       "contender": "tsc",
@@ -16,34 +16,6 @@
       "version": "7.1.0",
       "pass": true,
       "status": 0,
-      "strict": false
-    },
-    {
-      "contender": "oxc-transform",
-      "version": "0.163.0",
-      "pass": false,
-      "status": 1,
-      "strict": false
-    },
-    {
-      "contender": "swc",
-      "version": "0.8.2",
-      "pass": true,
-      "status": 0,
-      "strict": false
-    },
-    {
-      "contender": "esbuild",
-      "version": "0.28.2",
-      "pass": false,
-      "status": 1,
-      "strict": false
-    },
-    {
-      "contender": "babel",
-      "version": "8.1.8",
-      "pass": false,
-      "status": 2,
       "strict": false
     }
   ]
