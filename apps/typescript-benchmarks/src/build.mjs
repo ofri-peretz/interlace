@@ -19,6 +19,7 @@ if (errs.length) {
   process.exit(1);
 }
 
+const kb = (n) => (n / 1000).toFixed(1);
 const esc = (s) =>
   String(s ?? '').replace(
     /[&<>"]/g,
@@ -62,7 +63,11 @@ function table(c, r) {
         (q) => q.category === c.category && q.corpus === r.corpus && q.contender === row.contender,
       );
       const extra =
-        p?.identicalShare != null ? `${(p.identicalShare * 100).toFixed(1)}% same as Prettier` : '';
+        p?.identicalShare != null
+          ? `${(p.identicalShare * 100).toFixed(1)}% same as Prettier`
+          : p?.rawBytes
+            ? `${kb(p.rawBytes)} KB, ${kb(p.gzipBytes)} KB gzip`
+            : '';
       return `<tr><th scope="row">${esc(x.name)}${mark}</th><td>${esc(row.version)}</td><td>${s(row.cold)}${ratio}</td><td>${x.incremental === 'yes' ? s(row.warm) : 'no'}</td><td>${x.incremental === 'yes' ? s(row.oneFile) : 'no'}</td><td>${row.rssMB ?? '—'} MB</td><td>${extra}</td></tr>`;
     });
   const k = corp.find((q) => q.id === r.corpus);

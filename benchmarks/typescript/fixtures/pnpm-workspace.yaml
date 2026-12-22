@@ -1,0 +1,6 @@
+# The corpus uses npm workspaces; this lets pnpm see the same packages without installing.
+packages:
+  - packages/*
+verifyDepsBeforeRun: false
+# The corpus pins npm in package.json; pnpm would refuse to run otherwise.
+pmOnFail: ignore

@@ -81,6 +81,45 @@
       "gaps": [
         "The harness copies a lage.config.js mirroring turbo.json; packages are named with --scope, as lage has no directory filter."
       ]
+    },
+    {
+      "id": "pnpm-r",
+      "name": "pnpm -r",
+      "package": "pnpm",
+      "version": "12.30.1",
+      "bin": "pnpm",
+      "description": "pnpm's built-in recursive run: one script across every workspace package.",
+      "unique": "No extra tool and no config; packages still run in dependency order.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "cp {fixtures}/pnpm-workspace.yaml . && pnpm -r --filter './packages/*' run build && pnpm -r --filter './packages/*' run typecheck"
+        }
+      },
+      "gaps": [
+        "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all.",
+        "The corpus uses npm workspaces, so the harness copies a pnpm-workspace.yaml.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
+    },
+    {
+      "id": "bun-filter",
+      "name": "bun --filter",
+      "package": "bun",
+      "version": "1.4.5",
+      "bin": "bun",
+      "description": "Bun's built-in workspace run: one script across every matching package.",
+      "unique": "No extra tool and no config; packages still run in dependency order.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "bun run --filter './packages/*' build && bun run --filter './packages/*' typecheck"
+        }
+      },
+      "gaps": [
+        "Not a task runner: the baseline with no cache and no task graph. It builds every package in dependency order, then type-checks them all.",
+        "No incremental mode: the warm column repeats a cold run."
+      ]
     }
   ]
 }

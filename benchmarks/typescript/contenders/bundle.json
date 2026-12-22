@@ -1,11 +1,11 @@
 {
   "category": "bundle",
-  "title": "Bundlers and minifiers",
+  "title": "Bundlers",
   "incumbent": "vite",
-  "measures": "Production build time of the app corpus and of esbuild's three.js x10 input; bundle size (raw and gzip) beside the time.",
+  "measures": "Time to build three.js from its source entry into one minified ES module; bundle size (raw and gzip) beside the time.",
   "parity": {
     "kind": "exit",
-    "note": "Every bundler builds three.js from src/Three.js into one minified ES module; parity is a clean exit. Size is reported, never used to rank."
+    "note": "Every bundler builds three.js from src/Three.js into one minified ES module; parity is a clean exit and output that parses. Size is reported, never used to rank."
   },
   "contenders": [
     {
@@ -116,6 +116,80 @@
       "overrides": {
         "@lezer/lr": "1.4.13"
       }
+    },
+    {
+      "id": "webpack",
+      "name": "webpack",
+      "package": "webpack",
+      "version": "5.114.2",
+      "bin": "webpack",
+      "description": "The bundler most existing web apps are built with, configured through loaders and plugins.",
+      "unique": "The largest plugin ecosystem of any bundler, and a persistent disk cache.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "BENCH_ENTRY=src/Three.js webpack build -c {fixtures}/webpack.bench.config.mjs"
+        }
+      },
+      "gaps": [
+        "Built from the same config as Rspack, which is compatible with it; minified by Terser, its default."
+      ],
+      "extraPackages": {
+        "webpack-cli": "7.3.3"
+      }
+    },
+    {
+      "id": "rollup",
+      "name": "Rollup",
+      "package": "rollup",
+      "version": "5.2.0",
+      "bin": "rollup",
+      "description": "The ES module bundler that library authors have used for a decade.",
+      "unique": "Introduced tree shaking to JavaScript; its plugin interface is the one Vite and Rolldown follow.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "rollup src/Three.js -p @rollup/plugin-terser -f es -d .bench-out --silent"
+        }
+      },
+      "gaps": ["Rollup has no minifier of its own: it minifies through @rollup/plugin-terser."],
+      "extraPackages": {
+        "@rollup/plugin-terser": "1.1.0"
+      }
+    },
+    {
+      "id": "tsdown",
+      "name": "tsdown",
+      "package": "tsdown",
+      "version": "0.23.11",
+      "bin": "tsdown",
+      "description": "A library bundler on top of Rolldown, with package defaults such as declaration files.",
+      "unique": "Made for publishing packages rather than apps; the successor most tsup projects move to.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "tsdown src/Three.js --no-config --minify --format esm --no-dts -d .bench-out"
+        }
+      },
+      "gaps": ["Declaration files are turned off, as the other bundlers do not write them."]
+    },
+    {
+      "id": "tsup",
+      "name": "tsup",
+      "package": "tsup",
+      "version": "9.0.0",
+      "bin": "tsup",
+      "description": "A library bundler on top of esbuild that needs no config.",
+      "unique": "One command turns a TypeScript entry into a publishable package.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "tsup src/Three.js --no-config --minify --format esm -d .bench-out"
+        }
+      },
+      "gaps": [
+        "Declaration files are turned off (its default), as the other bundlers do not write them."
+      ]
     }
   ]
 }

@@ -1,0 +1,80 @@
+{
+  "category": "minify",
+  "title": "Minifiers",
+  "incumbent": "terser",
+  "measures": "Time to minify one large built file, three.js's 1.47 MB build/three.core.js, with compression and name mangling on.",
+  "parity": {
+    "kind": "exit",
+    "note": "Each minifier compresses and mangles the same built file, and the output must parse as an ES module. Size is reported, never used to rank."
+  },
+  "contenders": [
+    {
+      "id": "terser",
+      "name": "Terser",
+      "package": "terser",
+      "version": "5.51.4",
+      "bin": "terser",
+      "description": "The JavaScript minifier behind webpack and Rollup builds.",
+      "unique": "Written in JavaScript, with the longest list of compression options.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "mkdir -p .bench-out && terser build/three.core.js --module -c -m -o .bench-out/out.js"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "esbuild-minify",
+      "name": "esbuild",
+      "package": "esbuild",
+      "version": "0.28.2",
+      "bin": "esbuild",
+      "description": "The Go bundler, used here only as a minifier.",
+      "unique": "Minifies in the same pass as parsing and printing, trading a little size for speed.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "esbuild build/three.core.js --minify --format=esm --outfile=.bench-out/out.js"
+        }
+      },
+      "gaps": []
+    },
+    {
+      "id": "swc-minify",
+      "name": "SWC",
+      "package": "@swc/core",
+      "version": "1.16.32",
+      "bin": "swc",
+      "description": "The Rust compiler's minifier, the one Next.js builds with.",
+      "unique": "A Rust port of Terser's compressor that accepts Terser's options.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/minify-bench.mjs swc build/three.core.js"
+        }
+      },
+      "gaps": [
+        "Run through its API (fixtures/minify-bench.mjs), so the time includes starting Node."
+      ]
+    },
+    {
+      "id": "oxc-minify",
+      "name": "Oxc",
+      "package": "oxc-minify",
+      "version": "0.163.0",
+      "bin": "oxc-minify",
+      "description": "The Oxc project's minifier, the one inside Rolldown and Vite 8.",
+      "unique": "Shares one parser and syntax tree with oxlint, oxfmt and Rolldown.",
+      "incremental": "no",
+      "commands": {
+        "repo": {
+          "cold": "node {fixtures}/minify-bench.mjs oxc build/three.core.js"
+        }
+      },
+      "gaps": [
+        "Run through its API (fixtures/minify-bench.mjs), so the time includes starting Node."
+      ]
+    }
+  ]
+}
