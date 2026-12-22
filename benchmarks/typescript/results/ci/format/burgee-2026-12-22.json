@@ -10,95 +10,95 @@
   "env": "ci",
   "date": "2026-12-22",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "prettier",
       "version": "3.10.3",
       "cold": {
-        "median": 28.001,
-        "min": 27.283,
+        "median": 19.023,
+        "min": 18.442,
         "n": 5
       },
       "warm": {
-        "median": 4.439,
-        "min": 4.407,
+        "median": 3.004,
+        "min": 2.953,
         "n": 5
       },
       "oneFile": {
-        "median": 4.499,
-        "min": 4.397,
+        "median": 3.093,
+        "min": 2.958,
         "n": 5
       },
-      "rssMB": 474,
+      "rssMB": 461,
       "incremental": "yes"
     },
     {
       "contender": "biome",
       "version": "2.6.11",
       "cold": {
-        "median": 1.334,
-        "min": 1.321,
+        "median": 0.852,
+        "min": 0.846,
         "n": 5
       },
       "warm": {
-        "median": 1.341,
-        "min": 1.33,
+        "median": 0.852,
+        "min": 0.845,
         "n": 5
       },
       "oneFile": {
-        "median": 1.33,
-        "min": 1.327,
+        "median": 0.852,
+        "min": 0.847,
         "n": 5
       },
-      "rssMB": 246,
+      "rssMB": 248,
       "incremental": "no",
       "star": true,
-      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical."
+      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical. Skips a file it cannot parse: 4 of 8,558 on interlace-eslint, for a parameter decorator or a top-level return."
     },
     {
       "contender": "oxfmt",
       "version": "0.83.0",
       "cold": {
-        "median": 0.445,
-        "min": 0.438,
+        "median": 0.285,
+        "min": 0.28,
         "n": 5
       },
       "warm": {
-        "median": 0.443,
-        "min": 0.435,
+        "median": 0.279,
+        "min": 0.276,
         "n": 5
       },
       "oneFile": {
-        "median": 0.439,
-        "min": 0.436,
+        "median": 0.282,
+        "min": 0.275,
         "n": 5
       },
-      "rssMB": 116,
+      "rssMB": 119,
       "incremental": "no",
       "star": true,
-      "footnote": "Pre-1.0. No cache: warm equals cold."
+      "footnote": "Pre-1.0. No cache: warm equals cold. Does not read .prettierrc, so the identical share is low on a repo with its own Prettier settings."
     },
     {
       "contender": "dprint",
       "version": "0.67.1",
       "cold": {
-        "median": 0.994,
-        "min": 0.989,
+        "median": 0.632,
+        "min": 0.623,
         "n": 5
       },
       "warm": {
-        "median": 0.185,
-        "min": 0.178,
+        "median": 0.105,
+        "min": 0.099,
         "n": 5
       },
       "oneFile": {
-        "median": 0.188,
-        "min": 0.177,
+        "median": 0.107,
+        "min": 0.097,
         "n": 5
       },
       "rssMB": 79,
@@ -110,21 +110,21 @@
       "contender": "bun-fmt",
       "version": "1.4.5",
       "cold": {
-        "median": 0.276,
-        "min": 0.274,
+        "median": 0.175,
+        "min": 0.172,
         "n": 5
       },
       "warm": {
-        "median": 0.275,
-        "min": 0.272,
+        "median": 0.176,
+        "min": 0.173,
         "n": 5
       },
       "oneFile": {
-        "median": 0.28,
-        "min": 0.272,
+        "median": 0.176,
+        "min": 0.174,
         "n": 5
       },
-      "rssMB": 50,
+      "rssMB": 54,
       "incremental": "no",
       "star": true,
       "footnote": "No cache: warm equals cold."
@@ -133,21 +133,21 @@
       "contender": "deno-fmt",
       "version": "2.9.9",
       "cold": {
-        "median": 2.861,
-        "min": 2.823,
+        "median": 1.753,
+        "min": 1.693,
         "n": 5
       },
       "warm": {
-        "median": 0.341,
-        "min": 0.335,
+        "median": 0.231,
+        "min": 0.225,
         "n": 5
       },
       "oneFile": {
-        "median": 0.333,
-        "min": 0.329,
+        "median": 0.24,
+        "min": 0.222,
         "n": 5
       },
-      "rssMB": 509,
+      "rssMB": 559,
       "incremental": "yes",
       "star": true,
       "footnote": "dprint's style, not Prettier's: the identical share is low by design."

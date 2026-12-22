@@ -20,34 +20,34 @@
       "contender": "npm",
       "version": "11.6.2",
       "cold": {
-        "median": 19.032,
-        "min": 18.942,
+        "median": 19.278,
+        "min": 19.189,
         "n": 5
       },
       "warm": {
-        "median": 3.084,
-        "min": 3.073,
+        "median": 3.178,
+        "min": 3.136,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 519,
+      "rssMB": 522,
       "incremental": "yes"
     },
     {
       "contender": "pnpm",
       "version": "12.30.1",
       "cold": {
-        "median": 1.149,
-        "min": 1.119,
+        "median": 1.104,
+        "min": 1.08,
         "n": 5
       },
       "warm": {
-        "median": 0.182,
-        "min": 0.181,
+        "median": 0.17,
+        "min": 0.166,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 686,
+      "rssMB": 651,
       "incremental": "yes",
       "star": true,
       "footnote": "Ignores the corpus's packageManager pin, which names npm."
@@ -56,54 +56,54 @@
       "contender": "bun-install",
       "version": "1.4.5",
       "cold": {
-        "median": 0.322,
-        "min": 0.315,
+        "median": 0.333,
+        "min": 0.317,
         "n": 5
       },
       "warm": {
-        "median": 0.06,
-        "min": 0.05,
+        "median": 0.057,
+        "min": 0.053,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 135,
+      "rssMB": 132,
       "incremental": "yes"
     },
     {
       "contender": "vlt",
       "version": "1.10.1",
       "cold": {
-        "median": 1.262,
-        "min": 1.23,
+        "median": 1.26,
+        "min": 1.244,
         "n": 5
       },
       "warm": {
-        "median": 0.533,
-        "min": 0.524,
+        "median": 0.54,
+        "min": 0.537,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 384,
+      "rssMB": 397,
       "incremental": "yes"
     },
     {
       "contender": "deno-install",
       "version": "2.9.9",
       "cold": {
-        "median": 0.783,
-        "min": 0.763,
+        "median": 0.868,
+        "min": 0.726,
         "n": 5
       },
       "warm": {
-        "median": 0.132,
-        "min": 0.125,
+        "median": 0.123,
+        "min": 0.12,
         "n": 5
       },
       "oneFile": null,
-      "rssMB": 173,
+      "rssMB": 160,
       "incremental": "yes",
       "star": true,
-      "footnote": "Resolves its lockfile afresh instead of from npm's, which it cannot read when a package is installed under an alias, so versions may be newer."
+      "footnote": "Resolves its lockfile afresh instead of from npm's or pnpm's, which it cannot read when a package is installed under an alias or linked, so versions may be newer."
     }
   ]
 }

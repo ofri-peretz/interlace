@@ -10,31 +10,31 @@
   "env": "ci",
   "date": "2026-12-22",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "vitest",
       "version": "5.1.2",
       "cold": {
-        "median": 2.732,
-        "min": 2.706,
+        "median": 1.847,
+        "min": 1.826,
         "n": 5
       },
       "warm": {
-        "median": 2.722,
-        "min": 2.695,
+        "median": 1.856,
+        "min": 1.821,
         "n": 5
       },
       "oneFile": {
-        "median": 2.744,
-        "min": 2.706,
+        "median": 1.852,
+        "min": 1.822,
         "n": 5
       },
-      "rssMB": 172,
+      "rssMB": 176,
       "incremental": "no",
       "star": true,
       "footnote": "No incremental full run: the warm column repeats a cold run. `--changed` is not used, because on a clean checkout it runs no tests."
@@ -43,21 +43,21 @@
       "contender": "jest",
       "version": "30.5.2",
       "cold": {
-        "median": 5.354,
-        "min": 5.321,
+        "median": 3.39,
+        "min": 3.169,
         "n": 5
       },
       "warm": {
-        "median": 5.229,
-        "min": 5.123,
+        "median": 3.151,
+        "min": 3.087,
         "n": 5
       },
       "oneFile": {
-        "median": 5.195,
-        "min": 5.156,
+        "median": 3.153,
+        "min": 3.132,
         "n": 5
       },
-      "rssMB": 238,
+      "rssMB": 235,
       "incremental": "yes",
       "star": true,
       "footnote": "Runs through @swc/jest: transpile only, as Vitest does. `expect(value, message)`: Jest takes one argument, so the harness drops the message. `it(name, options, fn)` is mapped to Jest's own argument order. `vitest` imports resolve to Jest's own globals, and ESM-only dependencies are transpiled to CommonJS by the harness config."
@@ -66,21 +66,21 @@
       "contender": "bun-test",
       "version": "1.4.5",
       "cold": {
-        "median": 1.394,
-        "min": 1.386,
+        "median": 0.96,
+        "min": 0.949,
         "n": 5
       },
       "warm": {
-        "median": 1.387,
-        "min": 1.37,
+        "median": 0.97,
+        "min": 0.953,
         "n": 5
       },
       "oneFile": {
-        "median": 1.386,
-        "min": 1.38,
+        "median": 0.967,
+        "min": 0.951,
         "n": 5
       },
-      "rssMB": 159,
+      "rssMB": 152,
       "incremental": "no",
       "star": true,
       "footnote": "Vitest-only APIs (vi.mock hoisting edge cases, browser mode) are not supported; failing files are listed. No incremental mode: the warm column repeats a cold run. On truefit, 4 of its tests fail under Bun's runtime, so truefit is left out for every runner."
@@ -89,21 +89,21 @@
       "contender": "rstest",
       "version": "0.12.6",
       "cold": {
-        "median": 3.012,
-        "min": 2.956,
+        "median": 2.011,
+        "min": 1.961,
         "n": 5
       },
       "warm": {
-        "median": 3.016,
-        "min": 2.971,
+        "median": 2.024,
+        "min": 1.978,
         "n": 5
       },
       "oneFile": {
-        "median": 2.98,
-        "min": 2.956,
+        "median": 2.017,
+        "min": 1.997,
         "n": 5
       },
-      "rssMB": 175,
+      "rssMB": 177,
       "incremental": "no",
       "star": true,
       "footnote": "`vitest` imports resolve to @rstest/core through a one-line shim, because the names match. No incremental mode: the warm column repeats a cold run."
@@ -112,18 +112,18 @@
       "contender": "mocha",
       "version": "12.0.3",
       "cold": {
-        "median": 2.535,
-        "min": 2.499,
+        "median": 1.687,
+        "min": 1.673,
         "n": 5
       },
       "warm": {
-        "median": 2.525,
-        "min": 2.512,
+        "median": 1.695,
+        "min": 1.685,
         "n": 5
       },
       "oneFile": {
-        "median": 2.541,
-        "min": 2.487,
+        "median": 1.704,
+        "min": 1.681,
         "n": 5
       },
       "rssMB": 216,

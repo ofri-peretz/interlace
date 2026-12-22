@@ -21,8 +21,8 @@
     {
       "contender": "yarn",
       "version": "4.19.0",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {
@@ -42,8 +42,8 @@
     {
       "contender": "deno-install",
       "version": "2.9.9",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     }
   ]
