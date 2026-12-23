@@ -60,6 +60,8 @@ function CodeWindow({ className, children, ...props }: React.ComponentProps<'div
       data-slot="code-window"
       className={cn(
         'overflow-hidden rounded-xl border border-border bg-card shadow-sm',
+        // Code reads left to right on every page; the title bar follows the page.
+        '[&_pre]:[direction:ltr]',
         // The frame clips, so a focusable body (a <pre tabIndex=0>) cannot show
         // its own ring. The frame shows it instead, 2px outside. Direct
         // children only: a nested editor draws its own.
