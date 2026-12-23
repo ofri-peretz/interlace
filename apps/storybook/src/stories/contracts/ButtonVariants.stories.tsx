@@ -151,30 +151,26 @@ function Matrix() {
 function LinkPanel() {
   const className = buttonVariants({ variant: 'outline', size: 'sm' });
   return (
-    <Box
-      border
-      radius="md"
-      padding="md"
-      className="bg-background"
-      data-slot="button-variants-link"
-    >
+    <Box border radius="md" padding="md" className="bg-background" data-slot="button-variants-link">
       <Stack gap="sm">
         <Typography variant="h4" as="h3">
           Why it is its own item
         </Typography>
         <Typography variant="ui-sm" tone="muted" className="max-w-prose">
           The <code className="font-mono">Button</code> component is{' '}
-          <code className="font-mono">&apos;use client&apos;</code>. This
-          function is not — so a server-rendered page can paint an anchor,
-          a <code className="font-mono">next/link</code>, or a form submit as
-          a button without shipping any component JS for it.
+          <code className="font-mono">&apos;use client&apos;</code>. This function is not — so a
+          server-rendered page can paint an anchor, a <code className="font-mono">next/link</code>,
+          or a form submit as a button without shipping any component JS for it.
         </Typography>
         <div className="flex flex-wrap items-center gap-4">
           <a href="#button-variants" className={className}>
             An anchor that looks like a button
           </a>
         </div>
-        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-4">
+        <pre
+          tabIndex={0}
+          className="relative overflow-x-auto rounded-lg border border-border bg-muted/40 p-4"
+        >
           <code
             className="font-mono text-code whitespace-pre-wrap break-all"
             data-slot="button-variants-classes"
@@ -204,19 +200,14 @@ function TintedPanel() {
             An opaque surface owns its foreground
           </Typography>
           <Typography variant="ui-sm" tone="muted" className="max-w-prose">
-            The block below is{' '}
-            <code className="font-mono">bg-primary text-primary-foreground</code>
+            The block below is <code className="font-mono">bg-primary text-primary-foreground</code>
             , exactly like{' '}
-            <code className="font-mono">
-              &lt;CTASection tone=&quot;primary&quot;&gt;
-            </code>
-            . A variant dropped in here inherits that light text unless it
-            sets its own — which is how{' '}
-            <code className="font-mono">outline</code> once rendered at{' '}
-            <strong>1.05:1</strong>: it painted{' '}
-            <code className="font-mono">bg-background</code> and never declared
-            a foreground. Both buttons below are the composition that broke.
-            Switch this story to the dark scheme and they must stay legible.
+            <code className="font-mono">&lt;CTASection tone=&quot;primary&quot;&gt;</code>. A
+            variant dropped in here inherits that light text unless it sets its own — which is how{' '}
+            <code className="font-mono">outline</code> once rendered at <strong>1.05:1</strong>: it
+            painted <code className="font-mono">bg-background</code> and never declared a
+            foreground. Both buttons below are the composition that broke. Switch this story to the
+            dark scheme and they must stay legible.
           </Typography>
         </Stack>
 
@@ -248,42 +239,31 @@ function TintedPanel() {
         </div>
 
         <Typography variant="ui-sm" tone="muted" className="max-w-prose">
-          <strong>
-            Declaring a foreground was only half the contract.
-          </strong>{' '}
-          The surface has to be opaque for it to mean anything, and{' '}
-          <code className="font-mono">outline</code> also carried stock
-          shadcn&rsquo;s <code className="font-mono">dark:bg-input/30</code> —
-          30% translucent, so in the dark scheme this section&rsquo;s primary
-          colour bled through and{' '}
-          <code className="font-mono">text-foreground</code> landed on it at{' '}
-          <strong>2:1</strong>. Dropping that tint is a deliberate deviation
-          from stock, like the one on{' '}
-          <code className="font-mono">destructive</code>: dark now does what
-          light always did — no fill, the control read from its{' '}
-          <code className="font-mono">dark:border-input</code> boundary at
-          3.35:1. <code className="font-mono">ghost</code> lost{' '}
-          <code className="font-mono">dark:hover:bg-accent/50</code> for the
-          same reason (3.07:1 on hover).
+          <strong>Declaring a foreground was only half the contract.</strong> The surface has to be
+          opaque for it to mean anything, and <code className="font-mono">outline</code> also
+          carried stock shadcn&rsquo;s <code className="font-mono">dark:bg-input/30</code> — 30%
+          translucent, so in the dark scheme this section&rsquo;s primary colour bled through and{' '}
+          <code className="font-mono">text-foreground</code> landed on it at <strong>2:1</strong>.
+          Dropping that tint is a deliberate deviation from stock, like the one on{' '}
+          <code className="font-mono">destructive</code>: dark now does what light always did — no
+          fill, the control read from its <code className="font-mono">dark:border-input</code>{' '}
+          boundary at 3.35:1. <code className="font-mono">ghost</code> lost{' '}
+          <code className="font-mono">dark:hover:bg-accent/50</code> for the same reason (3.07:1 on
+          hover).
         </Typography>
 
         <Typography variant="ui-sm" tone="muted" className="max-w-prose">
-          <strong>
-            The third button is the other legal shape, not a third fix.
-          </strong>{' '}
-          <code className="font-mono">link</code> paints no surface, so it
-          cannot name a colour either — stock&rsquo;s{' '}
-          <code className="font-mono">text-primary</code> put{' '}
-          <code className="font-mono">#7d350c</code> on{' '}
-          <code className="font-mono">#7d350c</code> here, <strong>1.00:1</strong>,
-          the button exactly the colour of its own background. It now inherits
-          the section&rsquo;s foreground and carries its affordance in a
-          persistent underline, which is what{' '}
-          <code className="font-mono">Prose</code> already does for links and
-          retires a colour-only cue besides. So a variant either declares{' '}
-          <em>both</em> an opaque surface and the text on it, or declares{' '}
-          <em>neither</em> — declaring only a foreground is the broken third
-          case, and it is what every defect on this panel had in common.
+          <strong>The third button is the other legal shape, not a third fix.</strong>{' '}
+          <code className="font-mono">link</code> paints no surface, so it cannot name a colour
+          either — stock&rsquo;s <code className="font-mono">text-primary</code> put{' '}
+          <code className="font-mono">#7d350c</code> on <code className="font-mono">#7d350c</code>{' '}
+          here, <strong>1.00:1</strong>, the button exactly the colour of its own background. It now
+          inherits the section&rsquo;s foreground and carries its affordance in a persistent
+          underline, which is what <code className="font-mono">Prose</code> already does for links
+          and retires a colour-only cue besides. So a variant either declares <em>both</em> an
+          opaque surface and the text on it, or declares <em>neither</em> — declaring only a
+          foreground is the broken third case, and it is what every defect on this panel had in
+          common.
         </Typography>
       </Stack>
     </Box>
@@ -301,36 +281,24 @@ function Specimen({ variant, size }: ButtonVariantsArgs) {
   const picked = buttonVariants({ variant, size });
 
   return (
-    <Stack
-      gap="lg"
-      className="w-full"
-      id="button-variants"
-      data-slot="button-variants-specimen"
-    >
+    <Stack gap="lg" className="w-full" id="button-variants" data-slot="button-variants-specimen">
       <Stack gap="xs">
         <Typography variant="h3" as="h2">
           buttonVariants — {VARIANTS.length} variants × {SIZES.length} sizes
         </Typography>
         <Typography variant="long" tone="muted" className="max-w-prose">
-          A pure CVA function, so the catalogue is the documentation: every
-          cell below is a bare{' '}
-          <code className="font-mono">&lt;button&gt;</code> carrying nothing
-          but the generated class string.
+          A pure CVA function, so the catalogue is the documentation: every cell below is a bare{' '}
+          <code className="font-mono">&lt;button&gt;</code> carrying nothing but the generated class
+          string.
         </Typography>
       </Stack>
 
-      <Box
-        border
-        radius="md"
-        padding="md"
-        className="bg-card"
-        data-slot="button-variants-picked"
-      >
+      <Box border radius="md" padding="md" className="bg-card" data-slot="button-variants-picked">
         <Stack gap="sm">
           <Typography variant="h4" as="h3">
             <code className="font-mono">
-              buttonVariants({'{'} variant: &quot;{variant}&quot;, size:
-              &quot;{String(size)}&quot; {'}'})
+              buttonVariants({'{'} variant: &quot;{variant}&quot;, size: &quot;{String(size)}&quot;{' '}
+              {'}'})
             </code>
           </Typography>
           <div>
@@ -342,10 +310,11 @@ function Specimen({ variant, size }: ButtonVariantsArgs) {
               {isIconSize(size) ? <PlusIcon aria-hidden /> : 'The picked combo'}
             </button>
           </div>
-          <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-4">
-            <code className="font-mono text-code whitespace-pre-wrap break-all">
-              {picked}
-            </code>
+          <pre
+            tabIndex={0}
+            className="relative overflow-x-auto rounded-lg border border-border bg-muted/40 p-4"
+          >
+            <code className="font-mono text-code whitespace-pre-wrap break-all">{picked}</code>
           </pre>
         </Stack>
       </Box>
@@ -429,9 +398,7 @@ export const Variants: Story = {
     // twin below exists.
     for (const slot of ['tinted-safe-cta', 'tinted-outline-cta']) {
       const cta = tinted.querySelector(`[data-slot="${slot}"]`) as HTMLElement;
-      await expect(getComputedStyle(cta).color).not.toBe(
-        getComputedStyle(surface).color,
-      );
+      await expect(getComputedStyle(cta).color).not.toBe(getComputedStyle(surface).color);
       const bg = getComputedStyle(cta).backgroundColor;
       await expect(bg).not.toContain('rgba');
       await expect(bg).not.toBe('transparent');
@@ -441,12 +408,8 @@ export const Variants: Story = {
     // `link` paints no surface, so the only legible foreground is the one it
     // inherits: its colour must EQUAL the section's, where `text-primary`
     // used to make it 1.00:1 against the very background it sat on.
-    const link = tinted.querySelector(
-      '[data-slot="tinted-link-cta"]',
-    ) as HTMLElement;
-    await expect(getComputedStyle(link).color).toBe(
-      getComputedStyle(surface).color,
-    );
+    const link = tinted.querySelector('[data-slot="tinted-link-cta"]') as HTMLElement;
+    await expect(getComputedStyle(link).color).toBe(getComputedStyle(surface).color);
     await expect(getComputedStyle(link).textDecorationLine).toBe('underline');
   },
 };

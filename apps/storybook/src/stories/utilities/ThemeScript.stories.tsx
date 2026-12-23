@@ -4,11 +4,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import {
-  SCHEME_STORAGE_KEY,
-  THEME_STORAGE_KEY,
-  THEME_SCRIPT,
-} from '@interlace/ui/theme-script';
+import { SCHEME_STORAGE_KEY, THEME_STORAGE_KEY, THEME_SCRIPT } from '@interlace/ui/theme-script';
 import { Button } from '@interlace/ui/button';
 import { Box } from '@interlace/ui/box';
 import { Stack } from '@interlace/ui/stack';
@@ -62,13 +58,7 @@ const FLASH_DELAY_MS = 600;
 // attribute matching on ANY element, and custom properties inherit. This is
 // the same cascade the real bootstrap triggers on `<html>`.
 
-function MiniPage({
-  theme,
-  caption,
-}: {
-  theme: string | null;
-  caption: string;
-}) {
+function MiniPage({ theme, caption }: { theme: string | null; caption: string }) {
   return (
     <div data-theme={theme ?? undefined} data-slot="mini-page-root">
       <div className="rounded-lg border border-border bg-background p-6 text-foreground">
@@ -99,9 +89,7 @@ function MiniPage({
 function FlashModel() {
   const [run, setRun] = React.useState(0);
   // `null` = still painting the default theme; the string = corrected.
-  const [lateTheme, setLateTheme] = React.useState<string | null>(
-    STORED_THEME_DEMO,
-  );
+  const [lateTheme, setLateTheme] = React.useState<string | null>(STORED_THEME_DEMO);
 
   const replay = React.useCallback(() => {
     setLateTheme(null);
@@ -110,35 +98,24 @@ function FlashModel() {
 
   React.useEffect(() => {
     if (run === 0) return;
-    const id = window.setTimeout(
-      () => setLateTheme(STORED_THEME_DEMO),
-      FLASH_DELAY_MS,
-    );
+    const id = window.setTimeout(() => setLateTheme(STORED_THEME_DEMO), FLASH_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [run]);
 
   return (
-    <Box
-      border
-      radius="md"
-      padding="md"
-      className="bg-background"
-      data-slot="theme-script-flash"
-    >
+    <Box border radius="md" padding="md" className="bg-background" data-slot="theme-script-flash">
       <Stack gap="md">
         <Stack gap="xs">
           <Typography variant="h4" as="h3">
             The flash it prevents
           </Typography>
           <Typography variant="ui-sm" tone="muted" className="max-w-prose">
-            A <strong>scale model</strong>: two identical subtrees standing in
-            for two page loads, with the stored theme set to{' '}
-            <code className="font-mono">{STORED_THEME_DEMO}</code>. The left
-            one learns it after mount — the delay is stretched to{' '}
-            {FLASH_DELAY_MS}ms so the wrong frame is watchable instead of
-            subliminal. The right one has it before its first paint. A story
-            cannot reload the document it lives in, so this is the mechanism
-            at component scale, not a screen recording of a page load.
+            A <strong>scale model</strong>: two identical subtrees standing in for two page loads,
+            with the stored theme set to <code className="font-mono">{STORED_THEME_DEMO}</code>. The
+            left one learns it after mount — the delay is stretched to {FLASH_DELAY_MS}ms so the
+            wrong frame is watchable instead of subliminal. The right one has it before its first
+            paint. A story cannot reload the document it lives in, so this is the mechanism at
+            component scale, not a screen recording of a page load.
           </Typography>
         </Stack>
 
@@ -166,10 +143,8 @@ function FlashModel() {
               <MiniPage theme={STORED_THEME_DEMO} caption="correct, first paint" />
             </div>
             <Typography variant="caption" tone="muted">
-              Applied by a blocking <code className="font-mono">
-                &lt;head&gt;
-              </code>{' '}
-              script, before anything paints.
+              Applied by a blocking <code className="font-mono">&lt;head&gt;</code> script, before
+              anything paints.
             </Typography>
           </Stack>
         </div>
@@ -206,8 +181,7 @@ function useLiveInputs(): Inputs | null {
       storedTheme: read(THEME_STORAGE_KEY),
       storedScheme: read(SCHEME_STORAGE_KEY),
       prefersDark:
-        Boolean(window.matchMedia) &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches,
+        Boolean(window.matchMedia) && window.matchMedia('(prefers-color-scheme: dark)').matches,
     });
   }, []);
   return inputs;
@@ -217,26 +191,18 @@ function InputsPanel() {
   const inputs = useLiveInputs();
 
   return (
-    <Box
-      border
-      radius="md"
-      padding="md"
-      className="bg-background"
-      data-slot="theme-script-inputs"
-    >
+    <Box border radius="md" padding="md" className="bg-background" data-slot="theme-script-inputs">
       <Stack gap="sm">
         <Stack gap="xs">
           <Typography variant="h4" as="h3">
             The three values it reads, in this browser
           </Typography>
           <Typography variant="ui-sm" tone="muted" className="max-w-prose">
-            Read live, with the same keys and the same media query the script
-            uses. An unrecognised stored theme is ignored rather than written
-            through: <code className="font-mono">localStorage</code> outlives
-            any theme we ever remove, and{' '}
-            <code className="font-mono">data-theme=&quot;ember&quot;</code>{' '}
-            pointing at a selector no stylesheet defines is a page that
-            renders half-default and half-nothing.
+            Read live, with the same keys and the same media query the script uses. An unrecognised
+            stored theme is ignored rather than written through:{' '}
+            <code className="font-mono">localStorage</code> outlives any theme we ever remove, and{' '}
+            <code className="font-mono">data-theme=&quot;ember&quot;</code> pointing at a selector
+            no stylesheet defines is a page that renders half-default and half-nothing.
           </Typography>
         </Stack>
         <dl className="grid gap-2">
@@ -253,11 +219,7 @@ function InputsPanel() {
               className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-2 last:border-b-0"
             >
               <dt>
-                <Typography
-                  variant="code"
-                  as="code"
-                  className="text-muted-foreground"
-                >
+                <Typography variant="code" as="code" className="text-muted-foreground">
                   {key}
                 </Typography>
               </dt>
@@ -270,9 +232,8 @@ function InputsPanel() {
           ))}
         </dl>
         <Typography variant="caption" tone="muted">
-          Absence is meaningful for the scheme key — it is how the script
-          knows to consult the OS, which is why choosing
-          &ldquo;system&rdquo; REMOVES it rather than storing the word.
+          Absence is meaningful for the scheme key — it is how the script knows to consult the OS,
+          which is why choosing &ldquo;system&rdquo; REMOVES it rather than storing the word.
         </Typography>
       </Stack>
     </Box>
@@ -289,19 +250,10 @@ const INSTALL_SNIPPET = `import { THEME_SCRIPT } from '@interlace/ui/theme-scrip
   </head>`;
 
 function BytesPanel() {
-  const bytes = React.useMemo(
-    () => new TextEncoder().encode(THEME_SCRIPT).length,
-    [],
-  );
+  const bytes = React.useMemo(() => new TextEncoder().encode(THEME_SCRIPT).length, []);
 
   return (
-    <Box
-      border
-      radius="md"
-      padding="md"
-      className="bg-background"
-      data-slot="theme-script-bytes"
-    >
+    <Box border radius="md" padding="md" className="bg-background" data-slot="theme-script-bytes">
       <Stack gap="sm">
         <Stack gap="xs">
           <Typography variant="h4" as="h3">
@@ -309,34 +261,34 @@ function BytesPanel() {
             <code className="font-mono">&lt;head&gt;</code>
           </Typography>
           <Typography variant="ui-sm" tone="muted" className="max-w-prose">
-            Rendered from the <code className="font-mono">THEME_SCRIPT</code>{' '}
-            export, so this is the literal string a consumer inlines. It is
-            hand-minified because no bundler will ever see it, and derived
-            from the theme registry so adding a theme cannot leave the
-            bootstrap behind. The whole body sits in one{' '}
-            <code className="font-mono">try</code> and fails silently: a
-            blocking head script that throws is worse than a page in the
-            default theme.
+            Rendered from the <code className="font-mono">THEME_SCRIPT</code> export, so this is the
+            literal string a consumer inlines. It is hand-minified because no bundler will ever see
+            it, and derived from the theme registry so adding a theme cannot leave the bootstrap
+            behind. The whole body sits in one <code className="font-mono">try</code> and fails
+            silently: a blocking head script that throws is worse than a page in the default theme.
           </Typography>
         </Stack>
-        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-4">
-          <code className="font-mono text-code whitespace-pre-wrap break-all">
-            {THEME_SCRIPT}
-          </code>
+        <pre
+          tabIndex={0}
+          className="relative overflow-x-auto rounded-lg border border-border bg-muted/40 p-4"
+        >
+          <code className="font-mono text-code whitespace-pre-wrap break-all">{THEME_SCRIPT}</code>
         </pre>
 
         <Typography variant="h4" as="h3">
           Where it goes
         </Typography>
-        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-4">
+        <pre
+          tabIndex={0}
+          className="relative overflow-x-auto rounded-lg border border-border bg-muted/40 p-4"
+        >
           <code className="font-mono text-code">{INSTALL_SNIPPET}</code>
         </pre>
         <Typography variant="ui-sm" tone="muted" className="max-w-prose">
           <code className="font-mono">suppressHydrationWarning</code> on{' '}
-          <code className="font-mono">&lt;html&gt;</code> is required, and is
-          the same thing next-themes asks for: the script deliberately mutates
-          the element React is about to hydrate, so server markup and client
-          DOM differ by design.
+          <code className="font-mono">&lt;html&gt;</code> is required, and is the same thing
+          next-themes asks for: the script deliberately mutates the element React is about to
+          hydrate, so server markup and client DOM differ by design.
         </Typography>
       </Stack>
     </Box>
@@ -353,8 +305,8 @@ function Specimen() {
           THEME_SCRIPT — the no-flash bootstrap
         </Typography>
         <Typography variant="long" tone="muted" className="max-w-prose">
-          One blocking inline script, written before first paint. Not a
-          component, because a component cannot run before the document does.
+          One blocking inline script, written before first paint. Not a component, because a
+          component cannot run before the document does.
         </Typography>
       </Stack>
 
@@ -389,10 +341,11 @@ export const Default: Story = {
   tags: ['preview'],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const late = () =>
-      canvasElement.querySelector('[data-slot="flash-late"]') as HTMLElement;
+    const late = () => canvasElement.querySelector('[data-slot="flash-late"]') as HTMLElement;
     const early = () =>
-      canvasElement.querySelector('[data-slot="flash-early"] [data-slot="mini-page-root"]') as HTMLElement;
+      canvasElement.querySelector(
+        '[data-slot="flash-early"] [data-slot="mini-page-root"]',
+      ) as HTMLElement;
 
     // The bootstrapped side is never in the wrong theme, at any point.
     await expect(early().getAttribute('data-theme')).toBe('harbor');
@@ -401,16 +354,13 @@ export const Default: Story = {
 
     // …and the un-bootstrapped side genuinely paints the default first.
     await expect(
-      late().querySelector('[data-slot="mini-page-root"]')
-        ?.getAttribute('data-theme'),
+      late().querySelector('[data-slot="mini-page-root"]')?.getAttribute('data-theme'),
     ).toBe(null);
 
     await waitFor(
       () =>
         expect(
-          late()
-            .querySelector('[data-slot="mini-page-root"]')
-            ?.getAttribute('data-theme'),
+          late().querySelector('[data-slot="mini-page-root"]')?.getAttribute('data-theme'),
         ).toBe('harbor'),
       { timeout: 4000 },
     );

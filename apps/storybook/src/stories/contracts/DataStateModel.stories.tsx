@@ -140,13 +140,7 @@ function StateMark({ state }: { state: DataStateName }) {
 
 function StateTable() {
   return (
-    <Box
-      border
-      radius="md"
-      padding="md"
-      className="bg-background"
-      data-slot="data-state-table"
-    >
+    <Box border radius="md" padding="md" className="bg-background" data-slot="data-state-table">
       <Stack gap="sm">
         <Stack gap="xs">
           <Typography variant="h4" as="h3">
@@ -158,11 +152,11 @@ function StateTable() {
           </Typography>
         </Stack>
 
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="relative overflow-x-auto">
           <table className="w-full min-w-[46rem] border-collapse text-left">
             <caption className="sr-only">
-              The nine data states, their marks, whether they replace or
-              qualify the body, and the sentence each announces.
+              The nine data states, their marks, whether they replace or qualify the body, and the
+              sentence each announces.
             </caption>
             <thead>
               <tr className="border-b border-border">
@@ -233,13 +227,11 @@ function StateTable() {
 
         <Typography variant="caption" tone="muted" className="max-w-prose">
           Read the Body and Emphasis columns down and the doctrine is visible:{' '}
-          <code className="font-mono">not-counted</code> is the only hatch that
-          REPORTS (a run that did not happen),{' '}
-          <code className="font-mono">not-applicable</code> hatches faintly and
+          <code className="font-mono">not-counted</code> is the only hatch that REPORTS (a run that
+          did not happen), <code className="font-mono">not-applicable</code> hatches faintly and
           recedes (it was never going to happen), and{' '}
-          <code className="font-mono">first-measurement</code> is the only
-          absence that earns the accent — because it is the only one the
-          reader can act on, by measuring again tomorrow.
+          <code className="font-mono">first-measurement</code> is the only absence that earns the
+          accent — because it is the only one the reader can act on, by measuring again tomorrow.
         </Typography>
       </Stack>
     </Box>
@@ -255,27 +247,19 @@ function Playground({ initial }: { initial: DataStateFlags }) {
   const resolved = resolveDataState(flags, ANNOUNCE_OPTIONS);
 
   return (
-    <Box
-      border
-      radius="md"
-      padding="md"
-      className="bg-card"
-      data-slot="data-state-playground"
-    >
+    <Box border radius="md" padding="md" className="bg-card" data-slot="data-state-playground">
       <Stack gap="md">
         <Stack gap="xs">
           <Typography variant="h4" as="h3">
             The resolver
           </Typography>
           <Typography variant="ui-sm" tone="muted" className="max-w-prose">
-            Tick flags and watch{' '}
-            <code className="font-mono">resolveDataState</code> pick a winner
+            Tick flags and watch <code className="font-mono">resolveDataState</code> pick a winner
             AND keep the rest. Try <code className="font-mono">error</code> +{' '}
-            <code className="font-mono">empty</code> (error wins — a failed
-            fetch is not &ldquo;nothing found&rdquo;), then{' '}
-            <code className="font-mono">partial</code> +{' '}
-            <code className="font-mono">truncated</code> (neither replaces the
-            body, and the sentence says both).
+            <code className="font-mono">empty</code> (error wins — a failed fetch is not
+            &ldquo;nothing found&rdquo;), then <code className="font-mono">partial</code> +{' '}
+            <code className="font-mono">truncated</code> (neither replaces the body, and the
+            sentence says both).
           </Typography>
         </Stack>
 
@@ -283,10 +267,7 @@ function Playground({ initial }: { initial: DataStateFlags }) {
           <legend className="px-1 text-ui-sm font-semibold">Flags</legend>
           <div className="grid gap-2 xs:grid-cols-2">
             {FLAG_ROWS.map((row) => (
-              <label
-                key={row.key}
-                className="flex items-start gap-2 rounded-lg p-1 text-ui-sm"
-              >
+              <label key={row.key} className="flex items-start gap-2 rounded-lg p-1 text-ui-sm">
                 <input
                   type="checkbox"
                   className="mt-1 size-4 shrink-0 accent-primary"
@@ -302,9 +283,7 @@ function Playground({ initial }: { initial: DataStateFlags }) {
                 />
                 <span>
                   <code className="font-mono text-code">{row.label}</code>
-                  <span className="block text-caption text-muted-foreground">
-                    {row.note}
-                  </span>
+                  <span className="block text-caption text-muted-foreground">{row.note}</span>
                 </span>
               </label>
             ))}
@@ -357,8 +336,7 @@ function Playground({ initial }: { initial: DataStateFlags }) {
               <Typography variant="ui-sm" data-slot="resolved-announcement">
                 {resolved.announcement || (
                   <em className="text-muted-foreground">
-                    (silent — idle announces nothing, because there is nothing
-                    wrong to say)
+                    (silent — idle announces nothing, because there is nothing wrong to say)
                   </em>
                 )}
               </Typography>
@@ -367,10 +345,9 @@ function Playground({ initial }: { initial: DataStateFlags }) {
         </div>
 
         <Typography variant="caption" tone="muted" className="max-w-prose">
-          A hatch pattern that exists only in pixels is invisible to a screen
-          reader, which would leave the distinction between &ldquo;no
-          run&rdquo; and &ldquo;zero&rdquo; alive for sighted users and gone
-          for everyone else. Every state therefore owes a sentence, and the
+          A hatch pattern that exists only in pixels is invisible to a screen reader, which would
+          leave the distinction between &ldquo;no run&rdquo; and &ldquo;zero&rdquo; alive for
+          sighted users and gone for everyone else. Every state therefore owes a sentence, and the
           sentence says what the absence MEANS rather than naming the state —{' '}
           <em>&ldquo;this is not a zero&rdquo;</em> is doing real work.
         </Typography>
@@ -393,13 +370,11 @@ function Specimen({ flags }: DataStateModelArgs) {
           The absence vocabulary — {DATA_STATES.length} states
         </Typography>
         <Typography variant="long" tone="muted" className="max-w-prose">
-          A diagonal hatch means <em>no run happened</em> — a different fact
-          from a run that returned zero, and a very different fact from a run
-          that is still going. A dashed outline means{' '}
-          <em>planned, not yet approached</em>; solid means real. Never render
-          a missing prior as <code className="font-mono">0</code>; a truncated
-          list must never be a denominator; when coverage is partial, treat
-          every count as a floor.
+          A diagonal hatch means <em>no run happened</em> — a different fact from a run that
+          returned zero, and a very different fact from a run that is still going. A dashed outline
+          means <em>planned, not yet approached</em>; solid means real. Never render a missing prior
+          as <code className="font-mono">0</code>; a truncated list must never be a denominator;
+          when coverage is partial, treat every count as a floor.
         </Typography>
       </Stack>
 
@@ -455,9 +430,9 @@ export const Default: Story = {
 
     // Every member of the union has a row, and the order is the precedence.
     const rows = canvasElement.querySelectorAll('[data-slot="data-state-row"]');
-    await expect(
-      [...rows].map((row) => row.getAttribute('data-state-name')),
-    ).toEqual([...DATA_STATES]);
+    await expect([...rows].map((row) => row.getAttribute('data-state-name'))).toEqual([
+      ...DATA_STATES,
+    ]);
 
     // partial + truncated: neither replaces the body, and BOTH are announced.
     await expect(text('resolved-state')).toContain('partial');
@@ -474,9 +449,7 @@ export const Default: Story = {
     await expect(text('resolved-replaces')).toContain('true');
 
     // Back to the resting composition the thumbnail shows.
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'partial + truncated' }),
-    );
+    await userEvent.click(canvas.getByRole('button', { name: 'partial + truncated' }));
     await waitFor(() => expect(text('resolved-state')).toContain('partial'));
   },
 };
