@@ -27,6 +27,12 @@
       "updated": "2026-12-08"
     },
     {
+      "name": "agent-run",
+      "version": "1.0.0",
+      "since": null,
+      "updated": "2026-12-22"
+    },
+    {
       "name": "alert",
       "version": "2.0.2",
       "since": "1.0.0",
