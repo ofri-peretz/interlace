@@ -1408,7 +1408,7 @@
             },
             {
               "depth": 0,
-              "text": "Layer 3 never reaches past layer 2 to a raw value. (Enforced by the `no-raw-color-literal` lint rule.)"
+              "text": "Layer 3 never reaches past layer 2 to a raw value. (Checked in review; no lint rule covers it yet.)"
             },
             {
               "depth": 0,
@@ -1613,7 +1613,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The chart-shaped ones show what \"reserve the silhouette\" means concretely. `chart` is `h-56` because that matches `TimeSeries`'s default drawing height of 220 user units — the swap is CLS-neutral by construction, not by coincidence. `sparkline` is `h-[22px] w-[90px] inline-block align-middle`, because a sparkline lives *inside a table cell*, and a block-level placeholder there reflows the whole column."
+          "text": "The chart-shaped ones show what \"reserve the silhouette\" means concretely. `chart` is `h-56` because that matches `TimeSeries`'s default drawing height of 220 user units — the swap is CLS-neutral by construction, not by coincidence. `sparkline` is `h-5.5 w-22.5 inline-block align-middle`, because a sparkline lives *inside a table cell*, and a block-level placeholder there reflows the whole column."
         },
         {
           "type": "paragraph",

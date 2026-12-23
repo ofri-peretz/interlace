@@ -1,8 +1,12 @@
 {
   "name": "@interlace/ui",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "description": "Base UI shadcn primitives + decorative components for fumadocs-based docs sites",
+  "files": [
+    "dist",
+    "styles"
+  ],
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -951,10 +955,6 @@
     "./styles/structure/*": "./styles/structure/*",
     "./styles/page/*": "./styles/page/*"
   },
-  "files": [
-    "dist",
-    "styles"
-  ],
   "scripts": {
     "prebuild": "test -d dist || rm -f tsconfig.lib.tsbuildinfo",
     "build": "tsc -b tsconfig.lib.json && node scripts/preserve-use-client.mjs",
@@ -963,21 +963,6 @@
     "lint:oxlint": "oxlint -c ../../.oxlintrc.json .",
     "test": "vitest run",
     "clean": "rm -rf dist tsconfig.lib.tsbuildinfo"
-  },
-  "peerDependencies": {
-    "@base-ui/react": "^1.4.1",
-    "fumadocs-core": "^16.0.0",
-    "mermaid": "^11.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "fumadocs-core": {
-      "optional": true
-    },
-    "mermaid": {
-      "optional": true
-    }
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -1001,5 +986,20 @@
     "react-dom": "^19.0.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.10"
+  },
+  "peerDependencies": {
+    "@base-ui/react": "^1.4.1",
+    "fumadocs-core": "^16.0.0",
+    "mermaid": "^11.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "fumadocs-core": {
+      "optional": true
+    },
+    "mermaid": {
+      "optional": true
+    }
   }
 }
