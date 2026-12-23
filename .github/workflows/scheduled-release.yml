@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Scheduled Release
+
+# Deploys the sites that changed since their live commit, at 07:00 and 19:00 Eastern and on
+# demand. A run with nothing to ship starts no Vercel build. npm releases (release.yml) do not
+# wait for this. Which folder reaches which site: scripts/release-sites.mjs.
+#
+#   Release now:           gh workflow run scheduled-release.yml
+#   One site, regardless:  gh workflow run scheduled-release.yml -f app=landing
+#   Only report:           gh workflow run scheduled-release.yml -f dry_run=true
+
+on:
+  schedule:
+    # Monday morning also counts the lockfile and root config, so dependency bumps ship weekly.
+    - cron: '0 7 * * 1'
+      timezone: America/New_York
+    - cron: '0 7 * * 0,2-6'
+      timezone: America/New_York
+    - cron: '0 19 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Deploy every changed site, or this one even if it did not change.'
+        type: choice
+        options: [changed, landing, registry, storybook, npm, typescript-benchmarks]
+        default: changed
+      dry_run:
+        description: 'Report what would deploy, without deploying.'
+        type: boolean
+        default: false
+
+concurrency:
+  group: scheduled-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Deploy changed sites
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Full history: each site is compared with the commit it is live on.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: scripts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Deploy changed sites
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          APP: ${{ inputs.app || 'changed' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          args=()
+          [ "$DRY_RUN" = "true" ] || args+=(--deploy)
+          [ "$APP" = "changed" ] || args+=(--app "$APP")
+          [ "$SCHEDULE" != "0 7 * * 1" ] || args+=(--shared)
+          node scripts/release-sites.mjs "${args[@]}"
