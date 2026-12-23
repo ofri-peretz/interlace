@@ -20,20 +20,17 @@ export default function CSSContractPage() {
     <div className="bg-background text-foreground min-h-screen">
       <SiteNav />
 
-      <main className="mx-auto max-w-prose px-6 py-16">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-prose px-6 py-16">
         <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
           <Link href="/" className="hover:text-foreground transition-colors">
             ← All components
           </Link>
         </nav>
 
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">
-          CSS Contract
-        </h1>
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">CSS Contract</h1>
         <p className="text-muted-foreground mt-3 max-w-prose text-lg">
-          The single canonical CSS import for the Interlace DS, the
-          cascade-layer model behind it, and the override surface for
-          forking the brand. If you only read one page in this docs,
+          The single canonical CSS import for the Interlace DS, the cascade-layer model behind it,
+          and the override surface for forking the brand. If you only read one page in this docs,
           read this.
         </p>
 
@@ -41,11 +38,10 @@ export default function CSSContractPage() {
         <section className="mt-12">
           <h2 className="text-2xl font-semibold tracking-tight">TL;DR</h2>
           <p className="text-muted-foreground mt-2">
-            Two barrels. <code className="font-mono">base.css</code> is the
-            additive baseline every component needs; it leaves the host
-            app&apos;s own styles alone. <code className="font-mono">index.css</code>{' '}
-            is the full contract: base plus the opt-in fonts, page preflight
-            and fumadocs bridge.
+            Two barrels. <code className="font-mono">base.css</code> is the additive baseline every
+            component needs; it leaves the host app&apos;s own styles alone.{' '}
+            <code className="font-mono">index.css</code> is the full contract: base plus the opt-in
+            fonts, page preflight and fumadocs bridge.
           </p>
           <pre className="bg-muted text-foreground mt-4 overflow-x-auto rounded-lg p-6 font-mono text-sm">
             <code>{`@import "tailwindcss";
@@ -55,24 +51,20 @@ export default function CSSContractPage() {
 @import "@interlace/ui/styles/index.css";  /* base + fonts + preflight + bridge */`}</code>
           </pre>
           <p className="text-muted-foreground mt-3 text-sm">
-            In the registry these are{' '}
-            <code className="font-mono">interlace-base</code> (installed with
-            every component) and{' '}
-            <code className="font-mono">interlace-foundation</code> (opt-in).
-            The Interlace palette itself is a third item,{' '}
-            <code className="font-mono">theme</code>, which writes shadcn
-            cssVars. Read on for the why.
+            In the registry these are <code className="font-mono">interlace-base</code> (installed
+            with every component) and <code className="font-mono">interlace-foundation</code>{' '}
+            (opt-in). The Interlace palette itself is a third item,{' '}
+            <code className="font-mono">theme</code>, which writes shadcn cssVars. Read on for the
+            why.
           </p>
         </section>
 
         {/* ─── The four layers ────────────────────────────────────── */}
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Four layers, one direction
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Four layers, one direction</h2>
           <p className="text-muted-foreground mt-2">
-            The stylesheet tree is the architecture. Each layer reads only the
-            one before it, and a test fails the build if one reaches across:
+            The stylesheet tree is the architecture. Each layer reads only the one before it, and a
+            test fails the build if one reaches across:
           </p>
           <pre className="bg-muted text-foreground mt-4 overflow-x-auto rounded-lg p-6 font-mono text-sm">
             <code>{`styles/
@@ -92,54 +84,37 @@ export default function CSSContractPage() {
           </pre>
 
           <div className="mt-6 overflow-x-auto">
-          <table className="border-border w-full border-collapse border">
-            <thead className="bg-muted">
-              <tr>
-                <th className="border-border border p-4 text-left font-semibold">
-                  Layer
-                </th>
-                <th className="border-border border p-4 text-left font-semibold">
-                  Owns
-                </th>
-                <th className="border-border border p-4 text-left font-semibold">
-                  May not
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {LAYERS.map((row) => (
-                <tr key={row.layer} className="even:bg-muted/40">
-                  <td className="border-border border p-4 font-mono text-sm">
-                    {row.layer}
-                  </td>
-                  <td className="border-border border p-4 text-sm">
-                    {row.owns}
-                  </td>
-                  <td className="border-border border p-4 text-sm">
-                    {row.mayNot}
-                  </td>
+            <table className="border-border w-full border-collapse border">
+              <thead className="bg-muted">
+                <tr>
+                  <th className="border-border border p-4 text-left font-semibold">Layer</th>
+                  <th className="border-border border p-4 text-left font-semibold">Owns</th>
+                  <th className="border-border border p-4 text-left font-semibold">May not</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {LAYERS.map((row) => (
+                  <tr key={row.layer} className="even:bg-muted/40">
+                    <td className="border-border border p-4 font-mono text-sm">{row.layer}</td>
+                    <td className="border-border border p-4 text-sm">{row.owns}</td>
+                    <td className="border-border border p-4 text-sm">{row.mayNot}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
         {/* ─── Cascade ─────────────────────────────────────────────── */}
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Your classes always win
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Your classes always win</h2>
           <p className="text-muted-foreground mt-2">
-            Tailwind declares{' '}
-            <code className="font-mono">theme, base, components, utilities</code>.
-            Every Interlace rule that styles an element sits inside one of
-            those: preflight in <code className="font-mono">base</code>,
-            prose and animation classes in{' '}
+            Tailwind declares <code className="font-mono">theme, base, components, utilities</code>.
+            Every Interlace rule that styles an element sits inside one of those: preflight in{' '}
+            <code className="font-mono">base</code>, prose and animation classes in{' '}
             <code className="font-mono">components</code>. So{' '}
             <code className="font-mono">h-10</code> on an image or{' '}
-            <code className="font-mono">inline</code> on an svg beats the
-            baseline, as it should.
+            <code className="font-mono">inline</code> on an svg beats the baseline, as it should.
           </p>
           <p className="text-muted-foreground mt-3">
             Three named layers hold custom properties only, and nothing else:
@@ -149,23 +124,22 @@ export default function CSSContractPage() {
           </pre>
           <p className="text-muted-foreground mt-3 text-sm">
             Later wins, so semantics resolves on top of brand. An unlayered{' '}
-            <code className="font-mono">:root {'{'} --primary: … {'}'}</code>{' '}
+            <code className="font-mono">
+              :root {'{'} --primary: … {'}'}
+            </code>{' '}
             in your own CSS beats all three.
           </p>
         </section>
 
         {/* ─── Override surface ───────────────────────────────────── */}
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Fork the brand
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Fork the brand</h2>
           <p className="text-muted-foreground mt-2">
             The supported override surface is{' '}
-            <code className="font-mono">@layer interlace.brand</code>.
-            Declare it AFTER importing base.css (or index.css) and your values
-            deterministically win — regardless of declaration order or
-            specificity. Without cascade layers, brand override is
-            source-order roulette.
+            <code className="font-mono">@layer interlace.brand</code>. Declare it AFTER importing
+            base.css (or index.css) and your values deterministically win — regardless of
+            declaration order or specificity. Without cascade layers, brand override is source-order
+            roulette.
           </p>
           <pre className="bg-muted text-foreground mt-4 overflow-x-auto rounded-lg p-6 font-mono text-sm">
             <code>{`/* consumer's global.css */
@@ -207,40 +181,31 @@ export default function CSSContractPage() {
 
         {/* ─── Don'ts ─────────────────────────────────────────────── */}
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            What NOT to override
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">What NOT to override</h2>
           <p className="text-muted-foreground mt-2">
-            Layers other than{' '}
-            <code className="font-mono">interlace.brand</code> are
-            internal and may change without notice:
+            Layers other than <code className="font-mono">interlace.brand</code> are internal and
+            may change without notice:
           </p>
           <ul className="mt-3 ml-6 list-disc space-y-2 text-sm">
             <li>
-              <code className="font-mono">interlace.semantics</code> — the
-              alias graph. Re-binding{' '}
-              <code className="font-mono">--background</code> here skips the
-              brand layer, and the next token added to the graph will not
-              reach your theme. Set brand values instead.
+              <code className="font-mono">interlace.semantics</code> — the alias graph. Re-binding{' '}
+              <code className="font-mono">--background</code> here skips the brand layer, and the
+              next token added to the graph will not reach your theme. Set brand values instead.
             </li>
             <li>
-              <code className="font-mono">interlace.bridge</code> —
-              fumadocs ↔ shadcn token bridge. Touching it breaks
-              cross-framework primitive resolution.
+              <code className="font-mono">interlace.bridge</code> — fumadocs ↔ shadcn token bridge.
+              Touching it breaks cross-framework primitive resolution.
             </li>
             <li>
-              <code className="font-mono">structure/</code> — type scale,
-              radius derivation, containers, motion. Structural; the brand
-              layer is the authoring seam.
+              <code className="font-mono">structure/</code> — type scale, radius derivation,
+              containers, motion. Structural; the brand layer is the authoring seam.
             </li>
           </ul>
         </section>
 
         {/* ─── References ────────────────────────────────────────── */}
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            References
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">References</h2>
           <ul className="mt-3 ml-6 list-disc space-y-2 text-sm">
             <li>
               <a

@@ -27,10 +27,7 @@ function loadCatalogue(): Catalogue {
   // `apps/registry/scripts/build-semantics-catalog.mjs` (wired into the
   // registry prebuild step). Fall back to an empty shape so the page
   // renders cleanly in dev even before the script has run.
-  const path = resolve(
-    process.cwd(),
-    'public/data/semantics-catalogue.json',
-  );
+  const path = resolve(process.cwd(), 'public/data/semantics-catalogue.json');
   try {
     return JSON.parse(readFileSync(path, 'utf-8'));
   } catch {
@@ -47,53 +44,37 @@ export default function SemanticsCataloguePage() {
     <div className="bg-background text-foreground min-h-screen">
       <SiteNav />
 
-      <main className="mx-auto max-w-wide px-6 py-16">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-wide px-6 py-16">
         <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
           <Link href="/" className="hover:text-foreground transition-colors">
             ← All components
           </Link>
         </nav>
 
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">
-          Semantics Catalogue
-        </h1>
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">Semantics Catalogue</h1>
         <p className="text-muted-foreground mt-3 max-w-prose text-lg">
-          Every Interlace semantic token, its resolved value in light +
-          dark, the brand primitive it points at. Auto-generated from{' '}
-          <code className="font-mono text-sm">
-            packages/ui/styles/brand/interlace.css
-          </code>{' '}
-          at build time — when the source CSS changes, this table
-          changes too.
+          Every Interlace semantic token, its resolved value in light + dark, the brand primitive it
+          points at. Auto-generated from{' '}
+          <code className="font-mono text-sm">packages/ui/styles/brand/interlace.css</code> at build
+          time — when the source CSS changes, this table changes too.
         </p>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Semantic aliases
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Semantic aliases</h2>
           <p className="text-muted-foreground mt-2">
             These are the names you consume from React (
             <code className="font-mono text-sm">bg-background</code>,{' '}
             <code className="font-mono text-sm">text-muted-foreground</code>
             ). They resolve to the brand primitives below.
           </p>
-          <TokenTable
-            light={cat.semantics.light}
-            dark={cat.semantics.dark}
-            kind="semantic"
-          />
+          <TokenTable light={cat.semantics.light} dark={cat.semantics.dark} kind="semantic" />
         </section>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Brand primitives
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Brand primitives</h2>
           <p className="text-muted-foreground mt-2">
             These are the concrete hex values. Override these in
-            <code className="font-mono text-sm">
-              @layer interlace.brand
-            </code>{' '}
-            (see{' '}
+            <code className="font-mono text-sm">@layer interlace.brand</code> (see{' '}
             <Link
               href="/theme-authoring"
               className="text-primary underline-offset-4 hover:underline"
@@ -102,11 +83,7 @@ export default function SemanticsCataloguePage() {
             </Link>
             ) to fork the brand.
           </p>
-          <TokenTable
-            light={cat.brand.light}
-            dark={cat.brand.dark}
-            kind="brand"
-          />
+          <TokenTable light={cat.brand.light} dark={cat.brand.dark} kind="brand" />
         </section>
       </main>
     </div>
@@ -122,18 +99,14 @@ function TokenTable({
   dark: Record<string, string>;
   kind: 'semantic' | 'brand';
 }) {
-  const keys = Array.from(
-    new Set([...Object.keys(light), ...Object.keys(dark)]),
-  ).sort();
+  const keys = Array.from(new Set([...Object.keys(light), ...Object.keys(dark)])).sort();
 
   if (keys.length === 0) {
     return (
       <p className="text-muted-foreground mt-4 text-sm">
         Catalogue is empty. Run{' '}
-        <code className="font-mono">
-          node apps/registry/scripts/build-semantics-catalog.mjs
-        </code>{' '}
-        to regenerate.
+        <code className="font-mono">node apps/registry/scripts/build-semantics-catalog.mjs</code> to
+        regenerate.
       </p>
     );
   }
@@ -164,13 +137,7 @@ function TokenTable({
   );
 }
 
-function ValueCell({
-  value,
-  kind,
-}: {
-  value: string | undefined;
-  kind: 'semantic' | 'brand';
-}) {
+function ValueCell({ value, kind }: { value: string | undefined; kind: 'semantic' | 'brand' }) {
   if (!value) {
     return <td className="p-4 font-mono text-muted-foreground">—</td>;
   }
@@ -186,19 +153,9 @@ function ValueCell({
             style={{ backgroundColor: value }}
           />
         ) : null}
-        <span
-          className={
-            isVar
-              ? 'text-muted-foreground italic'
-              : 'text-foreground'
-          }
-        >
-          {value}
-        </span>
+        <span className={isVar ? 'text-muted-foreground italic' : 'text-foreground'}>{value}</span>
         {kind === 'semantic' && isVar ? (
-          <span className="text-muted-foreground text-xs">
-            (alias)
-          </span>
+          <span className="text-muted-foreground text-xs">(alias)</span>
         ) : null}
       </span>
     </td>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { SkipLink } from '@interlace/ui/skip-link';
 import { THEME_SCRIPT } from '@interlace/ui/theme-script';
 
 import './globals.css';
@@ -18,7 +19,8 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.svg' },
   openGraph: {
     title: 'Interlace Design System Registry',
-    description: 'The design system the Interlace sites are built with: accessible React components for shadcn, tested in dark mode and right-to-left.',
+    description:
+      'The design system the Interlace sites are built with: accessible React components for shadcn, tested in dark mode and right-to-left.',
     url: 'https://ds.interlace.tools',
     siteName: 'Interlace DS',
     type: 'website',
@@ -26,7 +28,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Interlace Design System Registry',
-    description: 'The design system the Interlace sites are built with: accessible React components for shadcn, tested in dark mode and right-to-left.',
+    description:
+      'The design system the Interlace sites are built with: accessible React components for shadcn, tested in dark mode and right-to-left.',
   },
 };
 
@@ -60,6 +63,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        <SkipLink />
         <PostHogProvider>
           <PostHogPageviewTracker />
           {children}

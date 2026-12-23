@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import "./globals.css";
+import './globals.css';
 
 /**
  * Last-resort error boundary. Only fires when the ROOT layout itself throws —
@@ -35,47 +35,24 @@ export default function GlobalError({
       <body className="bg-background text-foreground antialiased">
         <main
           id="main"
+          tabIndex={-1}
           data-slot="global-error-page"
           className="mx-auto flex min-h-screen w-full max-w-prose flex-col items-center justify-center px-6 py-24 text-center"
         >
-          <svg
-            viewBox="0 0 100 100"
-            width={56}
-            height={56}
-            aria-hidden="true"
-            className="shrink-0"
-          >
+          <svg viewBox="0 0 100 100" width={56} height={56} aria-hidden="true" className="shrink-0">
             <g transform="rotate(-30 50 50)">
-              <rect
-                x="10"
-                y="18"
-                width="62"
-                height="28"
-                rx="14"
-                fill="var(--brand-mark-bar-o)"
-              />
-              <rect
-                x="28"
-                y="54"
-                width="62"
-                height="28"
-                rx="14"
-                fill="var(--brand-mark-bar-g)"
-              />
+              <rect x="10" y="18" width="62" height="28" rx="14" fill="var(--brand-mark-bar-o)" />
+              <rect x="28" y="54" width="62" height="28" rx="14" fill="var(--brand-mark-bar-g)" />
             </g>
           </svg>
 
-          <p className="mt-8 font-mono text-sm tracking-widest text-muted-foreground">
-            500
-          </p>
+          <p className="mt-8 font-mono text-sm tracking-widest text-muted-foreground">500</p>
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight">
-            Something broke on our end
-          </h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight">Something broke on our end</h1>
 
           <p className="mt-4 text-muted-foreground">
-            This one is not your fault. The page failed to load — retrying often
-            clears it, and the failure has been logged either way.
+            This one is not your fault. The page failed to load — retrying often clears it, and the
+            failure has been logged either way.
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
