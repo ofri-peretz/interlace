@@ -84,99 +84,93 @@ export interface SeriesTableProps extends React.ComponentProps<'div'> {
   locale?: string;
 }
 
-export const SeriesTable = React.forwardRef<HTMLDivElement, SeriesTableProps>(
-  function SeriesTable(
-    {
-      series,
-      caption,
-      hidden = true,
-      keyLabel = 'Date',
-      axis = 'time',
-      noDataLabel = 'No data',
-      locale,
-      className,
-      ...props
-    },
-    ref,
-  ) {
-    // Union of every key across every series, so a series with a gap still
-    // lines up row-for-row with one that has none. A `Set` preserves insertion
-    // order, which is what makes the categorical case "first mentioned" rather
-    // than "whatever the last series said".
-    const rows = React.useMemo(() => {
-      const keys = new Set<string>();
-      for (const s of series)
-        for (const p of s.points) keys.add(axis === 'time' ? day(p.t) : p.t);
-      return axis === 'time' ? [...keys].sort() : [...keys];
-    }, [series, axis]);
-
-    const format = new Intl.NumberFormat(locale);
-
-    const byKey = React.useMemo(
-      () =>
-        series.map(
-          (s) => new Map(s.points.map((p) => [axis === 'time' ? day(p.t) : p.t, p.v])),
-        ),
-      [series, axis],
-    );
-
-    return (
-      <div
-        ref={ref}
-        data-slot="series-table"
-        data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn(hidden ? 'sr-only' : 'w-full overflow-x-auto', className)}
-        {...props}
-      >
-        <table className="w-full border-collapse text-sm tabular-nums">
-          <caption className="mb-2 text-start text-xs text-muted-foreground">{caption}</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="border-b border-border px-4 py-2 text-start font-medium">
-                {keyLabel}
-              </th>
-              {series.map((s) => (
-                <th
-                  key={s.label}
-                  scope="col"
-                  className="border-b border-border px-4 py-2 text-end font-medium"
-                >
-                  {s.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((key) => (
-              <tr key={key}>
-                <th
-                  scope="row"
-                  className="border-b border-border px-4 py-2 text-start font-normal"
-                >
-                  {key}
-                </th>
-                {byKey.map((map, i) => {
-                  const value = map.get(key);
-                  return (
-                    <td
-                      key={series[i].label}
-                      className="border-b border-border px-4 py-2 text-end"
-                    >
-                      {/* "No data" spelled out, not an em dash — a screen
-                          reader announces "—" as nothing at all. */}
-                      {value == null ? (
-                        <span className="text-muted-foreground">{noDataLabel}</span>
-                      ) : (
-                        format.format(value)
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+export const SeriesTable = React.forwardRef<HTMLDivElement, SeriesTableProps>(function SeriesTable(
+  {
+    series,
+    caption,
+    hidden = true,
+    keyLabel = 'Date',
+    axis = 'time',
+    noDataLabel = 'No data',
+    locale,
+    className,
+    ...props
   },
-);
+  ref,
+) {
+  // Union of every key across every series, so a series with a gap still
+  // lines up row-for-row with one that has none. A `Set` preserves insertion
+  // order, which is what makes the categorical case "first mentioned" rather
+  // than "whatever the last series said".
+  const rows = React.useMemo(() => {
+    const keys = new Set<string>();
+    for (const s of series) for (const p of s.points) keys.add(axis === 'time' ? day(p.t) : p.t);
+    return axis === 'time' ? [...keys].sort() : [...keys];
+  }, [series, axis]);
+
+  const format = new Intl.NumberFormat(locale);
+
+  const byKey = React.useMemo(
+    () => series.map((s) => new Map(s.points.map((p) => [axis === 'time' ? day(p.t) : p.t, p.v]))),
+    [series, axis],
+  );
+
+  return (
+    <div
+      ref={ref}
+      data-slot="series-table"
+      data-min-viewport={String(MIN_VIEWPORT)}
+      {...(hidden ? {} : { role: 'region', 'aria-label': caption, tabIndex: 0 })}
+      className={cn(
+        hidden
+          ? 'sr-only'
+          : 'relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+        className,
+      )}
+      {...props}
+    >
+      <table className="w-full border-collapse text-sm tabular-nums">
+        <caption className="mb-2 text-start text-xs text-muted-foreground">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="border-b border-border px-4 py-2 text-start font-medium">
+              {keyLabel}
+            </th>
+            {series.map((s) => (
+              <th
+                key={s.label}
+                scope="col"
+                className="border-b border-border px-4 py-2 text-end font-medium"
+              >
+                {s.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((key) => (
+            <tr key={key}>
+              <th scope="row" className="border-b border-border px-4 py-2 text-start font-normal">
+                {key}
+              </th>
+              {byKey.map((map, i) => {
+                const value = map.get(key);
+                return (
+                  <td key={series[i].label} className="border-b border-border px-4 py-2 text-end">
+                    {/* "No data" spelled out, not an em dash — a screen
+                          reader announces "—" as nothing at all. */}
+                    {value == null ? (
+                      <span className="text-muted-foreground">{noDataLabel}</span>
+                    ) : (
+                      format.format(value)
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+});

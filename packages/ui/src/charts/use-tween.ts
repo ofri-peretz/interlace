@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
-import { frameLoop } from "../lib/frame.js";
-import { motionDuration } from "../lib/motion-token.js";
-import { useReducedMotion } from "../lib/use-reduced-motion.js";
+import { frameLoop } from '../lib/frame.js';
+import { motionDuration } from '../lib/motion-token.js';
+import { useReducedMotion } from '../lib/use-reduced-motion.js';
 
 /** The `enter` curve's shape as a function: a frame loop takes numbers, not a CSS curve. */
 const settle = (p: number): number => 1 - (1 - p) ** 3;
@@ -33,7 +33,7 @@ export function useTween(
   const last = useRef(shown);
   const goal = useRef(target);
   goal.current = target;
-  const key = target.join(",");
+  const key = target.join(',');
 
   useEffect(() => {
     const end = goal.current;
@@ -43,10 +43,11 @@ export function useTween(
       return;
     }
     const start = last.current;
-    const ms = motionDuration(ref?.current ?? document.documentElement, "slow");
+    const ms = motionDuration(ref?.current ?? document.documentElement, 'slow');
     const t0 = performance.now();
     return frameLoop((now) => {
-      const e = settle(Math.min(1, (now - t0) / ms));
+      // The first frame can be stamped before `t0`; below 0 the curve runs backwards.
+      const e = settle(Math.min(1, Math.max(0, (now - t0) / ms)));
       const next = end.map((v, i) => {
         const a = start[i] ?? from;
         return a + (v - a) * e;
