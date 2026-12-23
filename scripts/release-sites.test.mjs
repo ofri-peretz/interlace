@@ -49,3 +49,12 @@ test('the workflow runs twice a day Eastern and by hand, never on push', () => {
     ['0 7 * * 1', '0 7 * * 0,2-6', '0 19 * * *'].map((cron) => `${cron} America/New_York`),
   );
 });
+
+test('no site deploys on merge; only the release does', () => {
+  for (const app of ['landing', 'npm', 'registry', 'storybook', 'typescript-benchmarks']) {
+    const config = JSON.parse(
+      readFileSync(new URL(`../apps/${app}/vercel.json`, import.meta.url), 'utf8'),
+    );
+    assert.equal(config.git?.deploymentEnabled, false, app);
+  }
+});
