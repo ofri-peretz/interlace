@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,21 +20,21 @@
       "contender": "webpack",
       "version": "6.4.1",
       "cold": {
-        "median": 2.085,
-        "min": 1.992,
+        "median": 1.535,
+        "min": 1.381,
         "n": 5
       },
       "warm": {
-        "median": 1.599,
-        "min": 1.526,
+        "median": 1.141,
+        "min": 1.107,
         "n": 5
       },
       "oneFile": {
-        "median": 0.182,
-        "min": 0.182,
+        "median": 0.165,
+        "min": 0.162,
         "n": 5
       },
-      "rssMB": 306,
+      "rssMB": 304,
       "incremental": "yes",
       "star": true,
       "footnote": "Its filesystem cache is off by default; it is turned on here so the warm start has one."
@@ -43,21 +43,21 @@
       "contender": "vite",
       "version": "8.4.5",
       "cold": {
-        "median": 1.877,
-        "min": 1.858,
+        "median": 1.329,
+        "min": 1.305,
         "n": 5
       },
       "warm": {
-        "median": 1.75,
-        "min": 1.718,
+        "median": 1.261,
+        "min": 1.187,
         "n": 5
       },
       "oneFile": {
-        "median": 0.282,
-        "min": 0.278,
+        "median": 0.207,
+        "min": 0.203,
         "n": 5
       },
-      "rssMB": 326,
+      "rssMB": 360,
       "incremental": "yes",
       "star": true,
       "footnote": "Its cache holds bundled dependencies. This page has none, so the warm start gains little. Told which page to scan for dependencies: by default it scans every HTML file in the repository, and three.js has hundreds."
@@ -66,21 +66,21 @@
       "contender": "rsbuild",
       "version": "2.3.10",
       "cold": {
-        "median": 0.614,
-        "min": 0.588,
+        "median": 0.458,
+        "min": 0.428,
         "n": 5
       },
       "warm": {
-        "median": 0.563,
-        "min": 0.52,
+        "median": 0.441,
+        "min": 0.372,
         "n": 5
       },
       "oneFile": {
-        "median": 0.145,
-        "min": 0.144,
+        "median": 0.131,
+        "min": 0.131,
         "n": 5
       },
-      "rssMB": 181,
+      "rssMB": 179,
       "incremental": "yes",
       "star": true,
       "footnote": "Its persistent cache is off by default; it is turned on here so the warm start has one."
@@ -89,21 +89,21 @@
       "contender": "parcel",
       "version": "2.16.4",
       "cold": {
-        "median": 3.616,
-        "min": 3.446,
+        "median": 2.632,
+        "min": 2.41,
         "n": 5
       },
       "warm": {
-        "median": 3.547,
-        "min": 3.468,
+        "median": 2.668,
+        "min": 2.629,
         "n": 5
       },
       "oneFile": {
-        "median": 0.3,
-        "min": 0.297,
+        "median": 0.225,
+        "min": 0.222,
         "n": 5
       },
-      "rssMB": 678,
+      "rssMB": 669,
       "incremental": "yes",
       "star": true,
       "footnote": "Run through its API (fixtures/dev/parcel.mjs). @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
@@ -112,21 +112,21 @@
       "contender": "bun",
       "version": "1.4.5",
       "cold": {
-        "median": 0.318,
-        "min": 0.275,
+        "median": 0.245,
+        "min": 0.179,
         "n": 5
       },
       "warm": {
-        "median": 0.324,
-        "min": 0.259,
+        "median": 0.214,
+        "min": 0.183,
         "n": 5
       },
       "oneFile": {
-        "median": 0.132,
-        "min": 0.132,
+        "median": 0.121,
+        "min": 0.12,
         "n": 5
       },
-      "rssMB": 57,
+      "rssMB": 59,
       "incremental": "yes",
       "star": true,
       "footnote": "Keeps no cache on disk: the warm column repeats a cold start."

@@ -37,8 +37,8 @@
       "pass": true,
       "status": 0,
       "strict": false,
-      "rawBytes": 18298,
-      "gzipBytes": 7677
+      "rawBytes": 32207,
+      "gzipBytes": 10557
     },
     {
       "contender": "bun-build",
@@ -56,7 +56,7 @@
       "status": 0,
       "strict": false,
       "rawBytes": 25036,
-      "gzipBytes": 9448
+      "gzipBytes": 9447
     },
     {
       "contender": "webpack",

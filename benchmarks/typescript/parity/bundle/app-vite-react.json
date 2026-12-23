@@ -56,7 +56,7 @@
       "status": 0,
       "strict": false,
       "rawBytes": 985893,
-      "gzipBytes": 230417
+      "gzipBytes": 230411
     },
     {
       "contender": "webpack",

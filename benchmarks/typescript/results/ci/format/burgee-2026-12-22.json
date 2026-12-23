@@ -10,98 +10,98 @@
   "env": "ci",
   "date": "2026-12-22",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "prettier",
       "version": "3.10.3",
       "cold": {
-        "median": 28.001,
-        "min": 27.283,
+        "median": 19.642,
+        "min": 19.418,
         "n": 5
       },
       "warm": {
-        "median": 4.439,
-        "min": 4.407,
+        "median": 3.109,
+        "min": 3.08,
         "n": 5
       },
       "oneFile": {
-        "median": 4.499,
-        "min": 4.397,
+        "median": 3.127,
+        "min": 3.073,
         "n": 5
       },
-      "rssMB": 474,
+      "rssMB": 449,
       "incremental": "yes"
     },
     {
       "contender": "biome",
       "version": "2.6.11",
       "cold": {
-        "median": 1.334,
-        "min": 1.321,
+        "median": 0.857,
+        "min": 0.85,
         "n": 5
       },
       "warm": {
-        "median": 1.341,
-        "min": 1.33,
+        "median": 0.856,
+        "min": 0.853,
         "n": 5
       },
       "oneFile": {
-        "median": 1.33,
-        "min": 1.327,
+        "median": 0.856,
+        "min": 0.849,
         "n": 5
       },
-      "rssMB": 246,
+      "rssMB": 248,
       "incremental": "no",
       "star": true,
-      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical."
+      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical. Skips a file it cannot parse: 4 of 8,558 on interlace-eslint, for a parameter decorator or a top-level return."
     },
     {
       "contender": "oxfmt",
       "version": "0.83.0",
       "cold": {
-        "median": 0.445,
-        "min": 0.438,
+        "median": 0.288,
+        "min": 0.283,
         "n": 5
       },
       "warm": {
-        "median": 0.443,
-        "min": 0.435,
+        "median": 0.286,
+        "min": 0.283,
         "n": 5
       },
       "oneFile": {
-        "median": 0.439,
-        "min": 0.436,
+        "median": 0.29,
+        "min": 0.282,
         "n": 5
       },
-      "rssMB": 116,
+      "rssMB": 121,
       "incremental": "no",
       "star": true,
-      "footnote": "Pre-1.0. No cache: warm equals cold."
+      "footnote": "Pre-1.0. No cache: warm equals cold. Does not read .prettierrc, so the identical share is low on a repo with its own Prettier settings."
     },
     {
       "contender": "dprint",
       "version": "0.67.1",
       "cold": {
-        "median": 0.994,
-        "min": 0.989,
+        "median": 0.638,
+        "min": 0.633,
         "n": 5
       },
       "warm": {
-        "median": 0.185,
-        "min": 0.178,
+        "median": 0.107,
+        "min": 0.104,
         "n": 5
       },
       "oneFile": {
-        "median": 0.188,
-        "min": 0.177,
+        "median": 0.107,
+        "min": 0.105,
         "n": 5
       },
-      "rssMB": 79,
+      "rssMB": 78,
       "incremental": "yes",
       "star": true,
       "footnote": "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted). Default style differs from Prettier, so the identical share is low by design."
@@ -110,21 +110,21 @@
       "contender": "bun-fmt",
       "version": "1.4.5",
       "cold": {
-        "median": 0.276,
-        "min": 0.274,
+        "median": 0.175,
+        "min": 0.174,
         "n": 5
       },
       "warm": {
-        "median": 0.275,
-        "min": 0.272,
+        "median": 0.177,
+        "min": 0.174,
         "n": 5
       },
       "oneFile": {
-        "median": 0.28,
-        "min": 0.272,
+        "median": 0.177,
+        "min": 0.175,
         "n": 5
       },
-      "rssMB": 50,
+      "rssMB": 54,
       "incremental": "no",
       "star": true,
       "footnote": "No cache: warm equals cold."
@@ -133,21 +133,21 @@
       "contender": "deno-fmt",
       "version": "2.9.9",
       "cold": {
-        "median": 2.861,
-        "min": 2.823,
+        "median": 1.786,
+        "min": 1.74,
         "n": 5
       },
       "warm": {
-        "median": 0.341,
-        "min": 0.335,
+        "median": 0.226,
+        "min": 0.223,
         "n": 5
       },
       "oneFile": {
-        "median": 0.333,
-        "min": 0.329,
+        "median": 0.228,
+        "min": 0.225,
         "n": 5
       },
-      "rssMB": 509,
+      "rssMB": 533,
       "incremental": "yes",
       "star": true,
       "footnote": "dprint's style, not Prettier's: the identical share is low by design."

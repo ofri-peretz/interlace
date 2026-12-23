@@ -7,44 +7,44 @@
     {
       "contender": "prettier",
       "version": "3.10.3",
-      "pass": false,
-      "status": 2,
-      "identicalShare": null
+      "pass": true,
+      "status": 0,
+      "identicalShare": 1
     },
     {
       "contender": "biome",
       "version": "2.6.11",
-      "pass": false,
-      "status": 1,
-      "identicalShare": null
+      "pass": true,
+      "status": 0,
+      "identicalShare": 0.0372
     },
     {
       "contender": "oxfmt",
       "version": "0.83.0",
-      "pass": false,
-      "status": 2,
-      "identicalShare": null
+      "pass": true,
+      "status": 0,
+      "identicalShare": 0.0832
     },
     {
       "contender": "dprint",
       "version": "0.67.1",
-      "pass": false,
-      "status": 1,
-      "identicalShare": null
+      "pass": true,
+      "status": 0,
+      "identicalShare": 0.0689
     },
     {
       "contender": "bun-fmt",
       "version": "1.4.5",
-      "pass": false,
-      "status": 2,
-      "identicalShare": null
+      "pass": true,
+      "status": 0,
+      "identicalShare": 1
     },
     {
       "contender": "deno-fmt",
       "version": "2.9.9",
-      "pass": false,
-      "status": 1,
-      "identicalShare": null
+      "pass": true,
+      "status": 0,
+      "identicalShare": 0.0708
     }
   ]
 }

@@ -10,33 +10,33 @@
   "env": "ci",
   "date": "2026-12-22",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "cypress",
       "version": "16.6.0",
       "cold": {
-        "median": 6.194,
-        "min": 6.174,
+        "median": 4.961,
+        "min": 4.9,
         "n": 5
       },
       "warm": {
-        "median": 6.197,
-        "min": 6.151,
+        "median": 4.953,
+        "min": 4.9,
         "n": 5
       },
       "oneFile": {
-        "median": 6.221,
-        "min": 6.173,
+        "median": 4.967,
+        "min": 4.942,
         "n": 5
       },
       "off": {
-        "median": 3.653,
-        "min": 3.64,
+        "median": 2.558,
+        "min": 2.539,
         "n": 5
       },
       "rssMB": 242,
@@ -48,26 +48,26 @@
       "contender": "playwright",
       "version": "1.66.1",
       "cold": {
-        "median": 4.339,
-        "min": 4.264,
+        "median": 3.21,
+        "min": 3.198,
         "n": 5
       },
       "warm": {
-        "median": 4.33,
-        "min": 4.285,
+        "median": 3.238,
+        "min": 3.135,
         "n": 5
       },
       "oneFile": {
-        "median": 4.315,
-        "min": 4.298,
+        "median": 3.234,
+        "min": 3.204,
         "n": 5
       },
       "off": {
-        "median": 1.53,
-        "min": 1.512,
+        "median": 1.087,
+        "min": 1.067,
         "n": 5
       },
-      "rssMB": 223,
+      "rssMB": 216,
       "incremental": "no",
       "star": true,
       "footnote": "No cache between runs, so there is no warm time."
@@ -76,26 +76,26 @@
       "contender": "webdriverio",
       "version": "10.2.0",
       "cold": {
-        "median": 4.349,
-        "min": 4.324,
+        "median": 3.179,
+        "min": 3.13,
         "n": 5
       },
       "warm": {
-        "median": 4.336,
-        "min": 4.311,
+        "median": 3.175,
+        "min": 3.169,
         "n": 5
       },
       "oneFile": {
-        "median": 4.364,
-        "min": 4.349,
+        "median": 3.206,
+        "min": 3.154,
         "n": 5
       },
       "off": {
-        "median": 2.603,
-        "min": 2.588,
+        "median": 1.907,
+        "min": 1.879,
         "n": 5
       },
-      "rssMB": 224,
+      "rssMB": 219,
       "incremental": "no",
       "star": true,
       "footnote": "No cache between runs, so there is no warm time. One browser session for the whole file, so each test clears storage and reloads the page first."
@@ -104,26 +104,26 @@
       "contender": "vitest-browser",
       "version": "5.1.2",
       "cold": {
-        "median": 2.967,
-        "min": 2.922,
+        "median": 2.332,
+        "min": 2.329,
         "n": 5
       },
       "warm": {
-        "median": 2.964,
-        "min": 2.95,
+        "median": 2.332,
+        "min": 2.294,
         "n": 5
       },
       "oneFile": {
-        "median": 2.945,
-        "min": 2.922,
+        "median": 2.329,
+        "min": 2.324,
         "n": 5
       },
       "off": {
-        "median": 1.932,
-        "min": 1.921,
+        "median": 1.353,
+        "min": 1.348,
         "n": 5
       },
-      "rssMB": 358,
+      "rssMB": 380,
       "incremental": "no",
       "star": true,
       "footnote": "No cache between runs is used, so there is no warm time. It mounts the page's code in the test instead of opening a URL, so its reload test mounts the page again from storage."

@@ -10,36 +10,36 @@
   "env": "ci",
   "date": "2026-12-22",
   "machine": {
-    "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
     "cores": 4,
-    "memGB": 16
+    "memGB": 15
   },
   "rows": [
     {
       "contender": "jest",
       "version": "30.5.2",
       "cold": {
-        "median": 8.283,
-        "min": 8.003,
+        "median": 5.023,
+        "min": 4.915,
         "n": 5
       },
       "warm": {
-        "median": 8.221,
-        "min": 7.843,
+        "median": 4.938,
+        "min": 4.792,
         "n": 5
       },
       "oneFile": {
-        "median": 8.325,
-        "min": 7.944,
+        "median": 4.943,
+        "min": 4.755,
         "n": 5
       },
       "off": {
-        "median": 5.361,
-        "min": 5.343,
+        "median": 3.229,
+        "min": 3.165,
         "n": 5
       },
-      "rssMB": 277,
+      "rssMB": 209,
       "incremental": "yes",
       "star": true,
       "footnote": "Runs through @swc/jest: transpile only, as Vitest does. Its default provider, Istanbul, counts swc's output here instead of the TypeScript source and reports 77% where the other tools report 100%, so the V8 provider is used. Incremental means its transform cache: the warm run still runs every test."
@@ -48,26 +48,26 @@
       "contender": "vitest-v8",
       "version": "5.1.2",
       "cold": {
-        "median": 4.276,
-        "min": 4.156,
+        "median": 2.711,
+        "min": 2.67,
         "n": 5
       },
       "warm": {
-        "median": 4.231,
-        "min": 4.14,
+        "median": 2.768,
+        "min": 2.69,
         "n": 5
       },
       "oneFile": {
-        "median": 4.256,
-        "min": 4.172,
+        "median": 2.7,
+        "min": 2.65,
         "n": 5
       },
       "off": {
-        "median": 2.744,
-        "min": 2.694,
+        "median": 1.858,
+        "min": 1.843,
         "n": 5
       },
-      "rssMB": 220,
+      "rssMB": 217,
       "incremental": "no",
       "star": true,
       "footnote": "No incremental mode for full coverage: the warm column repeats a cold run."
@@ -76,26 +76,26 @@
       "contender": "vitest-istanbul",
       "version": "5.1.2",
       "cold": {
-        "median": 3.254,
-        "min": 3.218,
+        "median": 2.174,
+        "min": 2.147,
         "n": 5
       },
       "warm": {
-        "median": 3.265,
-        "min": 3.24,
+        "median": 2.177,
+        "min": 2.165,
         "n": 5
       },
       "oneFile": {
-        "median": 3.266,
-        "min": 3.248,
+        "median": 2.201,
+        "min": 2.172,
         "n": 5
       },
       "off": {
-        "median": 2.748,
-        "min": 2.721,
+        "median": 1.837,
+        "min": 1.827,
         "n": 5
       },
-      "rssMB": 218,
+      "rssMB": 213,
       "incremental": "no",
       "star": true,
       "footnote": "No incremental mode for full coverage: the warm column repeats a cold run."
@@ -104,26 +104,26 @@
       "contender": "bun-test",
       "version": "1.4.5",
       "cold": {
-        "median": 1.641,
-        "min": 1.622,
+        "median": 1.094,
+        "min": 1.082,
         "n": 5
       },
       "warm": {
-        "median": 1.609,
-        "min": 1.606,
+        "median": 1.072,
+        "min": 1.064,
         "n": 5
       },
       "oneFile": {
-        "median": 1.61,
-        "min": 1.596,
+        "median": 1.079,
+        "min": 1.075,
         "n": 5
       },
       "off": {
-        "median": 1.411,
-        "min": 1.393,
+        "median": 0.984,
+        "min": 0.983,
         "n": 5
       },
-      "rssMB": 148,
+      "rssMB": 144,
       "incremental": "no",
       "star": true,
       "footnote": "Reports lines and functions, not branches. No incremental mode: the warm column repeats a cold run."
