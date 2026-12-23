@@ -149,8 +149,10 @@ export type TimelineMapAxis =
       format?: (value: number) => string;
     };
 
-export interface TimelineMapProps
-  extends Omit<React.ComponentPropsWithoutRef<'figure'>, 'onClick'> {
+export interface TimelineMapProps extends Omit<
+  React.ComponentPropsWithoutRef<'figure'>,
+  'onClick'
+> {
   items: readonly TimelineMapItem[];
   /** Stable selector for E2E tests; consumer provides — no default (R5). */
   'data-testid': string;
@@ -235,8 +237,7 @@ interface Layout {
 function computeEdges(lanes: Layout['lanes']): Edge[] {
   const pos = new Map<string, { x: number; y: number }>();
   lanes.forEach((lane, li) => {
-    for (const d of lane.dots)
-      pos.set(d.item.id, { x: d.cx, y: li * LANE_H + d.cy });
+    for (const d of lane.dots) pos.set(d.item.id, { x: d.cx, y: li * LANE_H + d.cy });
   });
   const edges: Edge[] = [];
   // Mutual citations (a→b AND b→a) must render as ONE thread — two paths
@@ -297,11 +298,7 @@ export function computeTimelineLayout(
   }
   const ordered = [...laneNames.entries()]
     .sort((a, b) =>
-      a[0] === uncategorizedLabel
-        ? 1
-        : b[0] === uncategorizedLabel
-          ? -1
-          : b[1] - a[1],
+      a[0] === uncategorizedLabel ? 1 : b[0] === uncategorizedLabel ? -1 : b[1] - a[1],
     )
     .map(([name, count]) => ({ name, count, dots: [] as Dot[] }));
   const byName = new Map(ordered.map((l) => [l.name, l]));
@@ -365,10 +362,7 @@ export function computeTimelineLayout(
       timeZone: 'UTC',
     });
   if (ticks.length === 0) {
-    ticks.push(
-      { x: x(min), label: fmtEndpoint(min) },
-      { x: x(max), label: fmtEndpoint(max) },
-    );
+    ticks.push({ x: x(min), label: fmtEndpoint(min) }, { x: x(max), label: fmtEndpoint(max) });
   }
 
   return {
@@ -438,8 +432,7 @@ interface TimelineMapContextValue {
 }
 
 // One context for the whole pattern (R15) — value memoized below.
-const TimelineMapContext =
-  React.createContext<TimelineMapContextValue | null>(null);
+const TimelineMapContext = React.createContext<TimelineMapContextValue | null>(null);
 
 function useTimelineMap(part: string): TimelineMapContextValue {
   const ctx = React.useContext(TimelineMapContext);
@@ -479,15 +472,12 @@ export function TimelineMap({
   );
 
   // Controlled + uncontrolled filter (R14).
-  const [internalFilter, setInternalFilter] = React.useState<
-    readonly string[] | null
-  >(defaultFilter ?? null);
-  const activeFilter =
-    filter ?? internalFilter ?? categories.map((c) => c.name);
-
-  const [previewed, setPreviewed] = React.useState<TimelineMapItem | null>(
-    null,
+  const [internalFilter, setInternalFilter] = React.useState<readonly string[] | null>(
+    defaultFilter ?? null,
   );
+  const activeFilter = filter ?? internalFilter ?? categories.map((c) => c.name);
+
+  const [previewed, setPreviewed] = React.useState<TimelineMapItem | null>(null);
   const [focusedId, setFocusedId] = React.useState<string | null>(null);
 
   const value = React.useMemo<TimelineMapContextValue>(() => {
@@ -517,10 +507,7 @@ export function TimelineMap({
       // Every item reaching meta came out of the layout, which already
       // filtered non-finite values (number) / unparseable dates (date) —
       // the assertion documents that invariant instead of dead-branching.
-      meta: (item) =>
-        axis?.kind === 'number'
-          ? (axis.format ?? String)(item.value!)
-          : item.date,
+      meta: (item) => (axis?.kind === 'number' ? (axis.format ?? String)(item.value!) : item.date),
       // Not a bare ??: when the focused item's lane gets filtered OUT, a
       // stale focusedId would leave every dot at tabIndex=-1 and the chart
       // unreachable by keyboard (a focus trap, caught in blog review).
@@ -537,10 +524,7 @@ export function TimelineMap({
             ? 0
             : delta === 'last'
               ? visibleOrder.length - 1
-              : Math.min(
-                  Math.max(at + (delta === 'next' ? 1 : -1), 0),
-                  visibleOrder.length - 1,
-                );
+              : Math.min(Math.max(at + (delta === 'next' ? 1 : -1), 0), visibleOrder.length - 1);
         setFocusedId(visibleOrder[next].id);
       },
       onItemClick,
@@ -571,10 +555,7 @@ export function TimelineMap({
       <figure
         data-slot="timeline-map"
         data-testid={testId}
-        className={cn(
-          'rounded-xl border border-border bg-card p-4',
-          className,
-        )}
+        className={cn('rounded-xl border border-border bg-card p-4', className)}
         {...rest}
       >
         {children}
@@ -584,12 +565,10 @@ export function TimelineMap({
 }
 
 /** Optional category chips — toggle buttons, `aria-pressed`, count badges. */
-export interface TimelineMapFilterProps
-  extends React.ComponentPropsWithoutRef<'div'> {}
+export interface TimelineMapFilterProps extends React.ComponentPropsWithoutRef<'div'> {}
 
 function TimelineMapFilter({ className, ...rest }: TimelineMapFilterProps) {
-  const { categories, activeFilter, toggleCategory, testId } =
-    useTimelineMap('Filter');
+  const { categories, activeFilter, toggleCategory, testId } = useTimelineMap('Filter');
   const active = new Set(activeFilter);
   return (
     <div
@@ -628,8 +607,7 @@ function TimelineMapFilter({ className, ...rest }: TimelineMapFilterProps) {
 }
 
 /** The chart: sticky lane labels, shared time axis, dot strips. */
-export interface TimelineMapChartProps
-  extends React.ComponentPropsWithoutRef<'div'> {
+export interface TimelineMapChartProps extends React.ComponentPropsWithoutRef<'div'> {
   /**
    * Accessible name of one lane's group of dots, from the lane's name.
    * @default (lane) => `${lane} items`
@@ -639,11 +617,7 @@ export interface TimelineMapChartProps
 
 const LANE_LABEL = (lane: string): string => `${lane} items`;
 
-function TimelineMapChart({
-  className,
-  laneLabel = LANE_LABEL,
-  ...rest
-}: TimelineMapChartProps) {
+function TimelineMapChart({ className, laneLabel = LANE_LABEL, ...rest }: TimelineMapChartProps) {
   const {
     layout,
     stripWidth,
@@ -682,10 +656,7 @@ function TimelineMapChart({
   // keyboard focus both set it), and it only takes hold when that item
   // actually participates in a visible thread — a hover over a threadless
   // dot must not dim the map.
-  const byId = React.useMemo(
-    () => new Map(layout.order.map((i) => [i.id, i])),
-    [layout],
-  );
+  const byId = React.useMemo(() => new Map(layout.order.map((i) => [i.id, i])), [layout]);
   const shownEdges = layout.edges.filter((e) => {
     const a = byId.get(e.from);
     const b = byId.get(e.to);
@@ -710,8 +681,7 @@ function TimelineMapChart({
   React.useEffect(() => {
     const el = scrollerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const measure = () =>
-      setStripWidth(Math.max(STRIP_W, Math.floor(el.clientWidth) - LABEL_W));
+    const measure = () => setStripWidth(Math.max(STRIP_W, Math.floor(el.clientWidth) - LABEL_W));
     measure();
     return observeResize(el, measure);
   }, [setStripWidth]);
@@ -760,6 +730,8 @@ function TimelineMapChart({
     <div
       ref={scrollerRef}
       data-slot="timeline-map-chart"
+      // Time runs left to right, and the links are placed from the left edge.
+      dir="ltr"
       data-testid={`${testId}-chart`}
       className={cn('overflow-x-auto', className)}
       {...rest}
@@ -777,19 +749,8 @@ function TimelineMapChart({
           <g className="text-muted-foreground">
             {layout.ticks.map((t) => (
               <g key={t.x}>
-                <line
-                  x1={t.x}
-                  x2={t.x}
-                  y1={14}
-                  y2={20}
-                  className="stroke-border"
-                />
-                <text
-                  x={t.x}
-                  y={11}
-                  textAnchor="middle"
-                  className="fill-current text-[0.625rem]"
-                >
+                <line x1={t.x} x2={t.x} y1={14} y2={20} className="stroke-border" />
+                <text x={t.x} y={11} textAnchor="middle" className="fill-current text-[0.625rem]">
                   {t.label}
                 </text>
               </g>
@@ -837,20 +798,22 @@ function TimelineMapChart({
                 ))}
               </g>
               <g className="text-strand-a">
-                {lane.dots.filter((d) => visible(d.item)).map((d) => (
-                  <LinkComponent
-                    key={d.item.id}
-                    href={d.item.href}
-                    data-item-id={d.item.id}
-                    aria-label={`${d.item.label} — ${[d.item.category, meta(d.item)].filter(Boolean).join(' · ')}`}
-                    tabIndex={focusedId === d.item.id ? 0 : -1}
-                    onMouseEnter={() => preview(d.item)}
-                    onFocus={() => preview(d.item)}
-                    onKeyDown={onKeyDown(d.item)}
-                    onClick={() => onItemClick?.(d.item)}
-                    className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-                  >
-                    {/* SVG hit-slop: the visible dot can be as small as
+                {lane.dots
+                  .filter((d) => visible(d.item))
+                  .map((d) => (
+                    <LinkComponent
+                      key={d.item.id}
+                      href={d.item.href}
+                      data-item-id={d.item.id}
+                      aria-label={`${d.item.label} — ${[d.item.category, meta(d.item)].filter(Boolean).join(' · ')}`}
+                      tabIndex={focusedId === d.item.id ? 0 : -1}
+                      onMouseEnter={() => preview(d.item)}
+                      onFocus={() => preview(d.item)}
+                      onKeyDown={onKeyDown(d.item)}
+                      onClick={() => onItemClick?.(d.item)}
+                      className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                    >
+                      {/* SVG hit-slop: the visible dot can be as small as
                         10px, under the 24px target floor of WCAG 2.2
                         SC 2.5.8 (caught by the blog's layout audit at
                         every viewport) — and a 10px dot is genuinely
@@ -861,28 +824,20 @@ function TimelineMapChart({
                         a nominal 24px union measured 23px in the
                         gate's real-browser audit (sub-pixel rounding),
                         so the radius carries a 2px margin. */}
-                    <circle
-                      cx={d.cx}
-                      cy={d.cy}
-                      r={13}
-                      fill="transparent"
-                      stroke="none"
-                    />
-                    <circle
-                      cx={d.cx}
-                      cy={d.cy}
-                      r={d.r}
-                      className={cn(
-                        'fill-current stroke-card stroke-2 transition-opacity',
-                        selected !== null &&
-                          d.item.id !== selected &&
-                          !related.has(d.item.id)
-                          ? 'opacity-30'
-                          : 'opacity-80 hover:opacity-100',
-                      )}
-                    />
-                  </LinkComponent>
-                ))}
+                      <circle cx={d.cx} cy={d.cy} r={13} fill="transparent" stroke="none" />
+                      <circle
+                        cx={d.cx}
+                        cy={d.cy}
+                        r={d.r}
+                        className={cn(
+                          'fill-current stroke-card stroke-2 transition-opacity',
+                          selected !== null && d.item.id !== selected && !related.has(d.item.id)
+                            ? 'opacity-30'
+                            : 'opacity-80 hover:opacity-100',
+                        )}
+                      />
+                    </LinkComponent>
+                  ))}
               </g>
             </svg>
           </React.Fragment>
@@ -896,8 +851,7 @@ function TimelineMapChart({
             className="pointer-events-none absolute left-40 top-6 text-strand-b"
           >
             {shownEdges.map((e) => {
-              const lit =
-                selected !== null && (e.from === selected || e.to === selected);
+              const lit = selected !== null && (e.from === selected || e.to === selected);
               return (
                 <path
                   key={`${e.from}→${e.to}`}
@@ -996,8 +950,7 @@ export function computeTracePath(
 ): { d: string; points: number } | null {
   const pos = new Map<string, { x: number; y: number }>();
   lanes.forEach((lane, li) => {
-    for (const d of lane.dots)
-      pos.set(d.item.id, { x: d.cx, y: li * LANE_H + d.cy });
+    for (const d of lane.dots) pos.set(d.item.id, { x: d.cx, y: li * LANE_H + d.cy });
   });
   const path: { x: number; y: number }[] = [];
   for (const id of ids) {
@@ -1022,19 +975,16 @@ export function computeTracePath(
  * (no positioning, no clipping, CLS=0). Children-as-function overrides the
  * default rendering.
  */
-export interface TimelineMapDetailProps
-  extends Omit<React.ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface TimelineMapDetailProps extends Omit<
+  React.ComponentPropsWithoutRef<'div'>,
+  'children'
+> {
   /** Shown before any dot has been previewed. */
   idle?: React.ReactNode;
   children?: (item: TimelineMapItem) => React.ReactNode;
 }
 
-function TimelineMapDetail({
-  idle,
-  children,
-  className,
-  ...rest
-}: TimelineMapDetailProps) {
+function TimelineMapDetail({ idle, children, className, ...rest }: TimelineMapDetailProps) {
   const { previewed, layout, testId, meta } = useTimelineMap('Detail');
   // The visual threads are aria-hidden decoration; THIS line is where the
   // link graph reaches screen readers and crawlers.
@@ -1057,15 +1007,10 @@ function TimelineMapDetail({
           children(previewed)
         ) : (
           <span className="truncate">
-            <span className="font-medium text-foreground">
-              {previewed.label}
-            </span>{' '}
+            <span className="font-medium text-foreground">{previewed.label}</span>{' '}
             <span className="text-muted-foreground">
-              {previewed.category ? `· ${previewed.category} ` : ''}·{' '}
-              {meta(previewed)}
-              {linkedLabels.length > 0 && (
-                <> · weaves into {linkedLabels.join(', ')}</>
-              )}
+              {previewed.category ? `· ${previewed.category} ` : ''}· {meta(previewed)}
+              {linkedLabels.length > 0 && <> · weaves into {linkedLabels.join(', ')}</>}
             </span>
           </span>
         )

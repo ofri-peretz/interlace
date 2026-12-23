@@ -59,8 +59,10 @@ export interface PlaygroundDiagnostic {
   message: string;
 }
 
-export interface LintPlaygroundProps
-  extends Omit<React.ComponentPropsWithoutRef<'section'>, 'children'> {
+export interface LintPlaygroundProps extends Omit<
+  React.ComponentPropsWithoutRef<'section'>,
+  'children'
+> {
   /** Stable selector for E2E tests; consumer provides — no default (R5). */
   'data-testid': string;
   /** Accessible name for the editor inside. */
@@ -85,15 +87,7 @@ type Status = 'linting' | 'ready' | 'failed';
 
 export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>(
   function LintPlayground(
-    {
-      'data-testid': testId,
-      label,
-      initialCode,
-      lint,
-      debounceMs = 300,
-      className,
-      ...rest
-    },
+    { 'data-testid': testId, label, initialCode, lint, debounceMs = 300, className, ...rest },
     ref,
   ) {
     const [code, setCode] = React.useState(initialCode);
@@ -163,8 +157,7 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
           className="text-xs text-muted-foreground"
         >
           {status === 'linting' && 'Analyzing…'}
-          {status === 'failed' &&
-            'Could not analyze this code — the result is unknown, not clean.'}
+          {status === 'failed' && 'Could not analyze this code — the result is unknown, not clean.'}
           {status === 'ready' &&
             (findings.length === 0
               ? 'No findings.'
@@ -186,11 +179,16 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
               >
                 <span className="font-medium tabular-nums">L{f.line}</span>
                 {f.ruleId && (
-                  <span className="ms-2 font-mono text-muted-foreground">{f.ruleId}</span>
+                  <span className="ms-2 inline-block font-mono text-muted-foreground">
+                    {f.ruleId}
+                  </span>
                 )}
                 {/* The analyzer's sentence verbatim, line breaks kept —
                     a CWE-tagged multi-line message IS the product. */}
-                <pre className="mt-2 whitespace-pre-wrap font-mono text-xs text-foreground">
+                <pre
+                  dir="auto"
+                  className="mt-2 whitespace-pre-wrap font-mono text-xs text-foreground"
+                >
                   {f.message}
                 </pre>
               </li>
@@ -198,12 +196,9 @@ export const LintPlayground = React.forwardRef<HTMLElement, LintPlaygroundProps>
           </ol>
         )}
 
-        <p
-          data-slot="lint-playground-footer"
-          className="text-xs text-muted-foreground"
-        >
-          Edits as you type · analysis runs entirely in your browser — nothing
-          you type leaves this page.
+        <p data-slot="lint-playground-footer" className="text-xs text-muted-foreground">
+          Edits as you type · analysis runs entirely in your browser — nothing you type leaves this
+          page.
         </p>
       </section>
     );

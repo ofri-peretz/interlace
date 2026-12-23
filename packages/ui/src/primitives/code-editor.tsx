@@ -70,11 +70,10 @@ const SEVERITY_BAR: Record<CodeEditorDiagnostic['severity'], string> = {
   warn: 'bg-chart-4/15 border-s-2 border-chart-4',
 };
 
-export interface CodeEditorProps
-  extends Omit<
-    React.ComponentPropsWithoutRef<'textarea'>,
-    'value' | 'defaultValue' | 'onChange' | 'children' | 'wrap' | 'rows'
-  > {
+export interface CodeEditorProps extends Omit<
+  React.ComponentPropsWithoutRef<'textarea'>,
+  'value' | 'defaultValue' | 'onChange' | 'children' | 'wrap' | 'rows'
+> {
   /** Stable selector for E2E tests; consumer provides — no default (R5). */
   'data-testid': string;
   /** Accessible name. Required: an unnamed editor is a mystery box. */
@@ -116,6 +115,8 @@ export const CodeEditor = React.forwardRef<HTMLTextAreaElement, CodeEditorProps>
     return (
       <div
         data-slot="code-editor"
+        // Code reads left to right on every page, and so do its line bars.
+        dir="ltr"
         data-testid={testId}
         className={cn(
           'relative overflow-hidden rounded-xl border border-border bg-card',

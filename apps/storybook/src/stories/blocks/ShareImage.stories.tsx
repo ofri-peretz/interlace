@@ -30,6 +30,8 @@ function Preview(props: ShareImageProps) {
     <figure className="m-0 max-w-prose">
       <div
         ref={box}
+        // The image is placed from its top left corner, whatever the page's direction.
+        dir="ltr"
         className="overflow-hidden rounded-lg border border-border"
         style={{ width: '100%', aspectRatio: `${width} / ${height}` }}
       >
