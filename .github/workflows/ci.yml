@@ -90,6 +90,8 @@ jobs:
           npm run check:private-refs -- --base origin/${{ github.base_ref }}
       # Spec-path gate's own tests (intent:check runs the gate itself, in lint.yml and pre-push).
       - run: npm run check:spec-paths:test
+      # cq-vrt.yml's report steps, run against the root-owned directory the nightly hits.
+      - run: npm run vrt-drift:test
       # The visual-evidence judge's own tests (visual-evidence.yml runs it per PR).
       - run: npm run check:visual-evidence:test
       # docs/AI_SDLC.md's "What CI checks" table names every pull-request check, and only those.
