@@ -13,11 +13,15 @@
  * ## Anatomy
  *
  *   ToastProvider (Base UI manager — owns the timer/limit context)
- *     └─ ToastViewport (data-slot, portalled container)
+ *     └─ ToastViewport (data-slot, portalled container; renders the dispatched toasts)
  *         └─ Toast (root · data-slot · data-min-viewport · tone strip)
  *             ├─ ToastTitle      (data-slot)
  *             ├─ ToastDescription (data-slot, muted)
  *             └─ ToastClose      (data-slot, top-right X)
+ *
+ * `<ToastViewport />` with no children renders every dispatched toast with its
+ * tone icon, title, description and close button. Pass children to compose your
+ * own, for example to add an action. Without a viewport nothing is shown.
  *
  * ## MIN_VIEWPORT — 320
  *
@@ -51,7 +55,7 @@
 import * as React from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
 import { useRender } from '@base-ui/react/use-render';
-import { XIcon } from 'lucide-react';
+import { CircleCheck, Info, OctagonAlert, TriangleAlert, XIcon } from 'lucide-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../lib/cn.js';
@@ -76,6 +80,8 @@ const toastVariants = cva(
     'pointer-events-auto relative flex w-full items-start gap-4 overflow-hidden',
     'border border-border bg-card text-card-foreground',
     'rounded-lg shadow-lg',
+    // Past the provider's limit Base UI keeps the toast mounted but inert.
+    'data-limited:hidden',
     'p-6 ps-8',
     'before:absolute before:start-0 before:top-0 before:h-full before:w-1',
     'before:content-[""]',
@@ -106,8 +112,7 @@ const ANIMATE_FULL =
   'data-[starting-style]:translate-x-full data-[starting-style]:opacity-0 data-[ending-style]:translate-x-full data-[ending-style]:opacity-0 ' +
   // In a right-to-left page the viewport sits on the left edge, so the toast comes in from there.
   'rtl:data-[starting-style]:-translate-x-full rtl:data-[ending-style]:-translate-x-full';
-const ANIMATE_REDUCED =
-  'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0';
+const ANIMATE_REDUCED = 'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0';
 
 // ─────────────────────────────────────────────────────────────────
 // ToastProvider — owns the toast manager (timer/limit/queue). Server
@@ -115,9 +120,7 @@ const ANIMATE_REDUCED =
 // the provider itself is a client surface; this file's `use client`
 // pragma scopes that boundary.
 // ─────────────────────────────────────────────────────────────────
-function ToastProvider(
-  props: React.ComponentProps<typeof BaseToast.Provider>,
-) {
+function ToastProvider(props: React.ComponentProps<typeof BaseToast.Provider>) {
   return <BaseToast.Provider data-slot="toast-provider" {...props} />;
 }
 
@@ -128,26 +131,59 @@ function ToastProvider(
 // ─────────────────────────────────────────────────────────────────
 type ToastViewportProps = React.ComponentProps<typeof BaseToast.Viewport>;
 
-const ToastViewport = React.forwardRef<HTMLDivElement, ToastViewportProps>(
-  function ToastViewport({ className, ...props }, ref) {
+const TONE_ICON = {
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  danger: OctagonAlert,
+} as const;
+
+/** The toasts dispatched through the manager, newest first. */
+function DispatchedToasts() {
+  const { toasts } = BaseToast.useToastManager();
+  return toasts.map((toast) => {
+    // `type` is any string in Base UI; one we have no tone for reads as info.
+    const tone =
+      toast.type && Object.hasOwn(TONE_ICON, toast.type)
+        ? (toast.type as keyof typeof TONE_ICON)
+        : 'info';
+    const Icon = TONE_ICON[tone];
     return (
-      <BaseToast.Portal>
-        <BaseToast.Viewport
-          ref={ref}
-          data-slot="toast-viewport"
-          data-min-viewport={String(MIN_VIEWPORT)}
-          className={cn(
-            'fixed inset-x-0 bottom-0 z-toast flex w-full flex-col gap-4 p-6',
-            'xs:inset-x-auto xs:end-0 xs:bottom-0 xs:max-w-float',
-            'focus-visible:outline-hidden',
-            className,
-          )}
-          {...props}
-        />
-      </BaseToast.Portal>
+      <Toast key={toast.id} toast={toast} tone={tone}>
+        <Icon className="size-4 shrink-0" aria-hidden />
+        <div className="flex min-w-0 flex-col gap-2">
+          <ToastTitle />
+          <ToastDescription />
+        </div>
+        <ToastClose />
+      </Toast>
     );
-  },
-);
+  });
+}
+
+const ToastViewport = React.forwardRef<HTMLDivElement, ToastViewportProps>(function ToastViewport(
+  { className, children, ...props },
+  ref,
+) {
+  return (
+    <BaseToast.Portal>
+      <BaseToast.Viewport
+        ref={ref}
+        data-slot="toast-viewport"
+        data-min-viewport={String(MIN_VIEWPORT)}
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-toast flex w-full flex-col gap-4 p-6',
+          'xs:inset-x-auto xs:end-0 xs:bottom-0 xs:max-w-float',
+          'focus-visible:outline-hidden',
+          className,
+        )}
+        {...props}
+      >
+        {children ?? <DispatchedToasts />}
+      </BaseToast.Viewport>
+    </BaseToast.Portal>
+  );
+});
 ToastViewport.displayName = 'ToastViewport';
 
 // ─────────────────────────────────────────────────────────────────
@@ -171,10 +207,7 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(function Toast(
   ref,
 ) {
   const reduceMotion = useReducedMotion();
-  const animation = cn(
-    ANIMATE_BASE,
-    reduceMotion ? ANIMATE_REDUCED : ANIMATE_FULL,
-  );
+  const animation = cn(ANIMATE_BASE, reduceMotion ? ANIMATE_REDUCED : ANIMATE_FULL);
 
   const sharedProps = {
     'data-slot': 'toast',
@@ -199,10 +232,9 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(function Toast(
   // ToastDescription fall back to plain <h2>/<p> rendering instead of
   // throwing Base UI error #66 (which fires when Title/Description try
   // to read the manager context that isn't there).
-  const { style: rawStyle, ...divProps } =
-    sharedProps as typeof sharedProps & {
-      style?: React.CSSProperties | ((state: unknown) => React.CSSProperties | undefined);
-    };
+  const { style: rawStyle, ...divProps } = sharedProps as typeof sharedProps & {
+    style?: React.CSSProperties | ((state: unknown) => React.CSSProperties | undefined);
+  };
   const style = typeof rawStyle === 'function' ? undefined : rawStyle;
   return (
     <ToastStaticContext.Provider value={true}>
@@ -234,69 +266,56 @@ const ToastStaticContext = React.createContext(false);
 // ─────────────────────────────────────────────────────────────────
 type ToastTitleProps = React.ComponentProps<typeof BaseToast.Title>;
 
-const ToastTitle = React.forwardRef<HTMLHeadingElement, ToastTitleProps>(
-  function ToastTitle({ className, ...props }, ref) {
-    const isStatic = React.useContext(ToastStaticContext);
-    const styles = cn(
-      'font-body text-ui font-semibold text-card-foreground',
-      className,
+const ToastTitle = React.forwardRef<HTMLHeadingElement, ToastTitleProps>(function ToastTitle(
+  { className, ...props },
+  ref,
+) {
+  const isStatic = React.useContext(ToastStaticContext);
+  const styles = cn('font-body text-ui font-semibold text-card-foreground', className);
+  if (isStatic) {
+    // Plain <h2> when there's no active toast context. Same styling +
+    // data-slot; loses the manager-driven aria-labelledby linkage,
+    // but the root <Toast> already provides role="status" + aria-live
+    // so the title still announces correctly.
+    return (
+      <h2
+        ref={ref}
+        data-slot="toast-title"
+        className={styles}
+        {...(props as React.ComponentProps<'h2'>)}
+      />
     );
+  }
+  return <BaseToast.Title ref={ref} data-slot="toast-title" className={styles} {...props} />;
+});
+ToastTitle.displayName = 'ToastTitle';
+
+type ToastDescriptionProps = React.ComponentProps<typeof BaseToast.Description>;
+
+const ToastDescription = React.forwardRef<HTMLParagraphElement, ToastDescriptionProps>(
+  function ToastDescription({ className, ...props }, ref) {
+    const isStatic = React.useContext(ToastStaticContext);
+    const styles = cn('font-body text-ui-sm text-muted-foreground', className);
     if (isStatic) {
-      // Plain <h2> when there's no active toast context. Same styling +
-      // data-slot; loses the manager-driven aria-labelledby linkage,
-      // but the root <Toast> already provides role="status" + aria-live
-      // so the title still announces correctly.
       return (
-        <h2
+        <p
           ref={ref}
-          data-slot="toast-title"
+          data-slot="toast-description"
           className={styles}
-          {...(props as React.ComponentProps<'h2'>)}
+          {...(props as React.ComponentProps<'p'>)}
         />
       );
     }
     return (
-      <BaseToast.Title
+      <BaseToast.Description
         ref={ref}
-        data-slot="toast-title"
+        data-slot="toast-description"
         className={styles}
         {...props}
       />
     );
   },
 );
-ToastTitle.displayName = 'ToastTitle';
-
-type ToastDescriptionProps = React.ComponentProps<typeof BaseToast.Description>;
-
-const ToastDescription = React.forwardRef<
-  HTMLParagraphElement,
-  ToastDescriptionProps
->(function ToastDescription({ className, ...props }, ref) {
-  const isStatic = React.useContext(ToastStaticContext);
-  const styles = cn(
-    'font-body text-ui-sm text-muted-foreground',
-    className,
-  );
-  if (isStatic) {
-    return (
-      <p
-        ref={ref}
-        data-slot="toast-description"
-        className={styles}
-        {...(props as React.ComponentProps<'p'>)}
-      />
-    );
-  }
-  return (
-    <BaseToast.Description
-      ref={ref}
-      data-slot="toast-description"
-      className={styles}
-      {...props}
-    />
-  );
-});
 ToastDescription.displayName = 'ToastDescription';
 
 // ─────────────────────────────────────────────────────────────────
@@ -306,30 +325,28 @@ ToastDescription.displayName = 'ToastDescription';
 // ─────────────────────────────────────────────────────────────────
 type ToastCloseProps = React.ComponentProps<typeof BaseToast.Close>;
 
-const ToastClose = React.forwardRef<HTMLButtonElement, ToastCloseProps>(
-  function ToastClose(
-    { className, children, 'aria-label': ariaLabel = 'Close', ...props },
-    ref,
-  ) {
-    return (
-      <BaseToast.Close
-        ref={ref}
-        data-slot="toast-close"
-        aria-label={ariaLabel}
-        className={cn(
-          'ms-auto inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
-          'text-muted-foreground hover:text-foreground',
-          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:ring-ring',
-          'transition-colors',
-          className,
-        )}
-        {...props}
-      >
-        {children ?? <XIcon className="size-4" aria-hidden />}
-      </BaseToast.Close>
-    );
-  },
-);
+const ToastClose = React.forwardRef<HTMLButtonElement, ToastCloseProps>(function ToastClose(
+  { className, children, 'aria-label': ariaLabel = 'Close', ...props },
+  ref,
+) {
+  return (
+    <BaseToast.Close
+      ref={ref}
+      data-slot="toast-close"
+      aria-label={ariaLabel}
+      className={cn(
+        'ms-auto inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
+        'text-muted-foreground hover:text-foreground',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:ring-ring',
+        'transition-colors',
+        className,
+      )}
+      {...props}
+    >
+      {children ?? <XIcon className="size-4" aria-hidden />}
+    </BaseToast.Close>
+  );
+});
 ToastClose.displayName = 'ToastClose';
 
 // ─────────────────────────────────────────────────────────────────
