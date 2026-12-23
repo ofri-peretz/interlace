@@ -69,11 +69,7 @@
 import * as React from 'react';
 
 import { cn } from '../lib/cn.js';
-import {
-  DataStateBadge,
-  type AnnouncementOptions,
-  type DataStateFlags,
-} from './data-state.js';
+import { DataStateBadge, type AnnouncementOptions, type DataStateFlags } from './data-state.js';
 import { announceDataState, resolveDataState } from './data-state-model.js';
 import { Skeleton } from './skeleton.js';
 
@@ -179,10 +175,7 @@ const RAIL_CLASS = {
  * the error state, and a cell cannot be both — a failed cell has no value to
  * have an opinion about.
  */
-const TONE: Record<
-  StatTone,
-  { value: string; rail: keyof typeof RAIL_CLASS; spoken: string }
-> = {
+const TONE: Record<StatTone, { value: string; rail: keyof typeof RAIL_CLASS; spoken: string }> = {
   default: { value: '', rail: 'idle', spoken: '' },
   positive: { value: 'text-viz-positive', rail: 'positive', spoken: 'Good.' },
   negative: {
@@ -213,10 +206,7 @@ const STRIP_COLS = {
 
 export type StatStripCols = keyof typeof STRIP_COLS;
 
-export interface StatStripProps extends Omit<
-  React.ComponentProps<'section'>,
-  'children'
-> {
+export interface StatStripProps extends Omit<React.ComponentProps<'section'>, 'children'> {
   items: readonly StatItem[];
   /**
    * Visible caption above the strip. Also the strip's accessible name — a
@@ -235,72 +225,61 @@ export interface StatStripProps extends Omit<
   loading?: boolean;
 }
 
-export const StatStrip = React.forwardRef<HTMLElement, StatStripProps>(
-  function StatStrip(
-    {
-      items,
-      caption,
-      cols = 4,
-      state,
-      announce,
-      loading = false,
-      className,
-      ...props
-    },
-    ref,
-  ) {
-    const strip = resolveDataState({ ...state, loading }, announce);
+export const StatStrip = React.forwardRef<HTMLElement, StatStripProps>(function StatStrip(
+  { items, caption, cols = 4, state, announce, loading = false, className, ...props },
+  ref,
+) {
+  const strip = resolveDataState({ ...state, loading }, announce);
 
-    if (strip.state === 'loading') {
-      return (
-        <Skeleton
-          variant="stat-strip"
-          data-slot="stat-strip"
-          data-min-viewport={String(MIN_VIEWPORT)}
-          className={className}
-        />
-      );
-    }
-
+  if (strip.state === 'loading') {
     return (
-      <section
-        ref={ref}
+      <Skeleton
+        variant="stat-strip"
         data-slot="stat-strip"
-        data-state={strip.state}
-        data-qualifiers={strip.qualifiers.join(' ') || undefined}
         data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn('@container w-full', className)}
-        {...props}
-      >
-        {caption || strip.state !== 'idle' ? (
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            {caption ? (
-              <p
-                data-slot="stat-strip-caption"
-                className="font-mono text-ui-sm uppercase tracking-wide text-muted-foreground"
-              >
-                {caption}
-              </p>
-            ) : null}
-            {/* Every active state, not just the winner. A strip that is both
-                partially covered and truncated is wrong twice and says so. */}
-            {strip.active
-              .filter((name) => name !== 'idle')
-              .map((name) => (
-                <DataStateBadge key={name} state={name} announce={announce} />
-              ))}
-          </div>
-        ) : null}
-
-        <dl className={cn('grid gap-x-4 gap-y-6', STRIP_COLS[cols])}>
-          {items.map((item) => (
-            <StatStripItem key={item.key} item={item} />
-          ))}
-        </dl>
-      </section>
+        className={className}
+      />
     );
-  },
-);
+  }
+
+  return (
+    <section
+      ref={ref}
+      data-slot="stat-strip"
+      data-state={strip.state}
+      data-qualifiers={strip.qualifiers.join(' ') || undefined}
+      data-min-viewport={String(MIN_VIEWPORT)}
+      className={cn('@container w-full', className)}
+      {...props}
+    >
+      {caption || strip.state !== 'idle' ? (
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          {caption ? (
+            <p
+              data-slot="stat-strip-caption"
+              className="font-mono text-ui-sm uppercase tracking-wide text-muted-foreground"
+            >
+              {caption}
+            </p>
+          ) : null}
+          {/* Every active state, not just the winner. A strip that is both
+                partially covered and truncated is wrong twice and says so. */}
+          {strip.active
+            .filter((name) => name !== 'idle')
+            .map((name) => (
+              <DataStateBadge key={name} state={name} announce={announce} />
+            ))}
+        </div>
+      ) : null}
+
+      <dl className={cn('grid gap-x-4 gap-y-6', STRIP_COLS[cols])}>
+        {items.map((item) => (
+          <StatStripItem key={item.key} item={item} />
+        ))}
+      </dl>
+    </section>
+  );
+});
 
 /**
  * One cell.
@@ -346,15 +325,13 @@ function StatStripItem({ item }: { item: StatItem }) {
       // The ONLY element allowed between `<dl>` and its `<dt>`/`<dd>` pair.
       // The rail is this element's inline-start border for exactly that
       // reason — see RAIL_CLASS.
-      className={cn(
-        'flex min-w-0 flex-col gap-2 border-s-2 ps-2',
-        RAIL_CLASS[emphasis],
-      )}
+      className={cn('flex min-w-0 flex-col gap-2 border-s-2 ps-2', RAIL_CLASS[emphasis])}
     >
       <dt className="font-mono text-ui-sm uppercase leading-tight tracking-wide text-muted-foreground">
         {label}
       </dt>
-      <dd className="flex min-w-0 flex-col gap-2">
+      {/* A Delta keeps to one line elsewhere; in a phone-width cell at 150% text it must wrap. */}
+      <dd className="flex min-w-0 flex-col gap-2 [&_[data-slot=delta]]:whitespace-normal">
         {unmeasured ? (
           <DataStateBadge
             state={resolved.state === 'idle' ? 'empty' : resolved.state}
@@ -375,17 +352,13 @@ function StatStripItem({ item }: { item: StatItem }) {
             >
               {typeof value === 'number' ? value.toLocaleString() : value}
               {unit ? (
-                <span className="ms-2 text-ui font-normal text-muted-foreground">
-                  {unit}
-                </span>
+                <span className="ms-2 text-ui font-normal text-muted-foreground">{unit}</span>
               ) : null}
               {/* The third carrier. A tone that lives only in a hue is a
                     judgement a screen reader never hears and a greyscale print
                     never shows — the same argument `Delta` makes about its
                     direction glyph. */}
-              {judgement.spoken ? (
-                <span className="sr-only"> {judgement.spoken}</span>
-              ) : null}
+              {judgement.spoken ? <span className="sr-only"> {judgement.spoken}</span> : null}
             </span>
             {/* A measured value can still be qualified — a count that is a
                   floor is not the same number as a count that is a total. */}
@@ -405,9 +378,7 @@ function StatStripItem({ item }: { item: StatItem }) {
         )}
 
         {note ? (
-          <span className="font-body text-ui-sm leading-snug text-muted-foreground">
-            {note}
-          </span>
+          <span className="font-body text-ui-sm leading-snug text-muted-foreground">{note}</span>
         ) : null}
 
         {/* Qualifiers that did not win the cell still have to be heard.
@@ -415,9 +386,7 @@ function StatStripItem({ item }: { item: StatItem }) {
               for sighted readers and destroys it for everyone else. */}
         {resolved.qualifiers.length > 0 ? (
           <span className="sr-only">
-            {resolved.qualifiers
-              .map((name) => announceDataState(name, announce))
-              .join(' ')}
+            {resolved.qualifiers.map((name) => announceDataState(name, announce)).join(' ')}
           </span>
         ) : null}
       </dd>

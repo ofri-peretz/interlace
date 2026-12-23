@@ -25,7 +25,7 @@ export default async function GettingStartedPage() {
     <div className="bg-background text-foreground min-h-screen">
       <SiteNav />
 
-      <main className="mx-auto max-w-prose px-6 py-16">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-prose px-6 py-16">
         <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
           <Link href="/" className="hover:text-foreground transition-colors">
             ← All components
@@ -34,9 +34,8 @@ export default async function GettingStartedPage() {
 
         <h1 className="mt-6 text-4xl font-bold tracking-tight">Getting started</h1>
         <p className="text-muted-foreground mt-3 max-w-prose text-lg">
-          A baseline that leaves your app alone, then as much of the Interlace
-          look as you choose. Then keep installing primitives one at
-          a time as you need them.
+          A baseline that leaves your app alone, then as much of the Interlace look as you choose.
+          Then keep installing primitives one at a time as you need them.
         </p>
 
         {/* ─── Step 1: base ──────────────────────────────────────────── */}
@@ -45,16 +44,15 @@ export default async function GettingStartedPage() {
           title="Install the CSS baseline"
           description={
             <>
-              <code className="font-mono text-foreground">@interlace/interlace-base</code>{' '}
-              is what every component depends on, so the CLI installs it with
-              your first component anyway. It only <em>adds</em>: the type
-              scale, container widths, the{' '}
-              <code className="font-mono">xs:</code> breakpoint, motion tokens,
-              and Interlace&apos;s colour tokens in cascade layers. Your
-              existing <code className="font-mono">font-sans</code>,{' '}
+              <code className="font-mono text-foreground">@interlace/interlace-base</code> is what
+              every component depends on, so the CLI installs it with your first component anyway.
+              It only <em>adds</em>: the type scale, container widths, the{' '}
+              <code className="font-mono">xs:</code> breakpoint, motion tokens, and Interlace&apos;s
+              colour tokens in cascade layers. Your existing{' '}
+              <code className="font-mono">font-sans</code>,{' '}
               <code className="font-mono">rounded-*</code>, breakpoints and{' '}
-              <code className="font-mono">:root</code> colours compile exactly
-              as before, and a test holds it to that.
+              <code className="font-mono">:root</code> colours compile exactly as before, and a test
+              holds it to that.
             </>
           }
         >
@@ -77,16 +75,13 @@ export default async function GettingStartedPage() {
           description={
             <>
               Components render in your own shadcn colours until you opt in.{' '}
-              <code className="font-mono text-foreground">@interlace/theme</code>{' '}
-              writes the burnt-orange palette and radius into your{' '}
-              <code className="font-mono">:root</code> and{' '}
-              <code className="font-mono">.dark</code> the way any shadcn theme
-              does.{' '}
+              <code className="font-mono text-foreground">@interlace/theme</code> writes the
+              burnt-orange palette and radius into your <code className="font-mono">:root</code> and{' '}
+              <code className="font-mono">.dark</code> the way any shadcn theme does.{' '}
               <code className="font-mono text-foreground">@interlace/interlace-foundation</code>{' '}
-              goes further and restyles the page: Inter and JetBrains Mono,
-              body colours, a WCAG 2.2 SC 2.4.13 focus ring on every focusable
-              element, a media reset and thin scrollbars. Take either, both, or
-              neither.
+              goes further and restyles the page: Inter and JetBrains Mono, body colours, a WCAG 2.2
+              SC 2.4.13 focus ring on every focusable element, a media reset and thin scrollbars.
+              Take either, both, or neither.
             </>
           }
         >
@@ -108,14 +103,11 @@ export default async function GettingStartedPage() {
           title="Install the layout starter"
           description={
             <>
-              Six primitives that compose every page —{' '}
-              <code className="font-mono">Container</code>,{' '}
-              <code className="font-mono">Section</code>,{' '}
-              <code className="font-mono">Stack</code>,{' '}
-              <code className="font-mono">Grid</code>,{' '}
-              <code className="font-mono">Box</code>,{' '}
-              <code className="font-mono">Typography</code>. The LAYOUT_PHILOSOPHY
-              contract is satisfied in one install.
+              Six primitives that compose every page — <code className="font-mono">Container</code>,{' '}
+              <code className="font-mono">Section</code>, <code className="font-mono">Stack</code>,{' '}
+              <code className="font-mono">Grid</code>, <code className="font-mono">Box</code>,{' '}
+              <code className="font-mono">Typography</code>. The LAYOUT_PHILOSOPHY contract is
+              satisfied in one install.
             </>
           }
         >
@@ -134,9 +126,9 @@ export default async function GettingStartedPage() {
               <code className="font-mono">SkipLink</code> +{' '}
               <code className="font-mono">VisuallyHidden</code> +{' '}
               <code className="font-mono">FocusRing</code> +{' '}
-              <code className="font-mono">useReducedMotion</code>. Drops the
-              three primitives every consumer needs on day one plus the hook
-              every animated primitive uses to honor the OS preference.
+              <code className="font-mono">useReducedMotion</code>. Drops the three primitives every
+              consumer needs on day one plus the hook every animated primitive uses to honor the OS
+              preference.
             </>
           }
         >
@@ -154,20 +146,17 @@ export default async function GettingStartedPage() {
 
         {/* ─── data-interlace-dev opt-in ─────────────────────────────── */}
         <section className="mt-16">
-          <h2 className="text-xl font-semibold">
-            Opt into the min-viewport dev outline
-          </h2>
+          <h2 className="text-xl font-semibold">Opt into the min-viewport dev outline</h2>
           <p className="text-muted-foreground mt-3">
             Every Interlace primitive declares its smallest viable viewport via{' '}
             <code className="font-mono text-foreground">
               data-min-viewport=&quot;320|480|768&quot;
             </code>
             . In development, add the{' '}
-            <code className="font-mono text-foreground">data-interlace-dev</code>{' '}
-            flag to your <code className="font-mono">{'<body>'}</code> and the
-            preflight contract will draw a dashed outline around any primitive
-            rendered in a container narrower than its declared minimum. Strip
-            the attribute in production.
+            <code className="font-mono text-foreground">data-interlace-dev</code> flag to your{' '}
+            <code className="font-mono">{'<body>'}</code> and the preflight contract will draw a
+            dashed outline around any primitive rendered in a container narrower than its declared
+            minimum. Strip the attribute in production.
           </p>
           <div className="mt-4">
             <CodeBlock
@@ -183,12 +172,10 @@ export default async function GettingStartedPage() {
 
         {/* ─── Foundations npm install (alternate) ───────────────────── */}
         <section className="mt-16">
-          <h2 className="text-xl font-semibold">
-            Alternate: install the CSS as an npm package
-          </h2>
+          <h2 className="text-xl font-semibold">Alternate: install the CSS as an npm package</h2>
           <p className="text-muted-foreground mt-3">
-            If you don&apos;t want to vendor the source via the shadcn CLI,
-            install the CSS baseline as a versioned npm package:
+            If you don&apos;t want to vendor the source via the shadcn CLI, install the CSS baseline
+            as a versioned npm package:
           </p>
           <div className="mt-4 space-y-3">
             <CodeBlock label="Install" code="npm i @interlace/foundation" />
@@ -198,9 +185,8 @@ export default async function GettingStartedPage() {
             />
           </div>
           <p className="text-muted-foreground mt-4 text-sm">
-            The package follows semver against the CSS contract — patch updates
-            preserve contrast + cascade behavior; majors are reserved for token
-            renames or cascade reorderings. See{' '}
+            The package follows semver against the CSS contract — patch updates preserve contrast +
+            cascade behavior; majors are reserved for token renames or cascade reorderings. See{' '}
             <a
               href="https://github.com/ofri-peretz/interlace/tree/main/packages/foundation#versioning"
               className="text-foreground underline-offset-4 hover:underline"
@@ -213,41 +199,36 @@ export default async function GettingStartedPage() {
 
         {/* ─── What you got ──────────────────────────────────────────── */}
         <section className="mt-16">
-          <h2 className="text-xl font-semibold">
-            What the three commands give you
-          </h2>
+          <h2 className="text-xl font-semibold">What the three commands give you</h2>
           <dl className="border-border mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border xs:grid-cols-2">
             <Cell title="Focus ring (WCAG 2.2 SC 2.4.13)">
-              2 px solid, 2 px offset, ≥3:1 contrast against the adjacent
-              surface — on every interactive element, in both light and dark.
+              2 px solid, 2 px offset, ≥3:1 contrast against the adjacent surface — on every
+              interactive element, in both light and dark.
             </Cell>
             <Cell title="Min-viewport contract">
-              Every primitive carries <code className="font-mono">data-min-viewport</code>;
-              the dev-mode outline warns when one renders below its declared
-              floor. Production strips the warning.
+              Every primitive carries <code className="font-mono">data-min-viewport</code>; the
+              dev-mode outline warns when one renders below its declared floor. Production strips
+              the warning.
             </Cell>
             <Cell title="Reduced-motion respect">
-              <code className="font-mono">prefers-reduced-motion: reduce</code>{' '}
-              clamps every animation to 0.01ms globally; client primitives
-              also gate on the <code className="font-mono">useReducedMotion</code>{' '}
-              hook.
+              <code className="font-mono">prefers-reduced-motion: reduce</code> clamps every
+              animation to 0.01ms globally; client primitives also gate on the{' '}
+              <code className="font-mono">useReducedMotion</code> hook.
             </Cell>
             <Cell title="Type / spacing / radius scales">
-              h1–h6, body, long, ui, ui-sm, caption, code variants. Six-step
-              spacing (8/16/24/40/64/96 px). Three-step radius (8/12/16 px).
+              h1–h6, body, long, ui, ui-sm, caption, code variants. Six-step spacing
+              (8/16/24/40/64/96 px). Three-step radius (8/12/16 px).
             </Cell>
             <Cell title="Brand palette (AAA-cleared)">
-              Burnt orange: #7d350c light (8.80:1 on white); #fbb99a dark
-              (11.79:1 on near-black). Repointed from Tailwind violet (July
-              2026) entirely via{' '}
-              <code className="font-mono">@layer interlace.brand</code>{' '}
-              — the same surface you&apos;d use to ship your own brand. Five
-              chart-series hues.
+              Burnt orange: #7d350c light (8.80:1 on white); #fbb99a dark (11.79:1 on near-black).
+              Repointed from Tailwind violet (July 2026) entirely via{' '}
+              <code className="font-mono">@layer interlace.brand</code> — the same surface
+              you&apos;d use to ship your own brand. Five chart-series hues.
             </Cell>
             <Cell title="Skip-to-main + sr-only contract">
-              <code className="font-mono">SkipLink</code> for WCAG 2.4.1 Bypass
-              Blocks; <code className="font-mono">VisuallyHidden</code> for the
-              screen-reader-only contract. Both shipped, both component-form.
+              <code className="font-mono">SkipLink</code> for WCAG 2.4.1 Bypass Blocks;{' '}
+              <code className="font-mono">VisuallyHidden</code> for the screen-reader-only contract.
+              Both shipped, both component-form.
             </Cell>
           </dl>
         </section>
@@ -256,10 +237,9 @@ export default async function GettingStartedPage() {
         <section className="mt-16">
           <h2 className="text-xl font-semibold">Next</h2>
           <p className="text-muted-foreground mt-3">
-            From here, install primitives one at a time as you need them.
-            Every primitive page lists its install command, anatomy, variants,
-            R-rule compliance, and source. Shipping your own brand? Override{' '}
-            <code className="font-mono">@layer interlace.brand</code> — see{' '}
+            From here, install primitives one at a time as you need them. Every primitive page lists
+            its install command, anatomy, variants, R-rule compliance, and source. Shipping your own
+            brand? Override <code className="font-mono">@layer interlace.brand</code> — see{' '}
             <Link
               href="/theme-authoring"
               className="text-foreground underline-offset-4 hover:underline"
@@ -337,9 +317,7 @@ function Step({
   return (
     <section className="mt-12">
       <div className="flex items-baseline gap-3">
-        <span className="text-primary font-mono text-sm font-semibold">
-          STEP {n}
-        </span>
+        <span className="text-primary font-mono text-sm font-semibold">STEP {n}</span>
         <h2 className="text-xl font-semibold">{title}</h2>
       </div>
       <p className="text-muted-foreground mt-3">{description}</p>
@@ -361,13 +339,7 @@ function CodeBlock({ label, code }: { label: string; code: string }) {
   );
 }
 
-function Cell({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Cell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="bg-card p-4">
       <dt className="text-foreground text-sm font-semibold">{title}</dt>

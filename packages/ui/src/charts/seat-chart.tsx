@@ -259,7 +259,6 @@ export function seatLayout(total: number): SeatLayout {
   return { seats, rows, pitch };
 }
 
-
 // ─────────────────────────────────────────────────────────────────
 // Who sits where
 // ─────────────────────────────────────────────────────────────────
@@ -284,11 +283,24 @@ export type PlacedGroup = SeatGroup & {
  * dark.
  */
 const DEFAULT_COLOURS: readonly (readonly [SeatTone, number])[] = [
-  [1, 0], [2, 0], [3, 0], [4, 0], [5, 0],
-  [1, 1], [2, 2], [3, 1], [4, 2], [5, 1],
+  [1, 0],
+  [2, 0],
+  [3, 0],
+  [4, 0],
+  [5, 0],
+  [1, 1],
+  [2, 2],
+  [3, 1],
+  [4, 2],
+  [5, 1],
   ['neutral', 2],
-  [1, 2], [2, 1], [3, 2], [4, 1], [5, 2],
-  ['neutral', 0], ['neutral', 1],
+  [1, 2],
+  [2, 1],
+  [3, 2],
+  [4, 1],
+  [5, 2],
+  ['neutral', 0],
+  ['neutral', 1],
 ];
 
 /**
@@ -300,7 +312,10 @@ const DEFAULT_COLOURS: readonly (readonly [SeatTone, number])[] = [
  * `DEFAULT_COLOURS`, so eleven lists get eleven colours. Groups that name a
  * tone claim their shades first, so the two kinds never share a fill.
  */
-export function placeGroups(groups: readonly SeatGroup[], sides: readonly SeatSide[] = []): PlacedGroup[] {
+export function placeGroups(
+  groups: readonly SeatGroup[],
+  sides: readonly SeatSide[] = [],
+): PlacedGroup[] {
   const sideAt = (id?: string) => sides.findIndex((side) => side.id === id);
   // Shades already taken per tone, so a group with its own tone and a group
   // given a default colour never share a fill.
@@ -437,10 +452,14 @@ const LABELS: SeatChartLabels = {
   summary: (s) => {
     const n = s.number;
     const count = (k: number) => plural(k, 'seat', 'seats', n);
-    const list = (gs: readonly { label: string; seats: number }[]) => gs.map((g) => `${g.label} ${n(g.seats)}`).join(', ');
+    const list = (gs: readonly { label: string; seats: number }[]) =>
+      gs.map((g) => `${g.label} ${n(g.seats)}`).join(', ');
     const parts = [`${count(s.total)}.`];
     if (s.sided) {
-      for (const b of s.blocs) parts.push(b.members.length > 0 ? `${b.label} ${n(b.seats)}: ${list(b.members)}.` : `${b.label} 0.`);
+      for (const b of s.blocs)
+        parts.push(
+          b.members.length > 0 ? `${b.label} ${n(b.seats)}: ${list(b.members)}.` : `${b.label} 0.`,
+        );
       if (s.loose.length > 0) parts.push(`No side: ${list(s.loose)}.`);
     } else if (s.blocs.length > 0) {
       parts.push(`${list(s.blocs)}.`);
@@ -466,7 +485,10 @@ export function describeSeats(
   total: number,
   majority?: number,
   sides: readonly SeatSide[] = [],
-  { summary = LABELS.summary, locale }: { summary?: SeatChartLabels['summary']; locale?: string } = {},
+  {
+    summary = LABELS.summary,
+    locale,
+  }: { summary?: SeatChartLabels['summary']; locale?: string } = {},
 ): string {
   groups = groups.map((g) => ({ ...g, seats: Math.max(0, Math.floor(g.seats)) }));
   const held = groups.reduce((sum, g) => sum + g.seats, 0);
@@ -490,7 +512,10 @@ export function describeSeats(
     sided,
     blocs,
     loose: sided ? groups.filter((g) => !sides.some((side) => side.id === g.side)) : [],
-    largest: best && majority !== undefined ? { label: best.label, seats: best.seats, short: majority - best.seats } : undefined,
+    largest:
+      best && majority !== undefined
+        ? { label: best.label, seats: best.seats, short: majority - best.seats }
+        : undefined,
     number: (k) => format.format(k),
   });
 }
@@ -518,7 +543,13 @@ function Swatch({ className, vacant }: { className?: string; vacant?: boolean })
   return (
     <svg aria-hidden viewBox="0 0 10 10" className="size-2.5 shrink-0 self-center">
       {vacant ? (
-        <circle cx={5} cy={5} r={4.25} strokeWidth={1.5} className="fill-none stroke-muted-foreground" />
+        <circle
+          cx={5}
+          cy={5}
+          r={4.25}
+          strokeWidth={1.5}
+          className="fill-none stroke-muted-foreground"
+        />
       ) : (
         <circle cx={5} cy={5} r={5} className={className} />
       )}
@@ -595,7 +626,8 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
   // Which group holds each seat, in left-to-right order. -1 is vacant: it
   // sits between the left-hand groups and a right-hand side, if any.
   const owner: number[] = [];
-  const rightStart = sides.length > 1 ? placed.findIndex((g) => g.sideIndex === sides.length - 1) : -1;
+  const rightStart =
+    sides.length > 1 ? placed.findIndex((g) => g.sideIndex === sides.length - 1) : -1;
   const split = rightStart === -1 ? placed.length : rightStart;
   const take = (g: PlacedGroup) => {
     for (let k = 0; k < g.seats; k++) owner.push(g.index);
@@ -622,7 +654,12 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
               { opacity: 0, transform: 'scale(0.4)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: SEAT_MS, delay: (i / last) * SPREAD_MS, easing: motionEase(seat, 'enter'), fill: 'backwards' },
+            {
+              duration: SEAT_MS,
+              delay: (i / last) * SPREAD_MS,
+              easing: motionEase(seat, 'enter'),
+              fill: 'backwards',
+            },
           );
         });
       },
@@ -675,7 +712,10 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
   // The bottom row sits on the centre line; the box ends just past its seats.
   const H = Math.ceil(CY + seatRadius + 2);
   const innerEdge = CY - (0.4 * SCALE - seatRadius - 4);
-  const summary = describeSeats(groups, total, majority, sides, { summary: labels.summary, locale });
+  const summary = describeSeats(groups, total, majority, sides, {
+    summary: labels.summary,
+    locale,
+  });
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
   const pct = (n: number) => percent.format(n / total);
   const vacant = total - held;
@@ -740,7 +780,8 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
       </li>
     ) : null;
 
-  const LIST = 'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),14rem))] gap-x-8 p-0 text-ui-sm';
+  const LIST =
+    'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),14rem))] gap-x-8 p-0 text-ui-sm';
 
   // The legend by side, in the order of `sides`, each in its given order.
   const bySide =
@@ -772,7 +813,11 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
       {...props}
     >
       {label ? (
-        <figcaption id={labelId} data-slot="seat-chart-label" className="text-foreground text-ui-sm font-medium">
+        <figcaption
+          id={labelId}
+          data-slot="seat-chart-label"
+          className="text-foreground text-ui-sm font-medium"
+        >
           {label}
         </figcaption>
       ) : null}
@@ -788,7 +833,11 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
               <div
                 className={cn(
                   'flex min-w-0 flex-1 flex-col',
-                  i === 0 ? 'items-start text-start' : i === tallies.length - 1 ? 'items-end text-end' : 'items-center text-center',
+                  i === 0
+                    ? 'items-start text-start'
+                    : i === tallies.length - 1
+                      ? 'items-end text-end'
+                      : 'items-center text-center',
                 )}
               >
                 <span className="text-muted-foreground flex items-center gap-2 text-caption">
@@ -881,7 +930,10 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
                 <p className="text-muted-foreground m-0 text-caption">
                   {block.label ? (
                     <>
-                      {block.label} <span className="text-foreground font-medium tabular-nums">{number(block.seats)}</span>
+                      {block.label}{' '}
+                      <span className="text-foreground font-medium tabular-nums">
+                        {number(block.seats)}
+                      </span>
                     </>
                   ) : (
                     labels.noSide
@@ -902,7 +954,21 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
         </div>
       ) : null}
 
-      <div data-slot="seat-chart-table" className={cn(showTable ? 'overflow-x-auto' : 'sr-only')}>
+      <div
+        data-slot="seat-chart-table"
+        {...(showTable
+          ? {
+              role: 'region',
+              'aria-label': labels.tableCaption(typeof label === 'string' ? label : undefined),
+              tabIndex: 0,
+            }
+          : {})}
+        className={
+          showTable
+            ? 'relative overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+            : 'sr-only'
+        }
+      >
         <table className="w-full text-ui-sm tabular-nums">
           <caption className="text-muted-foreground pb-2 text-start text-caption">
             {labels.tableCaption(typeof label === 'string' ? label : undefined)}
@@ -932,7 +998,9 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
                   {group.label}
                 </th>
                 {sides.length > 0 ? (
-                  <td className="py-2 pe-4">{sides.find((side) => side.id === group.side)?.label ?? '—'}</td>
+                  <td className="py-2 pe-4">
+                    {sides.find((side) => side.id === group.side)?.label ?? '—'}
+                  </td>
                 ) : null}
                 <td className="py-2 pe-4 text-end">{number(byIndex.get(index)!.seats)}</td>
                 <td className="py-2 text-end">{pct(byIndex.get(index)!.seats)}</td>
@@ -956,7 +1024,9 @@ export const SeatChart = React.forwardRef<HTMLElement, SeatChartProps>(function 
               </th>
               {sides.length > 0 ? <td /> : null}
               <td className="py-2 pe-4 text-end font-medium">{number(total)}</td>
-              <td className="py-2 text-end">{majority !== undefined ? labels.majorityCell(number(majority)) : ''}</td>
+              <td className="py-2 text-end">
+                {majority !== undefined ? labels.majorityCell(number(majority)) : ''}
+              </td>
             </tr>
           </tfoot>
         </table>
@@ -985,10 +1055,18 @@ export interface SeatChartCompareProps extends React.ComponentProps<'div'> {
  * the box is too narrow for them. The switch is a container query on this
  * box, not the window.
  */
-export function SeatChartCompare({ columns = 2, className, children, ...props }: SeatChartCompareProps) {
+export function SeatChartCompare({
+  columns = 2,
+  className,
+  children,
+  ...props
+}: SeatChartCompareProps) {
   return (
     <div data-slot="seat-chart-compare" className={cn('@container/compare', className)} {...props}>
-      <div data-slot="seat-chart-compare-grid" className={cn('grid grid-cols-1 gap-x-10 gap-y-12', COLUMNS[columns])}>
+      <div
+        data-slot="seat-chart-compare-grid"
+        className={cn('grid grid-cols-1 gap-x-10 gap-y-12', COLUMNS[columns])}
+      >
         {children}
       </div>
     </div>

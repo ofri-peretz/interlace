@@ -151,9 +151,7 @@ function LayerRow({
             {owns}
           </Typography>
         </Stack>
-        <div className="rounded-lg border border-border bg-card/40 p-4">
-          {children}
-        </div>
+        <div className="rounded-lg border border-border bg-card/40 p-4">{children}</div>
       </Stack>
     </Box>
   );
@@ -184,15 +182,15 @@ function Specimen() {
           The CSS baseline — six layers, one import
         </Typography>
         <Typography variant="long" tone="muted" className="max-w-prose">
-          <code className="font-mono">
-            npx shadcn add @interlace/theme
-          </code>{' '}
-          installs the stylesheets below. Each row names a layer, the file it
-          comes from, what it owns, and shows the thing that stops working
-          without it — a live element or a live computed value, never a
+          <code className="font-mono">npx shadcn add @interlace/theme</code> installs the
+          stylesheets below. Each row names a layer, the file it comes from, what it owns, and shows
+          the thing that stops working without it — a live element or a live computed value, never a
           description.
         </Typography>
-        <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-4">
+        <pre
+          tabIndex={0}
+          className="relative overflow-x-auto rounded-lg border border-border bg-muted/40 p-4"
+        >
           <code className="font-mono text-code">{`@import "tailwindcss";
 @import "@interlace/ui/styles/index.css";`}</code>
         </pre>
@@ -206,9 +204,9 @@ function Specimen() {
         <Probe name="--animate-strand-draw" />
         <Typography variant="caption" tone="muted">
           Registered as a Tailwind theme key, so{' '}
-          <code className="font-mono">animate-strand-draw</code> exists as a
-          utility. This layer also enumerates every long-running animation in
-          the <code className="font-mono">prefers-reduced-motion</code> clamp.
+          <code className="font-mono">animate-strand-draw</code> exists as a utility. This layer
+          also enumerates every long-running animation in the{' '}
+          <code className="font-mono">prefers-reduced-motion</code> clamp.
         </Typography>
       </LayerRow>
 
@@ -228,9 +226,7 @@ function Specimen() {
             <Typography variant="h4" as="p">
               Heading four
             </Typography>
-            <Typography variant="body">
-              Body — the 16px reading size at 1.6 line-height.
-            </Typography>
+            <Typography variant="body">Body — the 16px reading size at 1.6 line-height.</Typography>
             <Typography variant="ui-sm" tone="muted">
               ui-sm — 13px dense UI text.
             </Typography>
@@ -249,21 +245,15 @@ function Specimen() {
         <Stack gap="sm">
           <Typography variant="ui-sm" tone="muted">
             Tab to the control below. The ring is painted by{' '}
-            <code className="font-mono">:focus-visible</code> in this layer —
-            not by the Button — which is why dropping{' '}
-            <code className="font-mono">page/preflight.css</code> silently costs
-            every focusable element in the app its indicator.
+            <code className="font-mono">:focus-visible</code> in this layer — not by the Button —
+            which is why dropping <code className="font-mono">page/preflight.css</code> silently
+            costs every focusable element in the app its indicator.
           </Typography>
           <div className="flex flex-wrap items-end gap-4">
             <Button variant="outline">Focusable</Button>
             <div className="grid gap-2">
-              <Label htmlFor="theme-preflight-input">
-                Placeholder contrast
-              </Label>
-              <Input
-                id="theme-preflight-input"
-                placeholder="AA against every surface"
-              />
+              <Label htmlFor="theme-preflight-input">Placeholder contrast</Label>
+              <Input id="theme-preflight-input" placeholder="AA against every surface" />
             </div>
           </div>
         </Stack>
@@ -274,7 +264,7 @@ function Specimen() {
         file="styles/page/fumadocs.css"
         owns="The fumadocs ↔ shadcn token bridge. Fumadocs ships the --color-fd-* family and not the unprefixed shadcn names, so an app that uses both would otherwise run two colour stories side by side."
       >
-        <pre className="overflow-x-auto">
+        <pre tabIndex={0} className="relative overflow-x-auto">
           <code className="font-mono text-code">{`:root {
   --background: var(--color-fd-background);
   --foreground: var(--color-fd-foreground);
@@ -284,9 +274,8 @@ function Specimen() {
         </pre>
         <Typography variant="caption" tone="muted">
           Inert in an app with no fumadocs — the later{' '}
-          <code className="font-mono">interlace.semantics</code> layer wins.
-          That ordering is the whole reason the layers are declared rather
-          than imported and hoped for.
+          <code className="font-mono">interlace.semantics</code> layer wins. That ordering is the
+          whole reason the layers are declared rather than imported and hoped for.
         </Typography>
       </LayerRow>
 
@@ -297,25 +286,23 @@ function Specimen() {
       >
         <Stack gap="sm">
           <div className="flex flex-wrap items-center gap-4">
-            {['primary', 'background', 'foreground', 'muted', 'border'].map(
-              (name) => (
-                <div key={name} className="flex items-center gap-2">
-                  <span
-                    aria-hidden
-                    className="block size-6 rounded-sm border border-border"
-                    style={{ backgroundColor: `var(--interlace-${name})` }}
-                  />
-                  <Typography variant="caption" tone="muted" as="code">
-                    {name}
-                  </Typography>
-                </div>
-              ),
-            )}
+            {['primary', 'background', 'foreground', 'muted', 'border'].map((name) => (
+              <div key={name} className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className="block size-6 rounded-sm border border-border"
+                  style={{ backgroundColor: `var(--interlace-${name})` }}
+                />
+                <Typography variant="caption" tone="muted" as="code">
+                  {name}
+                </Typography>
+              </div>
+            ))}
           </div>
           <Typography variant="caption" tone="muted">
             Five of {`55`}. The full manifest, with live values, is{' '}
-            <strong>Tokens/Theme Tokens</strong>; the measured contrast table
-            for the semantic aliases is <strong>Foundations/Colors</strong>.
+            <strong>Tokens/Theme Tokens</strong>; the measured contrast table for the semantic
+            aliases is <strong>Foundations/Colors</strong>.
           </Typography>
         </Stack>
       </LayerRow>
@@ -373,8 +360,7 @@ export const Default: Story = {
     const rows = canvasElement.querySelectorAll('[data-slot="theme-layer"]');
     await expect(rows.length).toBe(6);
     await expect(
-      canvasElement.querySelector('[data-slot="theme-alias-check"]')
-        ?.textContent,
+      canvasElement.querySelector('[data-slot="theme-alias-check"]')?.textContent,
     ).toContain('intact');
 
     // The probes must report the scheme the story is actually rendering in.
@@ -392,7 +378,10 @@ export const Default: Story = {
       // (`oklch(100% 0 0)`), so compare the lightness, not the spelling.
       const lightness = /^oklch\(\s*([\d.]+)(%?)/.exec(background ?? '');
       expect(lightness).not.toBeNull();
-      expect(Number(lightness![1]) / (lightness![2] ? 100 : 1)).toBeCloseTo(dark ? 0.155 : 0.989, 4);
+      expect(Number(lightness![1]) / (lightness![2] ? 100 : 1)).toBeCloseTo(
+        dark ? 0.155 : 0.989,
+        4,
+      );
     });
   },
 };
