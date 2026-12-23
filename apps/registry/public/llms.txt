@@ -1,6 +1,6 @@
 # Interlace Design System — component registry
 
-> 294 installable React components served over the shadcn registry protocol. Every item publishes its contract — the React Server Component boundary, a declared minimum viewport, the keyboard path, the state union it models, and its own semver — so a machine can choose a component on facts instead of on a screenshot.
+> 304 installable React components served over the shadcn registry protocol. Every item publishes its contract — the React Server Component boundary, a declared minimum viewport, the keyboard path, the state union it models, and its own semver — so a machine can choose a component on facts instead of on a screenshot.
 
 Install copies source into the consumer tree; there is no runtime package to depend on. Big Time Public License 2.0.2: free for personal use, non-profits and companies under $2M revenue. Built on Base UI and Tailwind CSS v4.
 
@@ -54,41 +54,41 @@ Filter `agent-index.json` on the contract, not on the name. The fields that deci
 
 Current distribution across the catalogue:
 
-- rendering: 163 client, 131 server
-- keyboard: 230 none, 64 handled
-- built-in loading state: 40 of 294
-- declared minViewport: 190 at 320, 7 at 480, 1 at 768, 96 at inherited
+- rendering: 170 client, 134 server
+- keyboard: 240 none, 64 handled
+- built-in loading state: 40 of 304
+- declared minViewport: 198 at 320, 7 at 480, 1 at 768, 98 at inherited
 
 ## Taxonomy
 
 Two axes, both on every item. **Tier** is the DS layer (composition runs upward only). **Category** is intent.
 
+- tier `pattern` — 82 item(s)
 - tier `primitive` — 81 item(s)
-- tier `pattern` — 76 item(s)
 - tier `game` — 50 item(s)
-- tier `effect` — 28 item(s)
+- tier `effect` — 30 item(s)
 - tier `util` — 24 item(s)
 - tier `chart` — 16 item(s)
-- tier `template` — 13 item(s)
+- tier `template` — 15 item(s)
 - tier `starter` — 3 item(s)
 - tier `theme` — 3 item(s)
 
+- category `pattern` (Patterns) — 82 item(s)
 - category `primitive` (Primitives) — 81 item(s)
-- category `pattern` (Patterns) — 76 item(s)
 - category `games` (Games) — 50 item(s)
 - category `game` (Games) — 50 item(s)
 - category `foundation` (Foundation) — 40 item(s)
 - category `blog` (Blog & long-form) — 37 item(s)
+- category `form` (Form & input) — 34 item(s)
 - category `data` (Data display) — 34 item(s)
-- category `form` (Form & input) — 32 item(s)
-- category `effect` (Effects) — 28 item(s)
-- category `feedback` (Feedback) — 25 item(s)
-- category `decorative` (Decorative) — 25 item(s)
+- category `effect` (Effects) — 30 item(s)
+- category `feedback` (Feedback) — 29 item(s)
+- category `decorative` (Decorative) — 26 item(s)
 - category `util` (Utilities) — 24 item(s)
-- category `navigation` (Navigation) — 19 item(s)
-- category `marketing` (Marketing) — 17 item(s)
+- category `navigation` (Navigation) — 20 item(s)
+- category `marketing` (Marketing) — 19 item(s)
 - category `chart` (Charts) — 16 item(s)
-- category `template` (Templates) — 13 item(s)
+- category `template` (Templates) — 15 item(s)
 - category `overlay` (Overlay) — 10 item(s)
 - category `a11y` (A11y) — 5 item(s)
 - category `starter` (Starters) — 3 item(s)
@@ -110,13 +110,13 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 
 - [Accordion](https://ds.interlace.tools/c/accordion): A disclosure stack: a column of headers whose panels open and close. Wraps @base-ui/react/accordion — Base UI owns the open state (single or multiple), the keyboard model and every piece of the accordion ARIA.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/accordion.json`
-  - contract: client, min 320px, keyboard via Base UI accordion, v2.3.1
+  - contract: client, min 320px, keyboard via Base UI accordion, v2.3.2
 - [Alert](https://ds.interlace.tools/c/alert): A bordered in-page message with `role="alert"`, an optional leading icon, a title and a description, in two tones (default and destructive).
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/alert.json`
   - contract: server, v2.0.2
 - [Alert Dialog](https://ds.interlace.tools/c/alert-dialog): A modal confirmation dialog for *destructive or otherwise consequential* actions ("Delete project", "Sign out everywhere"). Distinct from `Dialog`: the underlying Base UI primitive disables outside-click and Escape-only dismissal so the user MUST…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/alert-dialog.json`
-  - contract: client, min 320px, keyboard via Base UI alert-dialog, v2.3.1
+  - contract: client, min 320px, keyboard via Base UI alert-dialog, v2.3.3
 - [Aspect Ratio](https://ds.interlace.tools/c/aspect-ratio): A single block-level wrapper that reserves space by ratio (CSS `aspect-ratio`) and stretches to the parent's width. Use it as the *frame* for media that arrives async — images, video, embeds, charts — so the surrounding layout never shifts…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/aspect-ratio.json`
   - contract: server, min 320px, v1.1.0
@@ -134,43 +134,43 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, min 480px, v2.2.1
 - [Button](https://ds.interlace.tools/c/button): The minimal-surface counterpart to [dialog.tsx](./dialog.tsx). Where Dialog exercises compound composition + portal + focus, Button exercises the variant + render-prop polymorphism + native-event passthrough surface.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/button.json`
-  - contract: client, loading state, keyboard via Base UI use-render, v3.6.3
+  - contract: client, loading state, keyboard via Base UI use-render, v3.7.0
 - [Button Variants](https://ds.interlace.tools/c/button-variants): The cva variant map that `button.tsx` imports — variant × size class strings and nothing else. Pure CVA: no React, no client APIs, so a server component can style a plain `<a>` with `buttonVariants({ variant, size })`.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/button-variants.json`
-  - contract: server, v3.5.3
+  - contract: server, v3.6.0
 - [Calendar](https://ds.interlace.tools/c/calendar): One month of days to pick one from: the date grid of a booking page, a date field's popup, a "when" step. Days are plain `YYYY-MM-DD` strings (see `calendar-model`), so the day a reader picks is the day the server stores, in every time zone.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/calendar.json`
-  - contract: client, min 320px, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/End/Home/PageDown/PageUp, states open|today|selected|unavailable|outside, v1.2.2
+  - contract: client, min 320px, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/End/Home/PageDown/PageUp, states open|today|selected|unavailable|outside, v1.2.4
 - [Calendar Model](https://ds.interlace.tools/c/calendar-model): The pure half of `Calendar`: dates as plain `YYYY-MM-DD` strings, the month grid, the keyboard moves of the WAI-ARIA date grid, and the bounds.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/calendar-model.json`
   - contract: server, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/End/Home/PageDown/PageUp, v1.0.0
 - [Callout](https://ds.interlace.tools/c/callout): Inline-prose annotation. The "stop and read this" surface that punctuates long-form content (docs, MDX, READMEs). Distinct from `Alert` — Alert is an out-of-band runtime banner ("your save failed"), Callout is an in-band authored aside ("note: this rule is…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/callout.json`
   - contract: server, min 320px, v2.1.4
-- [Card](https://ds.interlace.tools/c/card): A bordered, rounded content surface with header / title / description / action / content / footer parts. The surface, radius and border come from `Box`; the card owns only its column layout, its padding and its shadow.
+- [Card](https://ds.interlace.tools/c/card): A bordered, rounded content surface with header / title / description / action / content / footer parts. The surface, radius and border come from `Box`; the card owns only its column layout, and its padding. It is flat: a border says "surface", and shadows…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/card.json`
-  - contract: server, loading state, v2.4.1
+  - contract: server, loading state, v2.5.0
 - [Checkbox](https://ds.interlace.tools/c/checkbox): Tri-state boolean form control (checked / unchecked / indeterminate). Built on @base-ui/react/checkbox: Base UI owns `role="checkbox"`, `aria-checked="mixed"`, Space activation, and the controlled/uncontrolled pair (`checked` + `onCheckedChange` /…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/checkbox.json`
-  - contract: client, min 320px, keyboard via Base UI checkbox, v2.1.2
+  - contract: client, min 320px, keyboard via Base UI checkbox, v2.2.0
 - [Choice Card](https://ds.interlace.tools/c/choice-card): Big, tappable tiles for picking: one answer to a question, the topics a reader cares about, the kind of session a group wants. A tile carries a title, an optional line of description and an optional picture or icon, and the whole tile is the control, so a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/choice-card.json`
   - contract: client, min 320px, keyboard via Base UI checkbox, states grid|list, v1.0.2
 - [Code Block](https://ds.interlace.tools/c/code-block): Fenced code block with a title bar (title left, language tag + copy button right). The copy action shells out to `navigator.clipboard.writeText` and flips an inline "Copied" affordance for 1.5s — the only piece of state this primitive owns. Everything else…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/code-block.json`
-  - contract: client, min 320px, loading state, v2.2.1
+  - contract: client, min 320px, loading state, v2.3.0
 - [Code Editor](https://ds.interlace.tools/c/code-editor): CodeEditor — an editable code surface whose visual layer is DIAGNOSTICS, not syntax colour.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/code-editor.json`
-  - contract: client, v2.1.2
+  - contract: client, v2.1.3
 - [Collapsible](https://ds.interlace.tools/c/collapsible): A single open/close disclosure surface. Wraps Base UI's `Collapsible.Root`, `Collapsible.Trigger`, `Collapsible.Panel` so consumers get the controlled / uncontrolled state machine, ARIA wiring (`aria-controls`, `aria-expanded`, `id`), keyboard semantics…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/collapsible.json`
-  - contract: client, min 320px, keyboard via Base UI collapsible, v2.2.0
+  - contract: client, min 320px, keyboard via Base UI collapsible, v2.2.1
 - [Combobox](https://ds.interlace.tools/c/combobox): A text input that filters a list. Built on `@base-ui/react/combobox`: Base UI owns the filtering (`Intl.Collator`-backed `useFilter`), the combobox/listbox ARIA pairing, VIRTUAL focus (the input keeps DOM focus and `aria-activedescendant` moves), single +…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/combobox.json`
   - contract: client, min 320px, loading state, keyboard via Base UI combobox, v3.7.0
 - [Command Palette](https://ds.interlace.tools/c/command-palette): ⌘K. A modal surface holding one filterable list of actions.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/command-palette.json`
-  - contract: client, min 320px, keyboard via Base UI combobox, v3.1.4
+  - contract: client, min 320px, keyboard via Base UI combobox, v3.1.6
 - [Container](https://ds.interlace.tools/c/container): The width contract from LAYOUT_PHILOSOPHY.md §2: four sizes only, each mapped to one layout token, plus the responsive horizontal padding scale `px-4 xs:px-6 lg:px-8` (§5).
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/container.json`
   - contract: server, keyboard via Base UI use-render, v3.0.1
@@ -179,13 +179,13 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, keyboard via Base UI context-menu, v2.3.0
 - [Data State](https://ds.interlace.tools/c/data-state): The single conditional swap point for a data surface, and the place the design system says what an ABSENCE is.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/data-state.json`
-  - contract: server, min 320px, states loading|error|not-applicable|not-counted|empty|partial|truncated|first-measurement|idle, v1.1.2
+  - contract: server, min 320px, states loading|error|not-applicable|not-counted|empty|partial|truncated|first-measurement|idle, v1.1.3
 - [Data State Model](https://ds.interlace.tools/c/data-state-model): Nothing in this file imports React, touches the DOM, or renders anything. It is the part of the absence contract that can be *proved* — the union, the precedence order, the announcement each state owes a screen reader, and the class set that paints it — so…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/data-state-model.json`
   - contract: server, loading state, states loading|error|not-applicable|not-counted|empty|partial|truncated|first-measurement|idle, v1.0.0
 - [Dialog](https://ds.interlace.tools/c/dialog): A MODAL dialog: it traps focus, dismisses on Escape and on an outside click, marks the rest of the page inert while open, and restores focus to the trigger on close. Base UI owns all of that, which is exactly why this file never says so anywhere else — and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/dialog.json`
-  - contract: client, min 320px, keyboard via Base UI dialog, v2.6.0
+  - contract: client, min 320px, keyboard via Base UI dialog, v2.6.1
 - [Direction](https://ds.interlace.tools/c/direction): Sets the reading direction once, for both halves of a component: the CSS and the keyboard.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/direction.json`
   - contract: client, min 320px, keyboard via Base UI direction-provider, v1.0.0
@@ -194,10 +194,10 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, keyboard via Base UI drawer, states top|right|bottom|left, v1.4.0
 - [Dropdown Menu](https://ds.interlace.tools/c/dropdown-menu): A button-triggered command menu — items, checkbox and radio items, submenus, plus a `Compose` array shorthand. Wraps @base-ui/react/menu: Base UI owns open state, positioning, focus and typeahead; we own the popup and the rows.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/dropdown-menu.json`
-  - contract: client, min 320px, keyboard via Base UI menu, v2.2.2
+  - contract: client, min 320px, keyboard via Base UI menu, v2.2.3
 - [Featured Icon](https://ds.interlace.tools/c/featured-icon): An icon set in a tinted rounded square or circle, with a soft outer ring: the mark at the head of a feature card, a step, or a section. It gives a row of features one shared shape, so the icons read as a set rather than as loose glyphs of different weights.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/featured-icon.json`
-  - contract: server, min 320px, v1.0.1
+  - contract: server, min 320px, v1.0.2
 - [File Drop](https://ds.interlace.tools/c/file-drop): A place to hand over files: drop them on it or press it to pick, see what was chosen, take one back out. For a document with a request, photos for a gallery, a sheet to import.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/file-drop.json`
   - contract: client, min 320px, states type|size|count, v1.0.2
@@ -227,10 +227,10 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, min 320px, v1.0.2
 - [Label](https://ds.interlace.tools/c/label): Form-control label. No headless dep — Base UI's `Field.Label` is the forms-aware variant (see `form.tsx`); this is the lower-level shadcn-canon label for controls that own their own id wiring. Server component. Mirrors…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/label.json`
-  - contract: server, min 320px, v1.1.1
+  - contract: server, min 320px, v1.1.2
 - [List](https://ds.interlace.tools/c/list): A list whose markers carry the voice of the page: numbered claims, a row of checks, a "what we're not saying" list of crosses. The marker sits on the first line of each item, whatever the item holds: a sentence, rich text with inline `Citation` chips, a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/list.json`
-  - contract: server, min 320px, states bullet|number|check|cross, v1.0.2
+  - contract: server, min 320px, states bullet|number|check|cross|tree, v1.1.0
 - [Meter](https://ds.interlace.tools/c/meter): ONE inline bar, absorbing three that were hand-rolled separately across the phase-10 corpus: an odds bar, a score meter and a reviewer bar. They differed in tone and in what the denominator meant; they did not differ in anything that justified three…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/meter.json`
   - contract: server, min 320px, loading state, states loading|error|not-applicable|not-counted|empty|partial|truncated|first-measurement|idle, v1.0.2
@@ -245,7 +245,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, keyboard via Base UI otp-field, v1.1.3
 - [Pagination](https://ds.interlace.tools/c/pagination): The page-navigation bar: a `<nav aria-label="pagination">` of anchor links with previous / next / ellipsis parts. It is presentation only — it computes no page numbers and knows no total.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/pagination.json`
-  - contract: server, min 320px, v3.6.3
+  - contract: server, min 320px, v3.8.0
 - [Popover](https://ds.interlace.tools/c/popover): A non-modal floating panel anchored to its trigger. It dismisses on Escape and on an outside click and returns focus to the trigger, but it does NOT trap focus or make the page inert.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/popover.json`
   - contract: client, min 320px, keyboard via Base UI popover, v2.3.0
@@ -254,16 +254,16 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, keyboard via Base UI progress, v1.1.2
 - [Prose](https://ds.interlace.tools/c/prose): The article-body wrapper. Renders an `<article>` whose descendants (`h1`–`h6`, `p`, `a`, `ul`/`ol`/`li`, `blockquote`, `figure`/`figcaption`, `code`/`pre`, `table`, `img`) get DS-token-mapped typography without per-element class gymnastics in the consumer.…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/prose.json`
-  - contract: client, min 320px, states article|div|main|section, v3.6.4
+  - contract: client, min 320px, states article|div|main|section, v3.7.0
 - [Published Date](https://ds.interlace.tools/c/published-date): Article publish-date stamp. A pure surface primitive that renders a semantic `<time dateTime={iso}>` with a human-readable label produced by `Intl.DateTimeFormat` at render time. The native element owns the machine value (the `dateTime` attribute is what…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/published-date.json`
   - contract: server, min 320px, loading state, states long|short, v1.1.0
 - [Radio Group](https://ds.interlace.tools/c/radio-group): Single-select control over 2+ mutually exclusive options. Built on @base-ui/react/radio-group + /radio: Base UI owns `role="radiogroup"`, roving-tabindex arrow navigation, and the controlled/uncontrolled pair (`value` + `onValueChange` / `defaultValue`).…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/radio-group.json`
-  - contract: client, min 320px, keyboard via Base UI radio-group, v1.3.2
+  - contract: client, min 320px, keyboard via Base UI radio-group, v1.3.3
 - [Reading Settings](https://ds.interlace.tools/c/reading-settings): A text size control and a More contrast toggle: two small controls for the reader, not the theme author. They write the `data-text-size` and `data-contrast` attributes on `<html>` through `useReadingPrefs`, remember the choice, and `THEME_SCRIPT` puts it…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/reading-settings.json`
-  - contract: client, v1.1.1
+  - contract: client, v1.1.2
 - [Reading Strand](https://ds.interlace.tools/c/reading-strand): ReadingStrand — reading progress as the brand's draw verb: a single strand-a line at the top of the viewport that draws itself as the reader moves through the piece. BRAND_PHILOSOPHY: one strand, drawn — never faded.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/reading-strand.json`
   - contract: client, v1.1.1
@@ -278,7 +278,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, v1.6.0
 - [Section Boundary](https://ds.interlace.tools/c/section-boundary): The "stream per section" primitive. Fuses React Suspense + a class-based ErrorBoundary into one component so a template can render section-by-section with per-section skeleton + per-section error fallback. The page paints whatever's ready; slow / failed…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/section-boundary.json`
-  - contract: client, min 320px, v2.1.0
+  - contract: client, min 320px, v2.1.1
 - [Section Index](https://ds.interlace.tools/c/section-index): SectionIndex — the numbered eyebrow: a zero-padded mono numeral in the AAA brand orange beside an uppercase tracked label. The page's sections become a legible sequence ("01 THE AGENDA … 04 THE PROOF"), telling readers there is an order and where they…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/section-index.json`
   - contract: server, v1.1.1
@@ -290,19 +290,19 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, keyboard via Base UI separator, v1.1.0
 - [Sheet](https://ds.interlace.tools/c/sheet): A modal panel anchored to one edge of the viewport — a nav drawer, a filter panel, a settings pane. Base UI's Dialog owns the open state, the focus trap, page inerting, Escape and outside-press dismissal; we own the scrim, the slide and the side geometry.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/sheet.json`
-  - contract: client, min 320px, keyboard via Base UI dialog, states top|right|bottom|left|start|end, v2.5.0
+  - contract: client, min 320px, keyboard via Base UI dialog, states top|right|bottom|left|start|end, v2.5.1
 - [Skeleton](https://ds.interlace.tools/c/skeleton): Loading-state placeholder. ONE component, many shapes — the `variant` prop picks the silhouette of the resting component being loaded so the page layout doesn't jump when real data arrives.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/skeleton.json`
-  - contract: server, min 320px, states rect|circle|text|paragraph|avatar|badge|breadcrumb|button|card|code-block|input|menu|pagination|prose|tabs|tag|toc|checkbox|form|label|number-field|radio-group|select|slider|switch|textarea|article-card|author-byline|data-table|newsletter-form|page-header|prev-next-post|stat-card|chart|metric-table|sparkline|meter|stat-strip, v2.1.3
+  - contract: server, min 320px, states rect|circle|text|paragraph|avatar|badge|breadcrumb|button|card|code-block|input|menu|pagination|prose|tabs|tag|toc|checkbox|form|label|number-field|radio-group|select|slider|switch|textarea|article-card|author-byline|data-table|newsletter-form|page-header|prev-next-post|stat-card|chart|metric-table|sparkline|meter|stat-strip, v2.1.4
 - [Skeleton Variants](https://ds.interlace.tools/c/skeleton-variants): Single source of truth for the `<Skeleton variant>` discriminated union. Every entry maps to a Tailwind shape class set that paints a placeholder matching the corresponding primitive / pattern / template.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/skeleton-variants.json`
-  - contract: server, states rect|circle|text|paragraph|avatar|badge|breadcrumb|button|card|code-block|input|menu|pagination|prose|tabs|tag|toc|checkbox|form|label|number-field|radio-group|select|slider|switch|textarea|article-card|author-byline|data-table|newsletter-form|page-header|prev-next-post|stat-card|chart|metric-table|sparkline|meter|stat-strip, v2.1.0
+  - contract: server, states rect|circle|text|paragraph|avatar|badge|breadcrumb|button|card|code-block|input|menu|pagination|prose|tabs|tag|toc|checkbox|form|label|number-field|radio-group|select|slider|switch|textarea|article-card|author-byline|data-table|newsletter-form|page-header|prev-next-post|stat-card|chart|metric-table|sparkline|meter|stat-strip, v2.1.1
 - [Skip Link](https://ds.interlace.tools/c/skip-link): The "jump to main content" link that satisfies WCAG 2.4.1 (Bypass Blocks): an `sr-only` anchor that pops into the top-left corner the moment it takes focus, letting a keyboard user step past the header and nav in one Tab.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/skip-link.json`
   - contract: server, min 320px, v2.1.1
 - [Slider](https://ds.interlace.tools/c/slider): Range / value-picker primitive on top of @base-ui/react/slider. Compositional API: Slider.Root + Track + Indicator + Thumb. Re-exports the DS-styled surface (rail, fill, thumb) without owning state — Base UI handles keyboard (Arrow / Home / End / PageUp /…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/slider.json`
-  - contract: client, min 320px, keyboard via Base UI slider, v1.4.1
+  - contract: client, min 320px, keyboard via Base UI slider, v1.4.2
 - [Spinner](https://ds.interlace.tools/c/spinner): Something is working and there is no number to show yet. The shadcn core `spinner` item, drawn in Interlace tokens. Use `Progress` when you know how far along it is, and `Skeleton` when you know the shape of what is coming.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/spinner.json`
   - contract: server, min 320px, v1.0.0
@@ -311,13 +311,13 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, keyboard via Base UI use-render, v2.0.0
 - [Stat Strip](https://ds.interlace.tools/c/stat-strip): The measurement strip: a dense row of labelled numbers, each with an optional note and an optional change. It appeared in **all six** of the artifacts catalogued for phase 10, hand-rolled four separate times, and it is the smallest surface where the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/stat-strip.json`
-  - contract: server, min 320px, loading state, states loading|error|not-applicable|not-counted|empty|partial|truncated|first-measurement|idle, v2.1.3
+  - contract: server, min 320px, loading state, states loading|error|not-applicable|not-counted|empty|partial|truncated|first-measurement|idle, v2.1.4
 - [Switch](https://ds.interlace.tools/c/switch): Binary on/off control with immediate effect (no submit step) — the distinction from Checkbox, which collects a value for a form. Built on @base-ui/react/switch: Base UI owns `role="switch"`, `aria-checked`, Space/Enter activation and the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/switch.json`
-  - contract: client, min 320px, keyboard via Base UI switch, v1.3.1
-- [Tabs](https://ds.interlace.tools/c/tabs): A tab bar and its panels. Wraps @base-ui/react/tabs: Base UI owns which tab is selected, arrow-key roving focus and the tablist/tab/tabpanel ARIA; we own the muted pill list and the raised face of the selected tab.
+  - contract: client, min 320px, keyboard via Base UI switch, v1.3.2
+- [Tabs](https://ds.interlace.tools/c/tabs): A tab bar and its panels. Wraps @base-ui/react/tabs: Base UI owns which tab is selected, arrow-key roving focus and the tablist/tab/tabpanel ARIA; we own the ruled list and the strand drawn under the selected tab.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/tabs.json`
-  - contract: client, min 320px, keyboard via Base UI tabs, v2.4.3
+  - contract: client, min 320px, keyboard via Base UI tabs, v2.5.1
 - [Tag](https://ds.interlace.tools/c/tag): A tiny inline anchor used to surface taxonomy (rule categories, plugin tags, article topics). Two exports because tag chips almost always appear in a wrapping cluster — `TagList` ships the canonical `<ul>`-of-`<li>` semantics so consumers don't reinvent…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/tag.json`
   - contract: server, min 320px, loading state, v1.4.3
@@ -326,25 +326,25 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, min 320px, v3.1.1
 - [Theme Switcher](https://ds.interlace.tools/c/theme-switcher): The UI half of the two-axis theme contract (`styles/index.css`, `src/lib/use-theme.ts`). Two controls, because the two axes are genuinely different questions and a single control that tries to serve both ends up as a four-item list called "Light / Dark /…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/theme-switcher.json`
-  - contract: client, min 320px, v2.1.2
+  - contract: client, min 320px, v2.2.0
 - [Thread Mark](https://ds.interlace.tools/c/thread-mark): Interlace's thread, drawn as a state. Where a generic kit reaches for a spinner, an empty-box icon and a red warning triangle, Interlace says the same things with its one motif:
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/thread-mark.json`
   - contract: server, states woven|drawing|loose|cut, v1.0.1
 - [Toast](https://ds.interlace.tools/c/toast): Transient, portal-mounted notification. Wraps `@base-ui/react/toast` (Provider, Portal, Viewport, Root, Title, Description, Close) and overlays the Interlace tone system on top — four semantic tones (`info`, `success`, `warning`, `danger`) that each render…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/toast.json`
-  - contract: client, min 320px, keyboard via Base UI toast, v2.4.0
+  - contract: client, min 320px, keyboard via Base UI toast, v2.4.1
 - [Toc](https://ds.interlace.tools/c/toc): The in-page Table of Contents. A long read needs a quiet map of its headings that shows where the reader is and lets them jump. On a wide layout it is a rail beside the text (`Toc`); on a narrow one it is a slim bar that names the current section and opens…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/toc.json`
-  - contract: client, min 480px, states auto|always|never, v2.2.0
+  - contract: client, min 480px, states auto|always|never, v2.3.0
 - [Toggle](https://ds.interlace.tools/c/toggle): A two-state button (pressed / not-pressed) and a grouped form thereof (mutually-exclusive or multi-select). Wraps @base-ui/react/toggle and @base-ui/react/toggle-group; we own the surface (size, variant, focus ring) and Base UI owns the pressed-state…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/toggle.json`
   - contract: client, min 320px, keyboard via Base UI toggle, v2.2.3
 - [Toolbar](https://ds.interlace.tools/c/toolbar): A row of controls that acts as ONE stop in the Tab order: Tab enters the toolbar on its last-focused control and leaves it on the next Tab, and the arrow keys move between the controls inside, Home and End jump to the ends, and focus wraps. A formatting…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/toolbar.json`
-  - contract: client, min 320px, keyboard via Base UI toolbar, v3.6.3
+  - contract: client, min 320px, keyboard via Base UI toolbar, v3.7.0
 - [Tooltip](https://ds.interlace.tools/c/tooltip): A short label that appears beside its trigger on hover or on keyboard focus. Wraps @base-ui/react/tooltip and adds the one thing Base UI 1.6 does not emit: the `role="tooltip"` / `aria-describedby` pair.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/tooltip.json`
-  - contract: client, min 320px, keyboard via Base UI tooltip, v2.2.3
+  - contract: client, min 320px, keyboard via Base UI tooltip, v2.2.4
 - [Typography](https://ds.interlace.tools/c/typography): One component renders every row of the type scale (h1–h6, body, long-form, UI, caption, code) through a single `variant`, plus an orthogonal semantic `tone`. The reading-vs-UI distinction (TYPOGRAPHY_PHILOSOPHY "Reading mode vs UI mode") is encoded in the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/typography.json`
   - contract: server, v2.2.0
@@ -357,6 +357,9 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 - [Account Menu](https://ds.interlace.tools/c/account-menu): The account control at the right end of a `Topbar`'s `actions` slot, for any sign-in service. It has the three states every app with accounts has:
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/account-menu.json`
   - contract: client, min 320px, v1.0.4
+- [Agent Run](https://ds.interlace.tools/c/agent-run): A coding agent at work, as a transcript: one line per step, a live status line, and the size of each edit. It is driven only by props; the consumer owns the run and renders each step as it happens.
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/agent-run.json`
+  - contract: client, min 320px, states queued|running|done|failed, v1.0.0
 - [App Header](https://ds.interlace.tools/c/app-header): The bar at the top of an app-like view on a phone: a way back at the start, the view's title in the middle, one or two actions at the end. It sticks to the top, clears the notch or status bar (`env(safe-area-inset-top)`), and shows its surface and border…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/app-header.json`
   - contract: server, min 320px, v1.1.2
@@ -368,7 +371,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, min 320px, v1.0.0
 - [Article Card](https://ds.interlace.tools/c/article-card): Two article tiles that share one focusable-anchor shell: `ArticleCard`, the stacked grid tile with the cover on top, and `FeaturedArticleCard`, the full-bleed hero whose copy sits on a gradient scrim over the image. Both read the same props.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/article-card.json`
-  - contract: client, loading state, states stack|overlay, v3.6.0
+  - contract: client, loading state, states stack|overlay, v3.8.0
 - [Article List Grid](https://ds.interlace.tools/c/article-list-grid): Grid of ArticleCards with an optional featured slot above. The pattern blog index pages reach for: one big featured card (overlay variant) above N tiles. Composes RelatedPosts-style streaming with proper loading + empty states.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/article-list-grid.json`
   - contract: server, min 320px, loading state, v2.2.0
@@ -396,15 +399,15 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 - [Claim Card](https://ds.interlace.tools/c/claim-card): One claim, examined. The card quotes a claim as a reader heard it, gives a short answer, and keeps the evidence one click away in collapsible sections: the facts and their sources, who makes the claim, where the record is contested, what the answer does…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/claim-card.json`
   - contract: server, min 320px, v1.3.0
-- [Code Window](https://ds.interlace.tools/c/code-window): macOS-style window chrome for wrapping editor, terminal, or code-preview content: a bordered `bg-card` box plus an optional title bar with the three traffic-light dots, a centred monospace filename, and an actions slot.
+- [Code Window](https://ds.interlace.tools/c/code-window): Editor chrome for wrapping editor, terminal, or code-preview content: a bordered `bg-card` box plus an optional title bar with the open file as a tab and an actions slot.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/code-window.json`
-  - contract: client, v3.1.3
+  - contract: client, v3.2.1
 - [Commitment](https://ds.interlace.tools/c/commitment): The end of a session, and a week later. `CommitmentPicker` asks each person to pick one thing to do this week, from a short list or in their own words, and says when they will be asked about it. `CommitmentCheckIn` is that question, on the follow-up link…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/commitment.json`
   - contract: client, min 320px, states done|partly|not-yet, v1.2.2
 - [Cta Section](https://ds.interlace.tools/c/cta-section): Call-to-action section. Title + description + 1-2 action buttons in a centred column on a tinted surface. The shape every landing page reaches for ("Ready to ship?" / "Start your trial" / "Read the docs"). Server component.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/cta-section.json`
-  - contract: server, min 320px, loading state, v2.2.0
+  - contract: server, min 320px, loading state, states subtle|primary|neutral, v2.3.0
 - [Data Table](https://ds.interlace.tools/c/data-table): Columns, sorting, row selection, pagination, and the three states a table spends most of its life in (loading / empty / error). It composes primitives — Checkbox, Pagination, Skeleton, Button — so it is a pattern, not a primitive.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/data-table.json`
   - contract: client, min 320px, loading state, states asc|desc, v2.5.0
@@ -416,7 +419,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, states step|all, v2.2.1
 - [Empty State](https://ds.interlace.tools/c/empty-state): The "nothing here yet" surface. Used wherever a list, table, or search returns zero rows AND the consumer can act on it (create the first item, adjust filters, link to docs). Empty states are first-class UX, not an afterthought — `LOADING_PHILOSOPHY` flags…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/empty-state.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
 - [Error Fallback](https://ds.interlace.tools/c/error-fallback): What a screen shows when it crashes, instead of a blank page or a red box. Plain words, a Try again button, a way out, and a short reference a person can quote. It reports the error once, on mount, through `reportError` (or the `report` you pass), and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/error-fallback.json`
   - contract: client, min 320px, v1.0.2
@@ -425,13 +428,13 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, loading state, v2.0.0
 - [Feature Grid](https://ds.interlace.tools/c/feature-grid): Grid of small "feature" cards: icon + title + 1-2 line description. The shape every landing page reaches for to spell out "what we do" in 3-6 cells. Server component, no hooks.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/feature-grid.json`
-  - contract: server, min 320px, loading state, v2.2.0
+  - contract: server, min 320px, loading state, v2.3.0
 - [Figure](https://ds.interlace.tools/c/figure): Semantic media block. `<figure>` is the right element for *self-contained* media (image, diagram, code screenshot, chart) with an optional caption that scrolls with it. Composes `AspectRatio` so the layout reserves space before the asset loads — preventing…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/figure.json`
   - contract: server, min 320px, v2.0.0
 - [Flip Card](https://ds.interlace.tools/c/flip-card): A card with two faces: a front that asks (a claim, a question) and a back that answers (with any children, such as source links). Pressing the card turns it over in 3D. It makes the reader commit to a guess before the answer arrives, which is what turns a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/flip-card.json`
-  - contract: client, min 320px, v1.3.1
+  - contract: client, min 320px, v1.3.2
 - [Focus Grid](https://ds.interlace.tools/c/focus-grid): A grid of picture cards where the one you point at or tab to stays bright and the others step back. It helps a reader compare a few visual options (destinations, case studies, chapters) without the grid feeling busy.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/focus-grid.json`
   - contract: server, min 320px, v1.3.2
@@ -441,24 +444,30 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 - [Guess Reveal](https://ds.interlace.tools/c/guess-reveal): A one-question quiz: a question, two to four answers as buttons, and an explanation that opens once the reader picks. The pick is marked right or wrong with a short movement, the right answer is always shown, and the consumer hears about it through…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/guess-reveal.json`
   - contract: client, min 320px, v1.3.1
+- [Handoff Notice](https://ds.interlace.tools/c/handoff-notice): The "done here, carry on over there" screen: a browser tab that finished its part of a flow (consent granted, sign-in complete) and tells the reader where to go next: back to their terminal or their app, with the command to run when there is one.
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/handoff-notice.json`
+  - contract: server, min 320px, v1.1.0
 - [Hero](https://ds.interlace.tools/c/hero): The above-the-fold section every landing page reaches for: eyebrow, headline, supporting copy, primary + secondary CTAs, optional media slot. Server-component-safe; the calm-confident-technical voice is enforced by Typography variants (no h1 with…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/hero.json`
-  - contract: server, min 320px, v2.1.1
+  - contract: server, min 320px, v2.3.0
 - [Hero Cosmic](https://ds.interlace.tools/c/hero-cosmic): The cosmic landing hero: a full-height gradient surface carrying a twinkling starfield, shooting stars and meteors behind an eyebrow / headline / tagline / two-CTA column. A preset, not a kit — pass copy and CTAs and the decorative layer is already wired.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/hero-cosmic.json`
-  - contract: client, min 320px, v5.2.0
+  - contract: client, min 320px, v5.3.0
 - [Install Hero](https://ds.interlace.tools/c/install-hero): A developer-tool hero whose primary action is the install command itself, with the docs as the secondary action (the pattern on Vercel, Clerk and Claude Code's pages). Built on `Hero`: the command row and docs link are its `actions`, and `visual` is its…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/install-hero.json`
-  - contract: client, min 320px, v1.0.0
+  - contract: client, min 320px, v1.0.1
 - [Install Prompt](https://ds.interlace.tools/c/install-prompt): An offer to add the site to the home screen, made once, politely, and only where it can work. Browsers that support it hand over their install dialog (`beforeinstallprompt`), and the Install button opens it. Safari on an iPhone or iPad has no such dialog…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/install-prompt.json`
   - contract: client, min 320px, v1.0.2
 - [Interest Signal](https://ds.interlace.tools/c/interest-signal): "I want more on this": one tap that tells whoever runs the talk, the lesson or the page what people want to hear more about. The reader presses a toggle on a topic; the host sees every topic ranked by how many asked. It is the cheapest way to learn what an…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/interest-signal.json`
-  - contract: client, min 320px, v1.2.2
+  - contract: client, min 320px, v1.2.3
 - [Lint Playground](https://ds.interlace.tools/c/lint-playground): LintPlayground — paste code, watch analysis light it up.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/lint-playground.json`
-  - contract: client, states linting|ready|failed, v2.0.3
+  - contract: client, states linting|ready|failed, v2.0.4
+- [Listen Status](https://ds.interlace.tools/c/listen-status): The "we are listening" line of a setup flow: after the reader installs something, it waits for the first signal back, then says it arrived, or says what went wrong. It renders a state; the consumer decides which one.
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/listen-status.json`
+  - contract: server, min 320px, states waiting|received|error, v1.0.0
 - [Logo Strip](https://ds.interlace.tools/c/logo-strip): The row of customer or integration logos that follows a hero (Clerk, Port, Claude Code). Static on purpose: a marquee breaks the 200ms entry ceiling, moves forever under reduced motion, and hides most logos most of the time.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/logo-strip.json`
   - contract: server, min 320px, v1.0.0
@@ -470,34 +479,37 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, v2.3.1
 - [Newsletter Form](https://ds.interlace.tools/c/newsletter-form): Canonical email-signup pattern: title + (optional) description + email field + consent checkbox + submit. Composition of the auth primitive set (Form / Field / Input / Button + Checkbox + Typography). The block owns *structure*; consumers wire `action` and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/newsletter-form.json`
-  - contract: server, min 320px, loading state, v2.2.1
+  - contract: server, min 320px, loading state, v2.2.2
 - [Page Header](https://ds.interlace.tools/c/page-header): The header band at the top of admin / docs / settings pages. Carries a breadcrumb (optional), title, optional description, and a right-aligned actions slot (typically a primary CTA + an optional menu). Renders a `<header>` landmark for screen-reader…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/page-header.json`
   - contract: server, min 480px, loading state, v2.0.1
 - [Photo Upload](https://ds.interlace.tools/c/photo-upload): Photos from the five places people get them (pick, drag, paste, camera), made small and clean on the device, then handed to ONE function the app provides, `onUpload`. The component never opens a connection: it has no `fetch`, no `XMLHttpRequest`, no…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/photo-upload.json`
-  - contract: client, min 320px, states exif|gps|xmp|iptc|text|thumbnail, v1.1.0
+  - contract: client, min 320px, states exif|gps|xmp|iptc|text|thumbnail, v1.1.1
 - [Photo Upload Crop](https://ds.interlace.tools/c/photo-upload-crop): The crop and turn dialog PhotoUpload opens for one photo. Lazy-loaded, so a form that never crops never loads it. Everything pointer-only has a keyboard twin: drag the frame or press the arrows (Shift for ten times as far), zoom with the range or `+` /…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/photo-upload-crop.json`
-  - contract: client, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/Enter, states exif|gps|xmp|iptc|text|thumbnail, v1.0.2
+  - contract: client, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/Enter, states exif|gps|xmp|iptc|text|thumbnail, v1.0.3
 - [Prev Next Post](https://ds.interlace.tools/c/prev-next-post): Paired previous / next link cards rendered at the foot of an article. The canonical "what to read next" surface — improves session depth, reduces bounce, and gives keyboard / screen-reader users a deterministic exit ramp from long-form content. Wrapped in…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/prev-next-post.json`
   - contract: server, min 480px, loading state, v2.1.4
 - [Pricing Table](https://ds.interlace.tools/c/pricing-table): 2-4 column pricing-tier grid. Each tier is a card with name, price, description, feature list, and a CTA button. The "Most popular" tier gets a highlight border. Server component.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/pricing-table.json`
-  - contract: server, min 320px, loading state, v2.2.3
+  - contract: server, min 320px, loading state, v2.2.4
 - [Pull To Refresh](https://ds.interlace.tools/c/pull-to-refresh): Pull a list down from its top to load what is new, the gesture a phone reader already knows. The pull is one finger and one path, so it always has a twin: a Refresh button that is visible wherever the pointer is a mouse, and reachable by keyboard and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/pull-to-refresh.json`
-  - contract: client, min 320px, states idle|pulling|armed|refreshing|settling, v1.2.1
+  - contract: client, min 320px, states idle|pulling|armed|refreshing|settling, v1.2.2
 - [Reading Layout](https://ds.interlace.tools/c/reading-layout): A long read with its table of contents: the text column, and beside it a `Toc` rail that stays in view as the reader scrolls. When the layout is too narrow for a rail, the contents fold into a slim bar (`TocBar`) that sticks to the top of the column, names…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/reading-layout.json`
   - contract: server, min 320px, v1.3.1
 - [Recap](https://ds.interlace.tools/c/recap): What one person takes home from a session: what it covered, how they did, the one thing they picked for this week, what they asked to hear more about, and where to go next. Every section is optional and shows only when it has something in it, in the order…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/recap.json`
-  - contract: server, min 320px, v1.0.3
+  - contract: server, min 320px, v1.0.4
 - [Related Posts](https://ds.interlace.tools/c/related-posts): "Keep reading" surface that sits at the foot of an article page (or any long-form route). Renders an h3 section heading followed by a responsive grid of ArticleCards: one column on phones, two from `md` up, three from `lg` up — the same 1/2/3 cadence the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/related-posts.json`
   - contract: server, min 480px, loading state, v2.1.0
+- [Scope Matrix](https://ds.interlace.tools/c/scope-matrix): The permission step of a consent screen: one row per group of permissions, each with a No access / Read / Write choice. A row says how many permissions it holds and opens to list them, so a reader can see what "Write" on a group means before granting it.…
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/scope-matrix.json`
+  - contract: client, min 320px, states none|read|write, v1.1.0
 - [Scorecard Row](https://ds.interlace.tools/c/scorecard-row): A single dimension row in a scorecard: name + GradeBadge + numeric score + optional details. Used by ScorecardTemplate to render each scored category (Performance, Coverage, Adoption, ...).
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/scorecard-row.json`
   - contract: server, min 320px, loading state, v2.0.1
@@ -506,16 +518,16 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, v1.1.1
 - [Section Header](https://ds.interlace.tools/c/section-header): The "section intro" block — optional eyebrow, a heading, and a `max-w-prose` tagline — with the bottom margin, the alignment and the type rhythm owned in one place instead of being re-typed as `text-center mb-12` on every section.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/section-header.json`
-  - contract: server, v1.6.2
+  - contract: server, v1.7.0
 - [Session Composer](https://ds.interlace.tools/c/session-composer): Build a session out of modules: pick what goes in, put it in order, and see at every step how long it runs against the time you have. For a workshop host planning a morning, a community lead booking a session, a teacher putting a lesson together. Modules a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/session-composer.json`
   - contract: client, min 320px, v1.1.1
 - [Setup Checklist](https://ds.interlace.tools/c/setup-checklist): The few things a new member does to get going (add a photo, pick topics, try a first game), in a card that shows how far they are and what to do next. Tasks can be done in any order; the first one not yet done is the next, and it is the one the card puts…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/setup-checklist.json`
-  - contract: client, min 320px, v1.0.2
-- [Share Buttons](https://ds.interlace.tools/c/share-buttons): A compact "share this page" cluster: one ghost icon-button per social network plus a copy-link affordance. Each share button opens its network's prefilled share URL in a new tab; the copy button writes the URL to the clipboard and flips its icon +…
+  - contract: client, min 320px, v1.0.4
+- [Share Buttons](https://ds.interlace.tools/c/share-buttons): A compact "share this page" cluster: one ghost button per social network plus a copy-link affordance. Each share button opens its network's prefilled share URL in a new tab; the copy button writes the URL to the clipboard and flips its icon and label to a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/share-buttons.json`
-  - contract: client, min 320px, states twitter|bluesky|linkedin|copy, v1.2.0
+  - contract: client, min 320px, states twitter|bluesky|linkedin|copy, v1.2.1
 - [Share Image](https://ds.interlace.tools/c/share-image): The picture a link unfurls into on X, LinkedIn, Facebook, WhatsApp, iMessage and Slack: a kicker, the page's title, a line of description, and one optional piece of evidence (a big number, a few bars, or anything you draw), with your mark at the top and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/share-image.json`
   - contract: server, states og|square, v1.0.0
@@ -530,7 +542,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, v1.0.1
 - [Social Sign In](https://ds.interlace.tools/c/social-sign-in): "Continue with Google / Apple / X / …" plus an optional email link, in one form. Pick the providers and their order; the first `featured` ones get a full-width button with their name, the rest share a row of icon buttons, and the provider the visitor used…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/social-sign-in.json`
-  - contract: client, min 320px, v2.1.1
+  - contract: client, min 320px, v2.1.2
 - [Stance List](https://ds.interlace.tools/c/stance-list): Who holds which position on a question. Each row names a holder (a person, a group, a school of thought), labels their position with a toned badge, and says it in a sentence or two, optionally with a source.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/stance-list.json`
   - contract: server, min 320px, states neutral|success|warning|info|destructive|highlight, v1.0.1
@@ -543,12 +555,15 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 - [Status Pills](https://ds.interlace.tools/c/status-pills): A row of short facts about the page, set as pills: "Reviewed", "9 facts", "38 sources", "4 min read". Built to sit on a brand band (`<Section tone="brand">`) under a title, and just as readable on the page background.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/status-pills.json`
   - contract: server, min 320px, states default|ok, v1.0.2
+- [Step Nav](https://ds.interlace.tools/c/step-nav): The row of numbered steps at the top of a setup flow: where the reader is, what is done, what was skipped, what is left. Steps are data, so a flow that grows a step (a new integration, a new connector) adds an entry and changes nothing else.
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/step-nav.json`
+  - contract: client, min 320px, states upcoming|current|complete|skipped, v1.1.0
 - [Tab Bar](https://ds.interlace.tools/c/tab-bar): The row of three to five destinations at the bottom of a phone screen, where a thumb reaches. Each tab is a real link with an icon and a word; the current one says so to assistive tech (`aria-current="page"`) and to the eye with a filled pill behind its…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/tab-bar.json`
-  - contract: server, min 320px, v1.1.2
+  - contract: server, min 320px, v1.2.0
 - [Terminal Replay](https://ds.interlace.tools/c/terminal-replay): A scripted terminal session that plays one command at a time, the transcript-beside-the-product view on Claude Code's and Codex's pages. It is driven entirely by props: a list of `{ prompt, output }` steps.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/terminal-replay.json`
-  - contract: client, min 320px, v1.0.0
+  - contract: client, min 320px, v1.1.0
 - [Testimonial](https://ds.interlace.tools/c/testimonial): Quote + attribution surfaces. Single Testimonial cells render an blockquote with an author avatar; TestimonialGrid lays them out in a 1-3 column grid. Server components.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/testimonial.json`
   - contract: server, min 320px, loading state, v2.1.0
@@ -560,28 +575,31 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, loading state, keyboard via Base UI radio, states morning|afternoon|evening, v1.3.2
 - [Timeline](https://ds.interlace.tools/c/timeline): A short record in date order: each event has a date, a title, what was said or done, and where that comes from. In a wide column the events sit side by side on a horizontal rule; in a narrow one they stack down a vertical rule. The switch keys on the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/timeline.json`
-  - contract: server, min 320px, v1.1.2
+  - contract: server, min 320px, states responsive|vertical, v1.1.5
 - [Timeline Map](https://ds.interlace.tools/c/timeline-map): TimelineMap — dated entities as linked dots on a shared time axis, one labeled strip per category lane.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/timeline-map.json`
-  - contract: client, keys ArrowLeft/ArrowRight/End/Home, v2.2.0
+  - contract: client, keys ArrowLeft/ArrowRight/End/Home, v2.2.1
 - [Topbar](https://ds.interlace.tools/c/topbar): Site-wide horizontal navigation. The first pattern every landing / docs / dashboard surface needs: logo (left), primary nav (middle/right), action cluster (right). One row, sticky to the top, semi-transparent backdrop blur so content scrolls visibly…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/topbar.json`
-  - contract: server, min 320px, v2.9.3
+  - contract: server, min 320px, v2.10.0
 - [Topbar Menu](https://ds.interlace.tools/c/topbar-menu): The small-screen half of `Topbar`: a "Menu" button that opens the site's links in a panel at the edge of the screen. Topbar renders it for you below `md`; it is exported on its own for headers that compose their own row.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/topbar-menu.json`
-  - contract: client, v2.4.0
+  - contract: client, v2.4.1
 - [Topbar Nav](https://ds.interlace.tools/c/topbar-nav): The wide-screen half of `Topbar` when its links hold groups: a row of plain links and group triggers, where a group opens a panel of its items, each with an optional icon and a one-line description. It is how a site that is a family of products lists them…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/topbar-nav.json`
   - contract: client, keyboard via Base UI navigation-menu, v1.3.1
 - [Topbar Scroll Edge](https://ds.interlace.tools/c/topbar-scroll-edge): The client half of `Topbar edge="scroll"`: it marks the header `data-scrolled` once the page has moved off its top, so the bar can sit clear over a hero and gain its surface and border only when content passes beneath it. With `hide` it also marks the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/topbar-scroll-edge.json`
   - contract: client, v1.0.1
+- [Tour Card](https://ds.interlace.tools/c/tour-card): One step of a product tour: a stage (a live sample, an illustration) fills the frame and a card sits at its bottom edge with the step's heading, a lead, and Back / Skip / Continue. The heading can carry one `Marker`-highlighted word; the lead can carry…
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/tour-card.json`
+  - contract: client, min 320px, v1.1.0
 - [Update Feed](https://ds.interlace.tools/c/update-feed): What is new, newest first: a product's changelog, a publication's latest pieces, a team's releases. Entries are grouped under their day or month, each with a kind ("Release", "Article"), a title that links to the thing itself and a line on what it is. Pass…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/update-feed.json`
   - contract: server, min 320px, v1.0.1
 - [Wordmark](https://ds.interlace.tools/c/wordmark): A text logo of one or more stacked lines: a name over its tagline, or the same name in several languages or scripts. Each line is a `Wordmark.Line` with its own `lang` (and `dir` for a right-to-left script), so a screen reader, a hyphenator and the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/wordmark.json`
-  - contract: server, min 320px, states framed|plain, v1.3.3
+  - contract: server, min 320px, states framed|plain, v1.3.4
 
 ## Items — tier `template`
 
@@ -590,46 +608,52 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, min 320px, v2.0.0
 - [Auth Template](https://ds.interlace.tools/c/auth-template): Full-page surface for sign-in / sign-up / password-reset / verify-email flows. Centred narrow column with brand mark at top, form in the middle, helper link at the bottom ("Already have an account?" / "Forgot password?").
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/auth-template.json`
-  - contract: server, min 320px, states signin|signup|reset|verify, v2.0.0
+  - contract: server, min 320px, states signin|signup|reset|verify, v2.1.0
 - [Author Template](https://ds.interlace.tools/c/author-template): Author profile page — bio header + their articles grid. Used by `/authors/[slug]` routes on a blog. The bio header is a multi-part card (avatar + name + role + bio + social links); the grid uses ArticleListGrid for the article list.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/author-template.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
+- [Authorize Template](https://ds.interlace.tools/c/authorize-template): The consent page of an OAuth-style hand-off: an app asks to act for the signed-in account. It shows who is signing in, where the access applies (organisation + project selects, each with a slot for a "create" action), what is granted (`ScopeMatrix`), where…
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/authorize-template.json`
+  - contract: client, min 320px, v1.1.0
 - [Blog Home Template](https://ds.interlace.tools/c/blog-home-template): Blog index surface. Topbar + hero (greeting / about) + ArticleListGrid (featured + recent) + optional NewsletterForm + Footer. The shape every personal / company blog reaches for.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/blog-home-template.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
 - [Dashboard Template](https://ds.interlace.tools/c/dashboard-template): Application dashboard surface. Topbar at top, persistent left sidebar (nav links), main content area (children). The standard "logged-in app" layout: every SaaS dashboard reaches for this shape.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/dashboard-template.json`
-  - contract: server, min 480px, v2.1.0
+  - contract: server, min 480px, v2.2.0
 - [Docs Page Template](https://ds.interlace.tools/c/docs-page-template): Documentation page surface. Topbar at top, optional sidebar nav on the left (md+), main content in the centre with a `<Prose>` wrapper, and an optional TOC rail on the right (xl+).
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/docs-page-template.json`
-  - contract: server, min 320px, v2.1.0
+  - contract: server, min 320px, v2.2.0
 - [Error Template](https://ds.interlace.tools/c/error-template): Full-page error surface — 404 / 500 / 503 / generic. Centred column with the status code + title + description + action buttons (back home, contact support, retry).
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/error-template.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
 - [Landing Template](https://ds.interlace.tools/c/landing-template): Marketing landing page surface. Composes Topbar + Hero + (optional) FeatureGrid + (optional) TestimonialGrid + (optional) PricingTable + (optional) FAQ + CTASection + Footer — each in its own SectionBoundary so the page streams section-by-section.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/landing-template.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
 - [Registry Item Template](https://ds.interlace.tools/c/registry-item-template): Full-page surface for a single registry item's documentation (`/c/[name]` on ds.interlace.tools). Composes the header (item name + description + install snippet), the anatomy diagram, the variants matrix, related-components grid, and a CTA back to the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/registry-item-template.json`
   - contract: server, min 320px, v2.0.0
 - [Scorecard Template](https://ds.interlace.tools/c/scorecard-template): Graded-evaluation page. Topbar + overall-grade header + per-dimension scorecard rows + optional methodology footnote + Footer.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/scorecard-template.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
 - [Settings Template](https://ds.interlace.tools/c/settings-template): Account / app settings surface. Topbar + left tab-rail (sections) + main content area (rendered section). Server-friendly; the active section is driven by the consumer's routing (each section is a route).
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/settings-template.json`
-  - contract: server, min 480px, v2.2.0
+  - contract: server, min 480px, v2.3.0
 - [Stats Template](https://ds.interlace.tools/c/stats-template): Public-facing metrics page. Topbar + header (title + lead) + SectionBoundary(StatGroup) + SectionBoundary(arbitrary chart/table content) + optional methodology footnote + Footer.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/stats-template.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
+- [Status Template](https://ds.interlace.tools/c/status-template): Full-page public status surface: one summary line, the list of monitored components with their state, and the incident history. Presentational only — the consumer fetches its own data (a JSON file, an API, a static export) and passes it in, so the template…
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/status-template.json`
+  - contract: server, min 320px, v1.1.0
 - [Tag Template](https://ds.interlace.tools/c/tag-template): Tag-filtered article index. Used by `/tags/[slug]` routes on a blog to show "all articles tagged #typescript" etc. Shows a header ("Tagged: #typescript") then an ArticleListGrid of matching posts.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/tag-template.json`
-  - contract: server, min 320px, v2.0.0
+  - contract: server, min 320px, v2.1.0
 
 ## Items — tier `game`
 
 - [Agenda](https://ds.interlace.tools/c/agenda): The running order of a session. `Agenda` is the presenter's console: the item that is on, a clock that counts down and then counts over, the presenter's notes, how far the session has drifted from the plan and when it will end at this pace, and the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/agenda.json`
-  - contract: client, min 320px, keys ArrowLeft/ArrowRight/PageDown/PageUp, states before|running|paused|over|finished, v1.2.1
+  - contract: client, min 320px, keys ArrowLeft/ArrowRight/PageDown/PageUp, states before|running|paused|over|finished, v1.2.2
 - [Answer Pad](https://ds.interlace.tools/c/answer-pad): The player's side of a live round: the question is on the big screen, and each phone shows big lettered tiles to pick from. The first pick is final and goes to the host; the pad then says the answer is in and waits. When the host reveals the round, the pad…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/answer-pad.json`
   - contract: client, min 320px, states open|sent|closed|revealed, v1.3.1
@@ -641,7 +665,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, keyboard via Base UI radio, states lobby|countdown|question|reveal|podium|closed, v1.6.15
 - [Closer Game](https://ds.interlace.tools/c/closer-game): Guess a number by sliding to it. The player sets a value on a slider (or types it), locks it in, and the answer slides out from their guess to where it really is, with the gap between them shaded and said in words: "900 off. Close." Scoring lives in…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/closer-game.json`
-  - contract: client, min 320px, states exact|close|near|far, v1.1.3
+  - contract: client, min 320px, states exact|close|near|far, v1.1.4
 - [Daily Puzzle](https://ds.interlace.tools/c/daily-puzzle): The frame around a daily game: its name, today's number and date, how far through the rounds the player is, and, once they finish, a countdown to the next one. The game itself is the children, so any round (a CloserGame, a GuessReveal, your own) sits…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/daily-puzzle.json`
   - contract: client, min 320px, v1.2.5
@@ -650,10 +674,10 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, keyboard via Base UI radio, states lobby|countdown|question|reveal|podium|closed, v1.6.14
 - [Dot Vote](https://ds.interlace.tools/c/dot-vote): After a brainstorm, the room chooses: each person spreads a few dots across the ideas (two on one idea means "this one, really"), sends them, and watches the ideas rank themselves as everyone's dots come in. It pairs with `TextWall` or `QuestionBoard` for…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/dot-vote.json`
-  - contract: client, min 320px, v1.1.1
+  - contract: client, min 320px, v1.1.2
 - [Duel](https://ds.interlace.tools/c/duel): Two players, one game, by link. The first player finishes and sends a challenge (`DuelInvite`); the second opens it and sees who they are up against (`DuelCard`); after playing the same game, both see the rounds side by side (`DuelCompare`). The challenge…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/duel.json`
-  - contract: client, min 320px, states a|b|tie, v1.0.4
+  - contract: client, min 320px, states a|b|tie, v1.0.5
 - [Exit Ticket](https://ds.interlace.tools/c/exit-ticket): Three quick questions as people leave, while it is fresh: how likely to recommend (0 to 10, grouped the standard way into promoters, passives and detractors), a rating on a short scale, and a choice. Answers go in with one button and can be changed until…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/exit-ticket.json`
   - contract: client, min 320px, keyboard via Base UI radio, states promoter|passive|detractor, v1.6.11
@@ -692,7 +716,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, v1.1.1
 - [Pin Drop](https://ds.interlace.tools/c/pin-drop): A pin on a picture (a map, a floor plan, a diagram). On a phone, `PinDrop` lets each person place one pin by tap, drag or arrow keys. With an `answer` it is "Where is it?": once the host reveals, the answer appears, a line joins it to the viewer's pin, and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/pin-drop.json`
-  - contract: client, min 320px, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/End/Home/PageDown/PageUp, v1.3.1
+  - contract: client, min 320px, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/End/Home/PageDown/PageUp, v1.3.2
 - [Podium](https://ds.interlace.tools/c/podium): The end of a game: the top three on steps, second and third rising first and the winner last, with a burst for first place. Below it, everyone else, so no one has to wonder where they came. Ranking is the leaderboard's (`rankEntries`), so ties share a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/podium.json`
   - contract: client, min 320px, v1.2.2
@@ -716,10 +740,10 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, states review|live|answered|dismissed, v1.1.2
 - [Quiz Question](https://ds.interlace.tools/c/quiz-question): A multiple-choice question with the energy of a live quiz and the manners of a form: big answer tiles you can tap, click or pick with a number key, an optional clock that rewards speed, and a reveal that marks the right answer, says in words how you did…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/quiz-question.json`
-  - contract: client, min 320px, states correct|wrong|timeout, v1.0.4
+  - contract: client, min 320px, states correct|wrong|timeout, v1.0.5
 - [Ranking](https://ds.interlace.tools/c/ranking): A room ranks the same items by preference. `RankChoices` is a phone: the items in a seeded starting order (so nobody's first item is favoured by where it was printed), moved with up and down buttons or the arrow keys on each row's handle, then sent.…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/ranking.json`
-  - contract: client, min 320px, keys ArrowDown/ArrowUp/End/Home, v1.3.1
+  - contract: client, min 320px, keys ArrowDown/ArrowUp/End/Home, v1.3.2
 - [Rating](https://ds.interlace.tools/c/rating): A scale question for a room: how familiar, how likely to recommend, how are you feeling. Each person picks one step and sends it; then they see the room's answers on the same scale, their own step marked, the room's average, and, when the question was…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/rating.json`
   - contract: client, min 320px, keyboard via Base UI radio, v1.1.2
@@ -734,7 +758,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, states empty|too-long|too-many-words|link|contact|blocked, v1.1.3
 - [Reminder Offer](https://ds.interlace.tools/c/reminder-offer): A quiet offer of a daily nudge that the player keeps in their own calendar: pick a time, add it, done. It downloads an .ics file with one event that repeats daily (`reminder-model.ts`), so nothing is sent, no address is asked for, and the player removes it…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/reminder-offer.json`
-  - contract: client, min 320px, v1.1.3
+  - contract: client, min 320px, v1.1.4
 - [Room Clock](https://ds.interlace.tools/c/room-clock): A countdown to a host timestamp, in minutes and seconds ("7:42"), for the timers that run for minutes: a breakout, a round of pair talk. (`TimerRing` counts the seconds of a quiz round; a ring that says 600 is a poor way to say ten minutes.) The deadline…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/room-clock.json`
   - contract: client, min 320px, states before|running|paused|over|finished, v1.1.0
@@ -770,10 +794,10 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, min 320px, v1.1.1
 - [Timer Ring](https://ds.interlace.tools/c/timer-ring): A countdown drawn as a ring that empties, with the seconds left in the middle. It counts to a deadline (a timestamp), not from a start, so a page that reloads, or several players in one room, all see the same clock.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/timer-ring.json`
-  - contract: client, min 320px, v1.1.1
+  - contract: client, min 320px, v1.1.2
 - [Type Answer](https://ds.interlace.tools/c/type-answer): A quiz round where people type the answer. Harder than picking, and fairer than it looks: case, accents, punctuation and a slip of a letter in a long word are forgiven, while a different number never is (see `typed-answer-model`). The reveal marks the…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/type-answer.json`
-  - contract: client, min 320px, states correct|wrong|timeout, v1.2.1
+  - contract: client, min 320px, states correct|wrong|timeout, v1.2.2
 - [Word Cloud](https://ds.interlace.tools/c/word-cloud): The room's words, live. Phones send a word or two with `WordEntry`; the shared screen shows them as a `WordCloud` in which the words the room repeats grow, the biggest sit in the middle, and every change moves into place rather than jumping there. Anyone…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/word-cloud.json`
   - contract: client, min 320px, states empty|too-long|too-many-words|link|contact|blocked, v1.1.3
@@ -782,7 +806,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
 
 - [Chart Frame](https://ds.interlace.tools/c/chart-frame): The frame a published chart sits in: a title that states the finding, a line on what is measured, the chart, and a footer with where the numbers came from and a copy of them to take away. Every chart on a page gets the same frame, so a reader learns once…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/chart-frame.json`
-  - contract: client, min 320px, v1.0.3
+  - contract: client, min 320px, v1.0.4
 - [Chart Tooltip](https://ds.interlace.tools/c/chart-tooltip): The floating readout over a plot: a title (the slot, usually a date) and one row per series, each with its colour swatch. It is `aria-hidden` because it follows a pointer; the chart that owns it says the same words in a live region, so a keyboard or…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/chart-tooltip.json`
   - contract: server, v1.0.2
@@ -794,40 +818,40 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, min 320px, states normal|inverse, v1.5.2
 - [Distribution](https://ds.interlace.tools/c/distribution): One quantity spread across a fixed set of bins — hours of the day, days of the week, cohorts, buckets — with an optional REFERENCE distribution drawn over it.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/distribution.json`
-  - contract: client, min 320px, loading state, keys ArrowLeft/ArrowRight/End/Escape/Home, v2.4.0
+  - contract: client, min 320px, loading state, keys ArrowLeft/ArrowRight/End/Escape/Home, v2.4.2
 - [Dot Plot](https://ds.interlace.tools/c/dot-plot): One dot per value on a shared axis, one row per thing compared: support for a policy by age group in two years, life expectancy by country for women and men, a price in three cities. With two or more series, a line joins each row's dots, so the length of…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/dot-plot.json`
-  - contract: client, min 320px, loading state, v1.5.1
+  - contract: client, min 320px, loading state, v1.5.3
 - [Metric Table](https://ds.interlace.tools/c/metric-table): The roic.ai row: metric name, values across time, sparkline, delta. Click a row to promote it into whatever chart the caller renders above.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/metric-table.json`
-  - contract: client, min 320px, loading state, v2.7.0
+  - contract: client, min 320px, loading state, v2.7.1
 - [Network Graph](https://ds.interlace.tools/c/network-graph): Who is connected to whom, and who the network converges on.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/network-graph.json`
-  - contract: client, min 320px, loading state, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/End/Enter/Escape/Home/Space, v2.3.2
+  - contract: client, min 320px, loading state, keys ArrowDown/ArrowLeft/ArrowRight/ArrowUp/End/Enter/Escape/Home/Space, v2.3.3
 - [Radial Weave](https://ds.interlace.tools/c/radial-weave): The same series `TimeSeries` plots, wrapped around a dial — the POSTER form: identity and shape, composed to be looked at and shared.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/radial-weave.json`
   - contract: server, loading state, v2.4.1
 - [Seat Chart](https://ds.interlace.tools/c/seat-chart): How an assembly divides its seats: a half-circle of dots, one per seat, filled group by group. It answers the question a results table cannot answer at a glance: who holds the room, and how far each side is from a majority.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/seat-chart.json`
-  - contract: client, min 320px, loading state, states none|sides|leaders, v1.5.1
+  - contract: client, min 320px, loading state, states none|sides|leaders, v1.5.2
 - [Series Table](https://ds.interlace.tools/c/series-table): The data behind a chart, as a real `<table>`.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/series-table.json`
-  - contract: server, min 320px, v1.6.2
+  - contract: server, min 320px, v1.6.3
 - [Share Chart](https://ds.interlace.tools/c/share-chart): How a whole splits into parts, one bar per row: survey answers by group, a budget by department, time by activity. Each row is one 100% bar cut into segments, and every row shares one scale, so rows compare at a glance.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/share-chart.json`
-  - contract: client, min 320px, loading state, states stacked|diverging, v1.4.1
+  - contract: client, min 320px, loading state, states stacked|diverging, v1.4.3
 - [Sparkline](https://ds.interlace.tools/c/sparkline): A trend in the width of a table cell. The densest thing in the package: it exists so a `MetricTable` row can show *shape* without spending a chart's worth of pixels, which is the whole roic.ai lesson — one row that reads a decade beats one chart that reads…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/sparkline.json`
   - contract: server, min 320px, loading state, v1.5.0
 - [Time Series](https://ds.interlace.tools/c/time-series): One metric over time, with the actions that moved it drawn ON the curve.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/time-series.json`
-  - contract: client, loading state, v2.6.1
+  - contract: client, loading state, keys ArrowLeft/ArrowRight/End/Enter/Escape/Home/Space, v2.6.3
 - [Time Slider](https://ds.interlace.tools/c/time-slider): Step a chart through time: a play button, a slider with one stop per frame (a year, a survey wave, a season), and the current frame printed large beside them. Any chart goes inside: the slider owns which frame is showing, and the chart is drawn for that…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/time-slider.json`
   - contract: client, min 320px, keyboard via Base UI direction-provider, v1.0.2
 - [Xy Chart](https://ds.interlace.tools/c/xy-chart): The two shapes a dashboard reaches for first, sharing one frame: HTML axis labels (they never shrink with the plot or clip at 320px), a crosshair and floating `ChartTooltip` on hover, the same readout on the keyboard (←/→, Home/End, Escape) through a live…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/xy-chart.json`
-  - contract: client, min 320px, loading state, v1.7.0
+  - contract: client, min 320px, loading state, v1.7.1
 
 ## Items — tier `effect`
 
@@ -836,28 +860,31 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, states primary|success|highlight, v1.2.0
 - [Count Up](https://ds.interlace.tools/c/count-up): A number that counts to its value the first time it scrolls into view: "120 sources", "4.8k readers", "98%". The figure is the content, so the component is built around reading it, not around the motion.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/count-up.json`
-  - contract: client, v1.0.2
+  - contract: client, v1.0.3
 - [Decode Text](https://ds.interlace.tools/c/decode-text): DecodeText — micro-labels resolve from glyph noise into their text.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/decode-text.json`
-  - contract: client, v3.1.0
+  - contract: client, v3.1.1
 - [Draw On](https://ds.interlace.tools/c/draw-on): A line drawing that draws itself as it scrolls into view: an illustration, a diagram, an arrow that points at the next thing, a signature. Wrap any inline SVG; every stroked shape inside traces its own line, one after another in document order, and filled…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/draw-on.json`
-  - contract: client, states sequence|together, v1.1.0
-- [Edge Glow](https://ds.interlace.tools/c/edge-glow): A light that runs around the edge of its parent: the plan you recommend, the card that is live right now. Drop it inside a positioned element:
+  - contract: client, states sequence|together, v1.1.1
+- [Edge Glow](https://ds.interlace.tools/c/edge-glow): A light that runs once around the edge of its parent: the plan you recommend, the card that is live right now. Drop it inside a positioned element:
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/edge-glow.json`
-  - contract: client, v1.0.1
+  - contract: client, v1.0.2
 - [Flip Group](https://ds.interlace.tools/c/flip-group): Items that glide to their new place when a list is sorted, filtered or reordered, instead of jumping there: a leaderboard that re-ranks, results that narrow as a filter is typed, cards that swap. The motion tells the reader where each item went, which a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/flip-group.json`
-  - contract: client, keyboard via Base UI use-render, v1.0.1
+  - contract: client, keyboard via Base UI use-render, v1.0.2
+- [Flow Field](https://ds.interlace.tools/c/flow-field): Streams of light that run in from one edge of a stage, converge on a single point and branch out again toward the other edge: a picture of "many signals become one result". Every stream is its own colour, the convergence point leans a little toward the…
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/flow-field.json`
+  - contract: client, v1.1.2
 - [Gradient Mesh](https://ds.interlace.tools/c/gradient-mesh): A soft, slowly shifting field of colour for a hero or a feature band. A few large blurred glows, each a theme colour, drift on long loops over a base surface, so the band feels alive without anything a reader has to watch. Content goes in `children` and…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/gradient-mesh.json`
-  - contract: client, v2.2.0
+  - contract: client, v2.2.2
 - [Grid Field](https://ds.interlace.tools/c/grid-field): Graph-paper lines (or a dot grid) behind a section, with a few cells that slowly light up and fade, like squares being filled in on a worksheet. It says "careful, measured work" without saying anything.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/grid-field.json`
-  - contract: client, v1.3.0
+  - contract: client, v1.3.2
 - [Hero Strand](https://ds.interlace.tools/c/hero-strand): HeroStrand — the thread at page scale: one strand-a ribbon drawn across a hero section, optionally crossed by the strand-b counter. Completes the four scales of "One thread, every scale" (micro: DecodeText, component: InterlaceWeave, page: TimelineMap…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/hero-strand.json`
-  - contract: server, v2.0.0
+  - contract: server, v2.0.1
 - [Interlace Weave](https://ds.interlace.tools/c/interlace-weave): InterlaceWeave — the brand gesture as an interaction signature.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/interlace-weave.json`
   - contract: server, v3.2.0
@@ -866,7 +893,10 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, states top-left|top|top-right, v1.0.0
 - [Marker](https://ds.interlace.tools/c/marker): A highlighter stroke across the one phrase in a paragraph a reader should not miss. The first time the phrase scrolls into view, the stroke sweeps across it from the start of the line to the end, the way a pen would, and wraps across lines with the text.…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/marker.json`
-  - contract: client, v1.1.0
+  - contract: client, v1.1.1
+- [Pause Control](https://ds.interlace.tools/c/pause-control): The pause button for motion that never ends. WCAG 2.2.2 asks for one on anything that moves by itself for more than five seconds, so every endless effect here ships with it: `usePause` holds the state and `PauseControl` is the button.
+  - install: `npx shadcn@latest add https://ds.interlace.tools/r/pause-control.json`
+  - contract: client, v1.0.0
 - [Pointer Surface](https://ds.interlace.tools/c/pointer-surface): A surface that answers the pointer: a soft light that follows it across a card, a slight tilt toward it, or both. It is the feel of picking a card up off a table, for a grid of choices a reader is weighing (plans, sessions, topics), not for every box on a…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/pointer-surface.json`
   - contract: client, states light|tilt|both, v1.1.1
@@ -875,40 +905,40 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: client, keyboard via Base UI use-render, states fade|rise|scale|blur, v1.0.0
 - [Reveal](https://ds.interlace.tools/c/reveal): Any block that arrives as it scrolls into view: a section heading, a card, a figure, a quote. It fades in and, depending on `effect`, rises a little, comes into focus or grows to size, once. Use it on the few things a reader should notice arriving, not on…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/reveal.json`
-  - contract: client, v1.1.0
+  - contract: client, v1.1.1
 - [Rotating Text](https://ds.interlace.tools/c/rotating-text): One word in a headline that changes every few seconds ("Build for [teams / founders / students]"). It is a familiar pattern done carefully: the line never jumps, a screen reader hears the sentence once, and the reader can stop it.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/rotating-text.json`
-  - contract: client, v2.1.0
+  - contract: client, v2.1.1
 - [Scroll Text](https://ds.interlace.tools/c/scroll-text): A statement that the reader brings into focus by scrolling: its words go from the muted text colour to the full one, in reading order, as the paragraph moves up the screen. For one large sentence a page is built around (a mission, a finding, a promise)…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/scroll-text.json`
   - contract: client, states p|h1|h2|h3|blockquote|div, v1.0.0
 - [Scroller](https://ds.interlace.tools/c/scroller): A row (or column) of items that glides past on a loop: logos of the organisations you work with, short quotes, headlines. The items are real content, so the component treats them that way first and as motion second.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/scroller.json`
   - contract: client, v1.3.1
-- [Sheen](https://ds.interlace.tools/c/sheen): A soft band of light that crosses its parent every few seconds. Drop it inside the one button or card a page most wants pressed:
+- [Sheen](https://ds.interlace.tools/c/sheen): A soft band of light that crosses its parent when it comes into view. Drop it inside the one button or card a page most wants pressed:
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/sheen.json`
-  - contract: client, v1.2.0
-- [Sheen Text](https://ds.interlace.tools/c/sheen-text): A word or short phrase painted with a slow, travelling gradient: the one word of a headline that carries the promise. Use it once per view, on a few words, never on body text.
+  - contract: client, v1.2.1
+- [Sheen Text](https://ds.interlace.tools/c/sheen-text): A word or short phrase painted with a gradient that travels once: the one word of a headline that carries the promise. Use it once per view, on a few words, never on body text.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/sheen-text.json`
-  - contract: client, v1.1.0
+  - contract: client, v1.1.1
 - [Sky Backdrop](https://ds.interlace.tools/c/sky-backdrop): A calm daytime sky for a friendly hero: a soft gradient, a warm sun glow in one corner, and a few clouds drifting across. It suits pages that want warmth rather than drama, the light counterpart to `Starfield`.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/sky-backdrop.json`
-  - contract: client, states top-left|top-right|none, v2.1.1
+  - contract: client, states top-left|top-right|none, v2.1.3
 - [Split Text](https://ds.interlace.tools/c/split-text): A headline or short line that arrives a word, or a letter, at a time the first time it scrolls into view. It gives one line on a page a moment of attention; use it once or twice per page, on text short enough to read while it arrives.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/split-text.json`
-  - contract: client, v1.1.0
+  - contract: client, states h1|h2|h3|h4|p|span, v1.1.1
 - [Stagger List](https://ds.interlace.tools/c/stagger-list): A list whose items arrive one after another the first time it scrolls into view: steps of a process, recent updates, the points of an argument. The arrival gives the eye an order to read in; the list itself is ordinary.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/stagger-list.json`
-  - contract: client, v1.0.2
+  - contract: client, v1.0.3
 - [Starfield](https://ds.interlace.tools/c/starfield): A night sky behind a hero: still stars, a share of them breathing, an occasional shooting star and a few slow meteors. Everything is painted on ONE `<canvas>` driven by ONE animation frame loop, so the whole sky costs a single layer and a single callback…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/starfield.json`
-  - contract: client, v2.0.1
+  - contract: client, v2.0.3
 - [Thread Lines](https://ds.interlace.tools/c/thread-lines): Interlace's own backdrop: a loose bundle of threads running across a section, crossing and parting the way strands do in a weave, with a small glint of light travelling along each one. It is the brand mark (two strands, interlaced) at the scale of a page.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/thread-lines.json`
-  - contract: client, v1.1.0
+  - contract: client, v1.1.2
 - [Underline Link](https://ds.interlace.tools/c/underline-link): A text link whose underline draws itself in when the reader points at it or tabs to it, from the start of the line to the end, and wraps across lines with the text. For links in running text, navigation and footers where a hard underline on every link…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/underline-link.json`
-  - contract: server, keyboard via Base UI use-render, v1.1.0
+  - contract: server, keyboard via Base UI use-render, v1.1.1
 - [View Transition](https://ds.interlace.tools/c/view-transition): The browser's View Transitions API, made safe to reach for: a card grows into its detail page, a list reorders in place, and a page change cross-fades instead of blinking. Interlace adds only what the API leaves to every app: a fallback where it is…
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/view-transition.json`
   - contract: client, v1.0.2
@@ -959,7 +989,7 @@ Two axes, both on every item. **Tier** is the DS layer (composition runs upward 
   - contract: server, v1.0.1
 - [User intent hooks and provider](https://ds.interlace.tools/c/intent): @interlace/ui — typed, vendor-neutral user intent: activate, view, dwell, commit, disclosure and form hooks, `data-intent` for server components, rage clicks and page view/leave, all reported through one `IntentProvider` adapter. Sends nothing that identifies a person.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/intent.json`
-  - contract: client, states keyboard|mouse|touch|pen, v1.0.0
+  - contract: client, states keyboard|mouse|touch|pen, v1.1.0
 - [matchMedia read](https://ds.interlace.tools/c/match-media): @interlace/ui — `matchesMedia`: whether a media query matches now, `false` on the server. No "use client", so server code can import it.
   - install: `npx shadcn@latest add https://ds.interlace.tools/r/match-media.json`
   - contract: server, v1.0.0

@@ -14,6 +14,7 @@
     "title": "Primitives/Accordion",
     "storyIds": [
       "primitives-accordion--default",
+      "primitives-accordion--disabled",
       "primitives-accordion--keyboard-flow",
       "primitives-accordion--dark",
       "primitives-accordion--rtl",
@@ -63,6 +64,19 @@
     "previewDark": null,
     "skeleton": null
   },
+  "agent-run": {
+    "title": "Blocks/AgentRun",
+    "storyIds": [
+      "blocks-agentrun--running",
+      "blocks-agentrun--done",
+      "blocks-agentrun--failed",
+      "blocks-agentrun--queued",
+      "blocks-agentrun--arriving"
+    ],
+    "preview": "blocks-agentrun--running",
+    "previewDark": null,
+    "skeleton": null
+  },
   "alert": {
     "title": "Primitives/Alert",
     "storyIds": [
@@ -81,6 +95,7 @@
       "primitives-alertdialog--default",
       "primitives-alertdialog--variants",
       "primitives-alertdialog--keyboard-flow",
+      "primitives-alertdialog--compose",
       "primitives-alertdialog--dark",
       "primitives-alertdialog--rtl",
       "primitives-alertdialog--below-min-viewport"
@@ -268,6 +283,15 @@
     "preview": "templates-authortemplate--default",
     "previewDark": "templates-authortemplate--dark",
     "skeleton": "templates-authortemplate--page-skeleton"
+  },
+  "authorize-template": {
+    "title": "Templates/AuthorizeTemplate",
+    "storyIds": [
+      "templates-authorizetemplate--default"
+    ],
+    "preview": "templates-authorizetemplate--default",
+    "previewDark": null,
+    "skeleton": null
   },
   "avatar": {
     "title": "Primitives/Avatar",
@@ -628,7 +652,8 @@
       "primitives-codeblock--dark",
       "primitives-codeblock--rtl",
       "primitives-codeblock--below-min-viewport",
-      "primitives-codeblock--copying"
+      "primitives-codeblock--copying",
+      "primitives-codeblock--line-numbers"
     ],
     "preview": "primitives-codeblock--default",
     "previewDark": "primitives-codeblock--dark",
@@ -1268,6 +1293,18 @@
     "previewDark": null,
     "skeleton": null
   },
+  "flow-field": {
+    "title": "Effects/FlowField",
+    "storyIds": [
+      "effects-flowfield--default",
+      "effects-flowfield--sparse",
+      "effects-flowfield--no-pointer-follow",
+      "effects-flowfield--two-streams"
+    ],
+    "preview": "effects-flowfield--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "focus-grid": {
     "title": "Blocks/FocusGrid",
     "storyIds": [
@@ -1407,6 +1444,16 @@
     ],
     "preview": "blocks-guessreveal--default",
     "previewDark": "blocks-guessreveal--dark",
+    "skeleton": null
+  },
+  "handoff-notice": {
+    "title": "Blocks/HandoffNotice",
+    "storyIds": [
+      "blocks-handoffnotice--default",
+      "blocks-handoffnotice--with-command"
+    ],
+    "preview": "blocks-handoffnotice--default",
+    "previewDark": null,
     "skeleton": null
   },
   "hero": {
@@ -1648,9 +1695,22 @@
       "primitives-list--numbered-claims",
       "primitives-list--crosses",
       "primitives-list--checks",
-      "primitives-list--sizes"
+      "primitives-list--sizes",
+      "primitives-list--tree"
     ],
     "preview": "primitives-list--default",
+    "previewDark": null,
+    "skeleton": null
+  },
+  "listen-status": {
+    "title": "Blocks/ListenStatus",
+    "storyIds": [
+      "blocks-listenstatus--waiting",
+      "blocks-listenstatus--received",
+      "blocks-listenstatus--failed",
+      "blocks-listenstatus--custom-indicator"
+    ],
+    "preview": "blocks-listenstatus--waiting",
     "previewDark": null,
     "skeleton": null
   },
@@ -1864,6 +1924,16 @@
     "previewDark": "primitives-numberfield--dark",
     "skeleton": "primitives-numberfield--loading"
   },
+  "onboarding": {
+    "title": "Pages/Onboarding",
+    "storyIds": [
+      "pages-onboarding--interactive",
+      "pages-onboarding--flow"
+    ],
+    "preview": "pages-onboarding--interactive",
+    "previewDark": null,
+    "skeleton": null
+  },
   "order-game": {
     "title": "Games/OrderGame",
     "storyIds": [
@@ -1929,6 +1999,15 @@
       "games-pairtalk--right-to-left"
     ],
     "preview": "games-pairtalk--default",
+    "previewDark": null,
+    "skeleton": null
+  },
+  "pause-control": {
+    "title": "Effects/PauseControl",
+    "storyIds": [
+      "effects-pausecontrol--default"
+    ],
+    "preview": "effects-pausecontrol--default",
     "previewDark": null,
     "skeleton": null
   },
@@ -2496,6 +2575,17 @@
       "games-roundsummary--right-to-left"
     ],
     "preview": "games-roundsummary--default",
+    "previewDark": null,
+    "skeleton": null
+  },
+  "scope-matrix": {
+    "title": "Blocks/ScopeMatrix",
+    "storyIds": [
+      "blocks-scopematrix--default",
+      "blocks-scopematrix--expand-all",
+      "blocks-scopematrix--preset"
+    ],
+    "preview": "blocks-scopematrix--default",
     "previewDark": null,
     "skeleton": null
   },
@@ -3153,6 +3243,31 @@
     "previewDark": null,
     "skeleton": null
   },
+  "status-template": {
+    "title": "Templates/StatusTemplate",
+    "storyIds": [
+      "templates-statustemplate--default",
+      "templates-statustemplate--degraded",
+      "templates-statustemplate--empty",
+      "templates-statustemplate--loading",
+      "templates-statustemplate--dark",
+      "templates-statustemplate--rtl"
+    ],
+    "preview": "templates-statustemplate--default",
+    "previewDark": "templates-statustemplate--dark",
+    "skeleton": "templates-statustemplate--loading"
+  },
+  "step-nav": {
+    "title": "Blocks/StepNav",
+    "storyIds": [
+      "blocks-stepnav--default",
+      "blocks-stepnav--go-back",
+      "blocks-stepnav--interactive"
+    ],
+    "preview": "blocks-stepnav--default",
+    "previewDark": null,
+    "skeleton": null
+  },
   "strand-field": {
     "title": "Effects/StrandField",
     "storyIds": [
@@ -3215,6 +3330,7 @@
     "title": "Primitives/Tabs",
     "storyIds": [
       "primitives-tabs--default",
+      "primitives-tabs--disabled",
       "primitives-tabs--keyboard-flow",
       "primitives-tabs--loading",
       "primitives-tabs--dark",
@@ -3279,7 +3395,8 @@
   "terminal-replay": {
     "title": "Blocks/TerminalReplay",
     "storyIds": [
-      "blocks-terminalreplay--default"
+      "blocks-terminalreplay--default",
+      "blocks-terminalreplay--exit-status"
     ],
     "preview": "blocks-terminalreplay--default",
     "previewDark": null,
@@ -3554,6 +3671,7 @@
       "primitives-toolbar--default",
       "primitives-toolbar--keyboard-flow",
       "primitives-toolbar--vertical",
+      "primitives-toolbar--disabled-input",
       "primitives-toolbar--with-input-and-link",
       "primitives-toolbar--rtl",
       "primitives-toolbar--dark"
@@ -3628,6 +3746,16 @@
       "blocks-topbarscrolledge--default"
     ],
     "preview": "blocks-topbarscrolledge--default",
+    "previewDark": null,
+    "skeleton": null
+  },
+  "tour-card": {
+    "title": "Blocks/TourCard",
+    "storyIds": [
+      "blocks-tourcard--default",
+      "blocks-tourcard--gated-on-action"
+    ],
+    "preview": "blocks-tourcard--default",
     "previewDark": null,
     "skeleton": null
   },

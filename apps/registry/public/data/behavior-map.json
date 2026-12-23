@@ -567,6 +567,191 @@
         "inGate": false
       }
     },
+    "agent-run": {
+      "sourcePath": "packages/ui/src/patterns/agent-run.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success on the page",
+          "ratios": [
+            7.44,
+            10.16,
+            7.28,
+            9.86
+          ],
+          "worst": 7.28,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive on the page",
+          "ratios": [
+            8.05,
+            10.29,
+            7.6,
+            10.03
+          ],
+          "worst": 7.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success in a card",
+          "ratios": [
+            7.68,
+            9.54,
+            7.68,
+            8.95
+          ],
+          "worst": 7.68,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive in a card",
+          "ratios": [
+            8.31,
+            9.66,
+            8.02,
+            9.09
+          ],
+          "worst": 8.02,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "body copy",
+          "ratios": [
+            19.02,
+            16.73,
+            17.74,
+            16.19
+          ],
+          "worst": 16.19,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": "sr-only-copy",
+        "detail": "Ships sr-only copy for what the visual carries by position, colour or icon alone — a label, not a full data equivalent."
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
     "alert-dialog": {
       "sourcePath": "packages/ui/src/primitives/alert-dialog.tsx",
       "keyboard": {
@@ -716,6 +901,25 @@
           "passes": true
         },
         {
+          "fg": "ring",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring (SC 2.4.13)",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "primary",
           "bg": "background",
           "kind": "text",
@@ -730,6 +934,25 @@
           "worst": 8.39,
           "worstAt": {
             "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring inside a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
             "scheme": "light"
           },
           "passes": true
@@ -1274,6 +1497,25 @@
       "contrast": [
         {
           "fg": "muted-foreground",
+          "bg": "muted",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a muted surface",
+          "ratios": [
+            8.81,
+            10.48,
+            7.34,
+            8.64
+          ],
+          "worst": 7.34,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
           "bg": "background",
           "kind": "text",
           "floor": 4.5,
@@ -1706,6 +1948,58 @@
           "worstAt": {
             "theme": "harbor",
             "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "authorize-template": {
+      "sourcePath": "packages/ui/src/templates/authorize-template.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
           },
           "passes": true
         }
@@ -3060,6 +3354,82 @@
           "passes": true
         },
         {
+          "fg": "strand-b",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand (SC 1.4.11)",
+          "ratios": [
+            4.5,
+            9.92,
+            4.89,
+            9.05
+          ],
+          "worst": 4.5,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-b",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand inside a card",
+          "ratios": [
+            4.65,
+            9.32,
+            5.17,
+            8.21
+          ],
+          "worst": 4.65,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "destructive",
           "bg": "background",
           "kind": "text",
@@ -3338,6 +3708,82 @@
           "worstAt": {
             "theme": "interlace",
             "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-b",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand (SC 1.4.11)",
+          "ratios": [
+            4.5,
+            9.92,
+            4.89,
+            9.05
+          ],
+          "worst": 4.5,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-b",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand inside a card",
+          "ratios": [
+            4.65,
+            9.32,
+            5.17,
+            8.21
+          ],
+          "worst": 4.65,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
           },
           "passes": true
         },
@@ -3872,6 +4318,44 @@
       "keyboard": null,
       "contrast": [
         {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "muted-foreground",
           "bg": "background",
           "kind": "text",
@@ -3944,25 +4428,6 @@
           "worstAt": {
             "theme": "interlace",
             "scheme": "light"
-          },
-          "passes": true
-        },
-        {
-          "fg": "foreground",
-          "bg": "background",
-          "kind": "text",
-          "floor": 4.5,
-          "why": "body copy",
-          "ratios": [
-            19.02,
-            16.73,
-            17.74,
-            16.19
-          ],
-          "worst": 16.19,
-          "worstAt": {
-            "theme": "harbor",
-            "scheme": "dark"
           },
           "passes": true
         }
@@ -5652,63 +6117,6 @@
       "keyboard": null,
       "contrast": [
         {
-          "fg": "muted-foreground",
-          "bg": "muted",
-          "kind": "text",
-          "floor": 4.5,
-          "why": "copy on a muted surface",
-          "ratios": [
-            8.81,
-            10.48,
-            7.34,
-            8.64
-          ],
-          "worst": 7.34,
-          "worstAt": {
-            "theme": "harbor",
-            "scheme": "light"
-          },
-          "passes": true
-        },
-        {
-          "fg": "muted-foreground",
-          "bg": "background",
-          "kind": "text",
-          "floor": 4.5,
-          "why": "secondary copy",
-          "ratios": [
-            9.11,
-            11.16,
-            7.82,
-            9.52
-          ],
-          "worst": 7.82,
-          "worstAt": {
-            "theme": "harbor",
-            "scheme": "light"
-          },
-          "passes": true
-        },
-        {
-          "fg": "muted-foreground",
-          "bg": "card",
-          "kind": "text",
-          "floor": 4.5,
-          "why": "secondary copy in a card",
-          "ratios": [
-            9.41,
-            10.48,
-            8.25,
-            8.64
-          ],
-          "worst": 8.25,
-          "worstAt": {
-            "theme": "harbor",
-            "scheme": "light"
-          },
-          "passes": true
-        },
-        {
           "fg": "ring",
           "bg": "background",
           "kind": "non-text",
@@ -5743,6 +6151,25 @@
           "worstAt": {
             "theme": "interlace",
             "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "body copy",
+          "ratios": [
+            19.02,
+            16.73,
+            17.74,
+            16.19
+          ],
+          "worst": 16.19,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
           },
           "passes": true
         }
@@ -6695,6 +7122,82 @@
       "keyboard": null,
       "contrast": [
         {
+          "fg": "strand-b",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand (SC 1.4.11)",
+          "ratios": [
+            4.5,
+            9.92,
+            4.89,
+            9.05
+          ],
+          "worst": 4.5,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-b",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand inside a card",
+          "ratios": [
+            4.65,
+            9.32,
+            5.17,
+            8.21
+          ],
+          "worst": 4.65,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "primary",
           "bg": "background",
           "kind": "text",
@@ -6931,6 +7434,44 @@
       "sourcePath": "packages/ui/src/templates/dashboard-template.tsx",
       "keyboard": null,
       "contrast": [
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
         {
           "fg": "foreground",
           "bg": "background",
@@ -9346,6 +9887,44 @@
       "keyboard": null,
       "contrast": [
         {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "primary",
           "bg": "background",
           "kind": "text",
@@ -9380,25 +9959,6 @@
           "worstAt": {
             "theme": "interlace",
             "scheme": "light"
-          },
-          "passes": true
-        },
-        {
-          "fg": "card-foreground",
-          "bg": "card",
-          "kind": "text",
-          "floor": 4.5,
-          "why": "copy in a card",
-          "ratios": [
-            19.65,
-            15.71,
-            18.72,
-            14.69
-          ],
-          "worst": 14.69,
-          "worstAt": {
-            "theme": "harbor",
-            "scheme": "dark"
           },
           "passes": true
         }
@@ -9903,6 +10463,19 @@
     },
     "flip-group": {
       "sourcePath": "packages/ui/src/effects/flip-group.tsx",
+      "keyboard": null,
+      "contrast": [],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "flow-field": {
+      "sourcePath": "packages/ui/src/effects/flow-field.tsx",
       "keyboard": null,
       "contrast": [],
       "textAlternative": {
@@ -11038,6 +11611,96 @@
           "worstAt": {
             "theme": "harbor",
             "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "handoff-notice": {
+      "sourcePath": "packages/ui/src/patterns/handoff-notice.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "success",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success on the page",
+          "ratios": [
+            7.44,
+            10.16,
+            7.28,
+            9.86
+          ],
+          "worst": 7.28,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success in a card",
+          "ratios": [
+            7.68,
+            9.54,
+            7.68,
+            8.95
+          ],
+          "worst": 7.68,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
           },
           "passes": true
         }
@@ -12576,6 +13239,25 @@
           "passes": true
         },
         {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "destructive",
           "bg": "card",
           "kind": "text",
@@ -12588,6 +13270,25 @@
             9.09
           ],
           "worst": 8.02,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
           "worstAt": {
             "theme": "harbor",
             "scheme": "light"
@@ -12610,6 +13311,172 @@
           "worstAt": {
             "theme": "harbor",
             "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "listen-status": {
+      "sourcePath": "packages/ui/src/patterns/listen-status.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "success",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success on the page",
+          "ratios": [
+            7.44,
+            10.16,
+            7.28,
+            9.86
+          ],
+          "worst": 7.28,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive on the page",
+          "ratios": [
+            8.05,
+            10.29,
+            7.6,
+            10.03
+          ],
+          "worst": 7.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success in a card",
+          "ratios": [
+            7.68,
+            9.54,
+            7.68,
+            8.95
+          ],
+          "worst": 7.68,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive in a card",
+          "ratios": [
+            8.31,
+            9.66,
+            8.02,
+            9.09
+          ],
+          "worst": 8.02,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary on the page",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary in a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
           },
           "passes": true
         }
@@ -14657,6 +15524,82 @@
           "passes": true
         },
         {
+          "fg": "strand-b",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand (SC 1.4.11)",
+          "ratios": [
+            4.5,
+            9.92,
+            4.89,
+            9.05
+          ],
+          "worst": 4.5,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-b",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand inside a card",
+          "ratios": [
+            4.65,
+            9.32,
+            5.17,
+            8.21
+          ],
+          "worst": 4.65,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "destructive",
           "bg": "background",
           "kind": "text",
@@ -15054,6 +15997,77 @@
       "textAlternative": {
         "kind": "sr-only-copy",
         "detail": "Ships sr-only copy for what the visual carries by position, colour or icon alone — a label, not a full data equivalent."
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "pause-control": {
+      "sourcePath": "packages/ui/src/effects/pause-control.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "ring",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring (SC 2.4.13)",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring inside a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "body copy",
+          "ratios": [
+            19.02,
+            16.73,
+            17.74,
+            16.19
+          ],
+          "worst": 16.19,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
       },
       "states": [],
       "coverage": {
@@ -19467,6 +20481,96 @@
         "inGate": false
       }
     },
+    "scope-matrix": {
+      "sourcePath": "packages/ui/src/patterns/scope-matrix.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring (SC 2.4.13)",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "ring",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "focus ring inside a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
     "scorecard-row": {
       "sourcePath": "packages/ui/src/patterns/scorecard-row.tsx",
       "keyboard": null,
@@ -22822,6 +23926,242 @@
         "inGate": false
       }
     },
+    "status-template": {
+      "sourcePath": "packages/ui/src/templates/status-template.tsx",
+      "keyboard": null,
+      "contrast": [],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "step-nav": {
+      "sourcePath": "packages/ui/src/patterns/step-nav.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success on the page",
+          "ratios": [
+            7.44,
+            10.16,
+            7.28,
+            9.86
+          ],
+          "worst": 7.28,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "muted",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a muted surface",
+          "ratios": [
+            8.81,
+            10.48,
+            7.34,
+            8.64
+          ],
+          "worst": 7.34,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success-foreground",
+          "bg": "success",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a success face",
+          "ratios": [
+            7.68,
+            7.75,
+            7.68,
+            7.75
+          ],
+          "worst": 7.68,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success in a card",
+          "ratios": [
+            7.68,
+            9.54,
+            7.68,
+            8.95
+          ],
+          "worst": 7.68,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary on the page",
+          "ratios": [
+            8.52,
+            11.63,
+            8.39,
+            10.03
+          ],
+          "worst": 8.39,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary-foreground",
+          "bg": "primary",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a primary face",
+          "ratios": [
+            8.8,
+            11.79,
+            8.86,
+            10.03
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "primary",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-primary in a card",
+          "ratios": [
+            8.8,
+            10.92,
+            8.86,
+            9.1
+          ],
+          "worst": 8.8,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": "sr-only-copy",
+        "detail": "Ships sr-only copy for what the visual carries by position, colour or icon alone — a label, not a full data equivalent."
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
     "storage": {
       "sourcePath": "packages/ui/src/lib/storage.ts",
       "keyboard": null,
@@ -23208,18 +24548,37 @@
       "keyboard": null,
       "contrast": [
         {
-          "fg": "muted-foreground",
-          "bg": "muted",
-          "kind": "text",
-          "floor": 4.5,
-          "why": "copy on a muted surface",
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
           "ratios": [
-            8.81,
-            10.48,
-            7.34,
-            8.64
+            5.02,
+            9.21,
+            4.6,
+            9.44
           ],
-          "worst": 7.34,
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
           "worstAt": {
             "theme": "harbor",
             "scheme": "light"
@@ -23427,56 +24786,37 @@
       },
       "contrast": [
         {
-          "fg": "input",
-          "bg": "card",
-          "kind": "non-text",
-          "floor": 3,
-          "why": "control border inside a card",
-          "ratios": [
-            3.62,
-            3.11,
-            3.62,
-            3.85
-          ],
-          "worst": 3.11,
-          "worstAt": {
-            "theme": "interlace",
-            "scheme": "dark"
-          },
-          "passes": true
-        },
-        {
-          "fg": "input",
+          "fg": "strand-a",
           "bg": "background",
           "kind": "non-text",
           "floor": 3,
-          "why": "control border (SC 1.4.11)",
+          "why": "woven strand (SC 1.4.11)",
           "ratios": [
-            3.5,
-            3.31,
-            3.43,
-            4.25
+            5.02,
+            9.21,
+            4.6,
+            9.44
           ],
-          "worst": 3.31,
+          "worst": 4.6,
           "worstAt": {
-            "theme": "interlace",
-            "scheme": "dark"
+            "theme": "harbor",
+            "scheme": "light"
           },
           "passes": true
         },
         {
-          "fg": "muted-foreground",
-          "bg": "muted",
-          "kind": "text",
-          "floor": 4.5,
-          "why": "copy on a muted surface",
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
           "ratios": [
-            8.81,
-            10.48,
-            7.34,
-            8.64
+            5.19,
+            8.65,
+            4.86,
+            8.56
           ],
-          "worst": 7.34,
+          "worst": 4.86,
           "worstAt": {
             "theme": "harbor",
             "scheme": "light"
@@ -24124,6 +25464,101 @@
       "keyboard": null,
       "contrast": [
         {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success on the page",
+          "ratios": [
+            7.44,
+            10.16,
+            7.28,
+            9.86
+          ],
+          "worst": 7.28,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive on the page",
+          "ratios": [
+            8.05,
+            10.29,
+            7.6,
+            10.03
+          ],
+          "worst": 7.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "success",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-success in a card",
+          "ratios": [
+            7.68,
+            9.54,
+            7.68,
+            8.95
+          ],
+          "worst": 7.68,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "muted-foreground",
           "bg": "background",
           "kind": "text",
@@ -24136,6 +25571,25 @@
             9.52
           ],
           "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "destructive",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "text-destructive in a card",
+          "ratios": [
+            8.31,
+            9.66,
+            8.02,
+            9.09
+          ],
+          "worst": 8.02,
           "worstAt": {
             "theme": "harbor",
             "scheme": "light"
@@ -26261,6 +27715,44 @@
       },
       "contrast": [
         {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "muted-foreground",
           "bg": "background",
           "kind": "text",
@@ -26694,6 +28186,82 @@
           "passes": true
         },
         {
+          "fg": "strand-b",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand (SC 1.4.11)",
+          "ratios": [
+            4.5,
+            9.92,
+            4.89,
+            9.05
+          ],
+          "worst": 4.5,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-b",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven counter-strand inside a card",
+          "ratios": [
+            4.65,
+            9.32,
+            5.17,
+            8.21
+          ],
+          "worst": 4.65,
+          "worstAt": {
+            "theme": "interlace",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "destructive",
           "bg": "background",
           "kind": "text",
@@ -27105,8 +28673,8 @@
         }
       ],
       "textAlternative": {
-        "kind": null,
-        "detail": null
+        "kind": "sr-only-copy",
+        "detail": "Ships sr-only copy for what the visual carries by position, colour or icon alone — a label, not a full data equivalent."
       },
       "states": [],
       "coverage": {
@@ -27259,6 +28827,44 @@
       "keyboard": null,
       "contrast": [
         {
+          "fg": "strand-a",
+          "bg": "background",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand (SC 1.4.11)",
+          "ratios": [
+            5.02,
+            9.21,
+            4.6,
+            9.44
+          ],
+          "worst": 4.6,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "strand-a",
+          "bg": "card",
+          "kind": "non-text",
+          "floor": 3,
+          "why": "woven strand inside a card",
+          "ratios": [
+            5.19,
+            8.65,
+            4.86,
+            8.56
+          ],
+          "worst": 4.86,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
           "fg": "muted-foreground",
           "bg": "muted",
           "kind": "text",
@@ -27376,6 +28982,115 @@
       "textAlternative": {
         "kind": "sr-only-copy",
         "detail": "Ships sr-only copy for what the visual carries by position, colour or icon alone — a label, not a full data equivalent."
+      },
+      "states": [],
+      "coverage": {
+        "inGate": false
+      }
+    },
+    "tour-card": {
+      "sourcePath": "packages/ui/src/patterns/tour-card.tsx",
+      "keyboard": null,
+      "contrast": [
+        {
+          "fg": "muted-foreground",
+          "bg": "muted",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy on a muted surface",
+          "ratios": [
+            8.81,
+            10.48,
+            7.34,
+            8.64
+          ],
+          "worst": 7.34,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy",
+          "ratios": [
+            9.11,
+            11.16,
+            7.82,
+            9.52
+          ],
+          "worst": 7.82,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "muted-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "secondary copy in a card",
+          "ratios": [
+            9.41,
+            10.48,
+            8.25,
+            8.64
+          ],
+          "worst": 8.25,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "light"
+          },
+          "passes": true
+        },
+        {
+          "fg": "card-foreground",
+          "bg": "card",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "copy in a card",
+          "ratios": [
+            19.65,
+            15.71,
+            18.72,
+            14.69
+          ],
+          "worst": 14.69,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        },
+        {
+          "fg": "foreground",
+          "bg": "background",
+          "kind": "text",
+          "floor": 4.5,
+          "why": "body copy",
+          "ratios": [
+            19.02,
+            16.73,
+            17.74,
+            16.19
+          ],
+          "worst": 16.19,
+          "worstAt": {
+            "theme": "harbor",
+            "scheme": "dark"
+          },
+          "passes": true
+        }
+      ],
+      "textAlternative": {
+        "kind": null,
+        "detail": null
       },
       "states": [],
       "coverage": {

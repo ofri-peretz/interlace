@@ -13,7 +13,7 @@
     "installTemplate": "npx shadcn@latest add https://ds.interlace.tools/r/{name}.json",
     "aliasInstallTemplate": "npx shadcn@latest add @interlace/{name}",
     "aliasNote": "The @interlace/{name} form only resolves for consumers who registered the namespace in components.json; the absolute URL always works.",
-    "itemCount": 294
+    "itemCount": 304
   },
   "fieldGuide": {
     "meta.tier": "Which DS layer the item belongs to: theme, lib, primitive, pattern, template, effects, charts, games. Composition runs upward only — a primitive never imports a pattern.",
@@ -29,55 +29,55 @@
   },
   "facets": {
     "tier": {
+      "pattern": 82,
       "primitive": 81,
-      "pattern": 76,
       "game": 50,
-      "effect": 28,
+      "effect": 30,
       "util": 24,
       "chart": 16,
-      "template": 13,
+      "template": 15,
       "starter": 3,
       "theme": 3
     },
     "category": {
+      "pattern": 82,
       "primitive": 81,
-      "pattern": 76,
       "games": 50,
       "game": 50,
       "foundation": 40,
       "blog": 37,
+      "form": 34,
       "data": 34,
-      "form": 32,
-      "effect": 28,
-      "feedback": 25,
-      "decorative": 25,
+      "effect": 30,
+      "feedback": 29,
+      "decorative": 26,
       "util": 24,
-      "navigation": 19,
-      "marketing": 17,
+      "navigation": 20,
+      "marketing": 19,
       "chart": 16,
-      "template": 13,
+      "template": 15,
       "overlay": 10,
       "a11y": 5,
       "starter": 3,
       "theme": 3
     },
     "rendering": {
-      "client": 163,
-      "server": 131
+      "client": 170,
+      "server": 134
     },
     "keyboard": {
-      "none": 230,
+      "none": 240,
       "handled": 64
     },
     "loading": {
-      "none": 254,
+      "none": 264,
       "built-in": 40
     },
     "minViewport": {
-      "320": 190,
+      "320": 198,
       "480": 7,
       "768": 1,
-      "inherited": 96
+      "inherited": 98
     }
   },
   "items": [
@@ -153,7 +153,9 @@
       "states": [],
       "a11y": {
         "roles": [],
-        "aria": [],
+        "aria": [
+          "aria-disabled"
+        ],
         "motion": {
           "driver": "css",
           "declaresPreference": false,
@@ -164,7 +166,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.3.1",
+      "version": "2.3.2",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -300,7 +302,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.2.1",
+      "version": "1.2.2",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -321,6 +323,72 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/agenda.json",
       "item": "https://ds.interlace.tools/r/agenda.json",
       "docs": "https://ds.interlace.tools/c/agenda"
+    },
+    {
+      "name": "agent-run",
+      "title": "Agent Run",
+      "type": "registry:ui",
+      "summary": "A coding agent at work, as a transcript: one line per step, a live status line, and the size of each edit. It is driven only by props; the consumer owns the run and renders each step as it happens.",
+      "topics": [],
+      "categories": [
+        "marketing",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [
+        {
+          "name": "AgentRunState",
+          "values": [
+            "queued",
+            "running",
+            "done",
+            "failed"
+          ]
+        }
+      ],
+      "a11y": {
+        "roles": [
+          "list"
+        ],
+        "aria": [
+          "aria-live"
+        ],
+        "motion": {
+          "driver": "js",
+          "declaresPreference": true,
+          "stylesheetCannotReach": true
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.0.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "interlace-base",
+        "motion-token",
+        "use-reduced-motion"
+      ],
+      "installsTo": [
+        "components/ui/patterns/agent-run.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/agent-run.json",
+      "item": "https://ds.interlace.tools/r/agent-run.json",
+      "docs": "https://ds.interlace.tools/c/agent-run"
     },
     {
       "name": "alert-dialog",
@@ -356,7 +424,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.3.1",
+      "version": "2.3.3",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -690,7 +758,7 @@
         "ArticleCard",
         "FeaturedArticleCard"
       ],
-      "version": "3.6.0",
+      "version": "3.8.0",
       "since": "1.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -700,7 +768,8 @@
         "card",
         "cn",
         "interlace-base",
-        "skeleton"
+        "skeleton",
+        "thread-mark"
       ],
       "installsTo": [
         "components/ui/patterns/article-card.tsx"
@@ -973,7 +1042,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -1085,7 +1154,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -1104,6 +1173,66 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/author-template.json",
       "item": "https://ds.interlace.tools/r/author-template.json",
       "docs": "https://ds.interlace.tools/c/author-template"
+    },
+    {
+      "name": "authorize-template",
+      "title": "Authorize Template",
+      "type": "registry:block",
+      "summary": "The consent page of an OAuth-style hand-off: an app asks to act for the signed-in account. It shows who is signing in, where the access applies (organisation + project selects, each with a slot for a \"create\" action), what is granted (`ScopeMatrix`), where…",
+      "topics": [],
+      "categories": [
+        "form",
+        "template"
+      ],
+      "tier": "template",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [
+          "status"
+        ],
+        "aria": [
+          "aria-busy",
+          "aria-label"
+        ],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "container",
+        "interlace-base",
+        "scope-matrix",
+        "section-boundary",
+        "select",
+        "skeleton",
+        "stack"
+      ],
+      "installsTo": [
+        "components/ui/templates/authorize-template.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/authorize-template.json",
+      "item": "https://ds.interlace.tools/r/authorize-template.json",
+      "docs": "https://ds.interlace.tools/c/authorize-template"
     },
     {
       "name": "avatar-upload",
@@ -1367,13 +1496,14 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "container",
         "footer",
+        "hero-strand",
         "interlace-base",
         "section-boundary",
         "skeleton",
@@ -1704,14 +1834,14 @@
           "aria-invalid"
         ],
         "motion": {
-          "driver": "none",
+          "driver": "css",
           "declaresPreference": true,
           "stylesheetCannotReach": false
         },
         "focusRing": true
       },
       "exports": [],
-      "version": "3.5.3",
+      "version": "3.6.0",
       "since": "1.0.0",
       "npmDependencies": [
         "class-variance-authority"
@@ -1760,7 +1890,7 @@
         "focusRing": true
       },
       "exports": [],
-      "version": "3.6.3",
+      "version": "3.7.0",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -1898,7 +2028,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.2.2",
+      "version": "1.2.4",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -1976,7 +2106,7 @@
       "name": "card",
       "title": "Card",
       "type": "registry:ui",
-      "summary": "A bordered, rounded content surface with header / title / description / action / content / footer parts. The surface, radius and border come from `Box`; the card owns only its column layout, its padding and its shadow.",
+      "summary": "A bordered, rounded content surface with header / title / description / action / content / footer parts. The surface, radius and border come from `Box`; the card owns only its column layout, and its padding. It is flat: a border says \"surface\", and shadows…",
       "topics": [],
       "categories": [
         "foundation",
@@ -1998,13 +2128,13 @@
         "aria": [],
         "motion": {
           "driver": "css",
-          "declaresPreference": false,
+          "declaresPreference": true,
           "stylesheetCannotReach": false
         },
         "focusRing": true
       },
       "exports": [],
-      "version": "2.4.1",
+      "version": "2.5.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -2188,7 +2318,7 @@
         "ChartFrame",
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.3",
+      "version": "1.0.4",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -2369,7 +2499,7 @@
         ],
         "motion": {
           "driver": "none",
-          "declaresPreference": false,
+          "declaresPreference": true,
           "stylesheetCannotReach": false
         },
         "focusRing": true
@@ -2377,7 +2507,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.1.2",
+      "version": "2.2.0",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -2735,7 +2865,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.1.3",
+      "version": "1.1.4",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -2840,7 +2970,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.1",
+      "version": "2.3.0",
       "since": "1.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -2897,7 +3027,7 @@
         "LINE_HEIGHT_PX",
         "PAD_Y_PX"
       ],
-      "version": "2.1.2",
+      "version": "2.1.3",
       "since": "1.2.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -2915,7 +3045,7 @@
       "name": "code-window",
       "title": "Code Window",
       "type": "registry:ui",
-      "summary": "macOS-style window chrome for wrapping editor, terminal, or code-preview content: a bordered `bg-card` box plus an optional title bar with the three traffic-light dots, a centred monospace filename, and an actions slot.",
+      "summary": "Editor chrome for wrapping editor, terminal, or code-preview content: a bordered `bg-card` box plus an optional title bar with the open file as a tab and an actions slot.",
       "topics": [],
       "categories": [
         "blog",
@@ -2943,7 +3073,7 @@
         "focusRing": false
       },
       "exports": [],
-      "version": "3.1.3",
+      "version": "3.2.1",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -2980,7 +3110,9 @@
       "states": [],
       "a11y": {
         "roles": [],
-        "aria": [],
+        "aria": [
+          "aria-disabled"
+        ],
         "motion": {
           "driver": "none",
           "declaresPreference": true,
@@ -2991,7 +3123,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.0",
+      "version": "2.2.1",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -3105,7 +3237,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "3.1.4",
+      "version": "3.1.6",
       "since": "1.1.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -3345,7 +3477,7 @@
       "exports": [
         "CountUp"
       ],
-      "version": "1.0.2",
+      "version": "1.0.3",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -3382,7 +3514,30 @@
         "keys": [],
         "ownHandler": false
       },
-      "states": [],
+      "states": [
+        {
+          "name": "CTATone",
+          "values": [
+            "subtle",
+            "primary",
+            "neutral"
+          ]
+        },
+        {
+          "name": "CTAVariant",
+          "values": [
+            "band",
+            "card"
+          ]
+        },
+        {
+          "name": "CTAAlign",
+          "values": [
+            "center",
+            "start"
+          ]
+        }
+      ],
       "a11y": {
         "roles": [],
         "aria": [
@@ -3398,7 +3553,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.0",
+      "version": "2.3.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -3497,6 +3652,7 @@
         ],
         "aria": [
           "aria-busy",
+          "aria-current",
           "aria-label"
         ],
         "motion": {
@@ -3509,7 +3665,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.1.0",
+      "version": "2.2.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -3673,7 +3829,7 @@
         "QUALIFYING_STATES",
         "REPLACING_STATES"
       ],
-      "version": "1.1.2",
+      "version": "1.1.3",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -3894,7 +4050,7 @@
       "exports": [
         "DecodeText"
       ],
-      "version": "3.1.0",
+      "version": "3.1.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -4006,7 +4162,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.6.0",
+      "version": "2.6.1",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -4251,7 +4407,7 @@
         "Distribution",
         "MIN_VIEWPORT"
       ],
-      "version": "2.4.0",
+      "version": "2.4.2",
       "since": "1.1.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -4309,7 +4465,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.1.0",
+      "version": "2.2.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -4352,7 +4508,9 @@
       },
       "states": [],
       "a11y": {
-        "roles": [],
+        "roles": [
+          "region"
+        ],
         "aria": [
           "aria-busy",
           "aria-label",
@@ -4370,7 +4528,7 @@
         "DotPlot",
         "MIN_VIEWPORT"
       ],
-      "version": "1.5.1",
+      "version": "1.5.3",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -4426,7 +4584,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.1.1",
+      "version": "1.1.2",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -4489,7 +4647,7 @@
       "exports": [
         "DrawOn"
       ],
-      "version": "1.1.0",
+      "version": "1.1.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -4604,7 +4762,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.2",
+      "version": "2.2.3",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -4669,7 +4827,7 @@
         "DUEL_LIMITS",
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.4",
+      "version": "1.0.5",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -4696,7 +4854,7 @@
       "name": "edge-glow",
       "title": "Edge Glow",
       "type": "registry:ui",
-      "summary": "A light that runs around the edge of its parent: the plan you recommend, the card that is live right now. Drop it inside a positioned element:",
+      "summary": "A light that runs once around the edge of its parent: the plan you recommend, the card that is live right now. Drop it inside a positioned element:",
       "topics": [],
       "categories": [
         "decorative",
@@ -4726,7 +4884,7 @@
       "exports": [
         "EdgeGlow"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -4777,13 +4935,14 @@
         "EmptyState",
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "interlace-base",
         "stack",
+        "thread-mark",
         "typography"
       ],
       "installsTo": [
@@ -5078,7 +5237,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -5322,7 +5481,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.0",
+      "version": "2.3.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -5377,7 +5536,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
       "since": "2.0.0",
       "npmDependencies": [
         "class-variance-authority"
@@ -5600,7 +5759,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.3.1",
+      "version": "1.3.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -5649,7 +5808,7 @@
       "exports": [
         "FlipGroup"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
       "since": "2.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -5666,6 +5825,60 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/flip-group.json",
       "item": "https://ds.interlace.tools/r/flip-group.json",
       "docs": "https://ds.interlace.tools/c/flip-group"
+    },
+    {
+      "name": "flow-field",
+      "title": "Flow Field",
+      "type": "registry:ui",
+      "summary": "Streams of light that run in from one edge of a stage, converge on a single point and branch out again toward the other edge: a picture of \"many signals become one result\". Every stream is its own colour, the convergence point leans a little toward the…",
+      "topics": [],
+      "categories": [
+        "marketing",
+        "effect"
+      ],
+      "tier": "effect",
+      "rendering": "client",
+      "minViewport": null,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "js",
+          "declaresPreference": true,
+          "stylesheetCannotReach": true
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "FlowField"
+      ],
+      "version": "1.1.2",
+      "since": "3.1.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "cn",
+        "events",
+        "frame",
+        "interlace-base",
+        "observe",
+        "page",
+        "pause-control",
+        "use-reduced-motion"
+      ],
+      "installsTo": [
+        "components/ui/effects/flow-field.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/flow-field.json",
+      "item": "https://ds.interlace.tools/r/flow-field.json",
+      "docs": "https://ds.interlace.tools/c/flow-field"
     },
     {
       "name": "focus-grid",
@@ -6081,14 +6294,14 @@
       "exports": [
         "GradientMesh"
       ],
-      "version": "2.2.0",
+      "version": "2.2.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "interlace-base",
         "motion-token",
-        "observe",
+        "pause-control",
         "use-reduced-motion"
       ],
       "installsTo": [
@@ -6132,7 +6345,7 @@
       "exports": [
         "GridField"
       ],
-      "version": "1.3.0",
+      "version": "1.3.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -6140,7 +6353,7 @@
         "events",
         "interlace-base",
         "motion-token",
-        "observe",
+        "pause-control",
         "use-reduced-motion"
       ],
       "installsTo": [
@@ -6311,6 +6524,58 @@
       "docs": "https://ds.interlace.tools/c/guess-reveal"
     },
     {
+      "name": "handoff-notice",
+      "title": "Handoff Notice",
+      "type": "registry:ui",
+      "summary": "The \"done here, carry on over there\" screen: a browser tab that finished its part of a flow (consent granted, sign-in complete) and tells the reader where to go next: back to their terminal or their app, with the command to run when there is one.",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "server",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "HandoffNotice",
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "code-block",
+        "interlace-base"
+      ],
+      "installsTo": [
+        "components/ui/patterns/handoff-notice.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/handoff-notice.json",
+      "item": "https://ds.interlace.tools/r/handoff-notice.json",
+      "docs": "https://ds.interlace.tools/c/handoff-notice"
+    },
+    {
       "name": "hero-cosmic",
       "title": "Hero Cosmic",
       "type": "registry:ui",
@@ -6333,7 +6598,9 @@
       "states": [],
       "a11y": {
         "roles": [],
-        "aria": [],
+        "aria": [
+          "aria-hidden"
+        ],
         "motion": {
           "driver": "none",
           "declaresPreference": true,
@@ -6345,7 +6612,7 @@
         "HeroCosmic",
         "MIN_VIEWPORT"
       ],
-      "version": "5.2.0",
+      "version": "5.3.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -6397,7 +6664,7 @@
       "exports": [
         "HeroStrand"
       ],
-      "version": "2.0.0",
+      "version": "2.0.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -6449,13 +6716,14 @@
         "Hero",
         "MIN_VIEWPORT"
       ],
-      "version": "2.1.1",
+      "version": "2.3.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "interlace-base",
         "stack",
+        "thread-mark",
         "typography"
       ],
       "installsTo": [
@@ -6603,7 +6871,7 @@
         "HEADLINE_MAX_WORDS",
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "since": "3.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -6729,7 +6997,7 @@
         "VIEW_INTENT_DELAY_MS",
         "VIEW_INTENT_THRESHOLD"
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [],
@@ -6780,7 +7048,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.2.2",
+      "version": "1.2.3",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -7128,7 +7396,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.1.1",
+      "version": "1.1.2",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -7181,13 +7449,14 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "container",
         "footer",
+        "hero-strand",
         "interlace-base",
         "section-boundary",
         "skeleton",
@@ -7465,7 +7734,7 @@
       "exports": [
         "LintPlayground"
       ],
-      "version": "2.0.3",
+      "version": "2.0.4",
       "since": "1.2.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -7508,7 +7777,8 @@
             "bullet",
             "number",
             "check",
-            "cross"
+            "cross",
+            "tree"
           ]
         }
       ],
@@ -7525,7 +7795,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.2",
+      "version": "1.1.0",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -7538,6 +7808,70 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/list.json",
       "item": "https://ds.interlace.tools/r/list.json",
       "docs": "https://ds.interlace.tools/c/list"
+    },
+    {
+      "name": "listen-status",
+      "title": "Listen Status",
+      "type": "registry:ui",
+      "summary": "The \"we are listening\" line of a setup flow: after the reader installs something, it waits for the first signal back, then says it arrived, or says what went wrong. It renders a state; the consumer decides which one.",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "server",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [
+        {
+          "name": "ListenStatusState",
+          "values": [
+            "waiting",
+            "received",
+            "error"
+          ]
+        }
+      ],
+      "a11y": {
+        "roles": [
+          "status"
+        ],
+        "aria": [
+          "aria-live"
+        ],
+        "motion": {
+          "driver": "css",
+          "declaresPreference": true,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "ListenStatus",
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.0.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "interlace-base"
+      ],
+      "installsTo": [
+        "components/ui/patterns/listen-status.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/listen-status.json",
+      "item": "https://ds.interlace.tools/r/listen-status.json",
+      "docs": "https://ds.interlace.tools/c/listen-status"
     },
     {
       "name": "live-room",
@@ -7714,7 +8048,7 @@
       "exports": [
         "Marker"
       ],
-      "version": "1.1.0",
+      "version": "1.1.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -8120,9 +8454,11 @@
         "roles": [
           "alert",
           "img",
+          "region",
           "row"
         ],
         "aria": [
+          "aria-label",
           "aria-selected"
         ],
         "motion": {
@@ -8137,7 +8473,7 @@
         "MIN_VIEWPORT",
         "MetricTable"
       ],
-      "version": "2.7.0",
+      "version": "2.7.1",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -8383,7 +8719,7 @@
         "MIN_VIEWPORT",
         "NetworkGraph"
       ],
-      "version": "2.3.2",
+      "version": "2.3.3",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -8436,7 +8772,7 @@
         "MIN_VIEWPORT",
         "NewsletterForm"
       ],
-      "version": "2.2.1",
+      "version": "2.2.2",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -8864,7 +9200,7 @@
           "aria-label"
         ],
         "motion": {
-          "driver": "none",
+          "driver": "css",
           "declaresPreference": true,
           "stylesheetCannotReach": false
         },
@@ -8873,7 +9209,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "3.6.3",
+      "version": "3.8.0",
       "since": "1.0.0",
       "npmDependencies": [
         "class-variance-authority",
@@ -8982,6 +9318,59 @@
       "docs": "https://ds.interlace.tools/c/pair-talk"
     },
     {
+      "name": "pause-control",
+      "title": "Pause Control",
+      "type": "registry:ui",
+      "summary": "The pause button for motion that never ends. WCAG 2.2.2 asks for one on anything that moves by itself for more than five seconds, so every endless effect here ships with it: `usePause` holds the state and `PauseControl` is the button.",
+      "topics": [],
+      "categories": [
+        "decorative",
+        "effect"
+      ],
+      "tier": "effect",
+      "rendering": "client",
+      "minViewport": null,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [
+          "aria-label"
+        ],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": true,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": true
+      },
+      "exports": [
+        "PauseControl"
+      ],
+      "version": "1.0.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "interlace-base",
+        "observe"
+      ],
+      "installsTo": [
+        "components/ui/effects/pause-control.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/pause-control.json",
+      "item": "https://ds.interlace.tools/r/pause-control.json",
+      "docs": "https://ds.interlace.tools/c/pause-control"
+    },
+    {
       "name": "photo-upload-crop",
       "title": "Photo Upload Crop",
       "type": "registry:ui",
@@ -9042,7 +9431,7 @@
         "PROCESSING_DEFAULTS",
         "PhotoUploadError"
       ],
-      "version": "1.0.2",
+      "version": "1.0.3",
       "since": "2.1.0",
       "npmDependencies": [
         "lucide-react"
@@ -9122,7 +9511,7 @@
         "PROCESSING_DEFAULTS",
         "PhotoUploadError"
       ],
-      "version": "1.1.0",
+      "version": "1.1.1",
       "since": "2.1.0",
       "npmDependencies": [
         "lucide-react"
@@ -9248,7 +9637,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.3.1",
+      "version": "1.3.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -9790,7 +10179,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.3",
+      "version": "2.2.4",
       "since": "1.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -9909,7 +10298,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "3.6.4",
+      "version": "3.7.0",
       "since": "1.0.0",
       "npmDependencies": [
         "class-variance-authority"
@@ -10032,7 +10421,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.2.1",
+      "version": "1.2.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -10317,7 +10706,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.4",
+      "version": "1.0.5",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -10445,7 +10834,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.3.2",
+      "version": "1.3.3",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -10505,7 +10894,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.3.1",
+      "version": "1.3.2",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -10733,7 +11122,7 @@
         "focusRing": true
       },
       "exports": [],
-      "version": "1.1.1",
+      "version": "1.1.2",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -10955,7 +11344,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.3",
+      "version": "1.0.4",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -11190,7 +11579,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.1.3",
+      "version": "1.1.4",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -11244,7 +11633,7 @@
       "exports": [
         "Reveal"
       ],
-      "version": "1.1.0",
+      "version": "1.1.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -11424,13 +11813,14 @@
       "exports": [
         "RotatingText"
       ],
-      "version": "2.1.0",
+      "version": "2.1.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "interlace-base",
         "motion-token",
+        "pause-control",
         "timers",
         "use-reduced-motion"
       ],
@@ -11497,6 +11887,72 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/round-summary.json",
       "item": "https://ds.interlace.tools/r/round-summary.json",
       "docs": "https://ds.interlace.tools/c/round-summary"
+    },
+    {
+      "name": "scope-matrix",
+      "title": "Scope Matrix",
+      "type": "registry:ui",
+      "summary": "The permission step of a consent screen: one row per group of permissions, each with a No access / Read / Write choice. A row says how many permissions it holds and opens to list them, so a reader can see what \"Write\" on a group means before granting it.…",
+      "topics": [],
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [
+        {
+          "name": "ScopeLevel",
+          "values": [
+            "none",
+            "read",
+            "write"
+          ]
+        }
+      ],
+      "a11y": {
+        "roles": [],
+        "aria": [
+          "aria-controls",
+          "aria-expanded",
+          "aria-label"
+        ],
+        "motion": {
+          "driver": "css",
+          "declaresPreference": true,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": true
+      },
+      "exports": [
+        "MIN_VIEWPORT",
+        "ScopeMatrix"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "interlace-base",
+        "toggle"
+      ],
+      "installsTo": [
+        "components/ui/patterns/scope-matrix.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/scope-matrix.json",
+      "item": "https://ds.interlace.tools/r/scope-matrix.json",
+      "docs": "https://ds.interlace.tools/c/scope-matrix"
     },
     {
       "name": "scorecard-row",
@@ -11588,7 +12044,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -11907,7 +12363,8 @@
       ],
       "a11y": {
         "roles": [
-          "img"
+          "img",
+          "region"
         ],
         "aria": [
           "aria-busy",
@@ -11927,7 +12384,7 @@
         "SeatChart",
         "SeatChartCompare"
       ],
-      "version": "1.5.1",
+      "version": "1.5.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -11984,7 +12441,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.1.0",
+      "version": "2.1.1",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -12031,7 +12488,7 @@
         "focusRing": false
       },
       "exports": [],
-      "version": "1.6.2",
+      "version": "1.7.0",
       "since": "1.0.0",
       "npmDependencies": [
         "class-variance-authority"
@@ -12271,7 +12728,8 @@
       "states": [],
       "a11y": {
         "roles": [
-          "img"
+          "img",
+          "region"
         ],
         "aria": [],
         "motion": {
@@ -12279,14 +12737,14 @@
           "declaresPreference": false,
           "stylesheetCannotReach": false
         },
-        "focusRing": false
+        "focusRing": true
       },
       "exports": [
         "ANNOTATION_KINDS",
         "MIN_VIEWPORT",
         "SeriesTable"
       ],
-      "version": "1.6.2",
+      "version": "1.6.3",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -12404,7 +12862,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.0",
+      "version": "2.3.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -12471,7 +12929,7 @@
         "SetupChecklist",
         "SetupTask"
       ],
-      "version": "1.0.2",
+      "version": "1.0.4",
       "since": "3.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -12492,7 +12950,7 @@
       "name": "share-buttons",
       "title": "Share Buttons",
       "type": "registry:ui",
-      "summary": "A compact \"share this page\" cluster: one ghost icon-button per social network plus a copy-link affordance. Each share button opens its network's prefilled share URL in a new tab; the copy button writes the URL to the clipboard and flips its icon +…",
+      "summary": "A compact \"share this page\" cluster: one ghost button per social network plus a copy-link affordance. Each share button opens its network's prefilled share URL in a new tab; the copy button writes the URL to the clipboard and flips its icon and label to a…",
       "topics": [],
       "categories": [
         "blog",
@@ -12536,7 +12994,7 @@
         "MIN_VIEWPORT",
         "ShareButtons"
       ],
-      "version": "1.2.0",
+      "version": "1.2.1",
       "since": "1.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -12644,7 +13102,9 @@
         }
       ],
       "a11y": {
-        "roles": [],
+        "roles": [
+          "region"
+        ],
         "aria": [
           "aria-busy",
           "aria-label",
@@ -12662,7 +13122,7 @@
         "MIN_VIEWPORT",
         "ShareChart"
       ],
-      "version": "1.4.1",
+      "version": "1.4.3",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -12742,7 +13202,7 @@
       "name": "sheen-text",
       "title": "Sheen Text",
       "type": "registry:ui",
-      "summary": "A word or short phrase painted with a slow, travelling gradient: the one word of a headline that carries the promise. Use it once per view, on a few words, never on body text.",
+      "summary": "A word or short phrase painted with a gradient that travels once: the one word of a headline that carries the promise. Use it once per view, on a few words, never on body text.",
       "topics": [],
       "categories": [
         "decorative",
@@ -12772,7 +13232,7 @@
       "exports": [
         "SheenText"
       ],
-      "version": "1.1.0",
+      "version": "1.1.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -12793,7 +13253,7 @@
       "name": "sheen",
       "title": "Sheen",
       "type": "registry:ui",
-      "summary": "A soft band of light that crosses its parent every few seconds. Drop it inside the one button or card a page most wants pressed:",
+      "summary": "A soft band of light that crosses its parent when it comes into view. Drop it inside the one button or card a page most wants pressed:",
       "topics": [],
       "categories": [
         "decorative",
@@ -12823,7 +13283,7 @@
       "exports": [
         "Sheen"
       ],
-      "version": "1.2.0",
+      "version": "1.2.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -12886,7 +13346,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.5.0",
+      "version": "2.5.1",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -13153,7 +13613,7 @@
         "SKELETON_VARIANTS",
         "SKELETON_VARIANT_CLASSES"
       ],
-      "version": "2.1.0",
+      "version": "2.1.1",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -13251,7 +13711,7 @@
         "SKELETON_VARIANTS",
         "SKELETON_VARIANT_CLASSES"
       ],
-      "version": "2.1.3",
+      "version": "2.1.4",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -13358,13 +13818,13 @@
       "exports": [
         "SkyBackdrop"
       ],
-      "version": "2.1.1",
+      "version": "2.1.3",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "interlace-base",
-        "observe",
+        "pause-control",
         "use-reduced-motion"
       ],
       "installsTo": [
@@ -13411,7 +13871,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.4.1",
+      "version": "1.4.2",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -13469,7 +13929,7 @@
         "MIN_VIEWPORT",
         "SocialSignIn"
       ],
-      "version": "2.1.1",
+      "version": "2.1.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -13723,7 +14183,19 @@
         "keys": [],
         "ownHandler": false
       },
-      "states": [],
+      "states": [
+        {
+          "name": "SplitTextElement",
+          "values": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "p",
+            "span"
+          ]
+        }
+      ],
       "a11y": {
         "roles": [],
         "aria": [
@@ -13739,7 +14211,7 @@
       "exports": [
         "SplitText"
       ],
-      "version": "1.1.0",
+      "version": "1.1.1",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -13839,7 +14311,7 @@
       "exports": [
         "StaggerList"
       ],
-      "version": "1.0.2",
+      "version": "1.0.3",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -14008,7 +14480,7 @@
       "exports": [
         "Starfield"
       ],
-      "version": "2.0.1",
+      "version": "2.0.3",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -14017,6 +14489,7 @@
         "interlace-base",
         "observe",
         "page",
+        "pause-control",
         "use-reduced-motion"
       ],
       "installsTo": [
@@ -14204,7 +14677,7 @@
         "REPLACING_STATES",
         "StatStrip"
       ],
-      "version": "2.1.3",
+      "version": "2.1.4",
       "since": "1.1.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -14260,13 +14733,14 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "container",
         "footer",
+        "hero-strand",
         "interlace-base",
         "section-boundary",
         "skeleton",
@@ -14340,6 +14814,129 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/status-pills.json",
       "item": "https://ds.interlace.tools/r/status-pills.json",
       "docs": "https://ds.interlace.tools/c/status-pills"
+    },
+    {
+      "name": "status-template",
+      "title": "Status Template",
+      "type": "registry:block",
+      "summary": "Full-page public status surface: one summary line, the list of monitored components with their state, and the incident history. Presentational only — the consumer fetches its own data (a JSON file, an API, a static export) and passes it in, so the template…",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "template"
+      ],
+      "tier": "template",
+      "rendering": "server",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [
+          "status"
+        ],
+        "aria": [
+          "aria-busy",
+          "aria-label"
+        ],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "MIN_VIEWPORT"
+      ],
+      "version": "1.1.0",
+      "since": "3.0.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "badge",
+        "cn",
+        "container",
+        "interlace-base",
+        "section-boundary",
+        "skeleton",
+        "stack",
+        "typography"
+      ],
+      "installsTo": [
+        "components/ui/templates/status-template.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/status-template.json",
+      "item": "https://ds.interlace.tools/r/status-template.json",
+      "docs": "https://ds.interlace.tools/c/status-template"
+    },
+    {
+      "name": "step-nav",
+      "title": "Step Nav",
+      "type": "registry:ui",
+      "summary": "The row of numbered steps at the top of a setup flow: where the reader is, what is done, what was skipped, what is left. Steps are data, so a flow that grows a step (a new integration, a new connector) adds an entry and changes nothing else.",
+      "topics": [],
+      "categories": [
+        "navigation",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [
+        {
+          "name": "StepNavStatus",
+          "values": [
+            "upcoming",
+            "current",
+            "complete",
+            "skipped"
+          ]
+        }
+      ],
+      "a11y": {
+        "roles": [],
+        "aria": [
+          "aria-current",
+          "aria-hidden"
+        ],
+        "motion": {
+          "driver": "css",
+          "declaresPreference": true,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": true
+      },
+      "exports": [
+        "MIN_VIEWPORT",
+        "StepNav"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "cn",
+        "interlace-base"
+      ],
+      "installsTo": [
+        "components/ui/patterns/step-nav.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/step-nav.json",
+      "item": "https://ds.interlace.tools/r/step-nav.json",
+      "docs": "https://ds.interlace.tools/c/step-nav"
     },
     {
       "name": "storage",
@@ -14504,7 +15101,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.3.1",
+      "version": "1.3.2",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -14557,7 +15154,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.1.2",
+      "version": "1.2.0",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -14575,7 +15172,7 @@
       "name": "tabs",
       "title": "Tabs",
       "type": "registry:ui",
-      "summary": "A tab bar and its panels. Wraps @base-ui/react/tabs: Base UI owns which tab is selected, arrow-key roving focus and the tablist/tab/tabpanel ARIA; we own the muted pill list and the raised face of the selected tab.",
+      "summary": "A tab bar and its panels. Wraps @base-ui/react/tabs: Base UI owns which tab is selected, arrow-key roving focus and the tablist/tab/tabpanel ARIA; we own the ruled list and the strand drawn under the selected tab.",
       "topics": [],
       "categories": [
         "navigation",
@@ -14596,8 +15193,8 @@
         "roles": [],
         "aria": [],
         "motion": {
-          "driver": "none",
-          "declaresPreference": false,
+          "driver": "css",
+          "declaresPreference": true,
           "stylesheetCannotReach": false
         },
         "focusRing": true
@@ -14605,7 +15202,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.4.3",
+      "version": "2.5.1",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -14660,7 +15257,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.0.0",
+      "version": "2.1.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -14925,7 +15522,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
       "since": "3.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -15203,7 +15800,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.1.2",
+      "version": "2.2.0",
       "since": "1.0.0",
       "npmDependencies": [
         "class-variance-authority",
@@ -15426,14 +16023,14 @@
       "exports": [
         "ThreadLines"
       ],
-      "version": "1.1.0",
+      "version": "1.1.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
         "cn",
         "interlace-base",
         "motion-token",
-        "observe",
+        "pause-control",
         "use-reduced-motion"
       ],
       "installsTo": [
@@ -15580,7 +16177,15 @@
       "keyboard": {
         "handled": true,
         "baseUi": null,
-        "keys": [],
+        "keys": [
+          "ArrowLeft",
+          "ArrowRight",
+          "End",
+          "Enter",
+          "Escape",
+          "Home",
+          "Space"
+        ],
         "ownHandler": true
       },
       "states": [],
@@ -15607,7 +16212,7 @@
         "TIME_SERIES_LABELS",
         "TimeSeries"
       ],
-      "version": "2.6.1",
+      "version": "2.6.3",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -15802,7 +16407,7 @@
       "exports": [
         "TimelineMap"
       ],
-      "version": "2.2.0",
+      "version": "2.2.1",
       "since": "1.2.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -15838,7 +16443,22 @@
         "keys": [],
         "ownHandler": false
       },
-      "states": [],
+      "states": [
+        {
+          "name": "TimelineOrientation",
+          "values": [
+            "responsive",
+            "vertical"
+          ]
+        },
+        {
+          "name": "TimelineMarker",
+          "values": [
+            "default",
+            "accent"
+          ]
+        }
+      ],
       "a11y": {
         "roles": [],
         "aria": [],
@@ -15852,7 +16472,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.1.2",
+      "version": "1.1.5",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -15905,7 +16525,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.1.1",
+      "version": "1.1.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -16002,7 +16622,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.4.0",
+      "version": "2.4.1",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -16070,7 +16690,7 @@
         "TocBar",
         "TocPopover"
       ],
-      "version": "2.2.0",
+      "version": "2.3.0",
       "since": "1.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -16181,7 +16801,7 @@
           "aria-invalid"
         ],
         "motion": {
-          "driver": "none",
+          "driver": "css",
           "declaresPreference": true,
           "stylesheetCannotReach": false
         },
@@ -16190,7 +16810,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "3.6.3",
+      "version": "3.7.0",
       "since": "2.0.0",
       "npmDependencies": [
         "@base-ui/react",
@@ -16246,7 +16866,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "2.2.3",
+      "version": "2.2.4",
       "since": "1.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -16298,7 +16918,7 @@
       "exports": [
         "TopbarMenu"
       ],
-      "version": "2.4.0",
+      "version": "2.4.1",
       "since": "2.0.0",
       "npmDependencies": [
         "lucide-react"
@@ -16459,7 +17079,7 @@
         "MIN_VIEWPORT",
         "TOPBAR_ROW_ITEM"
       ],
-      "version": "2.9.3",
+      "version": "2.10.0",
       "since": "1.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -16476,6 +17096,58 @@
       "install": "npx shadcn@latest add https://ds.interlace.tools/r/topbar.json",
       "item": "https://ds.interlace.tools/r/topbar.json",
       "docs": "https://ds.interlace.tools/c/topbar"
+    },
+    {
+      "name": "tour-card",
+      "title": "Tour Card",
+      "type": "registry:ui",
+      "summary": "One step of a product tour: a stage (a live sample, an illustration) fills the frame and a card sits at its bottom edge with the step's heading, a lead, and Back / Skip / Continue. The heading can carry one `Marker`-highlighted word; the lead can carry…",
+      "topics": [],
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "tier": "pattern",
+      "rendering": "client",
+      "minViewport": 320,
+      "loadingState": false,
+      "keyboard": {
+        "handled": false,
+        "baseUi": null,
+        "keys": [],
+        "ownHandler": false
+      },
+      "states": [],
+      "a11y": {
+        "roles": [],
+        "aria": [],
+        "motion": {
+          "driver": "none",
+          "declaresPreference": false,
+          "stylesheetCannotReach": false
+        },
+        "focusRing": false
+      },
+      "exports": [
+        "MIN_VIEWPORT",
+        "TourCard",
+        "TourChip"
+      ],
+      "version": "1.1.0",
+      "since": "3.1.0",
+      "npmDependencies": [],
+      "registryDependencies": [
+        "button",
+        "cn",
+        "interlace-base",
+        "marker"
+      ],
+      "installsTo": [
+        "components/ui/patterns/tour-card.tsx"
+      ],
+      "install": "npx shadcn@latest add https://ds.interlace.tools/r/tour-card.json",
+      "item": "https://ds.interlace.tools/r/tour-card.json",
+      "docs": "https://ds.interlace.tools/c/tour-card"
     },
     {
       "name": "type-answer",
@@ -16534,7 +17206,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.2.1",
+      "version": "1.2.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -16639,7 +17311,7 @@
       "exports": [
         "UnderlineLink"
       ],
-      "version": "1.1.0",
+      "version": "1.1.1",
       "since": "2.0.0",
       "npmDependencies": [
         "@base-ui/react"
@@ -17170,7 +17842,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.3.3",
+      "version": "1.3.4",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [
@@ -17229,7 +17901,7 @@
         "BarChart",
         "MIN_VIEWPORT"
       ],
-      "version": "1.7.0",
+      "version": "1.7.1",
       "since": "3.0.0",
       "npmDependencies": [],
       "registryDependencies": [

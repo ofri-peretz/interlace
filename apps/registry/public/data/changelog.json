@@ -1,6 +1,451 @@
 {
   "releases": [
     {
+      "version": "3.1.0",
+      "unreleased": false,
+      "entries": [
+        {
+          "summary": "`AgentRun`, a transcript of a coding agent at work: `AgentRun.Step` for each step, `AgentRun.Status` for the live status line and `AgentRun.Diff` for the `+9 -3` size of an edit. The status is `queued`, `running`, `done` or `failed`, said in words and by icon shape as well as colour.",
+          "components": [
+            "agent-run"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Developer visuals on components you already use. `CodeBlock` takes `lineNumbers`, `TerminalReplay` steps take an `exitCode` and the session ends on a still caret, and `List` takes `marker=\"tree\"` for files and dependencies.\n\nCode now reads left to right on a right-to-left page, in `CodeBlock`, `TerminalReplay` and `Prose`.",
+          "components": [
+            "code-block",
+            "terminal-replay",
+            "list",
+            "prose"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "A disabled `ToolbarInput` looks disabled. `Reveal`, `SplitText` and `StaggerList` arrive in 200ms by default, and their pieces share a 150ms stagger window instead of adding a delay each. A new item in `FlipGroup`, the sent message of `SocialSignIn` and the tick of `SetupChecklist` keep to the same 200ms ceiling. Pass `duration` or `step` to keep the old timing.",
+          "components": [
+            "toolbar",
+            "reveal",
+            "split-text",
+            "stagger-list",
+            "flip-group",
+            "social-sign-in",
+            "setup-checklist"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "`SectionBoundary` becomes a box when it is given a `className`, so the spacing in the article, registry item and dashboard templates now shows. `ShareButtons` writes each network's name in place of a stand-in icon. A featured `ArticleCard` without a cover shows its title once, and `FlipCard` draws its focus outline around the whole face.",
+          "components": [
+            "section-boundary",
+            "share-buttons",
+            "article-card",
+            "flip-card"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Endless effects now have a pause button, and short ones stay short. GradientMesh, SkyBackdrop, ThreadLines, GridField, Starfield, FlowField and RotatingText render a new PauseControl, with `pauseLabel` and `playLabel` props to translate it. Sheen, SheenText and EdgeGlow stop within five seconds and do not start again. CountUp, DrawOn and Marker default to 600 ms; pass `duration` for longer.",
+          "components": [
+            "pause-control",
+            "gradient-mesh",
+            "sky-backdrop",
+            "thread-lines",
+            "grid-field",
+            "starfield",
+            "flow-field",
+            "rotating-text",
+            "sheen",
+            "sheen-text",
+            "edge-glow",
+            "count-up",
+            "draw-on",
+            "marker",
+            "hero-cosmic"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Add `StepNav` and `ListenStatus` patterns for product onboarding flows, with an onboarding breakdown and a component inventory in `packages/ui/docs`.",
+          "components": [
+            "step-nav",
+            "listen-status"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Onboarding building blocks: a `FlowField` canvas effect, a `TourCard` step card with a gated Continue, a `ScopeMatrix` permission chooser, a `HandoffNotice` \"carry on in your terminal\" screen, and an `AuthorizeTemplate` consent page that composes them.",
+          "components": [
+            "flow-field",
+            "tour-card",
+            "scope-matrix",
+            "handoff-notice",
+            "authorize-template"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "`StatusTemplate`: a public status page. Pass a list of components (operational or not, since when) and an incident history; it renders a summary line, one row per component and the incidents newest first. Server component, no data fetching: the app owns where the status comes from. `StatusTemplate.Skeleton` reserves the layout while that data loads.",
+          "components": [
+            "status-template"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Page templates carry the thread in their own frame: `LandingTemplate`, `BlogHomeTemplate` and `StatsTemplate` draw a strand behind the page, and `DashboardTemplate` marks the current side navigation item (`aria-current=\"page\"`) with a rail.\n\nEvery template that renders `<main>` now gives it `id=\"main\"` and `tabIndex={-1}`, so the default `SkipLink` moves focus into the page. If you already set `id=\"main\"` on your own element around one of these templates, remove it.\n\n`Hero` no longer scrolls the page sideways on a phone when `media` holds a long line of code: the column shrinks and the code scrolls inside it.",
+          "components": [
+            "landing-template",
+            "dashboard-template",
+            "blog-home-template",
+            "stats-template",
+            "author-template",
+            "tag-template",
+            "docs-page-template",
+            "settings-template",
+            "scorecard-template",
+            "status-template",
+            "auth-template",
+            "error-template"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "`FeatureGrid` numbers its features in ruled columns instead of boxed cards. `CodeWindow` shows the\nopen file as an editor tab marked by the strand, without the macOS dots. `ArticleCard` fills a\nmissing cover with the woven thread, and no longer repeats the title there. The `CTASection` card is headed by the woven pair. `HeroCosmic` is\ndeprecated: use `Hero` with `HeroStrand` in its `media` slot.",
+          "components": [
+            "feature-grid",
+            "code-window",
+            "article-card",
+            "cta-section",
+            "hero-cosmic"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "The thread now marks where you are across navigation. The current item in `Pagination`, `StepNav`,\n`TabBar`, `Topbar` and `Toc` carries a strand instead of a filled or outlined box. The `Checkbox` tick\nis drawn when checked, and `SectionHeader` eyebrows are mono capitals, like the `Hero` eyebrow. Props\nare unchanged.",
+          "components": [
+            "pagination",
+            "step-nav",
+            "tab-bar",
+            "topbar",
+            "toc",
+            "checkbox",
+            "section-header"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Five everyday components carry the Interlace thread. No prop changes.\n\n- `Tabs` is flat, with one strand drawn under the selected tab instead of a raised pill.\n- `Button` draws the woven pair on hover and keyboard focus, on the default variant only.\n- `Card` drops its resting shadow; a linked card draws a strand along its top edge.\n- `EmptyState` shows a loose thread when no `icon` is given. Pass `icon={null}` for none.\n- `Hero` sets its eyebrow in mono, led by the woven mark.",
+          "components": [
+            "tabs",
+            "button-variants",
+            "card",
+            "empty-state",
+            "hero"
+          ],
+          "componentsDeclared": true,
+          "kind": "Added",
+          "bump": "minor",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "`AlertDialog` dims the page in dark mode. Its backdrop used the text colour, which turns light in dark mode and washed the page out; it now uses the same black as `Dialog`, `Sheet` and `Drawer`.",
+          "components": [
+            "alert-dialog"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Five charts and effects stop getting in the way of what they show.\n\n- `TimeSeries` and `Distribution` name the scale under the plot (\"Axis 1,240 to 2,205\") instead of printing two bare numbers.\n- `DotPlot` dims the legend mark of a series together with its dots.\n- `NetworkGraph` draws resting edges one pixel wide at any size.\n- `HeroStrand` rests in a 96px band on the section's bottom edge instead of crossing the copy, and keeps its 2px stroke. Give the section at least `pb-24`.\n- `StrandField` keeps every strand and label inside its box, and its labels are 12px.\n- `Distribution` no longer pushes its last axis label past the right edge on a phone.",
+          "components": [
+            "time-series",
+            "distribution",
+            "dot-plot",
+            "network-graph",
+            "hero-strand"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "The photo in the `PhotoUpload` crop dialog fills its frame again. It was drawn half a photo too far up and to the left, so the crop frame did not match what was cut.",
+          "components": [
+            "photo-upload-crop"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "`FeaturedArticleCard` without an `imageUrl` draws the thread on its cover instead of leaving a plain black box.",
+          "components": [
+            "article-card"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Icons sit level with their label again in SetupChecklist, PricingTable, Recap, ReminderOffer, the\nNewsletterForm consent box and Topbar's link groups; they were 4 to 7px too low. On phones, Topbar's\ncontrols no longer cover the brand mark: the mark keeps its full width, and the Menu button shows its\nicon alone below 480px (its accessible name is unchanged).",
+          "components": [
+            "setup-checklist",
+            "pricing-table",
+            "recap",
+            "reminder-offer",
+            "newsletter-form",
+            "topbar",
+            "topbar-menu"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Chart labels stay readable at phone width.\n\n- `TimeSeries` and `Distribution` draw their y labels as 12px text beside the plot. They used to shrink with the chart, to about 5px on a phone.\n- Both hide their middle x labels by the width of the chart, not of the window, so a small chart on a wide page no longer crowds them.\n- Both always run left to right, also in a right-to-left page, so each date stays under its own point.\n- `StrandField` puts its labels beside the strands, one line apart, and keeps them readable when another strand is active.",
+          "components": [
+            "time-series",
+            "distribution"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Three small marks sit where they point again.\n\n- `Calendar`: the dot under a marked day, and the bar under today, no longer touch the number on a phone.\n- `TabBar`: the unread dot sits at the icon's top corner instead of on the icon, and a number badge clears the bar's top edge.\n- `Timeline`: in a narrow column each dot is level with its date.",
+          "components": [
+            "calendar",
+            "tab-bar",
+            "timeline"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Chart tables no longer make a phone page scroll sideways, and a keyboard can scroll them. MetricTable, SeriesTable and the visible tables of DotPlot, SeatChart and ShareChart are named, focusable regions. StatStrip's change wraps when the reader enlarges text. Bars and decoded text no longer run backwards for one frame when they start.",
+          "components": [
+            "metric-table",
+            "series-table",
+            "dot-plot",
+            "seat-chart",
+            "share-chart",
+            "chart-frame",
+            "stat-strip",
+            "xy-chart",
+            "decode-text"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Add a question-per-screen onboarding breakdown to `packages/ui/docs`, and list its missing pieces (`QuestionFlow`, `SelectItem` icon and description slots) in the component inventory.",
+          "components": [],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Large text no longer pushes the page sideways on a phone. `TabsList` wraps to a second row when its tabs do not fit, and a long word in a `RankChoices` label hyphenates or breaks.",
+          "components": [
+            "tabs",
+            "ranking"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "On right-to-left pages, code stays readable in `CodeEditor`, `CodeWindow`, `LintPlayground` and the `InstallHero` command, `TimelineMap` links meet their dots, and `DotVote` keeps a gap before \"Yours\".",
+          "components": [
+            "code-editor",
+            "code-window",
+            "lint-playground",
+            "install-hero",
+            "timeline-map",
+            "dot-vote"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Fewer surprises in copied components.\n\n- `PhotoUpload` reads the current `labels` and `makeId`. After a language switch it kept the old error text until another prop changed.\n- `eslint-disable` comments name `react-hooks/exhaustive-deps`, the rule projects have, and say why they are there. Three in `ShareChart` and one each in `TypeAnswer` and `PhotoUpload` are gone, because the code no longer needs them.\n- Six looping effects list `gateRef` as a dependency, so the hooks rule no longer warns about them.\n- One-off sizes use the standard step (`w-22.5`, not `w-[90px]`). Same pixels, except `CloserGame`'s bar marker: its corner goes from 3px to 2px.",
+          "components": [
+            "photo-upload",
+            "share-chart",
+            "type-answer",
+            "quiz-question",
+            "timer-ring",
+            "agenda",
+            "duel",
+            "interest-signal",
+            "flow-field",
+            "gradient-mesh",
+            "grid-field",
+            "sky-backdrop",
+            "starfield",
+            "thread-lines",
+            "tooltip",
+            "data-state",
+            "featured-icon",
+            "skeleton",
+            "dropdown-menu",
+            "command-palette",
+            "timeline",
+            "underline-link",
+            "closer-game"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Selected and disabled styles now show. The active tab is highlighted, and disabled tabs, checkboxes, radios, switches, sliders, accordion and collapsible triggers (and the label after a disabled control) are dimmed: the old styles waited for states Base UI never sets. The accordion opens and closes with the same row transition as Collapsible, and the command palette input shows its focus outline.",
+          "components": [
+            "tabs",
+            "checkbox",
+            "radio-group",
+            "switch",
+            "slider",
+            "accordion",
+            "collapsible",
+            "label",
+            "dialog",
+            "sheet",
+            "command-palette"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Weights, shadows and state styles follow the written rules.\n\n- `HeroCosmic`, `Timeline` and `Wordmark` use weight 700. Weight 800 was never part of the type scale.\n- `ArticleCard` answers a hover with its border only, without the page-level shadow. `PinDrop`'s pin uses `shadow-sm`.\n- `Calendar` and `Checkbox` answer a hover: the selected day, and a box that is neither disabled nor invalid.\n- `AlertDialog.Compose` buttons use the same focus ring as every other button.\n- `ReadingSettings` and `PullToRefresh` dim disabled controls to 50%, like the rest.",
+          "components": [
+            "hero-cosmic",
+            "timeline",
+            "wordmark",
+            "article-card",
+            "pin-drop",
+            "calendar",
+            "checkbox",
+            "alert-dialog",
+            "reading-settings",
+            "pull-to-refresh"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "ThemeSwitcher builds against the newer Base UI menu, whose `onValueChange` passes `unknown`: it now checks the value is a theme or colour scheme before setting it.",
+          "components": [
+            "theme-switcher"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "Toasts fired by `ToastTrigger` now appear. `<ToastViewport />` with no children renders every dispatched toast with its tone icon, title, description and close button; before, nothing in the package rendered them. Viewports that pass their own children are unchanged.",
+          "components": [
+            "toast"
+          ],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        },
+        {
+          "summary": "No change for consumers: lint annotations only, for the new `ui-hygiene` rules (an effect cleanup in `intent.ts`, timers in tests).",
+          "components": [],
+          "componentsDeclared": true,
+          "kind": "Changed",
+          "bump": "patch",
+          "migration": null,
+          "source": "CHANGELOG.md#3.1.0"
+        }
+      ]
+    },
+    {
       "version": "3.0.0",
       "unreleased": false,
       "entries": [

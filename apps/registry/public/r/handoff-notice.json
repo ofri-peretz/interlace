@@ -1,0 +1,37 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "handoff-notice",
+  "type": "registry:ui",
+  "title": "Handoff Notice",
+  "description": "The \"done here, carry on over there\" screen: a browser tab that finished its part of a flow (consent granted, sign-in complete) and tells the reader where to go next: back to their terminal or their app, with the command to run when there is one.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "feedback",
+    "pattern"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ds.interlace.tools/r/interlace-base.json",
+    "https://ds.interlace.tools/r/cn.json",
+    "https://ds.interlace.tools/r/code-block.json"
+  ],
+  "files": [
+    {
+      "path": "registry/interlace-ui/patterns/handoff-notice.tsx",
+      "target": "components/ui/patterns/handoff-notice.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from 'react';\n\n// @interlace/handoff-notice v1.1.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/handoff-notice\n// What changed since: https://ds.interlace.tools/c/handoff-notice#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — HandoffNotice\n *\n * The \"done here, carry on over there\" screen: a browser tab that finished\n * its part of a flow (consent granted, sign-in complete) and tells the reader\n * where to go next: back to their terminal or their app, with the command to\n * run when there is one.\n *\n * ## Anatomy\n *\n *   HandoffNotice                       (section — data-slot=\"handoff-notice\")\n *     ├─ icon                           (data-slot=\"handoff-notice-icon\", aria-hidden)\n *     ├─ h1 title\n *     ├─ body                           (children)\n *     └─ CodeBlock                      (only with `command`)\n *\n * Server component: nothing here is interactive except the `CodeBlock`'s own\n * copy button.\n *\n * ## MIN_VIEWPORT — 320\n *\n * One centred column, `max-w-prose`; the command scrolls inside its block.\n *\n * | Rule | Concept                  | Where in this file                                  |\n * | ---- | ------------------------ | --------------------------------------------------- |\n * | R4   | Extends native el        | `section` props                                     |\n * | R5   | data-testid required     | `'data-testid'`; command derives `{id}-command`     |\n * | R6   | data-slot per part       | handoff-notice / -icon                              |\n * | R11  | Slots are ReactNode      | `icon`, `title`, `children`                         |\n * | R12  | Reuse primitives         | `CodeBlock`                                         |\n * | R24  | Neutral copy             | no default words; the product writes them           |\n */\n\nimport { CircleCheck } from 'lucide-react';\n\nimport { cn } from '@/lib/utils';\nimport { CodeBlock } from '@/components/ui/code-block';\n\nexport const MIN_VIEWPORT = 320 as const;\n\nexport interface HandoffNoticeProps extends Omit<\n  React.ComponentPropsWithoutRef<'section'>,\n  'title'\n> {\n  'data-testid': string;\n  /** The mark above the title. @default a check */\n  icon?: React.ReactNode;\n  title: React.ReactNode;\n  /** One or two sentences: where to go next. Children are the body. */\n  /** A command to run next, shown in a copyable block. */\n  command?: string;\n  /** Language of `command`. @default 'bash' */\n  commandLanguage?: string;\n}\n\nexport function HandoffNotice({\n  icon,\n  title,\n  command,\n  commandLanguage = 'bash',\n  children,\n  className,\n  'data-testid': testId,\n  ...props\n}: HandoffNoticeProps) {\n  return (\n    <section\n      data-slot=\"handoff-notice\"\n      data-testid={testId}\n      data-min-viewport={String(MIN_VIEWPORT)}\n      className={cn(\n        'mx-auto flex w-full max-w-prose flex-col items-center gap-4 px-4 text-center sm:px-6',\n        className,\n      )}\n      {...props}\n    >\n      <span\n        data-slot=\"handoff-notice-icon\"\n        aria-hidden\n        className=\"flex size-12 items-center justify-center rounded-full bg-success/10 text-success [&_svg]:size-6\"\n      >\n        {icon ?? <CircleCheck />}\n      </span>\n      <h1 className=\"text-2xl font-semibold tracking-tight text-balance\">{title}</h1>\n      {children ? <div className=\"text-muted-foreground\">{children}</div> : null}\n      {command ? (\n        <div data-testid={`${testId}-command`} className=\"w-full text-start\">\n          <CodeBlock language={commandLanguage}>{command}</CodeBlock>\n        </div>\n      ) : null}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "tier": "pattern",
+    "client": false,
+    "minViewport": 320,
+    "loading": false,
+    "version": "1.1.0",
+    "since": "3.1.0"
+  },
+  "docs": "## @interlace/handoff-notice\n\nInstalled to `components/ui/patterns/handoff-notice.tsx`.\n\n```tsx\nimport { /* … */ } from '@/components/ui/patterns/handoff-notice';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/handoff-notice\n\nRequires the `@interlace/interlace-base` CSS baseline (installed automatically as a registry dependency). For the Interlace look, also add `@interlace/theme`."
+}
