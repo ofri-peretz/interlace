@@ -99,6 +99,7 @@ jobs:
       - run: npm run ci-table:check
       # main-alarm.yml opens an issue while main is red; its logic is tested here, on PRs.
       - run: npm run main-alarm:test
+      - run: npm run release-sites:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
       # test first, as registry (drift) does. The release branch keeps its own.
