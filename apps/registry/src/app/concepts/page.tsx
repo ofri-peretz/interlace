@@ -10,8 +10,7 @@ export const metadata: Metadata = {
     'The seven doctrine pages behind the Interlace DS — responsiveness, layout, colour & theming, accessibility, loading & motion, versioning — and where each guarantee is enforced.',
   openGraph: {
     title: 'Concepts — Interlace DS',
-    description:
-      'Seven contracts, and the test that enforces each one. Not a style guide.',
+    description: 'Seven contracts, and the test that enforces each one. Not a style guide.',
     url: 'https://ds.interlace.tools/concepts',
   },
 };
@@ -25,16 +24,14 @@ export default function ConceptsIndexPage() {
     <div className="bg-background text-foreground min-h-screen">
       <SiteNav />
 
-      <main className="mx-auto max-w-content px-6 py-16">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-content px-6 py-16">
         <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
           <Link href="/" className="hover:text-foreground transition-colors">
             ← All components
           </Link>
         </nav>
 
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">
-          Concepts
-        </h1>
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">Concepts</h1>
         <p className="text-muted-foreground mt-3 max-w-prose text-lg">
           {overview?.lead ??
             'What this design system guarantees, and where each guarantee is enforced.'}
@@ -69,13 +66,10 @@ export default function ConceptsIndexPage() {
 
         {overview ? (
           <section className="mt-12">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Start here
-            </h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Start here</h2>
             <p className="text-muted-foreground mt-2 max-w-prose">
-              The overview frames the other six: what the system is, what it
-              guarantees, and — the section most docs sites leave out — what it
-              does <em>not</em> enforce.
+              The overview frames the other six: what the system is, what it guarantees, and — the
+              section most docs sites leave out — what it does <em>not</em> enforce.
             </p>
             <Link
               href="/concepts/overview"
@@ -88,20 +82,14 @@ export default function ConceptsIndexPage() {
         ) : null}
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            One source, two surfaces
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">One source, two surfaces</h2>
           <p className="text-muted-foreground mt-2 max-w-prose">
             These pages are authored once, as MDX in{' '}
-            <code className="font-mono text-sm">{CONCEPTS_SOURCE}</code>, and
-            derived into this site by{' '}
-            <code className="font-mono text-sm">
-              scripts/build-concepts.mjs
-            </code>
-            . Storybook renders the same file with live component demos
-            embedded; the registry renders the prose where a reader evaluating
-            the system will actually be. Neither is a copy — a build gate fails
-            if this projection drifts from the MDX.
+            <code className="font-mono text-sm">{CONCEPTS_SOURCE}</code>, and derived into this site
+            by <code className="font-mono text-sm">scripts/build-concepts.mjs</code>. Storybook
+            renders the same file with live component demos embedded; the registry renders the prose
+            where a reader evaluating the system will actually be. Neither is a copy — a build gate
+            fails if this projection drifts from the MDX.
           </p>
         </section>
       </main>

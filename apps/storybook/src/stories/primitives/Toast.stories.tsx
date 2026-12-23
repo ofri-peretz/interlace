@@ -5,10 +5,12 @@ import {
   ToastTitle,
   ToastDescription,
   ToastTrigger,
+  ToastViewport,
   MIN_VIEWPORT,
 } from '@interlace/ui/toast';
 import { Button } from '@interlace/ui/button';
 import { Info, CheckCircle2, AlertTriangle, OctagonAlert } from 'lucide-react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withRtl } from '@/decorators';
 
 /**
@@ -30,7 +32,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Confirms that something the user just did completed, without taking over the page. It is transient and portal-mounted, so it must never be the only place a fact appears and must never hold the only way to recover from an error — that belongs in an Alert or a Dialog. The tone is a 4px accent strip only; pass an icon as a child so the meaning survives without colour (`ERROR_PHILOSOPHY.md`). Passing a `toast` object hands lifecycle, focus and `aria-live` to Base UI\'s manager; omitting it renders the same surface statically, which is what these stories do.',
+          "Confirms that something the user just did completed, without taking over the page. It is transient and portal-mounted, so it must never be the only place a fact appears and must never hold the only way to recover from an error — that belongs in an Alert or a Dialog. The tone is a 4px accent strip only; pass an icon as a child so the meaning survives without colour (`ERROR_PHILOSOPHY.md`). Passing a `toast` object hands lifecycle, focus and `aria-live` to Base UI's manager; omitting it renders the same surface statically. `<ToastViewport />` renders every dispatched toast for you; without a viewport a dispatched toast is never shown.",
       },
     },
   },
@@ -163,8 +165,8 @@ export const Tones: Story = {
 
 /**
  * Imperative trigger — wraps the canvas in `ToastProvider`, renders one
- * `ToastTrigger` per tone. Click any trigger to dispatch the matching
- * toast through the provider's portal.
+ * `ToastTrigger` per tone. Click any trigger and `ToastViewport` shows the
+ * matching toast in the bottom corner until it times out or is closed.
  */
 export const Variants: Story = {
   render: () => (
@@ -180,8 +182,22 @@ export const Variants: Story = {
           />
         ))}
       </div>
+      <ToastViewport />
     </ToastProvider>
   ),
+  play: async ({ canvasElement, step }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await step('a trigger shows its toast', async () => {
+      await userEvent.click(page.getByRole('button', { name: 'Fire success' }));
+      await waitFor(() => expect(page.getByText('Saved')).toBeVisible());
+    });
+    await step('the close button removes it', async () => {
+      // Base UI exposes Close once the stack is hovered or focused.
+      await userEvent.hover(page.getByText('Saved'));
+      await userEvent.click(await page.findByRole('button', { name: 'Close' }));
+      await waitFor(() => expect(page.queryByText('Saved')).toBeNull());
+    });
+  },
 };
 
 export const Dark: Story = {

@@ -709,7 +709,21 @@ export const ShareChart = React.forwardRef<HTMLElement, ShareChartProps>(functio
         })}
       </ul>
 
-      <div data-slot="share-chart-table" className={cn(showTable ? 'overflow-x-auto' : 'sr-only')}>
+      <div
+        data-slot="share-chart-table"
+        {...(showTable
+          ? {
+              role: 'region',
+              'aria-label': labels.tableCaption(typeof label === 'string' ? label : undefined),
+              tabIndex: 0,
+            }
+          : {})}
+        className={
+          showTable
+            ? 'relative overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+            : 'sr-only'
+        }
+      >
         <table className="w-full text-ui-sm tabular-nums">
           <caption className="text-muted-foreground pb-2 text-start text-caption">
             {labels.tableCaption(typeof label === 'string' ? label : undefined)}

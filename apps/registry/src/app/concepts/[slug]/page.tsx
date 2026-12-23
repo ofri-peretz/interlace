@@ -10,8 +10,7 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-const STORYBOOK_URL =
-  process.env.NEXT_PUBLIC_STORYBOOK_URL ?? 'https://storybook.interlace.tools';
+const STORYBOOK_URL = process.env.NEXT_PUBLIC_STORYBOOK_URL ?? 'https://storybook.interlace.tools';
 
 export const dynamicParams = false;
 
@@ -19,9 +18,7 @@ export function generateStaticParams() {
   return listConcepts().map((page) => ({ slug: page.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const page = conceptBySlug(slug);
   if (!page) return { title: 'Not found' };
@@ -50,19 +47,14 @@ export default async function ConceptPage({ params }: PageProps) {
     <div className="bg-background text-foreground min-h-screen">
       <SiteNav />
 
-      <main className="mx-auto max-w-content px-6 py-16">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-content px-6 py-16">
         <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
-          <Link
-            href="/concepts"
-            className="hover:text-foreground transition-colors"
-          >
+          <Link href="/concepts" className="hover:text-foreground transition-colors">
             ← Concepts
           </Link>
         </nav>
 
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">
-          {page.title}
-        </h1>
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance">{page.title}</h1>
 
         {/*
           The two links a reader of a derived page needs: the file it came from

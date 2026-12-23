@@ -29,7 +29,7 @@ export default function ChangelogPage() {
     <div className="bg-background text-foreground min-h-screen">
       <SiteNav />
 
-      <main className="mx-auto max-w-content px-6 py-12">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-content px-6 py-12">
         <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
           <Link href="/" className="hover:text-foreground transition-colors">
             ← All components
@@ -39,12 +39,10 @@ export default function ChangelogPage() {
         <div className="mt-6">
           <h1 className="text-4xl font-bold tracking-tight">Changelog</h1>
           <p className="text-muted-foreground mt-3 max-w-prose text-lg">
-            <code className="text-foreground font-mono">shadcn add</code> copies
-            source into your tree. From that moment your file and ours have
-            unrelated histories — there is no{' '}
-            <code className="text-foreground font-mono">npm update</code> to
-            carry a fix across. So this page is not a courtesy: it is the
-            upgrade path.
+            <code className="text-foreground font-mono">shadcn add</code> copies source into your
+            tree. From that moment your file and ours have unrelated histories — there is no{' '}
+            <code className="text-foreground font-mono">npm update</code> to carry a fix across. So
+            this page is not a courtesy: it is the upgrade path.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="border-border text-muted-foreground rounded-full border px-3 py-1 font-mono text-xs">
@@ -71,8 +69,8 @@ export default function ChangelogPage() {
         <section className="mt-10">
           <h2 className="text-xl font-semibold">Which version am I holding?</h2>
           <p className="text-muted-foreground mt-3 max-w-prose">
-            Every installed file carries a version banner a few lines in. To
-            check a whole project against this registry at once:
+            Every installed file carries a version banner a few lines in. To check a whole project
+            against this registry at once:
           </p>
           <pre className="border-border bg-card mt-4 overflow-x-auto rounded-xl border p-4 font-mono text-sm">
             <code>{`# in your project — every installed file states its own version
@@ -82,20 +80,18 @@ grep -h "^// @interlace/" src/components/ui/*.tsx
 curl -s ${HOMEPAGE}/data/agent-index.json | jq -r '.items[] | "\\(.name) \\(.version)"'`}</code>
           </pre>
           <p className="text-muted-foreground mt-3 max-w-prose text-sm">
-            A file with no banner was installed before the banner shipped, or
-            had its leading comments stripped by an older CLI — in that case we
-            genuinely cannot tell which version you hold, and re-adding the item
-            is the way to adopt one you can track. Compare{' '}
-            <strong>versions</strong>, never content: you are <em>expected</em>{' '}
-            to edit your copy, and a check that flagged every deliberate
-            customisation as drift would be ignored within a week.
+            A file with no banner was installed before the banner shipped, or had its leading
+            comments stripped by an older CLI — in that case we genuinely cannot tell which version
+            you hold, and re-adding the item is the way to adopt one you can track. Compare{' '}
+            <strong>versions</strong>, never content: you are <em>expected</em> to edit your copy,
+            and a check that flagged every deliberate customisation as drift would be ignored within
+            a week.
           </p>
           <p className="text-muted-foreground mt-3 max-w-prose text-sm">
             A packaged one-command form of this (
-            <code className="text-foreground font-mono">consumer:check</code> in
-            the registry repo) reports every file as current, behind,
-            unversioned or local and exits non-zero when anything is stale. It
-            is not published to npm yet.
+            <code className="text-foreground font-mono">consumer:check</code> in the registry repo)
+            reports every file as current, behind, unversioned or local and exits non-zero when
+            anything is stale. It is not published to npm yet.
           </p>
         </section>
 
@@ -123,9 +119,8 @@ curl -s ${HOMEPAGE}/data/agent-index.json | jq -r '.items[] | "\\(.name) \\(.ver
             ))}
           </dl>
           <p className="text-muted-foreground mt-4 max-w-prose text-sm">
-            Each component also carries its own version, stamped into the file
-            you install as a banner. The full contract — what counts as
-            breaking for source you already own — is in{' '}
+            Each component also carries its own version, stamped into the file you install as a
+            banner. The full contract — what counts as breaking for source you already own — is in{' '}
             <a
               href="https://github.com/ofri-peretz/interlace/blob/main/docs/philosophies/VERSIONING_PHILOSOPHY.md"
               className="text-primary underline-offset-4 hover:underline"
@@ -164,14 +159,10 @@ curl -s ${HOMEPAGE}/data/agent-index.json | jq -r '.items[] | "\\(.name) \\(.ver
         <footer className="border-border mt-16 border-t pt-8 text-sm">
           <p className="text-muted-foreground max-w-prose">
             Generated from{' '}
-            <code className="text-foreground font-mono">
-              packages/ui/CHANGELOG.md
-            </code>{' '}
-            and the pending{' '}
-            <code className="text-foreground font-mono">.changeset/*.md</code>{' '}
-            entries. Every pull request that touches the design system has to
-            add one, so this page cannot fall behind the code without CI going
-            red.
+            <code className="text-foreground font-mono">packages/ui/CHANGELOG.md</code> and the
+            pending <code className="text-foreground font-mono">.changeset/*.md</code> entries.
+            Every pull request that touches the design system has to add one, so this page cannot
+            fall behind the code without CI going red.
           </p>
         </footer>
       </main>
