@@ -103,6 +103,8 @@ jobs:
         run: bash apps/storybook/scripts/vrt.sh ${{ env.UPDATE == 'true' && 'update' || '' }}
       # Its own step, so a layout break reads apart from pixel drift (new widths have no baseline
       # until update_baselines runs, which fails the step above but not this one).
+      # The container owns `difference/` (root), so this step and the next write to `report/`, the
+      # one directory uploaded (scripts/vrt-drift-steps.test.mjs).
       - name: Layout check
         if: always() && env.UPDATE != 'true'
         working-directory: apps/storybook/.lostpixel/${{ matrix.mode }}
@@ -114,27 +116,29 @@ jobs:
             echo "### Widths skipped on purpose ($VRT_MODE $VRT_SHARD)"
             if [ -s skipped.md ]; then printf '| Mode | Story | Skipped | minViewport |\n| --- | --- | --- | --- |\n'; cat skipped.md; else echo "None."; fi
           } >> "$GITHUB_STEP_SUMMARY"
-          mkdir -p difference
-          [ ! -f layout.md ] || cp layout.md difference/layout.md
+          mkdir -p report
+          [ ! -f layout.md ] || cp layout.md report/layout.md
           [ ! -s layout.md ]
       - name: List the drift
         if: always() && env.UPDATE != 'true'
         working-directory: apps/storybook/.lostpixel/${{ matrix.mode }}
         run: |
-          mkdir -p difference
+          # No shots, no report: the drift job then says the run failed before shooting.
+          compgen -G 'current/*.png' > /dev/null || { echo "No shots were taken." >&2; exit 1; }
+          mkdir -p report
           for f in current/*.png; do
             n="${f#current/}"
             if [ ! -f "baseline/$n" ]; then echo "| $VRT_MODE | \`${n%.png}\` | no baseline |"
-            elif [ -f "difference/$n" ]; then echo "| $VRT_MODE | \`${n%.png}\` | changed |"
+            elif [ -f "difference/$n" ]; then cp "difference/$n" report/; echo "| $VRT_MODE | \`${n%.png}\` | changed |"
             fi
-          done > difference/drift.md
-          wc -l < difference/drift.md
-          if [ -s layout.md ]; then sed 's/^| \([a-z]*\) | \([^|]*\) | \([0-9]*\) | \(.*\) |$/| \1 | \2 | layout @\3px: \4 |/' layout.md >> difference/drift.md; fi
+          done > report/drift.md
+          wc -l < report/drift.md
+          if [ -s layout.md ]; then sed 's/^| \([a-z]*\) | \([^|]*\) | \([0-9]*\) | \(.*\) |$/| \1 | \2 | layout @\3px: \4 |/' layout.md >> report/drift.md; fi
       - if: failure() && env.UPDATE != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: vrt-drift-${{ matrix.mode }}-${{ matrix.shard }}
-          path: apps/storybook/.lostpixel/${{ matrix.mode }}/difference
+          path: apps/storybook/.lostpixel/${{ matrix.mode }}/report
           retention-days: 14
       - if: success() && env.UPDATE == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -165,6 +169,8 @@ jobs:
       - name: Open or update the vrt-drift issue
         run: |
           rows="$(cat drift/*/drift.md 2>/dev/null || true)"
+          none="the run failed before shooting; read its log"
+          if compgen -G 'drift/*/drift.md' > /dev/null; then none="shots were taken but no drift was listed; read the run log"; fi
           {
             echo "Nightly VRT found $(printf '%s' "$rows" | grep -c . || true) problem(s): shots that differ from the \`vrt-baselines\` release at 0 px, or whose layout breaks (sideways scroll, an element past the viewport edge)."
             echo
@@ -172,7 +178,7 @@ jobs:
             echo
             echo "| Mode | Shot | Drift |"
             echo "| --- | --- | --- |"
-            printf '%s\n' "${rows:-| – | – | the run failed before shooting; read its log |}" | head -300
+            printf '%s\n' "${rows:-| – | – | $none |}" | head -300
             echo
             echo "Fix the regression, or accept the change: \`gh workflow run cq-vrt.yml -f update_baselines=true\`. Close this issue once the nightly is green."
           } > body.md
