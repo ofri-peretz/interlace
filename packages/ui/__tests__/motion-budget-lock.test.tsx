@@ -22,6 +22,7 @@ import { FlipGroup } from '../src/effects/flip-group.js';
 import { Reveal } from '../src/effects/reveal.js';
 import { SplitText } from '../src/effects/split-text.js';
 import { StaggerList } from '../src/effects/stagger-list.js';
+import { AgentRun } from '../src/patterns/agent-run.js';
 import { InstallHero } from '../src/patterns/install-hero.js';
 import { LogoStrip } from '../src/patterns/logo-strip.js';
 import { MetricBand } from '../src/patterns/metric-band.js';
@@ -30,6 +31,26 @@ import { SlowFade } from './fixtures/slow-fade.js';
 
 const ENTRY_MAX_MS = 200;
 const STAGGER_TOTAL_MAX_MS = 150;
+
+/** A run that gains a step every 500ms: only a step that arrives later animates. */
+function GrowingRun() {
+  const [count, setCount] = React.useState(1);
+  React.useEffect(() => {
+    if (count === 4) return;
+    const timer = setTimeout(() => setCount(count + 1), 500);
+    return () => clearTimeout(timer);
+  }, [count]);
+  return (
+    <AgentRun>
+      {Array.from({ length: count }, (_, i) => (
+        <AgentRun.Step key={i} status="done">
+          Step {i}
+        </AgentRun.Step>
+      ))}
+      <AgentRun.Status status="running" />
+    </AgentRun>
+  );
+}
 
 const BLOCKS: Array<{ name: string; element: () => React.ReactElement }> = [
   {
@@ -51,6 +72,7 @@ const BLOCKS: Array<{ name: string; element: () => React.ReactElement }> = [
       />
     ),
   },
+  { name: 'agent-run', element: () => <GrowingRun /> },
   { name: 'logo-strip', element: () => <LogoStrip logos={[{ name: 'Acme', src: '/acme.svg' }]} /> },
   {
     name: 'metric-band',
@@ -146,6 +168,11 @@ describe('motion budget lock', () => {
 
   it('terminal-replay is measured: it animates each step through element.animate', async () => {
     await breaches(BLOCKS.find((b) => b.name === 'terminal-replay')!.element(), false);
+    expect(calls.length).toBe(3);
+  });
+
+  it('agent-run is measured: it animates each step that arrives after the first', async () => {
+    await breaches(<GrowingRun />, false);
     expect(calls.length).toBe(3);
   });
 });
