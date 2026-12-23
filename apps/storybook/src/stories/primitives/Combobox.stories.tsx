@@ -66,8 +66,11 @@ const meta: Meta<typeof Combobox> = {
     filter: {
       control: false,
       description:
-        'Override the match function. Default is an `Intl.Collator`-backed `contains` — accent- and case-insensitive in the user\'s locale. Pass `null` to disable filtering entirely (async lists that filter server-side).',
-      table: { type: { summary: '((item, query, itemToString) => boolean) | null' }, category: 'Data' },
+        "Override the match function. Default is an `Intl.Collator`-backed `contains` — accent- and case-insensitive in the user's locale. Pass `null` to disable filtering entirely (async lists that filter server-side).",
+      table: {
+        type: { summary: '((item, query, itemToString) => boolean) | null' },
+        category: 'Data',
+      },
     },
     limit: {
       control: 'number',
@@ -78,8 +81,12 @@ const meta: Meta<typeof Combobox> = {
       control: 'select',
       options: [false, true, 'always'],
       description:
-        '`true` highlights the first match once the user types, so Enter commits without arrowing. `\'always\'` highlights as soon as the list opens.',
-      table: { type: { summary: "boolean | 'always'" }, defaultValue: { summary: 'false' }, category: 'State' },
+        "`true` highlights the first match once the user types, so Enter commits without arrowing. `'always'` highlights as soon as the list opens.",
+      table: {
+        type: { summary: "boolean | 'always'" },
+        defaultValue: { summary: 'false' },
+        category: 'State',
+      },
     },
     openOnInputClick: {
       control: 'boolean',
@@ -89,18 +96,30 @@ const meta: Meta<typeof Combobox> = {
     disabled: {
       control: 'boolean',
       description: 'Ignore all interaction; the field drops to 50% opacity.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'State' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+        category: 'State',
+      },
     },
     readOnly: {
       control: 'boolean',
       description:
         'The popup still opens and the value still submits, but nothing can be chosen and the query cannot be edited.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'State' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+        category: 'State',
+      },
     },
     modal: {
       control: 'boolean',
       description: 'Lock page scroll and make the rest of the page inert while the popup is open.',
-      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' }, category: 'State' },
+      table: {
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+        category: 'State',
+      },
     },
     onValueChange: {
       control: false,
@@ -156,11 +175,7 @@ export const Default: Story = {
       <Label htmlFor="plugin-combobox">Plugin</Label>
       <Combobox {...args} items={PLUGINS}>
         <ComboboxControl>
-          <ComboboxInput
-            id="plugin-combobox"
-            placeholder="Search plugins…"
-            className="pr-9"
-          />
+          <ComboboxInput id="plugin-combobox" placeholder="Search plugins…" className="pr-9" />
           <ComboboxClear />
         </ComboboxControl>
         <ComboboxContent>
@@ -231,11 +246,7 @@ export const WithTrigger: Story = {
     <div className="w-72 max-w-full">
       <Combobox items={PLUGINS}>
         <ComboboxControl>
-          <ComboboxInput
-            aria-label="Plugin"
-            placeholder="Search plugins…"
-            className="pr-9"
-          />
+          <ComboboxInput aria-label="Plugin" placeholder="Search plugins…" className="pr-9" />
           <ComboboxTrigger aria-label="Open plugin list" />
         </ComboboxControl>
         <ComboboxContent>
@@ -278,11 +289,7 @@ export const Grouped: Story = {
     <div className="w-72 max-w-full">
       <Combobox items={GROUPED}>
         <ComboboxControl>
-          <ComboboxInput
-            aria-label="Plugin"
-            placeholder="Search plugins…"
-            className="pr-9"
-          />
+          <ComboboxInput aria-label="Plugin" placeholder="Search plugins…" className="pr-9" />
           <ComboboxClear />
         </ComboboxControl>
         <ComboboxContent>
@@ -314,7 +321,7 @@ export const Grouped: Story = {
  */
 export const Multiple: Story = {
   render: () => (
-    <div className="w-96">
+    <div className="w-full max-w-96">
       <Combobox items={PLUGINS} multiple>
         <ComboboxChips>
           <ComboboxValue>
@@ -366,11 +373,7 @@ export const AsyncStatus: Story = {
     React.useEffect(() => {
       setLoading(true);
       const id = window.setTimeout(() => {
-        setResults(
-          PLUGINS.filter((p) =>
-            p.label.toLowerCase().includes(query.toLowerCase()),
-          ),
-        );
+        setResults(PLUGINS.filter((p) => p.label.toLowerCase().includes(query.toLowerCase())));
         setLoading(false);
       }, 250);
       return () => window.clearTimeout(id);
@@ -380,17 +383,11 @@ export const AsyncStatus: Story = {
       <div className="w-72 max-w-full">
         <Combobox items={results} filter={null} onInputValueChange={setQuery}>
           <ComboboxControl>
-            <ComboboxInput
-              aria-label="Plugin"
-              placeholder="Search plugins…"
-              className="pr-9"
-            />
+            <ComboboxInput aria-label="Plugin" placeholder="Search plugins…" className="pr-9" />
             <ComboboxClear />
           </ComboboxControl>
           <ComboboxContent>
-            <ComboboxStatus>
-              {loading ? 'Searching…' : `${results.length} results`}
-            </ComboboxStatus>
+            <ComboboxStatus>{loading ? 'Searching…' : `${results.length} results`}</ComboboxStatus>
             <ComboboxEmpty>No plugin matches that name.</ComboboxEmpty>
             <ComboboxList>
               {(item: Plugin) => (
@@ -422,11 +419,7 @@ export const KeyboardFlow: Story = {
     <div className="w-72 max-w-full">
       <Combobox items={PLUGINS}>
         <ComboboxControl>
-          <ComboboxInput
-            aria-label="Plugin"
-            placeholder="Search plugins…"
-            className="pr-9"
-          />
+          <ComboboxInput aria-label="Plugin" placeholder="Search plugins…" className="pr-9" />
           <ComboboxClear />
         </ComboboxControl>
         <ComboboxContent>
@@ -461,9 +454,7 @@ export const KeyboardFlow: Story = {
       await waitFor(() => expect(document.activeElement).toBe(input));
       await userEvent.keyboard('jwt');
       await waitFor(() => expect(body.queryByRole('listbox')).toBeTruthy());
-      await waitFor(() =>
-        expect(input.getAttribute('aria-expanded')).toBe('true'),
-      );
+      await waitFor(() => expect(input.getAttribute('aria-expanded')).toBe('true'));
       await waitFor(() => {
         const options = body.getAllByRole('option');
         expect(options).toHaveLength(1);
@@ -476,9 +467,7 @@ export const KeyboardFlow: Story = {
       await waitFor(() => {
         const active = input.getAttribute('aria-activedescendant');
         expect(active).toBeTruthy();
-        expect(document.getElementById(active!)?.getAttribute('role')).toBe(
-          'option',
-        );
+        expect(document.getElementById(active!)?.getAttribute('role')).toBe('option');
       });
       // The contract that separates a combobox from a listbox: the caret
       // stays in the text field the whole time.
@@ -488,9 +477,7 @@ export const KeyboardFlow: Story = {
     await step('Enter commits the highlighted item and closes', async () => {
       await userEvent.keyboard('{Enter}');
       await waitFor(() => expect(body.queryByRole('listbox')).toBeFalsy());
-      await waitFor(() =>
-        expect((input as HTMLInputElement).value).toBe('eslint-plugin-jwt'),
-      );
+      await waitFor(() => expect((input as HTMLInputElement).value).toBe('eslint-plugin-jwt'));
       expect(document.activeElement).toBe(input);
     });
 
@@ -568,11 +555,7 @@ export const Dark: Story = {
     <div className="dark w-72">
       <Combobox items={PLUGINS} defaultValue={PLUGINS[1]}>
         <ComboboxControl>
-          <ComboboxInput
-            aria-label="Plugin"
-            placeholder="Search plugins…"
-            className="pr-9"
-          />
+          <ComboboxInput aria-label="Plugin" placeholder="Search plugins…" className="pr-9" />
           <ComboboxClear />
         </ComboboxControl>
         <ComboboxContent>

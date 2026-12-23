@@ -138,7 +138,8 @@ function cell(value: CsvValue): string {
   if (value === null || value === undefined) return '';
   if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
   let text = String(value);
-  if (typeof value === 'string' && FORMULA.test(text) && !Number.isFinite(Number(text))) text = `'${text}`;
+  if (typeof value === 'string' && FORMULA.test(text) && !Number.isFinite(Number(text)))
+    text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
@@ -225,9 +226,12 @@ export const ChartFrame = React.forwardRef<HTMLElement, ChartFrameProps>(functio
   const date = updated ? new Date(`${updated.slice(0, 10)}T00:00:00Z`) : undefined;
   // A free-form `updated` ("autumn 2025") is printed as given, with no
   // machine-readable `datetime`, which must be a valid date string.
-  const isoDate = date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : undefined;
+  const isoDate =
+    date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : undefined;
   const dateText = isoDate
-    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(isoDate))
+    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        new Date(isoDate),
+      )
     : updated;
 
   const hasFooter = sources.length > 0 || note || updated || download;
@@ -241,7 +245,12 @@ export const ChartFrame = React.forwardRef<HTMLElement, ChartFrameProps>(functio
       <TabsContent value="chart" keepMounted data-slot="chart-frame-body" className="min-w-0">
         {children}
       </TabsContent>
-      <TabsContent value="table" keepMounted data-slot="chart-frame-table" className="min-w-0 overflow-x-auto">
+      <TabsContent
+        value="table"
+        keepMounted
+        data-slot="chart-frame-table"
+        className="relative min-w-0 overflow-x-auto"
+      >
         {table}
       </TabsContent>
     </Tabs>
@@ -333,7 +342,14 @@ export const ChartFrame = React.forwardRef<HTMLElement, ChartFrameProps>(functio
                   download={filename}
                   className="text-foreground inline-flex min-h-target items-center gap-2 rounded-sm font-medium underline decoration-border underline-offset-2 hover:decoration-current focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-hidden"
                 >
-                  <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 16 16"
+                    className="size-3.5 fill-none stroke-current"
+                    strokeWidth={1.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
                   </svg>
                   {labels.download}

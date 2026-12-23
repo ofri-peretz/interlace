@@ -35,8 +35,7 @@ import { useReducedMotion } from '../lib/use-reduced-motion.js';
  * Motion driver is rAF, so the gate is `useReducedMotion` (the CSS clamp
  * in page/preflight.css cannot reach JS-driven motion).
  */
-export interface DecodeTextProps
-  extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'> {
+export interface DecodeTextProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'> {
   /** Stable selector for E2E tests; consumer provides — no default (R5). */
   'data-testid': string;
   /** The final text. Plain string only — the decode is per-character. */
@@ -77,14 +76,11 @@ export function DecodeText({
     playing.current = true;
     const start = performance.now();
     const step = (now: number) => {
-      const t = Math.min((now - start) / DURATION_MS, 1);
+      const t = Math.min(Math.max((now - start) / DURATION_MS, 0), 1);
       const resolved = Math.floor(t * children.length);
       let out = children.slice(0, resolved);
       for (let i = resolved; i < children.length; i++) {
-        out +=
-          children[i] === ' '
-            ? ' '
-            : GLYPHS[(i * 7 + Math.floor(now / 50)) % GLYPHS.length];
+        out += children[i] === ' ' ? ' ' : GLYPHS[(i * 7 + Math.floor(now / 50)) % GLYPHS.length];
       }
       el.textContent = out;
       if (t < 1) {
