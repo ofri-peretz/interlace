@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: control-bands
+  group: control-bands-${{ github.event_name }}
   cancel-in-progress: false
 
 permissions:
