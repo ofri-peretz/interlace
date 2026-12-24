@@ -607,7 +607,9 @@ jobs:
         working-directory: apps/storybook
         env:
           INTERLACE_VISUAL_SCOPE: storybook-static/visual-scope.json
-        run: bash scripts/visual-docker.sh ${{ matrix.project }} --shard=${{ matrix.shard }} --pass-with-no-tests
+        run: |
+          trap 'echo "${{ matrix.check }} ${{ matrix.shard }}: ${SECONDS}s of checks" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          bash scripts/visual-docker.sh ${{ matrix.project }} --shard=${{ matrix.shard }} --pass-with-no-tests
       - name: Name the diff artifact
         if: failure()
         id: artifact

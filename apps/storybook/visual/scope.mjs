@@ -22,13 +22,13 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Shards a full run uses, per check; a delta run never takes more. */
-export const FULL_SHARDS = { a11y: 8, axe: 12 };
+export const FULL_SHARDS = { a11y: 5, axe: 12 };
 
 /**
- * Stories files one delta shard takes: about 3 s of axe or matrix work each, which with the job's
- * own setup stays under 150 s.
+ * Stories files one delta shard takes: about 1.4 s of matrix work or 3 s of axe work each, which
+ * with the job's own setup stays under 150 s.
  */
-export const FILES_PER_SHARD = { a11y: 35, axe: 30 };
+export const FILES_PER_SHARD = { a11y: 60, axe: 30 };
 
 /** Changed paths that cannot move a pixel or an axe result. */
 const IGNORED = [

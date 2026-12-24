@@ -3,6 +3,72 @@ import { expect, type Page } from '@playwright/test';
 import { storyUrl, type Mode } from './matrix';
 import { settle } from './settle';
 
+type SeededWindow = Window & { __reseed?: () => void };
+
+type Channel = {
+  once: (event: string, listener: (payload: unknown) => void) => void;
+  emit: (event: string, payload: unknown) => void;
+};
+
+type GlobalsUpdated = {
+  globals: Record<string, unknown>;
+  storyGlobals?: Record<string, unknown>;
+};
+
+/** What a fresh `storyUrl` leaves unsaid, said, so nothing carries over from the last mode. */
+const DEFAULT_GLOBALS = {
+  interlaceDir: 'ltr',
+  interlaceTextSize: 'base',
+  interlaceContrast: 'default',
+};
+
+/**
+ * Move the story already on stage into another mode without loading the page
+ * again: new viewport and globals, then a remount, so the component starts
+ * over and its `play` runs again. Loading is most of a check's time.
+ *
+ * It throws if Storybook did not take a global, since the check would
+ * otherwise pass by looking at the previous mode a second time.
+ *
+ * Module-level state survives a remount. A story that reads a condition once,
+ * at import time, needs a load of its own.
+ */
+export async function restage(page: Page, id: string, mode: Mode): Promise<void> {
+  await page.setViewportSize(mode.viewport);
+  await page.evaluate(
+    async ({ id, globals }) => {
+      const channel = (window as unknown as { __STORYBOOK_ADDONS_CHANNEL__: Channel })
+        .__STORYBOOK_ADDONS_CHANNEL__;
+      const next = (event: string) =>
+        new Promise<unknown>((resolve) => channel.once(event, resolve));
+      (document.activeElement as HTMLElement | null)?.blur();
+      window.scrollTo(0, 0);
+      localStorage.clear();
+      sessionStorage.clear();
+
+      const updated = next('globalsUpdated');
+      const rerendered = next('storyRendered');
+      channel.emit('updateGlobals', { globals });
+      const now = (await updated) as GlobalsUpdated;
+      for (const [key, value] of Object.entries(globals)) {
+        // A story's own globals win over the URL's too.
+        if (now.storyGlobals && key in now.storyGlobals) continue;
+        if (now.globals[key] !== value) {
+          throw new Error(`Storybook did not take the global ${key}=${value}`);
+        }
+      }
+      await rerendered;
+
+      (window as SeededWindow).__reseed?.();
+      const remounted = next('storyRendered');
+      channel.emit('forceRemount', { storyId: id });
+      await remounted;
+    },
+    { id, globals: { ...DEFAULT_GLOBALS, ...mode.globals } },
+  );
+  await rendered(page, id, mode);
+}
+
 /**
  * Put one story on stage, the same way every time.
  *
@@ -31,6 +97,9 @@ export async function stage(page: Page, id: string, mode: Mode): Promise<void> {
   await page.addInitScript(() => {
     // mulberry32: small, fast, and the same sequence on every run.
     let seed = 0x1f2e3d4c;
+    (window as SeededWindow).__reseed = () => {
+      seed = 0x1f2e3d4c;
+    };
     Math.random = () => {
       seed = (seed + 0x6d2b79f5) | 0;
       let t = seed;
@@ -41,6 +110,11 @@ export async function stage(page: Page, id: string, mode: Mode): Promise<void> {
   });
 
   await page.goto(storyUrl(id, mode), { waitUntil: 'load' });
+  await rendered(page, id, mode);
+}
+
+/** Wait until the story on the page is done: rendered, in its scheme, played and settled. */
+async function rendered(page: Page, id: string, mode: Mode): Promise<void> {
   // Storybook marks the body once the story has rendered (or errored).
   await page.waitForFunction(
     () =>
