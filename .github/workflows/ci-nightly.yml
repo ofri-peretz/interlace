@@ -15,3 +15,8 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+  # On a pull request these two run only when it touches what they check.
+  e2e-kit:
+    uses: ./.github/workflows/e2e-kit.yml
+  registry-install:
+    uses: ./.github/workflows/registry-install.yml

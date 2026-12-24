@@ -1,7 +1,7 @@
 # Changesets — how a change becomes a release note
 
 Every PR that touches `packages/ui/**` must add a changeset. CI enforces it
-(`changeset` job in `.github/workflows/ci.yml`), and the enforcement is the
+(`packages and registry` job in `.github/workflows/ci.yml`), and the enforcement is the
 point: a changelog nobody is forced to write stops after two releases.
 
 ```bash

@@ -160,7 +160,8 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     const script = /run: \|\n((?: {10}.*\n?)+)/.exec(gate)?.[1];
     expect(script).toBeDefined();
     // -e -o pipefail is how GitHub runs a `shell: bash` step.
-    const run = spawnSync('bash', ['-eo', 'pipefail', '-c', script as string], {
+    // --norc: bash with a socket for stdin reads ~/.bashrc.
+    const run = spawnSync('bash', ['--norc', '-eo', 'pipefail', '-c', script as string], {
       env: { PATH: process.env.PATH, BUILD, AXE, SHARDS },
     });
     expect(run.status).toBe(status);

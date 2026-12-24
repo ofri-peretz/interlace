@@ -1,0 +1,48 @@
+name: e2e-kit
+
+# Only a change to the kit, its install or this file can turn the self-test red, so only those run it.
+# ci-nightly.yml runs it every night whatever changed, and a red night opens an issue.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/e2e/**'
+      - '.github/actions/install/**'
+      - '.github/workflows/e2e-kit.yml'
+      - 'package-lock.json'
+      - '.nvmrc'
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-kit-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  # The page-checks kit proves itself: each check red on a broken fixture page, green on a clean one,
+  # in the Playwright image matching the installed version (packages/e2e/scripts/selftest-docker.sh).
+  e2e-kit-selftest:
+    name: e2e kit (selftest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      # The image pull takes as long as the install, so the two run together; `docker run` below
+      # waits for the layers still coming.
+      - run: nohup bash packages/e2e/scripts/selftest-docker.sh --pull > /dev/null 2>&1 &
+      - uses: ./.github/actions/install
+      - run: bash packages/e2e/scripts/selftest-docker.sh
