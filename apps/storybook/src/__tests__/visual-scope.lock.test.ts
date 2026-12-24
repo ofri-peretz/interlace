@@ -245,15 +245,16 @@ describe('visual scope on a pull request', () => {
     }
   });
 
-  // About 3 s of axe or matrix work per stories file, under 150 s a job with its setup.
+  // About 1.4 s of matrix work or 3 s of axe work per stories file, under 150 s a job with setup.
   it.each([
     [1, 1, 1],
     [30, 1, 1],
     [35, 2, 1],
-    [60, 2, 2],
-    [110, 4, 4],
-    [295, 10, 8],
-    [2000, 12, 8],
+    [70, 3, 1],
+    [71, 3, 2],
+    [110, 4, 2],
+    [295, 10, 4],
+    [2000, 12, 4],
   ])('%i changed stories files run %i axe and %i matrix jobs', (n, axe, matrix) => {
     expect(axeShards(delta(n), 295)).toHaveLength(axe);
     expect(shards(delta(n), 295)).toHaveLength(matrix);
@@ -264,7 +265,7 @@ describe('visual scope on a pull request', () => {
 
   it('a full run keeps every shard; a small delta runs one; no pixel shard runs on a pull request', () => {
     const full = shards({ scope: 'all', reason: '' }, 200);
-    expect(names(full)).toEqual(of(8));
+    expect(names(full)).toEqual(of(4));
     expect(full.every((s: { check: string }) => s.check === 'a11y matrix')).toBe(true);
     expect(full.every((s: { project: string }) => s.project === '--project=a11y')).toBe(true);
     expect(names(shards(delta(1), 200))).toEqual(of(1));
@@ -275,7 +276,7 @@ describe('visual scope on a pull request', () => {
   it('a delta never has more shards than changed stories files, nor than a full run', () => {
     for (let n = 1; n <= 200; n++) {
       for (const [count, full] of [
-        [shards(delta(n), 200).length, 8],
+        [shards(delta(n), 200).length, 4],
         [axeShards(delta(n), 200).length, 12],
       ]) {
         expect(count).toBeGreaterThanOrEqual(1);

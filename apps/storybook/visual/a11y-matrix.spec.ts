@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 
 import { MODES, storiesFor, type Mode } from './matrix';
-import { stage } from './stage';
+import { restage, stage } from './stage';
 
 /**
  * Accessibility in the reading conditions the story-by-story axe gate
@@ -42,7 +42,10 @@ const LIGHT = MODES.find((m) => m.name === 'light') as Mode;
 /** How many Tab stops the focus check walks per story. */
 const FOCUS_STOPS = 6;
 
-const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const AXE_SOURCE = readFileSync(
+  createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
+  'utf8',
+);
 
 type Finding = { rule: string; detail: string };
 
@@ -98,9 +101,7 @@ async function reflowFinding(page: Page): Promise<Finding[]> {
   const over = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
-  return over > 1
-    ? [{ rule: 'reflow', detail: `the page scrolls sideways by ${over}px` }]
-    : [];
+  return over > 1 ? [{ rule: 'reflow', detail: `the page scrolls sideways by ${over}px` }] : [];
 }
 
 /**
@@ -152,7 +153,10 @@ async function focusFindings(page: Page): Promise<Finding[]> {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     const blurred = await page.screenshot({ clip, animations: 'disabled' });
     if (focused.equals(blurred)) {
-      findings.push({ rule: 'focus-visible', detail: `no visible change when ${stop.label} takes focus` });
+      findings.push({
+        rule: 'focus-visible',
+        detail: `no visible change when ${stop.label} takes focus`,
+      });
     }
     // Put focus back so the next Tab continues from here.
     await page.evaluate(() => (window as FocusWindow).__focusStop?.focus({ preventScroll: true }));
@@ -176,29 +180,23 @@ function judge(key: string, findings: Finding[]): void {
         `from visual/a11y-known.json so it cannot come back.`,
     );
   }
-  expect(lines, lines.join('\n')).toEqual([]);
+  expect.soft(lines, lines.join('\n')).toEqual([]);
 }
 
-for (const mode of A11Y_MODES) {
-  test.describe(mode.name, () => {
-    for (const story of storiesFor(mode)) {
-      test(`${story.title} › ${story.name}`, async ({ page }) => {
-        await stage(page, story.id, mode);
-        const findings = [
-          ...(REFLOW_MODES.has(mode.name) ? await reflowFinding(page) : []),
-          ...(await axeFindings(page, mode)),
-        ];
-        judge(`${mode.name}/${story.id}`, findings);
-      });
+// One test, and one page load, per story: the focus walk in light, then each
+// other mode in place (`restage`). `expect.soft` in `judge` reports every mode.
+for (const story of storiesFor(LIGHT).filter((s) => !s.reference)) {
+  test(`${story.title} › ${story.name}`, async ({ page }) => {
+    test.slow();
+    await stage(page, story.id, LIGHT);
+    judge(`focus/${story.id}`, await focusFindings(page));
+    for (const mode of A11Y_MODES) {
+      await restage(page, story.id, mode);
+      const findings = [
+        ...(REFLOW_MODES.has(mode.name) ? await reflowFinding(page) : []),
+        ...(await axeFindings(page, mode)),
+      ];
+      judge(`${mode.name}/${story.id}`, findings);
     }
   });
 }
-
-test.describe('focus', () => {
-  for (const story of storiesFor(LIGHT).filter((s) => !s.reference)) {
-    test(`${story.title} › ${story.name}`, async ({ page }) => {
-      await stage(page, story.id, LIGHT);
-      judge(`focus/${story.id}`, await focusFindings(page));
-    });
-  }
-});
