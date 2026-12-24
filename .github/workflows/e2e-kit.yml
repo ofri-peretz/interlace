@@ -1,17 +1,15 @@
 name: e2e-kit
 
-# Only a change to the kit, its install or this file can turn the self-test red, so only those run it.
-# ci-nightly.yml runs it every night whatever changed, and a red night opens an issue.
+# On a pull request only a change to the kit or to this file runs it. An install, lockfile or Node
+# change could turn it red too, but that waits for ci-nightly.yml, which runs it every night whatever
+# changed and opens an issue when it is red.
 
 on:
   pull_request:
     branches: [main]
     paths:
       - 'packages/e2e/**'
-      - '.github/actions/install/**'
       - '.github/workflows/e2e-kit.yml'
-      - 'package-lock.json'
-      - '.nvmrc'
   workflow_call:
 
 permissions:
