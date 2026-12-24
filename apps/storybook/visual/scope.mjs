@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** Shards a full run uses, per check. A delta run gets its share of these, at least one. */
-export const FULL_SHARDS = { a11y: 6, axe: 8 };
+export const FULL_SHARDS = { a11y: 8, axe: 12 };
 
 /** Changed paths that cannot move a pixel or an axe result. */
 const IGNORED = [

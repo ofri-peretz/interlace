@@ -116,26 +116,26 @@ describe('visual scope on a pull request', () => {
 
   it('a full run keeps every shard; a small delta runs one; no pixel shard runs on a pull request', () => {
     const full = shards({ scope: 'all', reason: '' }, 200);
-    expect(names(full)).toEqual(of(6));
+    expect(names(full)).toEqual(of(8));
     expect(full.every((s: { check: string }) => s.check === 'a11y matrix')).toBe(true);
     expect(full.every((s: { project: string }) => s.project === '--project=a11y')).toBe(true);
     expect(names(shards(delta(1), 200))).toEqual(of(1));
-    expect(axeShards({ scope: 'all', reason: '' }, 200)).toEqual(of(8));
+    expect(axeShards({ scope: 'all', reason: '' }, 200)).toEqual(of(12));
     expect(axeShards(delta(1), 200)).toEqual(of(1));
   });
 
   it('a delta never has more shards than changed stories files, nor than a full run', () => {
     for (let n = 1; n <= 200; n++) {
       for (const [count, full] of [
-        [shards(delta(n), 200).length, 6],
-        [axeShards(delta(n), 200).length, 8],
+        [shards(delta(n), 200).length, 8],
+        [axeShards(delta(n), 200).length, 12],
       ]) {
         expect(count).toBeGreaterThanOrEqual(1);
         expect(count).toBeLessThanOrEqual(Math.min(n, full));
       }
     }
-    expect(axeShards(delta(100), 200)).toEqual(of(4));
-    expect(axeShards(delta(200), 200)).toEqual(of(8));
+    expect(axeShards(delta(100), 200)).toEqual(of(6));
+    expect(axeShards(delta(200), 200)).toEqual(of(12));
   });
 
   it('the CLI prints only outputs on stdout, and says on the pull request what ran', () => {
@@ -150,7 +150,7 @@ describe('visual scope on a pull request', () => {
       expect(cli.status).toBe(0);
       const lines = cli.stdout.trim().split('\n');
       expect(lines.map((l) => l.split('=')[0])).toEqual(['matrix', 'axe', 'axe_shards']);
-      expect(JSON.parse(lines[2].slice('axe_shards='.length))).toEqual(of(8));
+      expect(JSON.parse(lines[2].slice('axe_shards='.length))).toEqual(of(12));
       expect(cli.stderr).toContain(
         '::notice title=Storybook accessibility::full run: no diff given',
       );
