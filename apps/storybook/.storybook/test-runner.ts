@@ -134,7 +134,21 @@ async function checkAtPhoneWidth(
 }
 
 const config: TestRunnerConfig = {
-  async preVisit(page) {
+  async preVisit(page, context) {
+    // addon-a11y scans a story the moment its play returns, and the runner fails the story on that
+    // report. postVisit scans the same root and tags (and `region` too) after `settle`, so the early
+    // scan only cost time, and it read AgentRun > Arriving mid fade-in. `a11y.skip` is read by
+    // postVisit alone, so a skipped story keeps the addon's scan as its only one.
+    const { parameters } = await getStoryContext(page, context);
+    await page.evaluate((manual) => {
+      const w = window as unknown as {
+        __a11yManual?: boolean;
+        __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: unknown) => void };
+      };
+      if (w.__a11yManual === manual) return;
+      w.__a11yManual = manual;
+      w.__STORYBOOK_ADDONS_CHANNEL__.emit('updateGlobals', { globals: { a11y: { manual } } });
+    }, !parameters?.a11y?.skip);
     // ENG-88: the reduced-motion pass re-runs every play() with motion off; the
     // same assertions must reach the same end state. Axe already ran in the main pass.
     if (process.env.SB_REDUCED_MOTION) return page.emulateMedia({ reducedMotion: 'reduce' });
