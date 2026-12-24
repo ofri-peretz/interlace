@@ -11,10 +11,17 @@ export default defineConfig({
   testMatch: ['direct.spec.ts', 'ratchet.spec.ts', 'scrollbar.spec.ts'],
   outputDir: './.results',
   fullyParallel: true,
+  // Every core: the runner has four and Playwright's default is half of them.
+  workers: process.env.CI ? '100%' : undefined,
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? [['dot'], ['github']] : 'list',
-  use: { baseURL: 'http://127.0.0.1:4180', timezoneId: 'America/New_York', locale: 'en-US', trace: 'off' },
+  use: {
+    baseURL: 'http://127.0.0.1:4180',
+    timezoneId: 'America/New_York',
+    locale: 'en-US',
+    trace: 'off',
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node fixtures/serve.mjs',

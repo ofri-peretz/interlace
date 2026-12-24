@@ -4,12 +4,18 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './inner',
   testMatch: 'scenario.spec.ts',
-  outputDir: './.results-inner',
+  // One directory a scenario: the scenarios run side by side, and each run empties its own first.
+  outputDir: `./.results-inner/${process.env.SCENARIO}`,
   fullyParallel: true,
   retries: 0,
   workers: 2,
   reporter: 'json',
-  use: { baseURL: 'http://127.0.0.1:4180', timezoneId: 'America/New_York', locale: 'en-US', trace: 'off' },
+  use: {
+    baseURL: 'http://127.0.0.1:4180',
+    timezoneId: 'America/New_York',
+    locale: 'en-US',
+    trace: 'off',
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node fixtures/serve.mjs',
