@@ -39,8 +39,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
 
-  # `test (lock + unit)` is two halves side by side, and the job that carries the required name.
-  # The halves: the root gates with every workspace's tests but @interlace/ui's, and @interlace/ui's.
+  # `test (lock + unit)` is the job that carries the required name, over two halves side by side:
+  # the root gates with every workspace's tests but @interlace/ui's, and @interlace/ui's in two
+  # shards, whose coverage it merges and holds.
   test-gates:
     name: test (gates)
     runs-on: ubuntu-latest
@@ -109,8 +110,12 @@ jobs:
       - run: npm test -- --filter='!@interlace/ui'
 
   test-ui:
-    name: test (ui)
+    name: test (ui ${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -128,7 +133,20 @@ jobs:
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
-      - run: npm test -- --filter=@interlace/ui
+      # A shard runs half the files, so it covers half the code: the 100% thresholds are zeroed
+      # here and held by `test (lock + unit)` over the two shards' merged coverage.
+      - run: >-
+          npm test -- --filter=@interlace/ui -- --shard=${{ matrix.shard }}/2
+          --reporter=default --reporter=blob
+          --coverage.thresholds.lines=0 --coverage.thresholds.statements=0
+          --coverage.thresholds.functions=0 --coverage.thresholds.branches=0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ui-blob-${{ matrix.shard }}
+          path: packages/ui/.vitest-reports
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
   # Runs even when a half failed or was cancelled: a skipped required check counts as passed.
   test:
@@ -142,6 +160,25 @@ jobs:
           GATES: ${{ needs.test-gates.result }}
           UI: ${{ needs.test-ui.result }}
         run: '[[ "$GATES" == success && "$UI" == success ]]'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/install
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ui-blob-*
+          merge-multiple: true
+          path: packages/ui/.vitest-reports
+      # The thresholds of packages/ui/vitest.config.ts, over both shards: a missing one fails here.
+      - name: Hold @interlace/ui's coverage over both shards
+        working-directory: packages/ui
+        run: npx vitest run --merge-reports
 
   build:
     name: build (turbo)

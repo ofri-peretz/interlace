@@ -21,11 +21,15 @@ test('the required check reports whatever its halves did, and passes only when b
   assert.match(gate, /GATES: \$\{\{ needs\.test-gates\.result \}\}/);
   assert.match(gate, /UI: \$\{\{ needs\.test-ui\.result \}\}/);
   assert.match(gate, /run: '\[\[ "\$GATES" == success && "\$UI" == success \]\]'/);
-  assert.doesNotMatch(gate, /continue-on-error/);
+  assert.doesNotMatch(gate, /continue-on-error|\n {8}if:/);
 });
 
 test('the two halves run every workspace test once between them', () => {
-  assert.match(job('test-ui'), /run: npm test -- --filter=@interlace\/ui\n/);
+  assert.match(
+    job('test-ui'),
+    /npm test -- --filter=@interlace\/ui -- --shard=\$\{\{ matrix\.shard \}\}\/2\n/,
+  );
+  assert.match(job('test-ui'), /shard: \[1, 2\]\n/);
   assert.match(job('test-gates'), /run: npm test -- --filter='!@interlace\/ui'\n/);
   for (const id of ['test-gates', 'test-ui']) {
     assert.doesNotMatch(job(id), /continue-on-error|\n {4}if:|\n {4}needs:/, id);
@@ -33,8 +37,21 @@ test('the two halves run every workspace test once between them', () => {
   }
 });
 
+test('ui coverage is held at 100 over both shards, not waived with them', () => {
+  assert.match(job('test-ui'), /--reporter=blob/);
+  assert.match(job('test-ui'), /include-hidden-files: true\n +if-no-files-found: error/);
+  const gate = job('test');
+  assert.match(gate, /pattern: ui-blob-\*\n/);
+  assert.match(gate, /working-directory: packages\/ui\n +run: npx vitest run --merge-reports\n/);
+  assert.doesNotMatch(gate, /coverage\.thresholds/);
+  assert.match(
+    read('packages/ui/vitest.config.ts'),
+    /thresholds: \{ lines: 100, statements: 100, functions: 100, branches: 100 \}/,
+  );
+});
+
 test('both suites restore node_modules by OS, Node and lockfile, with no fallback key', () => {
-  for (const id of ['test-gates', 'test-ui', 'e2e-kit-selftest']) {
+  for (const id of ['test', 'test-gates', 'test-ui', 'e2e-kit-selftest']) {
     assert.match(job(id), /uses: \.\/\.github\/actions\/install\n/, id);
     assert.doesNotMatch(job(id), /npm ci/, id);
   }
