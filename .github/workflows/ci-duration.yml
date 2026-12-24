@@ -48,8 +48,10 @@ jobs:
           node-version-file: .nvmrc
       - run: node --test scripts/ai-sdlc/ai-sdlc.test.mjs
       - if: github.event_name == 'pull_request'
+        shell: bash # pipefail: the checker's exit code decides, not tee's
         run: node scripts/ai-sdlc/ci-duration.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - if: github.event_name != 'pull_request'
+        shell: bash
         run: |
           gh label create post-submit --repo "$GITHUB_REPOSITORY" --color FBCA04 --description 'Found by a scheduled check' 2>/dev/null || true
           node scripts/ai-sdlc/ci-duration.mjs --issues --check | tee -a "$GITHUB_STEP_SUMMARY"

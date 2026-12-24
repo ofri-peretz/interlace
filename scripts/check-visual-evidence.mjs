@@ -155,7 +155,8 @@ export function reminder(files) {
 }
 
 function remind() {
-  const diff = spawnSync('git', ['diff', '--name-only', 'origin/main...HEAD'], {
+  // --no-renames: a file moved out of a visual path counts, as CI counts `previous_filename`.
+  const diff = spawnSync('git', ['diff', '--name-only', '--no-renames', 'origin/main...HEAD'], {
     encoding: 'utf8',
   });
   // A failed git (no origin/main, not a checkout) has nothing to remind about.

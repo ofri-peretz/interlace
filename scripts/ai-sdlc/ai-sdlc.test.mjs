@@ -730,15 +730,16 @@ test('corrections: a correction without a check never grows past the ledger cap'
 });
 
 // A disable or ignore comment is a workaround with an excuse attached. The count only goes down:
-// fix the root cause, then lower EXCUSES_MAX in the same PR.
-const EXCUSES_MAX = 52;
+// fix the root cause, then lower EXCUSES_MAX in the same PR. The two words count in comments only:
+// story text may say "workaround".
+const EXCUSES_MAX = 49;
 test('excuse comments: eslint-disable, ts-ignore and "workaround" never grow', () => {
   const r = spawnSync(
     'git',
     [
       'grep',
       '-nE',
-      String.raw`eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck|\b(HACK|workaround)\b`,
+      String.raw`eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck|(//|\*).*(HACK|workaround)`,
       '--',
       '*.ts',
       '*.tsx',
