@@ -31,7 +31,7 @@ on:
         default: false
 
 concurrency:
-  group: scheduled-release
+  group: scheduled-release-${{ github.event_name }}
   cancel-in-progress: false
 
 permissions:
