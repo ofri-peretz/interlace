@@ -327,14 +327,26 @@ jobs:
       # before storybook resolves any `@interlace/ui/<x>` import.
       # --stats-json writes the module graph visual/scope.mjs walks.
       - run: npx turbo run build-storybook --filter=@interlace/storybook -- --stats-json
-      # A pull request shoots and axes only the stories its diff can reach; main and the merge
-      # queue run them all. Unsure (a config, a lockfile, preview.ts) means all.
+      # A pull request, and its merge to main, shoot and axe only the stories the diff can reach;
+      # ci-nightly.yml and the merge queue run them all. Unsure (a config, a lockfile, preview.ts)
+      # means all.
       - name: Which stories this change can reach
         id: scope
         working-directory: apps/storybook
+        env:
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            git diff --no-renames --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          base=
+          if [ "$EVENT" = pull_request ]; then
+            base=HEAD^1
+          elif [ "$EVENT" = push ]; then
+            # A merge cancels the run of the merge before it, so main compares with its last green run.
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || base=
+            if [ -n "$base" ]; then git fetch --quiet --no-tags --depth=1 origin "$base" || base=; fi
+          fi
+          if [ -n "$base" ]; then
+            git diff --no-renames --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
             node visual/scope.mjs storybook-static "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
           else
             node visual/scope.mjs storybook-static >> "$GITHUB_OUTPUT"
@@ -377,7 +389,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      # From storybook (build): every shard on main, a share of them on a pull request.
+      # From storybook (build): every shard nightly, a share of them on a pull request or merge.
       matrix:
         shard: ${{ fromJSON(needs.storybook-build.outputs.axe_shards) }}
     steps:
@@ -400,7 +412,7 @@ jobs:
         with:
           name: storybook-static
           path: apps/storybook/storybook-static
-      # Every story on main; on a pull request the stories files its diff reaches (STORIES).
+      # Every story nightly; on a pull request or merge the stories files the diff reaches (STORIES).
       # Every core gets a worker (the default leaves one idle): pages wait on the browser.
       - name: Run axe against the stories this change reaches
         working-directory: apps/storybook
@@ -457,7 +469,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      # From storybook (build): every shard on main, a share of them on a pull request
+      # From storybook (build): every shard nightly, a share of them on a pull request or merge
       # (visual/scope.mjs), in the same check names.
       matrix:
         include: ${{ fromJSON(needs.storybook-build.outputs.matrix) }}

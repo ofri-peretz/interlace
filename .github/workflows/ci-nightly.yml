@@ -1,8 +1,8 @@
 name: ci-nightly
 
-# All of ci.yml on main once a night: every story, never cancelled by a push. A push to main runs
-# the same, but a newer merge cancels it and main-alarm ignores cancelled runs, so what a pull
-# request skipped could stay untested. A red night opens an issue (scheduled-failure-report.yml).
+# All of ci.yml on main once a night: every story, never cancelled by a push. A pull request and its
+# merge check only the stories the diff reaches (visual/scope.mjs), so this is the run that covers the
+# rest. A red night opens an issue (scheduled-failure-report.yml).
 
 on:
   schedule:
