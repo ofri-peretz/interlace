@@ -12,6 +12,7 @@ on:
     workflows:
       - ai-sdlc-audit
       - ci-duration
+      - ci-nightly
       - codeql
       - Control Bands
       - cq-vrt

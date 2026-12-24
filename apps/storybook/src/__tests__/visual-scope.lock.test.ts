@@ -41,6 +41,11 @@ const entries = [
 ];
 const run = (...changed: string[]) => scope({ changed, modules, entries });
 
+const delta = (n: number) => ({
+  scope: 'delta',
+  stories: Array.from({ length: n }, (_, i) => `s${i}`),
+});
+
 describe('visual scope on a pull request', () => {
   it('a component shoots the stories that import it, and no others', () => {
     expect(run('packages/ui/src/primitives/button.tsx')).toEqual({
@@ -107,12 +112,63 @@ describe('visual scope on a pull request', () => {
     expect(run(file).scope).toBe('all');
   });
 
+  // A rename is a delete plus an add (--no-renames). An unchanged import of the old path may now
+  // resolve to another file, and the graph of this build cannot say which story that was.
+  it.each([
+    'packages/ui/src/lib/gone.ts',
+    'packages/ui/src/primitives/button.tsx',
+    'apps/storybook/src/stories/primitives/Gone.stories.tsx',
+  ])('a deleted or renamed script runs everything: %s', (file) => {
+    expect(scope({ changed: [file], deleted: [file], modules, entries })).toEqual({
+      scope: 'all',
+      reason: `${file} was deleted or renamed`,
+    });
+  });
+
+  it('a deleted test or doc still reaches no story', () => {
+    const gone = ['packages/ui/__tests__/a.test.ts', 'scripts/x.mjs', 'docs/x.md'];
+    expect(scope({ changed: gone, deleted: gone, modules, entries })).toEqual({
+      scope: 'delta',
+      stories: [],
+    });
+  });
+
+  it('the CLI reads the deletions from the checkout', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'scope-'));
+    try {
+      writeFileSync(join(dir, 'index.json'), JSON.stringify({ entries: {} }));
+      writeFileSync(join(dir, 'preview-stats.json'), JSON.stringify({ modules: [] }));
+      const changed = join(dir, 'changed.txt');
+      const cli = (file: string) => {
+        writeFileSync(changed, `${file}\n`);
+        return spawnSync('node', [join(__dirname, '../../visual/scope.mjs'), dir, changed], {
+          encoding: 'utf8',
+        }).stdout;
+      };
+      expect(cli('packages/ui/src/lib/gone.ts')).toContain('axe=all\n');
+      // Present and imported by no story: still nothing to run.
+      expect(cli('packages/ui/src/lib/cn.ts')).toContain('axe=none\n');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // About 3 s of axe or matrix work per stories file, under 150 s a job with its setup.
+  it.each([
+    [1, 1, 1],
+    [30, 1, 1],
+    [35, 2, 1],
+    [60, 2, 2],
+    [110, 4, 4],
+    [295, 10, 8],
+    [2000, 12, 8],
+  ])('%i changed stories files run %i axe and %i matrix jobs', (n, axe, matrix) => {
+    expect(axeShards(delta(n), 295)).toHaveLength(axe);
+    expect(shards(delta(n), 295)).toHaveLength(matrix);
+  });
+
   const names = (list: { shard: string }[]) => list.map((s) => s.shard);
   const of = (n: number) => Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
-  const delta = (n: number) => ({
-    scope: 'delta',
-    stories: Array.from({ length: n }, (_, i) => `s${i}`),
-  });
 
   it('a full run keeps every shard; a small delta runs one; no pixel shard runs on a pull request', () => {
     const full = shards({ scope: 'all', reason: '' }, 200);
@@ -134,8 +190,8 @@ describe('visual scope on a pull request', () => {
         expect(count).toBeLessThanOrEqual(Math.min(n, full));
       }
     }
-    expect(axeShards(delta(100), 200)).toEqual(of(6));
-    expect(axeShards(delta(200), 200)).toEqual(of(12));
+    expect(axeShards(delta(100), 200)).toEqual(of(4));
+    expect(axeShards(delta(360), 400)).toEqual(of(12));
   });
 
   it('the CLI prints only outputs on stdout, and says on the pull request what ran', () => {
