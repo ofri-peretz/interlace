@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -83,6 +83,97 @@ describe('visual scope on a pull request', () => {
     });
   });
 
+  const CI = [
+    'on:',
+    '  pull_request:',
+    'jobs:',
+    '  lint:',
+    '    runs-on: ubuntu-24.04',
+    '  setup:',
+    '    runs-on: ubuntu-24.04',
+    '  storybook-build:',
+    '    needs: setup',
+    '    steps: []',
+    '  storybook-a11y-shard:',
+    '    needs: [storybook-build]',
+    '    steps: []',
+    '',
+  ].join('\n');
+  const changedIn = (file: string, before: string, after: string) =>
+    scope({ changed: [file], modules, entries, read: () => [before, after] });
+
+  it('a workflow change outside the storybook jobs runs no story, and says which file', () => {
+    const after = CI.replace('  lint:\n    runs-on: ubuntu-24.04', '  lint:\n    runs-on: x');
+    expect(changedIn('.github/workflows/ci.yml', CI, after)).toEqual({
+      scope: 'delta',
+      stories: [],
+      unreached: ['.github/workflows/ci.yml'],
+    });
+  });
+
+  it.each([
+    ['a storybook job', CI.replace('    steps: []\n', '    steps: [x]\n')],
+    [
+      'a job a storybook job needs',
+      CI.replace('  setup:\n    runs-on: ubuntu-24.04', '  setup:\n    runs-on: x'),
+    ],
+    ['the triggers', CI.replace('pull_request', 'push')],
+    [
+      'an anchor anywhere',
+      CI.replace('  lint:\n    runs-on: ubuntu-24.04', '  lint:\n    runs-on: &os x'),
+    ],
+    ['a top-level key after the jobs', `${CI}env:\n  A: 1\n`],
+    ['no storybook job left', CI.replaceAll('storybook', 'other')],
+  ])('a workflow change to %s runs everything', (_, after) => {
+    expect(changedIn('.github/workflows/ci.yml', CI, after).scope).toBe('all');
+  });
+
+  const pkg = (extra: object, scripts: object = {}) =>
+    JSON.stringify({ name: 'r', scripts: { lint: 'a', ...scripts }, ...extra });
+
+  it('a narrowed file never hides the component changed beside it', () => {
+    const changed = ['package.json', 'packages/ui/src/primitives/button.tsx'];
+    const read = (): [string, string] => [pkg({}), pkg({}, { lint: 'b' })];
+    expect(scope({ changed, modules, entries, read }).stories).toEqual([
+      './src/stories/primitives/Button.stories.tsx',
+    ]);
+  });
+
+  it('a root script that no a11y job runs reaches no story', () => {
+    expect(changedIn('package.json', pkg({}), pkg({}, { lint: 'b' })).scope).toBe('delta');
+  });
+
+  it.each([
+    ['a dependency', pkg({ devDependencies: { x: '1' } })],
+    ['an override', pkg({ overrides: { x: '1' } })],
+    ['an install hook', pkg({}, { postinstall: 'x' })],
+    ['text that is not JSON', '{'],
+  ])('%s in package.json runs everything', (_, after) => {
+    expect(changedIn('package.json', pkg({}), after).scope).toBe('all');
+  });
+
+  it('a file whose two versions cannot be read runs everything', () => {
+    for (const changed of [['package.json'], ['.github/workflows/ci.yml']]) {
+      expect(scope({ changed, modules, entries, read: () => undefined }).scope).toBe('all');
+    }
+  });
+
+  // What the two narrowed files are trusted not to do.
+  it('no a11y job runs a root script, and turbo has no root task', () => {
+    const root = join(__dirname, '../../../..');
+    const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    const action = readFileSync(join(root, '.github/actions/install/action.yml'), 'utf8');
+    const jobs = ci.split(/\n(?= {2}[\w-]+:\s*\n)/).filter((j) => /^ {2}storybook/m.test(j));
+    const calls = [...jobs, action]
+      .join('\n')
+      .split('\n')
+      .filter((l) => !/^\s*#/.test(l) && /\bnpm (run|test)\b/.test(l))
+      .filter((l) => !/--workspaces?\b/.test(l));
+    expect(jobs.length).toBeGreaterThan(2);
+    expect(calls).toEqual([]);
+    expect(readFileSync(join(root, 'turbo.json'), 'utf8')).not.toContain('//#');
+  });
+
   it('docs, tests and other apps shoot nothing', () => {
     expect(
       run('README.md', 'docs/x.md', 'packages/ui/__tests__/a.test.ts', 'apps/docs/page.tsx'),
@@ -107,7 +198,8 @@ describe('visual scope on a pull request', () => {
     ['a decorator preview.ts imports', 'apps/storybook/src/decorators.tsx'],
     ['the lockfile', 'package-lock.json'],
     ['a stylesheet the graph does not hold', 'packages/ui/src/styles/tokens.css'],
-    ['the CI workflow', '.github/workflows/ci.yml'],
+    ['the CI workflow, unread', '.github/workflows/ci.yml'],
+    ['the install action', '.github/actions/install/action.yml'],
   ])('%s runs everything', (_, file) => {
     expect(run(file).scope).toBe('all');
   });
@@ -153,15 +245,16 @@ describe('visual scope on a pull request', () => {
     }
   });
 
-  // About 3 s of axe or matrix work per stories file, under 150 s a job with its setup.
+  // About 1.4 s of matrix work or 3 s of axe work per stories file, under 150 s a job with setup.
   it.each([
     [1, 1, 1],
     [30, 1, 1],
     [35, 2, 1],
-    [60, 2, 2],
-    [110, 4, 4],
-    [295, 10, 8],
-    [2000, 12, 8],
+    [60, 2, 1],
+    [61, 3, 2],
+    [110, 4, 2],
+    [295, 10, 5],
+    [2000, 12, 5],
   ])('%i changed stories files run %i axe and %i matrix jobs', (n, axe, matrix) => {
     expect(axeShards(delta(n), 295)).toHaveLength(axe);
     expect(shards(delta(n), 295)).toHaveLength(matrix);
@@ -172,7 +265,7 @@ describe('visual scope on a pull request', () => {
 
   it('a full run keeps every shard; a small delta runs one; no pixel shard runs on a pull request', () => {
     const full = shards({ scope: 'all', reason: '' }, 200);
-    expect(names(full)).toEqual(of(8));
+    expect(names(full)).toEqual(of(5));
     expect(full.every((s: { check: string }) => s.check === 'a11y matrix')).toBe(true);
     expect(full.every((s: { project: string }) => s.project === '--project=a11y')).toBe(true);
     expect(names(shards(delta(1), 200))).toEqual(of(1));
@@ -183,7 +276,7 @@ describe('visual scope on a pull request', () => {
   it('a delta never has more shards than changed stories files, nor than a full run', () => {
     for (let n = 1; n <= 200; n++) {
       for (const [count, full] of [
-        [shards(delta(n), 200).length, 8],
+        [shards(delta(n), 200).length, 5],
         [axeShards(delta(n), 200).length, 12],
       ]) {
         expect(count).toBeGreaterThanOrEqual(1);

@@ -15,7 +15,9 @@ concurrency:
   # A pull request by its branch; main by ref, so a newer merge cancels the older run (the
   # newest commit covers it) instead of queueing beside it for the shared runner pool. By event
   # too, so a manual run of ci-nightly never cancels the scheduled one.
-  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  # A fork's pull request adds its number: its branch may share another pull request's name.
+  # ci-stop-closed.yml joins this group when the pull request closes.
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format(':{0}', github.event.pull_request.number) || '' }}
   cancel-in-progress: true
 
 env:
@@ -605,7 +607,9 @@ jobs:
         working-directory: apps/storybook
         env:
           INTERLACE_VISUAL_SCOPE: storybook-static/visual-scope.json
-        run: bash scripts/visual-docker.sh ${{ matrix.project }} --shard=${{ matrix.shard }} --pass-with-no-tests
+        run: |
+          trap 'echo "${{ matrix.check }} ${{ matrix.shard }}: ${SECONDS}s of checks" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          bash scripts/visual-docker.sh ${{ matrix.project }} --shard=${{ matrix.shard }} --pass-with-no-tests
       - name: Name the diff artifact
         if: failure()
         id: artifact
