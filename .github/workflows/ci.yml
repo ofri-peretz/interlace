@@ -37,11 +37,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       - run: npm run typecheck
 
   # `test (lock + unit)` is the job that carries the required name, over two halves side by side:
@@ -198,11 +194,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       - run: npm run build
 
   # ─── Packages and registry: four short checks on one runner ────────────
@@ -228,7 +220,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
-          cache: npm
       # ─── Gate 5a: a feature PR carries sources only ────────────────────────
       # Registry output under apps/registry/public is rebuilt from source, so
       # committed in a feature PR it conflicts with every other PR whenever main
@@ -248,7 +239,7 @@ jobs:
         run: node scripts/require-changeset.mjs
         env:
           CHANGESET_BASE: origin/${{ github.base_ref }}
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
         id: install
         if: ${{ !cancelled() }}
       # ─── Gate 5: registry drift ────────────────────────────────────────────
@@ -551,11 +542,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       - name: Restore storybook static build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:

@@ -114,3 +114,11 @@ test('the four short package and registry checks share one runner and all still 
   assert.ok(checks.length >= 9, `${checks.length} checks left`);
   for (const step of checks) assert.match(step, /\n {8}if: \$\{\{ !cancelled\(\)/);
 });
+
+test('no job in ci.yml or lint.yml installs from scratch', () => {
+  for (const file of ['ci', 'lint']) {
+    const workflow = read(`.github/workflows/${file}.yml`);
+    assert.match(workflow, /uses: \.\/\.github\/actions\/install\n/, file);
+    assert.doesNotMatch(workflow, /^ +(- )?run: npm (ci|install)\b/m, file);
+  }
+});
