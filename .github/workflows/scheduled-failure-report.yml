@@ -17,6 +17,7 @@ on:
       - Control Bands
       - cq-vrt
       - review-pace
+      - ringosec fix
       - Scheduled Release
       - typescript-benchmarks
       - ui-nightly
