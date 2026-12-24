@@ -2,12 +2,10 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { expect, type Page } from '@playwright/test';
-import { test } from './bench';
+import { expect, test, type Page } from '@playwright/test';
 
 import { MODES, storiesFor, type Mode } from './matrix';
-import { settle } from './settle';
-import { stage } from './stage';
+import { restage, stage } from './stage';
 
 /**
  * Accessibility in the reading conditions the story-by-story axe gate
@@ -44,7 +42,10 @@ const LIGHT = MODES.find((m) => m.name === 'light') as Mode;
 /** How many Tab stops the focus check walks per story. */
 const FOCUS_STOPS = 6;
 
-const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const AXE_SOURCE = readFileSync(
+  createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
+  'utf8',
+);
 
 type Finding = { rule: string; detail: string };
 
@@ -100,9 +101,7 @@ async function reflowFinding(page: Page): Promise<Finding[]> {
   const over = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
-  return over > 1
-    ? [{ rule: 'reflow', detail: `the page scrolls sideways by ${over}px` }]
-    : [];
+  return over > 1 ? [{ rule: 'reflow', detail: `the page scrolls sideways by ${over}px` }] : [];
 }
 
 /**
@@ -154,7 +153,10 @@ async function focusFindings(page: Page): Promise<Finding[]> {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     const blurred = await page.screenshot({ clip, animations: 'disabled' });
     if (focused.equals(blurred)) {
-      findings.push({ rule: 'focus-visible', detail: `no visible change when ${stop.label} takes focus` });
+      findings.push({
+        rule: 'focus-visible',
+        detail: `no visible change when ${stop.label} takes focus`,
+      });
     }
     // Put focus back so the next Tab continues from here.
     await page.evaluate(() => (window as FocusWindow).__focusStop?.focus({ preventScroll: true }));
@@ -165,7 +167,6 @@ async function focusFindings(page: Page): Promise<Finding[]> {
 function judge(key: string, findings: Finding[]): void {
   const known = new Set(KNOWN[key] ?? []);
   const found = new Set(findings.map((f) => f.rule));
-  console.log(`BF ${key} ${[...found].sort().join(',')}`);
   const fresh = findings.filter((f) => !known.has(f.rule));
   const fixed = [...known].filter((r) => !found.has(r));
   const lines: string[] = [];
@@ -182,82 +183,20 @@ function judge(key: string, findings: Finding[]): void {
   expect.soft(lines, lines.join('\n')).toEqual([]);
 }
 
-/** bench: one load per story, then each condition by globals + remount. */
-async function restage(page: Page, id: string, mode: Mode): Promise<void> {
-  await page.setViewportSize(mode.viewport);
-  await page.evaluate(
-    async ({ id, globals }) => {
-      // eslint-disable-next-line
-      const channel = (window as any).__STORYBOOK_ADDONS_CHANNEL__;
-      const next = (name: string) => new Promise<void>((r) => channel.once(name, () => r()));
-      (document.activeElement as HTMLElement | null)?.blur();
-      window.scrollTo(0, 0);
-      const updated = next('globalsUpdated');
-      channel.emit('updateGlobals', {
-        globals: { interlaceDir: 'ltr', interlaceTextSize: 'base', interlaceContrast: 'default', ...globals },
-      });
-      await updated;
-      const rendered = next('storyRendered');
-      channel.emit('forceRemount', { storyId: id });
-      await rendered;
-    },
-    { id, globals: mode.globals },
-  );
-  await page.waitForFunction(
-    (dark) => document.documentElement.classList.contains('dark') === dark,
-    mode.globals.theme === 'dark',
-  );
-  await page.evaluate(settle);
-}
-
-if (process.env.BENCH_INPLACE) {
-  for (const story of storiesFor(LIGHT)) {
-    const modes = A11Y_MODES.filter((m) => storiesFor(m).some((s) => s.id === story.id));
-    test(`${story.title} › ${story.name}`, async ({ page }) => {
-      test.setTimeout(150_000);
-      for (const [i, mode] of modes.entries()) {
-        const t0 = Date.now();
-        if (i === 0) await stage(page, story.id, mode);
-        else await restage(page, story.id, mode);
-        const t1 = Date.now();
-        const findings = [
-          ...(REFLOW_MODES.has(mode.name) ? await reflowFinding(page) : []),
-          ...(await axeFindings(page, mode)),
-        ];
-        console.log(`BT ${i === 0 ? 'load' : 'switch'}=${t1 - t0} check=${Date.now() - t1}`);
-        judge(`${mode.name}/${story.id}`, findings);
-      }
-    });
-  }
-}
-
-for (const mode of process.env.BENCH_INPLACE ? [] : A11Y_MODES) {
-  test.describe(mode.name, () => {
-    for (const story of storiesFor(mode)) {
-      test(`${story.title} › ${story.name}`, async ({ page }) => {
-        const t0 = Date.now();
-        await stage(page, story.id, mode);
-        const t1 = Date.now();
-        const findings = [
-          ...(REFLOW_MODES.has(mode.name) ? await reflowFinding(page) : []),
-          ...(await axeFindings(page, mode)),
-        ];
-        console.log(`BT stage=${t1 - t0} check=${Date.now() - t1}`);
-        judge(`${mode.name}/${story.id}`, findings);
-      });
+// One test, and one page load, per story: the focus walk in light, then each
+// other mode in place (`restage`). `expect.soft` in `judge` reports every mode.
+for (const story of storiesFor(LIGHT).filter((s) => !s.reference)) {
+  test(`${story.title} › ${story.name}`, async ({ page }) => {
+    test.slow();
+    await stage(page, story.id, LIGHT);
+    judge(`focus/${story.id}`, await focusFindings(page));
+    for (const mode of A11Y_MODES) {
+      await restage(page, story.id, mode);
+      const findings = [
+        ...(REFLOW_MODES.has(mode.name) ? await reflowFinding(page) : []),
+        ...(await axeFindings(page, mode)),
+      ];
+      judge(`${mode.name}/${story.id}`, findings);
     }
   });
 }
-
-test.describe('focus', () => {
-  for (const story of storiesFor(LIGHT).filter((s) => !s.reference)) {
-    test(`${story.title} › ${story.name}`, async ({ page }) => {
-      const t0 = Date.now();
-      await stage(page, story.id, LIGHT);
-      const t1 = Date.now();
-      const found = await focusFindings(page);
-      console.log(`BT focusstage=${t1 - t0} focus=${Date.now() - t1}`);
-      judge(`focus/${story.id}`, found);
-    });
-  }
-});

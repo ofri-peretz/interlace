@@ -12,25 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/install
       - run: npx turbo run build-storybook --filter=@interlace/storybook
-      - name: Matrix shard 4/8 in each variant
+      - name: the one-load matrix on the seeded story, and the restage check
         working-directory: apps/storybook
         run: |
           bash scripts/visual-docker.sh --pull
           set +e
-          for v in base: inplace:1; do
-            IFS=: read -r name inplace <<< "$v"
-            start=$(date +%s)
-            BENCH_INPLACE=$inplace bash scripts/visual-docker.sh --project=a11y --grep-invert=focus --reporter=list > /tmp/$name.log 2>&1
-            echo "== $name $(( $(date +%s) - start ))s"
-            grep -E "^ +[0-9]+ (passed|failed|flaky|skipped)" /tmp/$name.log
-            grep -o 'BT .*' /tmp/$name.log | tr ' ' '\n' | awk -F= 'NF==2{s[$1]+=$2;n[$1]++} END{for(k in s) printf "%s n=%d mean=%dms total=%ds\n",k,n[k],s[k]/n[k],s[k]/1000}'
-            grep -o 'BF .*' /tmp/$name.log | sort -u > /tmp/$name.findings
-            echo "findings: $(wc -l < /tmp/$name.findings)"
-          done
-          echo "== diff base inplace"; diff /tmp/base.findings /tmp/inplace.findings && echo same
-          echo "== all findings"; cat /tmp/inplace.findings
-          echo "== first failures"; grep -m20 -A6 -E "Error:|✘" /tmp/inplace.log
-          true
+          bash scripts/visual-docker.sh --project=a11y --grep='Bench/Seeded|restage' --reporter=list > /tmp/s.log 2>&1
+          echo "exit $?"
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/s.log | grep -E "✓|✘|New accessibility|^ +\[|passed|failed" | head -60
 
   runner:
     runs-on: ubuntu-24.04
@@ -78,11 +67,11 @@ jobs:
           C
           sed -i "0,/^    a11y: {/s//    a11y: {\n      test: 'error',/" .storybook/preview.ts
           grep -A2 "^    a11y: {" .storybook/preview.ts
-          for run in 1 2; do
+          for run in 1; do
             start=$(date +%s)
-            npx vitest run -c vitest.bench.config.ts $files > /tmp/v.log 2>&1 || true
+            timeout 300 npx vitest run -c vitest.bench.config.ts $files > /tmp/v.log 2>&1 ; echo "exit $?"
             echo "== vitest addon run $run $(( $(date +%s) - start ))s"
             grep -E "Test Files|Tests |Duration|Error:" /tmp/v.log | head -20
           done
-          npx vitest run -c vitest.bench.config.ts zz-seeded > /tmp/vs.log 2>&1 || true
-          head -80 /tmp/vs.log
+          timeout 200 npx vitest run -c vitest.bench.config.ts zz-seeded > /tmp/vs.log 2>&1 || true
+          echo "== seeded"; head -80 /tmp/vs.log; tail -30 /tmp/v.log
