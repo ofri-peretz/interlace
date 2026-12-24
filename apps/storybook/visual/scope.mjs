@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Which stories a pull request can have changed, so its a11y matrix checks only those.
+ * Which stories a pull request, or its merge to main, can have changed, so the a11y checks run only those.
  *
  * Reads the module graph Storybook writes with `--stats-json` (`preview-stats.json`) and walks
  * each changed file up through its importers to the stories files that render it. The vite aliases
@@ -10,7 +10,7 @@
  * Unsure means everything: a deleted or renamed script (an unchanged import of it may now resolve
  * to another file), a file the graph cannot place, or one that reaches something other
  * than a stories file (preview.ts, its CSS, decorators), runs the whole matrix. Only files that
- * cannot change a pixel are skipped (IGNORED below). main and the merge queue always run it all.
+ * cannot change a pixel are skipped (IGNORED below). ci-nightly.yml and the merge queue run it all.
  *
  *   node visual/scope.mjs <storybook-static> <changed-files.txt>
  * writes <storybook-static>/visual-scope.json and prints the GitHub matrix, axe patterns and

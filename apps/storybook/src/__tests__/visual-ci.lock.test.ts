@@ -82,8 +82,18 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     const build = job('storybook-build');
     expect(build).toContain('--stats-json');
     expect(build).toContain('fetch-depth: 2');
-    expect(build).toMatch(/git diff [^\n]*--name-only HEAD\^1 HEAD/);
     expect(build).toMatch(/node visual\/scope\.mjs storybook-static "\$RUNNER_TEMP\/changed\.txt"/);
+  });
+
+  it('a merge to main compares with the last green main run, and only those two events are scoped', () => {
+    const build = job('storybook-build');
+    expect(build).toMatch(/= pull_request \]; then\n +base=HEAD\^1\n/);
+    expect(build).toMatch(
+      /elif \[ "\$EVENT" = push \]; then[^]*branch=main&event=push&status=success/,
+    );
+    expect(build).toMatch(
+      /if \[ -n "\$base" \]; then\n +git diff --no-renames --name-only "\$base" HEAD/,
+    );
   });
 
   it('the shards come from that scope, and the specs read it', () => {
@@ -168,8 +178,8 @@ describe('a pull request runs the a11y checks in delta mode', () => {
   });
 });
 
-// A push to main runs every story, but a newer merge cancels it and main-alarm ignores cancelled
-// runs, so what a pull request skipped could go untested for days.
+// A pull request and its merge to main run only the stories the diff reaches, so this run is the
+// one that covers every story.
 describe('every story runs nightly, and a red night is heard', () => {
   const read = (file: string) => readFileSync(join(workflows, file), 'utf8');
 
