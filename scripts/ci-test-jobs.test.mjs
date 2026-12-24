@@ -82,7 +82,7 @@ test('the e2e selftest uses every core and pulls its image while it installs', (
 test('the checks a pull request can skip still run every night, and on their own sources', () => {
   const nightly = read('.github/workflows/ci-nightly.yml');
   const own = {
-    'e2e-kit': ['packages/e2e/**', '.github/actions/install/**'],
+    'e2e-kit': ['packages/e2e/**'],
     'registry-install': ['apps/registry/**', 'packages/ui/**', 'packages/cli/**'],
   };
   for (const [name, sources] of Object.entries(own)) {
@@ -92,8 +92,10 @@ test('the checks a pull request can skip still run every night, and on their own
     );
     const workflow = read(`.github/workflows/${name}.yml`);
     assert.match(workflow, /^ {2}workflow_call:/m, name);
-    for (const path of [...sources, 'package-lock.json', '.nvmrc', `.github/workflows/${name}.yml`])
+    for (const path of [...sources, `.github/workflows/${name}.yml`])
       assert.ok(workflow.includes(`      - '${path}'\n`), `${name} ignores ${path}`);
+    for (const path of ['.github/actions/install/**', 'package-lock.json', '.nvmrc'])
+      assert.ok(!workflow.includes(`      - '${path}'\n`), `${name} runs for ${path} by day`);
   }
   assert.match(read('.github/workflows/registry-install.yml'), /^ {6}- '\.browserslistrc'/m);
 });

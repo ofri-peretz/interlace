@@ -1,6 +1,7 @@
 name: registry-install
 
 # Installs what packages/ui, the registry app and the CLI produce, so only a change to those runs it.
+# An install, lockfile or Node change waits for the night.
 # `packages and registry` in ci.yml still runs the generator on every pull request.
 # ci-nightly.yml runs it every night whatever changed, and a red night opens an issue.
 
@@ -11,13 +12,10 @@ on:
       - 'apps/registry/**'
       - 'packages/ui/**'
       - 'packages/cli/**'
-      - '.github/actions/install/**'
       - 'package.json'
       - '.browserslistrc' # shipped as a registry item
       - 'tsconfig*.json'
       - '.github/workflows/registry-install.yml'
-      - 'package-lock.json'
-      - '.nvmrc'
   workflow_call:
 
 permissions:
