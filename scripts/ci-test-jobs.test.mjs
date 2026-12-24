@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const ci = read('.github/workflows/ci.yml');
-const job = (id) => ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${id}:`)) ?? '';
+const e2eKit = read('.github/workflows/e2e-kit.yml');
+const job = (id, from = ci) =>
+  from.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${id}:`)) ?? '';
 
 test('the required check reports whatever its halves did, and passes only when both did', () => {
   const gate = job('test');
@@ -52,8 +54,9 @@ test('ui coverage is held at 100 over both shards, not waived with them', () => 
 
 test('both suites restore node_modules by OS, Node and lockfile, with no fallback key', () => {
   for (const id of ['test', 'test-gates', 'test-ui', 'e2e-kit-selftest']) {
-    assert.match(job(id), /uses: \.\/\.github\/actions\/install\n/, id);
-    assert.doesNotMatch(job(id), /npm ci/, id);
+    const body = job(id, id === 'e2e-kit-selftest' ? e2eKit : ci);
+    assert.match(body, /uses: \.\/\.github\/actions\/install\n/, id);
+    assert.doesNotMatch(body, /npm ci/, id);
   }
   const action = read('.github/actions/install/action.yml');
   assert.doesNotMatch(action, /restore-keys/);
@@ -79,7 +82,43 @@ test('the e2e selftest uses every core and pulls its image while it installs', (
     read('packages/e2e/selftest/inner.config.ts'),
     /\.results-inner\/\$\{process\.env\.SCENARIO\}/,
   );
-  const e2e = job('e2e-kit-selftest');
+  const e2e = job('e2e-kit-selftest', e2eKit);
   assert.ok(e2e.indexOf('selftest-docker.sh --pull') < e2e.indexOf('actions/install'));
   assert.match(e2e, /run: bash packages\/e2e\/scripts\/selftest-docker\.sh\n/);
+});
+
+test('the checks a pull request can skip still run every night, and on their own sources', () => {
+  const nightly = read('.github/workflows/ci-nightly.yml');
+  const own = {
+    'e2e-kit': ['packages/e2e/**', '.github/actions/install/**'],
+    'registry-install': ['apps/registry/**', 'packages/ui/**', 'packages/cli/**'],
+  };
+  for (const [name, sources] of Object.entries(own)) {
+    assert.ok(
+      nightly.includes(`uses: ./.github/workflows/${name}.yml\n`),
+      `${name} left the night`,
+    );
+    const workflow = read(`.github/workflows/${name}.yml`);
+    assert.match(workflow, /^ {2}workflow_call:/m, name);
+    for (const path of [...sources, 'package-lock.json', '.nvmrc', `.github/workflows/${name}.yml`])
+      assert.ok(workflow.includes(`      - '${path}'\n`), `${name} ignores ${path}`);
+  }
+  assert.match(read('.github/workflows/registry-install.yml'), /^ {6}- '\.browserslistrc'/m);
+});
+
+test('the four short package and registry checks share one runner and all still run', () => {
+  const ci = read('.github/workflows/ci.yml');
+  const job = ci.split('\n  packages-and-registry:\n')[1]?.split(/\n {2}[a-z0-9-]+:\n/)[0] ?? '';
+  for (const run of [
+    'apps/registry/scripts/check-no-generated-output.mjs',
+    'scripts/require-changeset.mjs',
+    'scripts/package-contract.mjs',
+  ])
+    assert.ok(job.includes(run), `packages-and-registry no longer runs ${run}`);
+  // Without !cancelled(), one failure would hide the checks after it.
+  const checks = job
+    .split('\n      - ')
+    .filter((step) => /\n {8}run: /.test(step) && !step.includes('git fetch'));
+  assert.ok(checks.length >= 9, `${checks.length} checks left`);
+  for (const step of checks) assert.match(step, /\n {8}if: \$\{\{ !cancelled\(\)/);
 });

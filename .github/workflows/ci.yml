@@ -108,7 +108,7 @@ jobs:
       - run: npm run ci-jobs:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
-      # test first, as registry (drift) does. The release branch keeps its own.
+      # test first, as packages and registry does. The release branch keeps its own.
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
@@ -134,7 +134,7 @@ jobs:
       - uses: ./.github/actions/install
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
-      # test first, as registry (drift) does. The release branch keeps its own.
+      # test first, as packages and registry does. The release branch keeps its own.
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
@@ -205,48 +205,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
 
-  # ─── Package contract: what a consumer of a published package gets ───
-  # publint, attw and a tarball install-and-import for each published package whose files changed
-  # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
-  package-contract:
-    name: package contract (publint, attw, tarball)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - name: Check the published packages this PR changed
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
-          node scripts/package-contract.mjs --base "origin/$BASE_REF"
-      - name: Check every published package
-        if: github.event_name != 'pull_request'
-        run: node scripts/package-contract.mjs --all
-
-  # ─── Gate 5a: a feature PR carries sources only ────────────────────────
-  # Registry output under apps/registry/public is rebuilt from source, so
-  # committed in a feature PR it conflicts with every other PR whenever main
-  # moves (GitHub's "Update branch" ignores the merge driver). It is committed
-  # once, by the release (Version Packages) commit, and rebuilt by every build
-  # and deploy in between. The release branch is the one exemption.
-  registry-no-generated:
-    name: registry (no generated output in PRs)
-    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
+  # ─── Packages and registry: four short checks on one runner ────────────
+  # Each took a runner slot and its own checkout for 7 to 46 s. Every step runs even when an
+  # earlier one failed, so one push still shows every problem.
+  packages-and-registry:
+    name: packages and registry
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -260,33 +223,39 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - name: Fetch the base branch
+        if: github.event_name == 'pull_request'
         run: git fetch --no-tags origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
-      - name: The diff against the merge base holds no generated file
-        run: node apps/registry/scripts/check-no-generated-output.mjs origin/${{ github.base_ref }}
-
-  # ─── Gate 5: registry drift ────────────────────────────────────────────
-  # `apps/registry/scripts/build-registry.mjs --check` rebuilds every item
-  # in memory and diffs against the committed `public/r/*.json`. Catches the
-  # case where someone edits a primitive's source but forgets to re-run the
-  # registry generator before pushing.
-  registry-drift:
-    name: registry (drift)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
+      # ─── Gate 5a: a feature PR carries sources only ────────────────────────
+      # Registry output under apps/registry/public is rebuilt from source, so
+      # committed in a feature PR it conflicts with every other PR whenever main
+      # moves (GitHub's "Update branch" ignores the merge driver). It is committed
+      # once, by the release (Version Packages) commit, and rebuilt by every build
+      # and deploy in between. The release branch is the one exemption.
+      - name: The diff against the merge base holds no generated file
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/') }}
+        run: node apps/registry/scripts/check-no-generated-output.mjs origin/${{ github.base_ref }}
+      # ─── Gate 8: every DS change is written down ───────────────────────────
+      # A changelog nobody is forced to write stops after two releases. For a
+      # registry that hands consumers a COPY of the source there is no `npm
+      # update` to carry a fix across — the changelog IS the upgrade path, so the
+      # requirement to write one is a build gate, not a review convention.
+      - name: Require a changeset for design-system changes
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: node scripts/require-changeset.mjs
+        env:
+          CHANGESET_BASE: origin/${{ github.base_ref }}
       - run: npm ci --no-audit --no-fund
+        id: install
+        if: ${{ !cancelled() }}
+      # ─── Gate 5: registry drift ────────────────────────────────────────────
+      # `apps/registry/scripts/build-registry.mjs --check` rebuilds every item
+      # in memory and diffs against the committed `public/r/*.json`. Catches the
+      # case where someone edits a primitive's source but forgets to re-run the
+      # registry generator before pushing.
       # The committed output is the last release's, so a feature PR (which no
       # longer commits it) and main between releases are checked the other way
       # round: regenerate from the sources under test, then run every check
@@ -295,13 +264,16 @@ jobs:
       # branch, whose commit carries the output, is checked against its
       # committed files with no regeneration first.
       - name: Regenerate the registry output from these sources
-        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
       - name: Check registry items match sources
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/registry/scripts/build-registry.mjs --check
       - name: Validate items against the official shadcn schemas
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/registry/scripts/validate-registry.mjs
       - name: Check the design-token file matches the brand CSS
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node apps/registry/scripts/build-tokens.mjs --check
       # Completeness, NOT recomputation. The versions themselves are derived
       # from git and committed to `component-versions.json`; re-deriving them
@@ -310,114 +282,28 @@ jobs:
       # has an entry, every entry names a shipped item, and every version is
       # valid semver — all of which hold under any HEAD.
       - name: Check every item carries a version
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run versions:check
       # The public release notes are generated from CHANGELOG.md + the pending
       # changesets. This fails on a stale `changelog.json`, on a `Components:`
       # name that is not a registry item (a dead link on the site), and on a
       # breaking entry with no `Migration:` note.
       - name: Check release notes compile and reference real components
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run changelog:check --workspace=registry
-
-  # ─── Gate 8: every DS change is written down ───────────────────────────
-  # A changelog nobody is forced to write stops after two releases. For a
-  # registry that hands consumers a COPY of the source there is no `npm
-  # update` to carry a fix across — the changelog IS the upgrade path, so the
-  # requirement to write one is a build gate, not a review convention.
-  changeset:
-    name: changeset (required for packages/ui)
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Needs the merge base with main to diff the PR.
-          fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Fetch the base branch
-        run: git fetch --no-tags --depth=100 origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
-      - name: Require a changeset for design-system changes
-        run: node scripts/require-changeset.mjs
+      # ─── Package contract: what a consumer of a published package gets ───
+      # publint, attw and a tarball install-and-import for each published package whose files changed
+      # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
+      - name: Check the published packages this PR changed
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'pull_request' }}
         env:
-          CHANGESET_BASE: origin/${{ github.base_ref }}
-
-  # ─── Gate 5b: registry installs for real ───────────────────────────────
-  # Schema-valid JSON is not the same as an installable registry. This
-  # scaffolds a real Next.js app, registers ds.interlace.tools as the
-  # `@interlace` namespace, runs `shadcn add` for EVERY item, wires the CSS
-  # baseline in, and `next build`s the result — which type-checks all
-  # installed sources in a tree with none of our workspace aliases.
-  #
-  # It caught a total outage on first run: items referenced each other by
-  # bare name, so the CLI resolved `theme` against ui.shadcn.com and every
-  # single install died. Nothing else in the pipeline could have seen that.
-  #
-  # Two installers, same assertions: the shadcn CLI, and our own `interlace-ui`
-  # (packages/cli), which must land every item the same way.
-  registry-e2e-install:
-    name: registry (e2e install, ${{ matrix.installer.name }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        installer:
-          - name: shadcn
-            cmd: npx --yes shadcn@latest add
-          - name: interlace-ui
-            # {workspace} is filled in by the run step: the github context does not expand inside a matrix.
-            cmd: node {workspace}/packages/cli/dist/index.js --registry {registry} add
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      # The registry app imports `@interlace/ui` through its `exports` map,
-      # which resolves to `dist/`. This job used to serve `public/` as static
-      # files and never built anything; it now starts a real `next start` so
-      # the origin-rewrite route is exercised over HTTP, and that build cannot
-      # resolve a package that has not been compiled. Failing here looks like a
-      # registry bug and is a missing build step.
-      - name: Build @interlace/ui (the registry app resolves it via dist/)
-        run: npm run build --workspace=@interlace/ui
-      # The installed items must be the ones these sources produce, not the
-      # last release's committed copy.
-      - name: Regenerate the registry output from these sources
-        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
-        run: npm run generate --workspace=registry
-      - name: Build the interlace-ui CLI
-        if: matrix.installer.name == 'interlace-ui'
-        run: npm run build --workspace=interlace-ui
-      - name: Install every registry item into a scratch Next.js app
-        run: npm run registry:e2e --workspace=registry -- --installer "${INSTALLER//\{workspace\}/$GITHUB_WORKSPACE}"
-        env:
-          INSTALLER: ${{ matrix.installer.cmd }}
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: registry-e2e-install-results-${{ matrix.installer.name }}
-          path: apps/registry/e2e-install-results.json
-          if-no-files-found: warn
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          node scripts/package-contract.mjs --base "origin/$BASE_REF"
+      - name: Check every published package
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name != 'pull_request' }}
+        run: node scripts/package-contract.mjs --all
 
   # ─── Gate 6: storybook static build ────────────────────────────────────
   # Catches story-side API drift (a story importing a name the primitive no
@@ -621,28 +507,6 @@ jobs:
           name: ${{ steps.artifact.outputs.name }}
           path: apps/storybook/test-results
           retention-days: 7
-
-  # The page-checks kit proves itself: each check red on a broken fixture page, green on a clean one,
-  # in the Playwright image matching the installed version (packages/e2e/scripts/selftest-docker.sh).
-  e2e-kit-selftest:
-    name: e2e kit (selftest)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      # The image pull takes as long as the install, so the two run together; `docker run` below
-      # waits for the layers still coming.
-      - run: nohup bash packages/e2e/scripts/selftest-docker.sh --pull > /dev/null 2>&1 &
-      - uses: ./.github/actions/install
-      - run: bash packages/e2e/scripts/selftest-docker.sh
 
   # ─── Publish to Chromatic (main only, publish-only) ───────────────────
   # Why this exists: the Storybook Showcase (storybook.js.org/showcase) is a
