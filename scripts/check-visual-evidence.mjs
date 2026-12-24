@@ -13,7 +13,10 @@
  *
  * In CI it reads the pull request from GITHUB_EVENT_PATH and the changed files from the API.
  * Locally: node scripts/check-visual-evidence.mjs --body <file> --files <file-with-paths>
+ * Before a push: --remind names the shots the PR body will need, from the diff against
+ * origin/main. It never fails.
  */
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 export const VISUAL = /^(?:apps\/[^/]+\/src|packages\/ui\/(?:src|styles))\/.*\.(?:tsx|jsx|css)$/;
@@ -137,6 +140,29 @@ export async function judge({ body, files, draft, labels }, fetchImpl = fetch) {
   return { problems, notes };
 }
 
+/** What the PR body will need for these changed files, or null when nothing visual changed. */
+export function reminder(files) {
+  const visual = files.filter(isVisual);
+  if (!visual.length) return null;
+  const shots = visual.some((f) => MOTION.test(f))
+    ? 'screenshots, at least one of them a GIF or video (motion changed)'
+    : 'screenshots';
+  return (
+    `visual-evidence: ${visual.length} visual file(s) changed, e.g. ${visual[0]}. The PR body needs a\n` +
+    `"## Visual evidence" table with a 390 px and a desktop row, each linking ${shots}.\n` +
+    `Add it when you open the PR: CI fails without it.`
+  );
+}
+
+function remind() {
+  const diff = spawnSync('git', ['diff', '--name-only', 'origin/main...HEAD'], {
+    encoding: 'utf8',
+  });
+  // A failed git (no origin/main, not a checkout) has nothing to remind about.
+  const text = diff.status === 0 && reminder(diff.stdout.split('\n').filter(Boolean));
+  if (text) console.log(text);
+}
+
 async function fromGitHub() {
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
   const pr = event.pull_request;
@@ -174,6 +200,10 @@ function fromArgs() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv.includes('--remind')) {
+    remind();
+    process.exit(0);
+  }
   const input = process.argv.includes('--body') ? fromArgs() : await fromGitHub();
   const { problems, notes } = await judge(input);
   for (const n of notes) console.log(`visual-evidence: ${n}`);
