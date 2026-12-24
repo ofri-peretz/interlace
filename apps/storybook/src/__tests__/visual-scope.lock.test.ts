@@ -253,8 +253,8 @@ describe('visual scope on a pull request', () => {
     [60, 2, 1],
     [61, 3, 2],
     [110, 4, 2],
-    [295, 10, 5],
-    [2000, 12, 5],
+    [295, 8, 5],
+    [2000, 8, 5],
   ])('%i changed stories files run %i axe and %i matrix jobs', (n, axe, matrix) => {
     expect(axeShards(delta(n), 295)).toHaveLength(axe);
     expect(shards(delta(n), 295)).toHaveLength(matrix);
@@ -269,7 +269,7 @@ describe('visual scope on a pull request', () => {
     expect(full.every((s: { check: string }) => s.check === 'a11y matrix')).toBe(true);
     expect(full.every((s: { project: string }) => s.project === '--project=a11y')).toBe(true);
     expect(names(shards(delta(1), 200))).toEqual(of(1));
-    expect(axeShards({ scope: 'all', reason: '' }, 200)).toEqual(of(12));
+    expect(axeShards({ scope: 'all', reason: '' }, 200)).toEqual(of(8));
     expect(axeShards(delta(1), 200)).toEqual(of(1));
   });
 
@@ -277,14 +277,14 @@ describe('visual scope on a pull request', () => {
     for (let n = 1; n <= 200; n++) {
       for (const [count, full] of [
         [shards(delta(n), 200).length, 5],
-        [axeShards(delta(n), 200).length, 12],
+        [axeShards(delta(n), 200).length, 8],
       ]) {
         expect(count).toBeGreaterThanOrEqual(1);
         expect(count).toBeLessThanOrEqual(Math.min(n, full));
       }
     }
     expect(axeShards(delta(100), 200)).toEqual(of(4));
-    expect(axeShards(delta(360), 400)).toEqual(of(12));
+    expect(axeShards(delta(360), 400)).toEqual(of(8));
   });
 
   it('the CLI prints only outputs on stdout, and says on the pull request what ran', () => {
@@ -299,7 +299,7 @@ describe('visual scope on a pull request', () => {
       expect(cli.status).toBe(0);
       const lines = cli.stdout.trim().split('\n');
       expect(lines.map((l) => l.split('=')[0])).toEqual(['matrix', 'axe', 'axe_shards']);
-      expect(JSON.parse(lines[2].slice('axe_shards='.length))).toEqual(of(12));
+      expect(JSON.parse(lines[2].slice('axe_shards='.length))).toEqual(of(8));
       expect(cli.stderr).toContain(
         '::notice title=Storybook accessibility::full run: no diff given',
       );

@@ -21,8 +21,11 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** Shards a full run uses, per check; a delta run never takes more. */
-export const FULL_SHARDS = { a11y: 5, axe: 12 };
+/**
+ * Shards a full run uses, per check; a delta run never takes more. Runners are shared by every
+ * repository, so this is the fewest that keeps the slowest job under 150 s, not the most.
+ */
+export const FULL_SHARDS = { a11y: 5, axe: 8 };
 
 /**
  * Stories files one delta shard takes: about 1.4 s of matrix work or 3 s of axe work each, which
