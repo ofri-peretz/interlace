@@ -10,7 +10,7 @@
 #               npm run hook:test-integrity             truepass diff --base origin/main: weakened
 #                                                       assertions, unexplained snapshots
 #               npm run intent:check                    provedone intent shape (local step below)
-#               require-changeset                       the `changeset` CI job (local step below)
+#               require-changeset                       the `packages and registry` CI job (local step below)
 #               package-contract                        publint, attw, tarball import for each
 #                                                       changed published package (local step below)
 #               visual-evidence                         names the shots the PR body will need; never
@@ -47,11 +47,11 @@ pre-push:
       run: npm run intent:check
     third-parties:
       run: npm run third-parties
-    # Same script as the `changeset (required for packages/ui)` CI job, against origin/main. That
+    # Same script as the `packages and registry` CI job, against origin/main. That
     # job is not a required check, and #325 and #447 merged with it red (docs/lessons.md).
     changeset:
       run: node scripts/require-changeset.mjs
-    # Same script as the `package contract` CI job: only published packages whose files changed.
+    # Same script as the `packages and registry` CI job: only published packages whose files changed.
     package-contract:
       run: node scripts/package-contract.mjs --base origin/main
     # Engagement doctrine: JS motion reads reduced motion, every app declares its funnel, every
@@ -69,7 +69,7 @@ pre-push:
       run: node scripts/check-visual-evidence.mjs --remind
 
 # Rebuild the registry output from the merged sources, so the local site, e2e and tests see them.
-# A feature branch does not commit that output (the `registry (no generated output in PRs)` gate
+# A feature branch does not commit that output (the `packages and registry` gate
 # fails one that does), so leave what this rewrites unstaged: only the release commit carries it.
 post-merge:
   commands:
