@@ -30,6 +30,8 @@ on:
         type: boolean
         default: false
 
+# One group for manual and scheduled runs: two production deploys must not overlap, or the older
+# commit could land last.
 concurrency:
   group: scheduled-release
   cancel-in-progress: false

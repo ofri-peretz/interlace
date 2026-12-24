@@ -40,6 +40,7 @@ jobs:
           node-version-file: .nvmrc
       - run: node --test scripts/ai-sdlc/ai-sdlc.test.mjs
       - id: audit
+        shell: bash # pipefail: the audit's exit code decides, not tee's
         run: node scripts/ai-sdlc/audit.mjs --check | tee -a "$GITHUB_STEP_SUMMARY"
       - if: failure() && steps.audit.outcome == 'failure' && github.event_name != 'pull_request'
         run: |
