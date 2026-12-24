@@ -16,7 +16,8 @@
  * writes <storybook-static>/visual-scope.json and prints the GitHub matrix, axe patterns and
  * axe shards for ci.yml.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -38,13 +39,69 @@ const IGNORED = [
   /\.test\.[cm]?[jt]sx?$/,
   /^apps\/(?!storybook\/)/,
   /^scripts\//,
-  /^\.github\/(?!workflows\/(ci|visual-baselines)\.yml$)/,
+  // Not the actions: the a11y jobs install through ./.github/actions/install.
+  /^\.github\/(?!(actions\/|workflows\/(ci|visual-baselines)\.yml$))/,
   /^\.claude\//,
   /^apps\/storybook\/visual\/a11y-known\.json$/,
   /^(benchmarks|evals|\.sdlc)\//,
   /^lefthook\.yml$/,
   /^apps\/storybook\/vercel\.json$/,
+  // Only the nightly pixel run (cq-vrt.yml) reads these.
+  /^apps\/storybook\/(lostpixel\.config\.ts|scripts\/vrt\.sh)$/,
 ];
+
+/** The `jobs:` of a workflow, each job's text under its name, and the text before them. */
+function workflowJobs(text) {
+  const [head, body = ''] = text.split(/^jobs:[ \t]*$/m);
+  const jobs = new Map();
+  for (const block of body.split(/\n(?= {2}[\w-]+:[ \t]*\n)/)) {
+    const name = /^ {2}([\w-]+):/m.exec(block)?.[1];
+    if (name) jobs.set(name, block.trimEnd());
+  }
+  return { head, jobs };
+}
+
+/**
+ * Files that hold more than the a11y checks read: each gives the part that can reach them, so a
+ * change elsewhere in the file runs nothing for it. null means it cannot tell.
+ */
+const PARTS = {
+  // The workflow's own settings, the storybook jobs, and the jobs those wait for.
+  '.github/workflows/ci.yml': (text) => {
+    // An anchor defined in another job can change what a storybook job's alias means.
+    if (/(^[ \t]*|[:\-,[{][ \t]+)[&*][A-Za-z_]/m.test(text)) return null;
+    // A top-level key written after `jobs:` would be read as part of the last job.
+    if (/^[^\s#]/m.test(text.split(/^jobs:[ \t]*$/m)[1] ?? '')) return null;
+    const { head, jobs } = workflowJobs(text);
+    const wanted = [...jobs.keys()].filter((name) => name.startsWith('storybook'));
+    if (!wanted.length) return null;
+    for (const name of wanted) {
+      const needs = /^ {4}needs:(.*(?:\n {6,}.*)*)/m.exec(jobs.get(name))?.[1] ?? '';
+      for (const other of needs.match(/[\w-]+/g) ?? []) {
+        if (jobs.has(other) && !wanted.includes(other)) wanted.push(other);
+      }
+    }
+    return JSON.stringify([head, wanted.sort().map((name) => jobs.get(name))]);
+  },
+  // Everything but the scripts an a11y job never calls: npm's install hooks do run there.
+  'package.json': (text) => {
+    const { scripts = {}, ...rest } = JSON.parse(text);
+    const hooks = ['preinstall', 'install', 'postinstall', 'prepare'].map((h) => scripts[h]);
+    return JSON.stringify([rest, hooks]);
+  },
+};
+
+/** True only when both versions were read and the part that reaches the checks is the same. */
+function unreached(file, versions) {
+  const part = PARTS[file];
+  if (!part || !versions) return false;
+  try {
+    const [before, after] = versions.map(part);
+    return before !== null && before === after;
+  } catch {
+    return false;
+  }
+}
 
 const SCRIPT = /\.[cm]?[jt]sx?$/;
 const STORY = /^\.\/src\/stories\/.*\.stories\.[jt]sx?$/;
@@ -63,16 +120,23 @@ function graphNames(file) {
 
 /**
  * @param {{ changed: string[], deleted?: string[],
+ *   read?: (file: string) => [string, string] | undefined,
  *   modules: {name: string, reasons?: {moduleName: string}[]}[],
  *   entries: {id: string, importPath: string}[] }} input
- * @returns {{ scope: 'all', reason: string } | { scope: 'delta', stories: string[] }}
+ * @returns {{ scope: 'all', reason: string } |
+ *   { scope: 'delta', stories: string[], unreached?: string[] }}
  */
-export function scope({ changed, deleted = [], modules, entries }) {
+export function scope({ changed, deleted = [], modules, entries, read }) {
   const byName = new Map(modules.map((m) => [m.name, m]));
   const importPathOf = new Map(entries.map((e) => [e.id, e.importPath]));
   const stories = new Set();
+  const skipped = [];
   for (const file of changed) {
     if (IGNORED.some((re) => re.test(file))) continue;
+    if (unreached(file, read?.(file))) {
+      skipped.push(file);
+      continue;
+    }
     if (SCRIPT.test(file) && deleted.includes(file)) {
       return { scope: 'all', reason: `${file} was deleted or renamed` };
     }
@@ -109,7 +173,11 @@ export function scope({ changed, deleted = [], modules, entries }) {
       }
     }
   }
-  return { scope: 'delta', stories: [...stories].sort() };
+  return {
+    scope: 'delta',
+    stories: [...stories].sort(),
+    ...(skipped.length && { unreached: skipped }),
+  };
 }
 
 /**
@@ -159,8 +227,20 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const changed = changedFile ? readFileSync(changedFile, 'utf8').split('\n').filter(Boolean) : [];
   // The diff's paths are from the repo root, and the checkout is the merged tree.
   const root = fileURLToPath(new URL('../../../', import.meta.url));
+  // The merged tree's first parent is the base branch; storybook (build) fetches both.
+  const read = (file) => {
+    if (!PARTS[file]) return undefined;
+    try {
+      const show = (rev) =>
+        execFileSync('git', ['-C', root, 'show', `${rev}:${file}`], { encoding: 'utf8' });
+      return [show('HEAD^1'), show('HEAD')];
+    } catch {
+      return undefined;
+    }
+  };
   const result = changedFile
     ? scope({
+        read,
         changed,
         deleted: changed.filter((file) => !existsSync(join(root, file))),
         modules: JSON.parse(readFileSync(join(dir, 'preview-stats.json'), 'utf8')).modules,
@@ -176,6 +256,19 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   console.error(
     process.env.GITHUB_ACTIONS ? `::notice title=Storybook accessibility::${ran}` : ran,
   );
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const jobs = axeArgs(result) === 'none' ? 0 : axeShards(result).length;
+    const lines = [
+      '## Storybook accessibility',
+      '',
+      ran,
+      `Jobs: ${jobs} story-by-story axe, ${shards(result).length} other reading conditions.`,
+      ...(result.unreached ?? []).map(
+        (file) => `Not run for \`${file}\`: nothing the storybook jobs read changed in it.`,
+      ),
+    ];
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+  }
   console.log(`matrix=${JSON.stringify(shards(result))}`);
   console.log(`axe=${axeArgs(result)}`);
   console.log(`axe_shards=${JSON.stringify(axeShards(result))}`);
