@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: verification-scorecard
+  group: verification-scorecard-${{ github.event_name }}
   cancel-in-progress: false
 
 permissions:

@@ -12,6 +12,7 @@ on:
     workflows:
       - ai-sdlc-audit
       - ci-duration
+      - ci-nightly
       - codeql
       - Control Bands
       - cq-vrt
@@ -32,11 +33,9 @@ concurrency:
 jobs:
   report:
     name: report the failed scheduled run
-    # cq-vrt's own `vrt-drift` issue covers `failure`, but not a cancelled or timed-out run.
     if: >-
       github.event.workflow_run.event == 'schedule' &&
-      contains(fromJSON('["failure", "cancelled", "timed_out"]'), github.event.workflow_run.conclusion) &&
-      !(github.event.workflow_run.name == 'cq-vrt' && github.event.workflow_run.conclusion == 'failure')
+      contains(fromJSON('["failure", "cancelled", "timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -54,6 +53,13 @@ jobs:
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
+          # cq-vrt's `drift` job opens the `vrt-drift` issue for a failed run; only when that job
+          # did not succeed is the failure still unheard.
+          if [ "$WORKFLOW/$CONCLUSION" = cq-vrt/failure ]; then
+            drift="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "vrt (drift issue)") | .conclusion')"
+            if [ "$drift" = success ]; then exit 0; fi
+          fi
           export TITLE="Scheduled run failed: $WORKFLOW"
           jobs="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | "- \(.name): \(.conclusion)"')"
