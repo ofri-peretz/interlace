@@ -10,6 +10,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
       - run: npx turbo run build-storybook --filter=@interlace/storybook
       - name: the one-load matrix on the seeded story, and the restage check
@@ -26,6 +33,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
       - run: npx playwright install --only-shell chromium
       - run: npx turbo run build-storybook --filter=@interlace/storybook
