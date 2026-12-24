@@ -52,24 +52,16 @@ test('ui coverage is held at 100 over both shards, not waived with them', () => 
   );
 });
 
-test('both suites restore node_modules by OS, Node and lockfile, with no fallback key', () => {
+// The key itself is tested where the action lives: ofri-peretz/ts-monorepo-ci, .github/workflows/ci.yml.
+test('both suites install through the shared setup action, pinned, with its cache on', () => {
   for (const id of ['test', 'test-gates', 'test-ui', 'e2e-kit-selftest']) {
     const body = job(id, id === 'e2e-kit-selftest' ? e2eKit : ci);
     assert.match(body, /uses: \.\/\.github\/actions\/install\n/, id);
     assert.doesNotMatch(body, /npm ci/, id);
   }
   const action = read('.github/actions/install/action.yml');
-  assert.doesNotMatch(action, /restore-keys/);
-  const keys = action.match(/^ +key: .+$/gm) ?? [];
-  assert.equal(keys.length, 2, 'one restore, one save');
-  for (const key of keys)
-    for (const part of [
-      'runner.os',
-      'steps.node.outputs.node-version',
-      "hashFiles('package-lock.json')",
-    ])
-      assert.ok(key.includes(part), `${key.trim()} leaves out ${part}`);
-  assert.match(action, /run: npm ci --no-audit --no-fund\n/);
+  assert.match(action, /uses: ofri-peretz\/ts-monorepo-ci\/setup@[0-9a-f]{40} #/);
+  assert.doesNotMatch(action, /node-modules-cache|npm (ci|install)\b(?!`)/);
 });
 
 test('the e2e selftest uses every core and pulls its image while it installs', () => {
