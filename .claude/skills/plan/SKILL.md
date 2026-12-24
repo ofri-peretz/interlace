@@ -29,6 +29,8 @@ At `.sdlc/intents/<slug>/intent.md`, under one page:
 - **Steps**: numbered. Each one names the files it touches and **the command whose output proves it
   done**, and that command fails before the step.
 - **Checks**: the test or gate that would catch a regression, proven red on today's code.
+- **Signature** (UI only): where the thread appears and in which verb, draw or decode; or `quiet`,
+  and why.
 - **Open decisions**: each with the default you would take.
 
 If a decision is hard to reverse, surprising and a real trade-off, record it as an ADR

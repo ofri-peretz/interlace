@@ -193,7 +193,9 @@ For brand patterns, identify the design source.
 
 1. **Look at MUI's API.** Match their vocabulary unless we have a documented
    reason to diverge.
-2. **Look at shadcn's source for the same component.** That's our visual canon.
+2. **Look at shadcn's source for the same component.** That's our API canon: match its parts and
+   props. The look is ours: answer the ownership gate in `BRAND_PHILOSOPHY.md`, or declare the
+   component quiet in `signature-lock`.
 3. **Look at Base UI's primitive.** That's our behavior canon.
 4. **If all three agree, we agree.** If they diverge, document our choice
    in the file header.

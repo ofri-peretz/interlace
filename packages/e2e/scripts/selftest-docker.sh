@@ -7,8 +7,13 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"   # packages/e2e
 root="$(cd "$here/../.." && pwd)"          # repo root (node_modules live here)
-version="$(node -p "require('$root/node_modules/@playwright/test/package.json').version")"
+# The lockfile says which version gets installed, so `--pull` can run before the install.
+version="$(node -p "require('$root/package-lock.json').packages['node_modules/@playwright/test'].version")"
 image="mcr.microsoft.com/playwright:v${version}-noble"
+
+if [ "${1:-}" = --pull ]; then
+  exec docker pull -q "$image"
+fi
 
 exec docker run --rm --ipc=host --init \
   --user "$(id -u):$(id -g)" \

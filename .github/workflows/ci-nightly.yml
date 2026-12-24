@@ -1,0 +1,22 @@
+name: ci-nightly
+
+# All of ci.yml on main once a night: every story, never cancelled by a push. A pull request and its
+# merge check only the stories the diff reaches (visual/scope.mjs), so this is the run that covers the
+# rest. A red night opens an issue (scheduled-failure-report.yml).
+
+on:
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  # On a pull request these two run only when it touches what they check.
+  e2e-kit:
+    uses: ./.github/workflows/e2e-kit.yml
+  registry-install:
+    uses: ./.github/workflows/registry-install.yml

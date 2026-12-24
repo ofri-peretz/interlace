@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import Link from "next/link";
+import { useEffect } from 'react';
+import Link from 'next/link';
 
 // This app consumes the design system directly (no `.interlace` baseline).
-import { BrandMark } from "@interlace/ui/patterns/brand-logo";
-import { buttonVariants } from "@interlace/ui/button-variants";
+import { BrandMark } from '@interlace/ui/patterns/brand-logo';
+import { buttonVariants } from '@interlace/ui/button-variants';
 
 /**
  * Route-level error boundary. Catches render/data errors in any segment below
@@ -29,40 +29,35 @@ export default function Error({
   // exists only in the server log and is invisible to anything running in
   // the browser. Mirrors the scorecard boundary's convention.
   useEffect(() => {
-    console.error("[error-boundary] render failed:", error);
+    console.error('[error-boundary] render failed:', error);
   }, [error]);
 
   return (
     <main
       id="main"
+      tabIndex={-1}
       data-slot="error-page"
       className="mx-auto flex min-h-[70vh] w-full max-w-prose flex-col items-center justify-center px-6 py-24 text-center"
     >
       <BrandMark size={56} />
 
-      <p className="mt-8 font-mono text-sm tracking-widest text-muted-foreground">
-        500
-      </p>
+      <p className="mt-8 font-mono text-sm tracking-widest text-muted-foreground">500</p>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Something broke on our end
       </h1>
 
       <p className="mt-4 text-muted-foreground">
-        This one is not your fault. The page failed to render — retrying often
-        clears it, and the failure has been logged either way.
+        This one is not your fault. The page failed to render — retrying often clears it, and the
+        failure has been logged either way.
       </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {/* reset() re-renders the failed segment without a full page load. */}
-        <button
-          type="button"
-          onClick={reset}
-          className={buttonVariants({ variant: "default" })}
-        >
+        <button type="button" onClick={reset} className={buttonVariants({ variant: 'default' })}>
           Try again
         </button>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/" className={buttonVariants({ variant: 'outline' })}>
           Go home
         </Link>
       </div>
@@ -73,9 +68,7 @@ export default function Error({
         reference in an issue without us leaking internals into the page.
       */}
       {error.digest ? (
-        <p className="mt-8 font-mono text-xs text-muted-foreground">
-          Reference: {error.digest}
-        </p>
+        <p className="mt-8 font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>
       ) : null}
     </main>
   );

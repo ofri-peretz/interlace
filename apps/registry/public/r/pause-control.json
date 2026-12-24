@@ -1,0 +1,37 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pause-control",
+  "type": "registry:ui",
+  "title": "Pause Control",
+  "description": "The pause button for motion that never ends. WCAG 2.2.2 asks for one on anything that moves by itself for more than five seconds, so every endless effect here ships with it: `usePause` holds the state and `PauseControl` is the button.",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
+  "categories": [
+    "decorative",
+    "effect"
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://ds.interlace.tools/r/interlace-base.json",
+    "https://ds.interlace.tools/r/cn.json",
+    "https://ds.interlace.tools/r/observe.json"
+  ],
+  "files": [
+    {
+      "path": "registry/interlace-ui/effects/pause-control.tsx",
+      "target": "components/ui/effects/pause-control.tsx",
+      "type": "registry:ui",
+      "content": "'use client';\n\nimport * as React from 'react';\n\n// @interlace/pause-control v1.0.0 — Interlace design system.\n// Docs, props and live preview: https://ds.interlace.tools/c/pause-control\n// What changed since: https://ds.interlace.tools/c/pause-control#history\n// Generated banner — keep it, the upgrade diff reads this version.\n\n/**\n * @interlace/ui — PauseControl\n *\n * The pause button for motion that never ends. WCAG 2.2.2 asks for one on\n * anything that moves by itself for more than five seconds, so every endless\n * effect here ships with it: `usePause` holds the state and `PauseControl` is\n * the button.\n *\n *   const { gateRef, control } = usePause();\n *   …\n *   <PauseControl {...control} />\n *\n * The button names what pressing it does (\"Pause animation\", then \"Play\n * animation\"), so it carries no `aria-pressed`: the two together would\n * announce the state twice.\n *\n * | Rule | Concept                 | Where in this file                                   |\n * | ---- | ----------------------- | ---------------------------------------------------- |\n * | R4   | Extends native el       | `button` props                                        |\n * | R6   | data-slot per part      | pause-control                                         |\n * | R7   | cn + ...rest            | `cn(…, className)` + `{...props}`                     |\n * | R19  | Tokens only             | `--border`, `--background`, `--foreground`, `--ring`  |\n * | R25  | Client component        | holds the paused state                                |\n * | R26  | A11y                    | real button, 44px target, visible focus ring          |\n */\n\nimport { PauseIcon, PlayIcon } from 'lucide-react';\n\nimport { cn } from '@/lib/utils';\nimport { observeIntersection } from '@/lib/observe';\n\nexport interface PauseLabels {\n  /** Name of the button while the motion runs. @default 'Pause animation' */\n  pauseLabel?: string;\n  /** Name of the button while the motion is paused. @default 'Play animation' */\n  playLabel?: string;\n}\n\nexport interface PauseControlProps\n  extends\n    Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'type' | 'aria-label'>,\n    PauseLabels {\n  /** Whether the motion is paused now. */\n  paused: boolean;\n  /** `corner` sits in the bottom corner of a positioned parent; `inline` flows with text. @default 'corner' */\n  placement?: 'corner' | 'inline';\n}\n\nexport function PauseControl({\n  paused,\n  pauseLabel = 'Pause animation',\n  playLabel = 'Play animation',\n  placement = 'corner',\n  className,\n  ...props\n}: PauseControlProps) {\n  const Icon = paused ? PlayIcon : PauseIcon;\n  return (\n    <button\n      {...props}\n      type=\"button\"\n      data-slot=\"pause-control\"\n      aria-label={paused ? playLabel : pauseLabel}\n      className={cn(\n        'pointer-events-auto border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex size-11 items-center justify-center rounded-md border focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97]',\n        placement === 'corner' ? 'absolute end-4 bottom-4 z-sticky' : 'ms-2 align-middle',\n        className,\n      )}\n    >\n      <Icon aria-hidden className=\"size-4\" />\n    </button>\n  );\n}\n\n/** What a running effect reads: whether it is paused, and what to call when that changes. */\nexport interface PauseGate {\n  paused: boolean;\n  sync: () => void;\n}\n\n/**\n * Paused state for an endless effect. The effect sets `gate.sync` and reads\n * `gate.paused`, so pausing holds the current frame instead of restarting.\n */\nexport function usePause() {\n  const [paused, setPaused] = React.useState(false);\n  const gateRef = React.useRef<PauseGate>({ paused: false, sync: () => {} });\n  const toggle = React.useCallback(() => {\n    const gate = gateRef.current;\n    gate.paused = !gate.paused;\n    setPaused(gate.paused);\n    gate.sync();\n  }, []);\n  return { gateRef, control: { paused, onClick: toggle } };\n}\n\n/** Runs endless `animations` while `el` is on screen and not paused. Returns a cleanup that cancels them. */\nexport function playWhileVisible(\n  el: Element,\n  animations: readonly Animation[],\n  gate: PauseGate,\n): () => void {\n  let visible = true;\n  gate.sync = () => {\n    for (const a of animations) {\n      if (visible && !gate.paused) a.play();\n      else a.pause();\n    }\n  };\n  if (gate.paused) gate.sync();\n  const stopIo = observeIntersection(el, (entry) => {\n    visible = entry.isIntersecting;\n    gate.sync();\n  });\n  return () => {\n    stopIo();\n    gate.sync = () => {};\n    for (const a of animations) a.cancel();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "tier": "effect",
+    "client": true,
+    "minViewport": null,
+    "loading": false,
+    "version": "1.0.0",
+    "since": "3.1.0"
+  },
+  "docs": "## @interlace/pause-control\n\nInstalled to `components/ui/effects/pause-control.tsx`.\n\n```tsx\nimport { /* … */ } from '@/components/ui/effects/pause-control';\n```\n\nProps, a11y contract, live preview and source: https://ds.interlace.tools/c/pause-control\n\nRequires the `@interlace/interlace-base` CSS baseline (installed automatically as a registry dependency). For the Interlace look, also add `@interlace/theme`."
+}

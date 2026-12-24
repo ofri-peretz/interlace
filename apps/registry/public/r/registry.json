@@ -431,7 +431,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -557,7 +557,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.3.1",
+        "version": "2.3.2",
         "since": "1.0.0"
       }
     },
@@ -575,7 +575,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.3.1",
+        "version": "2.3.3",
         "since": "1.0.0"
       }
     },
@@ -701,7 +701,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "3.5.3",
+        "version": "3.6.0",
         "since": "1.0.0"
       }
     },
@@ -719,7 +719,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.6.3",
+        "version": "3.7.0",
         "since": "1.0.0"
       }
     },
@@ -755,7 +755,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.2",
+        "version": "1.2.4",
         "since": "2.0.0"
       }
     },
@@ -781,7 +781,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A bordered, rounded content surface with header / title / description / action / content / footer parts. The surface, radius and border come from `Box`; the card owns only its column layout, its padding and its shadow.",
+      "description": "A bordered, rounded content surface with header / title / description / action / content / footer parts. The surface, radius and border come from `Box`; the card owns only its column layout, and its padding. It is flat: a border says \"surface\", and shadows…",
       "categories": [
         "foundation",
         "primitive"
@@ -791,7 +791,7 @@
         "client": false,
         "minViewport": null,
         "loading": true,
-        "version": "2.4.1",
+        "version": "2.5.0",
         "since": "1.0.0"
       }
     },
@@ -809,7 +809,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.2",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -845,7 +845,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.1",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -863,7 +863,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.2",
+        "version": "2.1.3",
         "since": "1.2.0"
       }
     },
@@ -881,7 +881,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.1",
         "since": "1.0.0"
       }
     },
@@ -917,7 +917,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.1.4",
+        "version": "3.1.6",
         "since": "1.1.0"
       }
     },
@@ -989,7 +989,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.2",
+        "version": "1.1.3",
         "since": "1.0.0"
       }
     },
@@ -1007,7 +1007,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.6.0",
+        "version": "2.6.1",
         "since": "1.0.0"
       }
     },
@@ -1061,7 +1061,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.2",
+        "version": "2.2.3",
         "since": "1.0.0"
       }
     },
@@ -1079,7 +1079,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -1259,7 +1259,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.2",
         "since": "1.0.0"
       }
     },
@@ -1277,7 +1277,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.2",
+        "version": "1.1.0",
         "since": "2.0.0"
       }
     },
@@ -1367,7 +1367,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.3",
+        "version": "3.8.0",
         "since": "1.0.0"
       }
     },
@@ -1421,7 +1421,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.4",
+        "version": "3.7.0",
         "since": "1.0.0"
       }
     },
@@ -1457,7 +1457,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.2",
+        "version": "1.3.3",
         "since": "1.0.0"
       }
     },
@@ -1475,7 +1475,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -1547,7 +1547,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1637,7 +1637,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.5.0",
+        "version": "2.5.1",
         "since": "1.0.0"
       }
     },
@@ -1655,7 +1655,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "1.0.0"
       }
     },
@@ -1673,7 +1673,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.3",
+        "version": "2.1.4",
         "since": "1.0.0"
       }
     },
@@ -1709,7 +1709,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.4.1",
+        "version": "1.4.2",
         "since": "1.0.0"
       }
     },
@@ -1763,7 +1763,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.1.3",
+        "version": "2.1.4",
         "since": "1.1.0"
       }
     },
@@ -1781,7 +1781,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.1",
+        "version": "1.3.2",
         "since": "1.0.0"
       }
     },
@@ -1789,7 +1789,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "A tab bar and its panels. Wraps @base-ui/react/tabs: Base UI owns which tab is selected, arrow-key roving focus and the tablist/tab/tabpanel ARIA; we own the muted pill list and the raised face of the selected tab.",
+      "description": "A tab bar and its panels. Wraps @base-ui/react/tabs: Base UI owns which tab is selected, arrow-key roving focus and the tablist/tab/tabpanel ARIA; we own the ruled list and the strand drawn under the selected tab.",
       "categories": [
         "navigation",
         "primitive"
@@ -1799,7 +1799,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.3",
+        "version": "2.5.1",
         "since": "1.0.0"
       }
     },
@@ -1853,7 +1853,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.2",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -1889,7 +1889,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.4.0",
+        "version": "2.4.1",
         "since": "1.0.0"
       }
     },
@@ -1907,7 +1907,7 @@
         "client": true,
         "minViewport": 480,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -1943,7 +1943,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "3.6.3",
+        "version": "3.7.0",
         "since": "2.0.0"
       }
     },
@@ -1961,7 +1961,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.2.3",
+        "version": "2.2.4",
         "since": "1.0.0"
       }
     },
@@ -2033,7 +2033,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.2",
+        "version": "1.0.3",
         "since": "2.0.0"
       }
     },
@@ -2051,7 +2051,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "3.1.0",
+        "version": "3.1.1",
         "since": "2.0.0"
       }
     },
@@ -2069,7 +2069,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -2077,7 +2077,7 @@
       "name": "edge-glow",
       "type": "registry:ui",
       "title": "Edge Glow",
-      "description": "A light that runs around the edge of its parent: the plan you recommend, the card that is live right now. Drop it inside a positioned element:",
+      "description": "A light that runs once around the edge of its parent: the plan you recommend, the card that is live right now. Drop it inside a positioned element:",
       "categories": [
         "decorative",
         "effect"
@@ -2087,7 +2087,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
       }
     },
@@ -2105,8 +2105,26 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "since": "2.0.0"
+      }
+    },
+    {
+      "name": "flow-field",
+      "type": "registry:ui",
+      "title": "Flow Field",
+      "description": "Streams of light that run in from one edge of a stage, converge on a single point and branch out again toward the other edge: a picture of \"many signals become one result\". Every stream is its own colour, the convergence point leans a little toward the…",
+      "categories": [
+        "marketing",
+        "effect"
+      ],
+      "meta": {
+        "tier": "effect",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.1.2",
+        "since": "3.1.0"
       }
     },
     {
@@ -2123,7 +2141,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.2",
         "since": "2.0.0"
       }
     },
@@ -2141,7 +2159,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.3.0",
+        "version": "1.3.2",
         "since": "2.0.0"
       }
     },
@@ -2159,7 +2177,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.0.1",
         "since": "2.0.0"
       }
     },
@@ -2213,8 +2231,26 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
+      }
+    },
+    {
+      "name": "pause-control",
+      "type": "registry:ui",
+      "title": "Pause Control",
+      "description": "The pause button for motion that never ends. WCAG 2.2.2 asks for one on anything that moves by itself for more than five seconds, so every endless effect here ships with it: `usePause` holds the state and `PauseControl` is the button.",
+      "categories": [
+        "decorative",
+        "effect"
+      ],
+      "meta": {
+        "tier": "effect",
+        "client": true,
+        "minViewport": null,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -2267,7 +2303,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -2285,7 +2321,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.1.1",
         "since": "2.0.0"
       }
     },
@@ -2329,7 +2365,7 @@
       "name": "sheen-text",
       "type": "registry:ui",
       "title": "Sheen Text",
-      "description": "A word or short phrase painted with a slow, travelling gradient: the one word of a headline that carries the promise. Use it once per view, on a few words, never on body text.",
+      "description": "A word or short phrase painted with a gradient that travels once: the one word of a headline that carries the promise. Use it once per view, on a few words, never on body text.",
       "categories": [
         "decorative",
         "effect"
@@ -2339,7 +2375,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -2347,7 +2383,7 @@
       "name": "sheen",
       "type": "registry:ui",
       "title": "Sheen",
-      "description": "A soft band of light that crosses its parent every few seconds. Drop it inside the one button or card a page most wants pressed:",
+      "description": "A soft band of light that crosses its parent when it comes into view. Drop it inside the one button or card a page most wants pressed:",
       "categories": [
         "decorative",
         "effect"
@@ -2357,7 +2393,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.2.1",
         "since": "2.0.0"
       }
     },
@@ -2375,7 +2411,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.1.3",
         "since": "2.0.0"
       }
     },
@@ -2393,7 +2429,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -2411,7 +2447,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.2",
+        "version": "1.0.3",
         "since": "2.0.0"
       }
     },
@@ -2429,7 +2465,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.1",
+        "version": "2.0.3",
         "since": "2.0.0"
       }
     },
@@ -2447,7 +2483,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -2465,7 +2501,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.0.0"
       }
     },
@@ -2521,6 +2557,24 @@
         "loading": false,
         "version": "1.0.4",
         "since": "2.3.0"
+      }
+    },
+    {
+      "name": "agent-run",
+      "type": "registry:ui",
+      "title": "Agent Run",
+      "description": "A coding agent at work, as a transcript: one line per step, a live status line, and the size of each edit. It is driven only by props; the consumer owns the run and renders each step as it happens.",
+      "categories": [
+        "marketing",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -2591,7 +2645,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "3.6.0",
+        "version": "3.8.0",
         "since": "1.0.0"
       }
     },
@@ -2761,7 +2815,7 @@
       "name": "code-window",
       "type": "registry:ui",
       "title": "Code Window",
-      "description": "macOS-style window chrome for wrapping editor, terminal, or code-preview content: a bordered `bg-card` box plus an optional title bar with the three traffic-light dots, a centred monospace filename, and an actions slot.",
+      "description": "Editor chrome for wrapping editor, terminal, or code-preview content: a bordered `bg-card` box plus an optional title bar with the open file as a tab and an actions slot.",
       "categories": [
         "blog",
         "pattern"
@@ -2771,7 +2825,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "3.1.3",
+        "version": "3.2.1",
         "since": "1.0.0"
       }
     },
@@ -2807,7 +2861,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -2879,7 +2933,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -2933,7 +2987,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -2969,7 +3023,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.1",
+        "version": "1.3.2",
         "since": "2.0.0"
       }
     },
@@ -3028,6 +3082,24 @@
       }
     },
     {
+      "name": "handoff-notice",
+      "type": "registry:ui",
+      "title": "Handoff Notice",
+      "description": "The \"done here, carry on over there\" screen: a browser tab that finished its part of a flow (consent granted, sign-in complete) and tells the reader where to go next: back to their terminal or their app, with the command to run when there is one.",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": false,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
+      }
+    },
+    {
       "name": "hero-cosmic",
       "type": "registry:ui",
       "title": "Hero Cosmic",
@@ -3041,7 +3113,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "5.2.0",
+        "version": "5.3.0",
         "since": "1.0.0"
       }
     },
@@ -3059,7 +3131,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -3077,7 +3149,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.0.1",
         "since": "3.0.0"
       }
     },
@@ -3113,7 +3185,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.2",
+        "version": "1.2.3",
         "since": "2.0.0"
       }
     },
@@ -3131,8 +3203,26 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.0.3",
+        "version": "2.0.4",
         "since": "1.2.0"
+      }
+    },
+    {
+      "name": "listen-status",
+      "type": "registry:ui",
+      "title": "Listen Status",
+      "description": "The \"we are listening\" line of a setup flow: after the reader installs something, it waits for the first signal back, then says it arrived, or says what went wrong. It renders a state; the consumer decides which one.",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": false,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.0.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -3203,7 +3293,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.1",
+        "version": "2.2.2",
         "since": "1.0.0"
       }
     },
@@ -3239,7 +3329,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "1.0.2",
+        "version": "1.0.3",
         "since": "2.1.0"
       }
     },
@@ -3257,7 +3347,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.0",
+        "version": "1.1.1",
         "since": "2.1.0"
       }
     },
@@ -3293,7 +3383,7 @@
         "client": false,
         "minViewport": 320,
         "loading": true,
-        "version": "2.2.3",
+        "version": "2.2.4",
         "since": "1.0.0"
       }
     },
@@ -3311,7 +3401,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -3347,7 +3437,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.3",
+        "version": "1.0.4",
         "since": "2.0.0"
       }
     },
@@ -3367,6 +3457,24 @@
         "loading": true,
         "version": "2.1.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "scope-matrix",
+      "type": "registry:ui",
+      "title": "Scope Matrix",
+      "description": "The permission step of a consent screen: one row per group of permissions, each with a No access / Read / Write choice. A row says how many permissions it holds and opens to list them, so a reader can see what \"Write\" on a group means before granting it.…",
+      "categories": [
+        "form",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -3419,7 +3527,7 @@
         "client": false,
         "minViewport": null,
         "loading": false,
-        "version": "1.6.2",
+        "version": "1.7.0",
         "since": "1.0.0"
       }
     },
@@ -3455,7 +3563,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.2",
+        "version": "1.0.4",
         "since": "3.0.0"
       }
     },
@@ -3463,7 +3571,7 @@
       "name": "share-buttons",
       "type": "registry:ui",
       "title": "Share Buttons",
-      "description": "A compact \"share this page\" cluster: one ghost icon-button per social network plus a copy-link affordance. Each share button opens its network's prefilled share URL in a new tab; the copy button writes the URL to the clipboard and flips its icon +…",
+      "description": "A compact \"share this page\" cluster: one ghost button per social network plus a copy-link affordance. Each share button opens its network's prefilled share URL in a new tab; the copy button writes the URL to the clipboard and flips its icon and label to a…",
       "categories": [
         "blog",
         "pattern"
@@ -3473,7 +3581,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.0",
+        "version": "1.2.1",
         "since": "1.0.0"
       }
     },
@@ -3563,7 +3671,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.1",
+        "version": "2.1.2",
         "since": "2.0.0"
       }
     },
@@ -3640,6 +3748,24 @@
       }
     },
     {
+      "name": "step-nav",
+      "type": "registry:ui",
+      "title": "Step Nav",
+      "description": "The row of numbered steps at the top of a setup flow: where the reader is, what is done, what was skipped, what is left. Steps are data, so a flow that grows a step (a new integration, a new connector) adds an entry and changes nothing else.",
+      "categories": [
+        "navigation",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
+      }
+    },
+    {
       "name": "tab-bar",
       "type": "registry:ui",
       "title": "Tab Bar",
@@ -3653,7 +3779,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.2",
+        "version": "1.2.0",
         "since": "2.0.0"
       }
     },
@@ -3671,7 +3797,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.0",
+        "version": "1.1.0",
         "since": "3.0.0"
       }
     },
@@ -3743,7 +3869,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.2.1",
         "since": "1.2.0"
       }
     },
@@ -3761,7 +3887,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.2",
+        "version": "1.1.5",
         "since": "2.0.0"
       }
     },
@@ -3779,7 +3905,7 @@
         "client": true,
         "minViewport": null,
         "loading": false,
-        "version": "2.4.0",
+        "version": "2.4.1",
         "since": "2.0.0"
       }
     },
@@ -3833,8 +3959,26 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.9.3",
+        "version": "2.10.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "tour-card",
+      "type": "registry:ui",
+      "title": "Tour Card",
+      "description": "One step of a product tour: a stage (a live sample, an illustration) fills the frame and a card sits at its bottom edge with the step's heading, a lead, and Back / Skip / Continue. The heading can carry one `Marker`-highlighted word; the lead can carry…",
+      "categories": [
+        "feedback",
+        "pattern"
+      ],
+      "meta": {
+        "tier": "pattern",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -3869,7 +4013,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.3",
+        "version": "1.3.4",
         "since": "2.0.0"
       }
     },
@@ -3887,7 +4031,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.3",
+        "version": "1.0.4",
         "since": "2.0.0"
       }
     },
@@ -3959,7 +4103,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.4.0",
+        "version": "2.4.2",
         "since": "1.1.0"
       }
     },
@@ -3977,7 +4121,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.5.1",
+        "version": "1.5.3",
         "since": "2.0.0"
       }
     },
@@ -3995,7 +4139,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.7.0",
+        "version": "2.7.1",
         "since": "1.0.0"
       }
     },
@@ -4013,7 +4157,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "2.3.2",
+        "version": "2.3.3",
         "since": "1.0.0"
       }
     },
@@ -4049,7 +4193,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.5.1",
+        "version": "1.5.2",
         "since": "2.0.0"
       }
     },
@@ -4067,7 +4211,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "1.6.2",
+        "version": "1.6.3",
         "since": "1.0.0"
       }
     },
@@ -4085,7 +4229,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.4.1",
+        "version": "1.4.3",
         "since": "2.0.0"
       }
     },
@@ -4121,7 +4265,7 @@
         "client": true,
         "minViewport": null,
         "loading": true,
-        "version": "2.6.1",
+        "version": "2.6.3",
         "since": "1.0.0"
       }
     },
@@ -4157,7 +4301,7 @@
         "client": true,
         "minViewport": 320,
         "loading": true,
-        "version": "1.7.0",
+        "version": "1.7.1",
         "since": "3.0.0"
       }
     },
@@ -4175,7 +4319,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -4247,7 +4391,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.3",
+        "version": "1.1.4",
         "since": "2.0.0"
       }
     },
@@ -4301,7 +4445,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -4319,7 +4463,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.4",
+        "version": "1.0.5",
         "since": "2.0.0"
       }
     },
@@ -4553,7 +4697,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.1",
+        "version": "1.3.2",
         "since": "2.0.0"
       }
     },
@@ -4697,7 +4841,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.0.4",
+        "version": "1.0.5",
         "since": "2.0.0"
       }
     },
@@ -4715,7 +4859,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.3.1",
+        "version": "1.3.2",
         "since": "2.0.0"
       }
     },
@@ -4805,7 +4949,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.3",
+        "version": "1.1.4",
         "since": "2.0.0"
       }
     },
@@ -5021,7 +5165,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.1.1",
+        "version": "1.1.2",
         "since": "2.0.0"
       }
     },
@@ -5039,7 +5183,7 @@
         "client": true,
         "minViewport": 320,
         "loading": false,
-        "version": "1.2.1",
+        "version": "1.2.2",
         "since": "2.0.0"
       }
     },
@@ -5093,7 +5237,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -5111,8 +5255,26 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "authorize-template",
+      "type": "registry:block",
+      "title": "Authorize Template",
+      "description": "The consent page of an OAuth-style hand-off: an app asks to act for the signed-in account. It shows who is signing in, where the access applies (organisation + project selects, each with a slot for a \"create\" action), what is granted (`ScopeMatrix`), where…",
+      "categories": [
+        "form",
+        "template"
+      ],
+      "meta": {
+        "tier": "template",
+        "client": true,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.1.0"
       }
     },
     {
@@ -5129,7 +5291,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -5147,7 +5309,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -5165,7 +5327,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "since": "1.0.0"
       }
     },
@@ -5183,7 +5345,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -5201,7 +5363,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -5237,7 +5399,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     },
@@ -5255,7 +5417,7 @@
         "client": false,
         "minViewport": 480,
         "loading": false,
-        "version": "2.2.0",
+        "version": "2.3.0",
         "since": "1.0.0"
       }
     },
@@ -5273,8 +5435,26 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
+      }
+    },
+    {
+      "name": "status-template",
+      "type": "registry:block",
+      "title": "Status Template",
+      "description": "Full-page public status surface: one summary line, the list of monitored components with their state, and the incident history. Presentational only — the consumer fetches its own data (a JSON file, an API, a static export) and passes it in, so the template…",
+      "categories": [
+        "feedback",
+        "template"
+      ],
+      "meta": {
+        "tier": "template",
+        "client": false,
+        "minViewport": 320,
+        "loading": false,
+        "version": "1.1.0",
+        "since": "3.0.0"
       }
     },
     {
@@ -5291,7 +5471,7 @@
         "client": false,
         "minViewport": 320,
         "loading": false,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "since": "1.0.0"
       }
     }

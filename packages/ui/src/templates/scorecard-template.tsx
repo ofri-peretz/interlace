@@ -78,7 +78,7 @@ function ScorecardTemplate({
     >
       <Topbar {...topbar} />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <Container size="content">
           <Stack gap="xl" className="py-16">
             <SectionBoundary name="scorecard-header" skeletonVariant="page-header">
@@ -111,10 +111,7 @@ function ScorecardTemplate({
               </div>
             </SectionBoundary>
 
-            <SectionBoundary
-              name="scorecard-dimensions"
-              skeletonVariant="card"
-            >
+            <SectionBoundary name="scorecard-dimensions" skeletonVariant="card">
               <Stack gap="md">
                 {dimensions.map((dim, i) => (
                   <ScorecardRow key={i} {...dim} />
@@ -123,10 +120,7 @@ function ScorecardTemplate({
             </SectionBoundary>
 
             {methodology ? (
-              <SectionBoundary
-                name="scorecard-methodology"
-                skeletonVariant="text"
-              >
+              <SectionBoundary name="scorecard-methodology" skeletonVariant="text">
                 <div className="border-border border-t pt-6">
                   <Typography variant="ui-sm" tone="muted">
                     {methodology}
@@ -154,10 +148,7 @@ ScorecardTemplate.displayName = 'ScorecardTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function ScorecardTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function ScorecardTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="scorecard-template-skeleton"
@@ -168,11 +159,7 @@ function ScorecardTemplateSkeleton({
       className={cn('bg-background text-foreground', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <Container size="content">
         <Stack gap="xl" className="py-16">
           <Skeleton variant="page-header" label={null} />

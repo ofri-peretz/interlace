@@ -94,8 +94,61 @@ const COLOUR_RULES = ['color-contrast', 'link-in-text-block'];
  */
 const MIN_THEMES = 2;
 
+/**
+ * EVERY story at phone width: the page never scrolls sideways (WCAG 1.4.10), and a box that
+ * does scroll can be reached by keyboard. `visual/a11y-matrix.spec.ts` asks this too, but only
+ * of each component's first story, so MetricTable > Partial and Combobox > Multiple were
+ * broken on a phone with every check green.
+ */
+async function checkAtPhoneWidth(
+  page: Page,
+  story: string,
+  overrides: Array<{ id: string; enabled?: boolean }>,
+): Promise<void> {
+  const before = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(settle);
+  const { over, unreachable } = await page.evaluate(async (rules) => {
+    const id = 'scrollable-region-focusable';
+    const enabled = rules.find((r) => r.id === id)?.enabled !== false;
+    // @ts-ignore: axe is injected into the page by injectAxe.
+    const { violations } = await window.axe.run(document.querySelector('#storybook-root'), {
+      runOnly: { type: 'rule', values: [id] },
+      rules: { [id]: { enabled } },
+    });
+    return {
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      unreachable: violations.flatMap((v: { nodes: Array<{ target: string[] }> }) =>
+        v.nodes.map((n) => n.target.join(' ')),
+      ),
+    };
+  }, overrides);
+  if (before) await page.setViewportSize(before);
+  const problems = [
+    ...(over > 1 ? [`the page scrolls sideways by ${over}px`] : []),
+    ...unreachable.map((t: string) => `scrolls but cannot be reached by keyboard: ${t}`),
+  ];
+  if (problems.length > 0) {
+    throw new Error(`${story} at 390px wide:\n  • ${problems.join('\n  • ')}`);
+  }
+}
+
 const config: TestRunnerConfig = {
-  async preVisit(page) {
+  async preVisit(page, context) {
+    // addon-a11y scans a story the moment its play returns, and the runner fails the story on that
+    // report. postVisit scans the same root and tags (and `region` too) after `settle`, so the early
+    // scan only cost time, and it read AgentRun > Arriving mid fade-in. `a11y.skip` is read by
+    // postVisit alone, so a skipped story keeps the addon's scan as its only one.
+    const { parameters } = await getStoryContext(page, context);
+    await page.evaluate((manual) => {
+      const w = window as unknown as {
+        __a11yManual?: boolean;
+        __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: unknown) => void };
+      };
+      if (w.__a11yManual === manual) return;
+      w.__a11yManual = manual;
+      w.__STORYBOOK_ADDONS_CHANNEL__.emit('updateGlobals', { globals: { a11y: { manual } } });
+    }, !parameters?.a11y?.skip);
     // ENG-88: the reduced-motion pass re-runs every play() with motion off; the
     // same assertions must reach the same end state. Axe already ran in the main pass.
     if (process.env.SB_REDUCED_MOTION) return page.emulateMedia({ reducedMotion: 'reduce' });
@@ -327,6 +380,8 @@ const config: TestRunnerConfig = {
           `${context.title} > ${context.name} (see logged report above)`,
       );
     }
+
+    await checkAtPhoneWidth(page, `${context.title} > ${context.name}`, ruleOverrides);
 
     // ─── Styling-sanity sweep ─────────────────────────────────────────
     // Cheap per-story computed-style checks. Catches the failure mode where

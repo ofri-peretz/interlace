@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -20,21 +20,21 @@
       "contender": "node",
       "version": "24",
       "cold": {
-        "median": 0.057,
-        "min": 0.056,
+        "median": 0.064,
+        "min": 0.063,
         "n": 5
       },
       "warm": {
-        "median": 0.061,
-        "min": 0.057,
+        "median": 0.068,
+        "min": 0.067,
         "n": 5
       },
       "oneFile": {
-        "median": 0.06,
-        "min": 0.058,
+        "median": 0.067,
+        "min": 0.064,
         "n": 5
       },
-      "rssMB": 61,
+      "rssMB": 64,
       "incremental": "no",
       "star": true,
       "footnote": "Erasable syntax only: enums and namespaces need --experimental-transform-types."
@@ -43,21 +43,21 @@
       "contender": "tsx",
       "version": "4.23.16",
       "cold": {
-        "median": 0.104,
-        "min": 0.103,
+        "median": 0.116,
+        "min": 0.113,
         "n": 5
       },
       "warm": {
-        "median": 0.106,
-        "min": 0.105,
+        "median": 0.116,
+        "min": 0.114,
         "n": 5
       },
       "oneFile": {
-        "median": 0.107,
-        "min": 0.106,
+        "median": 0.118,
+        "min": 0.114,
         "n": 5
       },
-      "rssMB": 56,
+      "rssMB": 60,
       "incremental": "no"
     },
     {
@@ -69,13 +69,13 @@
         "n": 5
       },
       "warm": {
-        "median": 0.011,
-        "min": 0.01,
+        "median": 0.01,
+        "min": 0.009,
         "n": 5
       },
       "oneFile": {
-        "median": 0.012,
-        "min": 0.011,
+        "median": 0.01,
+        "min": 0.009,
         "n": 5
       },
       "rssMB": 24,
@@ -85,42 +85,42 @@
       "contender": "deno-run",
       "version": "2.9.9",
       "cold": {
-        "median": 0.028,
-        "min": 0.026,
+        "median": 0.03,
+        "min": 0.027,
         "n": 5
       },
       "warm": {
         "median": 0.032,
-        "min": 0.03,
+        "min": 0.027,
         "n": 5
       },
       "oneFile": {
-        "median": 0.029,
-        "min": 0.028,
+        "median": 0.031,
+        "min": 0.029,
         "n": 5
       },
-      "rssMB": 33,
+      "rssMB": 34,
       "incremental": "no"
     },
     {
       "contender": "ts-node",
       "version": "10.9.2",
       "cold": {
-        "median": 0.159,
-        "min": 0.157,
+        "median": 0.173,
+        "min": 0.172,
         "n": 5
       },
       "warm": {
-        "median": 0.158,
-        "min": 0.156,
+        "median": 0.175,
+        "min": 0.173,
         "n": 5
       },
       "oneFile": {
-        "median": 0.158,
-        "min": 0.155,
+        "median": 0.176,
+        "min": 0.174,
         "n": 5
       },
-      "rssMB": 104,
+      "rssMB": 109,
       "incremental": "no",
       "star": true,
       "footnote": "Runs on TypeScript 6.0.3: ts-node needs the JavaScript compiler API. Type checking is turned off, as no other tool here checks types. Compiles to CommonJS, its default, while the other tools run the file as Node resolves it."
@@ -129,21 +129,21 @@
       "contender": "ts-blank-space",
       "version": "0.10.1",
       "cold": {
-        "median": 0.205,
-        "min": 0.201,
+        "median": 0.228,
+        "min": 0.224,
         "n": 5
       },
       "warm": {
-        "median": 0.204,
-        "min": 0.199,
+        "median": 0.228,
+        "min": 0.226,
         "n": 5
       },
       "oneFile": {
-        "median": 0.203,
-        "min": 0.199,
+        "median": 0.225,
+        "min": 0.223,
         "n": 5
       },
-      "rssMB": 109,
+      "rssMB": 114,
       "incremental": "no",
       "star": true,
       "footnote": "Erasable syntax only, and it parses with its own TypeScript 6 copy, not 7.1."

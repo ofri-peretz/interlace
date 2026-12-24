@@ -132,200 +132,196 @@ export interface MetricTableProps extends Omit<React.ComponentProps<'div'>, 'onS
   labels?: Partial<MetricTableLabels>;
 }
 
-export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(
-  function MetricTable(
-    {
-      rows,
-      caption,
-      selected = null,
-      onSelect,
-      maxColumns = 6,
-      loading = false,
-      error,
-      onRetry,
-      announce,
-      labels: labelsProp,
-      className,
-      ...props
-    },
-    ref,
-  ) {
-    // The most recent N days present in ANY row, so a metric that started late
-    // still aligns with one that has full history.
-    const columns = React.useMemo(() => {
-      const all = new Set<string>();
-      for (const row of rows) for (const point of row.points) all.add(day(point.t));
-      return [...all].sort().slice(-maxColumns);
-    }, [rows, maxColumns]);
+export const MetricTable = React.forwardRef<HTMLDivElement, MetricTableProps>(function MetricTable(
+  {
+    rows,
+    caption,
+    selected = null,
+    onSelect,
+    maxColumns = 6,
+    loading = false,
+    error,
+    onRetry,
+    announce,
+    labels: labelsProp,
+    className,
+    ...props
+  },
+  ref,
+) {
+  // The most recent N days present in ANY row, so a metric that started late
+  // still aligns with one that has full history.
+  const columns = React.useMemo(() => {
+    const all = new Set<string>();
+    for (const row of rows) for (const point of row.points) all.add(day(point.t));
+    return [...all].sort().slice(-maxColumns);
+  }, [rows, maxColumns]);
 
-    const selectable = Boolean(onSelect);
-    const labels = { ...LABELS, ...labelsProp };
+  const selectable = Boolean(onSelect);
+  const labels = { ...LABELS, ...labelsProp };
 
-    // After the memo above, so hook order never depends on the prop.
-    const absence = resolveDataState({ loading, error }, announce);
+  // After the memo above, so hook order never depends on the prop.
+  const absence = resolveDataState({ loading, error }, announce);
 
-    if (absence.state === 'loading') {
-      return (
-        <Skeleton
-          variant="metric-table"
-          data-slot="metric-table"
-          data-min-viewport={String(MIN_VIEWPORT)}
-          className={className}
-        />
-      );
-    }
+  if (absence.state === 'loading') {
+    return (
+      <Skeleton
+        variant="metric-table"
+        data-slot="metric-table"
+        data-min-viewport={String(MIN_VIEWPORT)}
+        className={className}
+      />
+    );
+  }
 
-    if (absence.state === 'error') {
-      return (
-        <div
-          ref={ref}
-          data-slot="metric-table-error"
-          data-state="error"
-          data-min-viewport={String(MIN_VIEWPORT)}
-          className={cn(
-            'w-full rounded-xl border border-destructive/40 p-6',
-            className,
-          )}
-          {...props}
-        >
-          <p role="alert" className="text-sm text-destructive">
-            {announceDataState('error', announce)} {labels.errorDetail}
-          </p>
-          {onRetry ? (
-            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </div>
-      );
-    }
-
+  if (absence.state === 'error') {
     return (
       <div
         ref={ref}
-        data-slot="metric-table"
+        data-slot="metric-table-error"
+        data-state="error"
         data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn('w-full overflow-x-auto', className)}
+        className={cn('w-full rounded-xl border border-destructive/40 p-6', className)}
         {...props}
       >
-        <table className="w-full border-collapse text-sm">
-          <caption className="mb-2 text-start text-xs text-muted-foreground">
-            {caption}
-            {selectable && (
-              <span className="sr-only">{labels.selectHint}</span>
-            )}
-          </caption>
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                className="border-b border-border px-4 py-2 text-start text-xs font-medium uppercase tracking-wide text-muted-foreground"
-              >
-                {labels.metric}
-              </th>
-              {/* Trend and Change sit BEFORE the dates, immediately after the
+        <p role="alert" className="text-sm text-destructive">
+          {announceDataState('error', announce)} {labels.errorDetail}
+        </p>
+        {onRetry ? (
+          <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
+            Retry
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={ref}
+      data-slot="metric-table"
+      data-min-viewport={String(MIN_VIEWPORT)}
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      // `relative` holds the `sr-only` text in: without it that text widens the page.
+      className={cn(
+        'relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+        className,
+      )}
+      {...props}
+    >
+      <table className="w-full border-collapse text-sm">
+        <caption className="mb-2 text-start text-xs text-muted-foreground">
+          {caption}
+          {selectable && <span className="sr-only">{labels.selectHint}</span>}
+        </caption>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              className="border-b border-border px-4 py-2 text-start text-xs font-medium uppercase tracking-wide text-muted-foreground"
+            >
+              {labels.metric}
+            </th>
+            {/* Trend and Change sit BEFORE the dates, immediately after the
                   row's identity. A dense table overflows and scrolls — that is
                   inherent, not a bug — so the only real decision is which
                   columns are allowed to scroll away. Trailing them after the
                   dates meant the two columns the reader came for were the first
                   off-screen, showing a bare direction glyph and no numbers.
                   Individual dates are the least valuable cells in the row. */}
-              <th scope="col" className="border-b border-border px-4 py-2">
-                <span className="sr-only">{labels.trend}</span>
-              </th>
+            <th scope="col" className="border-b border-border px-4 py-2">
+              <span className="sr-only">{labels.trend}</span>
+            </th>
+            <th
+              scope="col"
+              className="whitespace-nowrap border-b border-border px-4 py-2 text-end text-xs font-medium text-muted-foreground"
+            >
+              {labels.change}
+            </th>
+            {columns.map((column) => (
               <th
+                key={column}
                 scope="col"
-                className="whitespace-nowrap border-b border-border px-4 py-2 text-end text-xs font-medium text-muted-foreground"
+                className="whitespace-nowrap border-b border-border px-4 py-2 text-end text-xs font-medium text-muted-foreground tabular-nums"
               >
-                {labels.change}
+                {column.slice(5)}
               </th>
-              {columns.map((column) => (
-                <th
-                  key={column}
-                  scope="col"
-                  className="whitespace-nowrap border-b border-border px-4 py-2 text-end text-xs font-medium text-muted-foreground tabular-nums"
-                >
-                  {column.slice(5)}
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const values = new Map(row.points.map((point) => [day(point.t), point.v]));
+            const isSelected = selected === row.key;
+            return (
+              <tr
+                key={row.key}
+                data-slot="metric-table-row"
+                data-selected={isSelected || undefined}
+                aria-selected={selectable ? isSelected : undefined}
+                tabIndex={selectable ? 0 : undefined}
+                onClick={selectable ? () => onSelect!(row.key) : undefined}
+                onKeyDown={
+                  selectable
+                    ? (event) => {
+                        if (event.key !== 'Enter' && event.key !== ' ') return;
+                        // Space scrolls the page by default; a focused row owns it.
+                        event.preventDefault();
+                        onSelect!(row.key);
+                      }
+                    : undefined
+                }
+                className={cn(
+                  'border-t border-border',
+                  selectable && 'motion-safe:transition-colors duration-(--duration-fast)',
+                  selectable &&
+                    'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-muted',
+                  isSelected && 'bg-accent text-accent-foreground',
+                )}
+              >
+                <th scope="row" className="whitespace-nowrap px-4 py-2 text-start font-normal">
+                  {row.label}
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const values = new Map(row.points.map((point) => [day(point.t), point.v]));
-              const isSelected = selected === row.key;
-              return (
-                <tr
-                  key={row.key}
-                  data-slot="metric-table-row"
-                  data-selected={isSelected || undefined}
-                  aria-selected={selectable ? isSelected : undefined}
-                  tabIndex={selectable ? 0 : undefined}
-                  onClick={selectable ? () => onSelect!(row.key) : undefined}
-                  onKeyDown={
-                    selectable
-                      ? (event) => {
-                          if (event.key !== 'Enter' && event.key !== ' ') return;
-                          // Space scrolls the page by default; a focused row owns it.
-                          event.preventDefault();
-                          onSelect!(row.key);
-                        }
-                      : undefined
-                  }
-                  className={cn(
-                    'border-t border-border',
-                    selectable &&
-                      'motion-safe:transition-colors duration-(--duration-fast)',
-                    selectable &&
-                      'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-muted',
-                    isSelected && 'bg-accent text-accent-foreground',
-                  )}
-                >
-                  <th
-                    scope="row"
-                    className="whitespace-nowrap px-4 py-2 text-start font-normal"
-                  >
-                    {row.label}
-                  </th>
-                  <td className="px-4 py-2">
-                    {/* Decorative: the row already announces every value and the
+                <td className="px-4 py-2">
+                  {/* Decorative: the row already announces every value and the
                         change cell announces the direction. */}
-                    <Sparkline points={row.points} polarity={row.polarity} decorative />
-                  </td>
-                  {/* `whitespace-nowrap`: auto table layout hands the date
+                  <Sparkline points={row.points} polarity={row.polarity} decorative />
+                </td>
+                {/* `whitespace-nowrap`: auto table layout hands the date
                       columns the space first and squeezes this one to a zero
                       content box, which clips the digits and leaves only the
                       direction glyph visible. The numbers ARE the column. */}
-                  <td className="whitespace-nowrap px-4 py-2 text-end">
-                    <Delta points={row.points} polarity={row.polarity} unit={row.unit} />
-                  </td>
-                  {columns.map((column) => {
-                    const value = values.get(column);
-                    return (
-                      <td
-                        key={column}
-                        className={cn(
-                          'px-4 py-2 text-end tabular-nums',
-                          value == null && 'text-muted-foreground',
-                        )}
-                      >
-                        {value == null ? (
-                          <>
-                            <span aria-hidden>—</span>
-                            <span className="sr-only">{labels.noData}</span>
-                          </>
-                        ) : (
-                          compact(value)
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    );
-  },
-);
+                <td className="whitespace-nowrap px-4 py-2 text-end">
+                  <Delta points={row.points} polarity={row.polarity} unit={row.unit} />
+                </td>
+                {columns.map((column) => {
+                  const value = values.get(column);
+                  return (
+                    <td
+                      key={column}
+                      className={cn(
+                        'px-4 py-2 text-end tabular-nums',
+                        value == null && 'text-muted-foreground',
+                      )}
+                    >
+                      {value == null ? (
+                        <>
+                          <span aria-hidden>—</span>
+                          <span className="sr-only">{labels.noData}</span>
+                        </>
+                      ) : (
+                        compact(value)
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+});

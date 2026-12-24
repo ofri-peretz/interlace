@@ -46,7 +46,7 @@ else follows.
 | **Measure (max-w)** | `65ch` for body, `75ch` for long-form, `45ch` for sidebar prose | Bounded by character count, not pixels |
 | **Tracking** | `0` (default) for body, `-0.01em` for headings ≥ 32px | Display sizes need tighter tracking |
 | **Weight** | `400` body, `500` UI emphasis, `600` strong, `700` headings | No `900` — it's distracting at any size |
-| **Color** | `text-fd-foreground` (light); for dark mode see COLOR_PHILOSOPHY | Contrast budget is the floor |
+| **Color** | `text-foreground` (light); for dark mode see COLOR_PHILOSOPHY | Contrast budget is the floor |
 
 The non-negotiable: **measure ≤ 75ch** on every body-text container.
 Anywhere else is an off-by-one bug. CSS:
@@ -174,7 +174,7 @@ long-form mode:
 - Body size 17px, leading 1.7
 - Larger inter-paragraph spacing (`1.5em`)
 - Drop caps on first paragraph: forbidden (cute, dates fast)
-- Pull quotes: large (`text-2xl italic font-serif text-fd-muted-foreground border-l-4 pl-6`),
+- Pull quotes: large (`text-2xl italic font-serif text-muted-foreground border-l-4 pl-6`),
   but reserved — overuse defeats the effect
 - Footnotes at the end, never in a tooltip — long-form readers print
 - Print stylesheet is part of the deliverable; long-form is read on

@@ -15,7 +15,7 @@
  *   AlertDialog (Root, controlled or uncontrolled)
  *     ├─ AlertDialogTrigger (the originating button)
  *     └─ AlertDialogPortal (escape stacking context)
- *         ├─ AlertDialogBackdrop (fixed scrim — bg-foreground/60)
+ *         ├─ AlertDialogBackdrop (fixed scrim — bg-black/50)
  *         └─ AlertDialogPopup (centered card — data-min-viewport root)
  *             ├─ AlertDialogTitle ("Delete project?")
  *             ├─ AlertDialogDescription ("This cannot be undone.")
@@ -40,7 +40,7 @@
  * | R14  | Controlled + uncontrolled        | Inherited from `BaseAlertDialog.Root` — `open` + `onOpenChange` + `defaultOpen` |
  * | R17  | API parity with shadcn           | Part names mirror shadcn/ui AlertDialog                        |
  * | R18  | Tailwind only — no inline style  | Every visual class is Tailwind; zero `style={{}}`              |
- * | R19  | Tokens only — no raw hex/rgba    | `bg-foreground/60`, `bg-card`, `text-card-foreground`, `p-6`, `max-w-(--container-prose)`, `text-h4`, `text-body`, `text-muted-foreground` |
+ * | R19  | Tokens only — no raw hex/rgba    | `bg-card`, `text-card-foreground`, `p-6`, `max-w-(--container-prose)`, `text-h4`, `text-body`, `text-muted-foreground` |
  * | R20  | AA contrast                      | `bg-card` + `text-card-foreground` token pair clears AA in light + dark |
  * | R23  | CLS=0                            | Backdrop + popup are `fixed`; never affect document flow       |
  * | R24  | Product-neutral vocabulary       | Structural names only (Title, Description, Close)             |
@@ -80,7 +80,9 @@ function AlertDialogBackdrop({
     <BaseAlertDialog.Backdrop
       data-slot="alert-dialog-backdrop"
       className={cn(
-        'fixed inset-0 z-overlay bg-foreground/60 data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0',
+        // `bg-black/50` like Dialog: a theme token flips light in dark mode and
+        // washes the page out instead of dimming it.
+        'fixed inset-0 z-overlay bg-black/50 data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0',
         className,
       )}
       {...props}

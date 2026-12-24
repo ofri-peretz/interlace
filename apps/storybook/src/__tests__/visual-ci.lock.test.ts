@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Two promises the workflows keep, read from their text:
@@ -11,21 +12,21 @@ import { describe, expect, it } from "vitest";
  *    from storybook (build)'s scope, and the specs read it.
  * 3. No pull request check compares pixels: VRT runs nightly in cq-vrt.yml.
  */
-const repo = join(__dirname, "..", "..", "..", "..");
-const workflows = join(repo, ".github", "workflows");
+const repo = join(__dirname, '..', '..', '..', '..');
+const workflows = join(repo, '.github', 'workflows');
 
 /** Jobs that read the baselines: they keep the full checkout. */
 const READS_BASELINES = new Set([
-  "visual-baselines.yml#*", // writes and commits them
-  "release.yml#*", // commits; a sparse tree must not reach a release commit
+  'visual-baselines.yml#*', // writes and commits them
+  'release.yml#*', // commits; a sparse tree must not reach a release commit
 ]);
 
 type Checkout = { where: string; block: string };
 
 function checkouts(file: string): Checkout[] {
-  const lines = readFileSync(join(workflows, file), "utf8").split("\n");
+  const lines = readFileSync(join(workflows, file), 'utf8').split('\n');
   const out: Checkout[] = [];
-  let job = "";
+  let job = '';
   lines.forEach((line, i) => {
     const j = /^ {2}([\w-]+):\s*$/.exec(line);
     if (j) job = j[1];
@@ -35,28 +36,29 @@ function checkouts(file: string): Checkout[] {
     const body: string[] = [];
     for (const next of lines.slice(i + 1)) {
       const lead = next.length - next.trimStart().length;
-      if (next.trim() && (lead < indent || (lead === indent && next.trimStart().startsWith("- ")))) break;
+      if (next.trim() && (lead < indent || (lead === indent && next.trimStart().startsWith('- '))))
+        break;
       body.push(next);
     }
-    out.push({ where: `${file}#${job}`, block: body.join("\n") });
+    out.push({ where: `${file}#${job}`, block: body.join('\n') });
   });
   return out;
 }
 
 const all = readdirSync(workflows)
-  .filter((f) => f.endsWith(".yml"))
+  .filter((f) => f.endsWith('.yml'))
   .flatMap(checkouts);
 const keepsBaselines = (where: string) =>
-  READS_BASELINES.has(where) || READS_BASELINES.has(`${where.split("#")[0]}#*`);
+  READS_BASELINES.has(where) || READS_BASELINES.has(`${where.split('#')[0]}#*`);
 const SPARSE = [
-  "filter: blob:none",
-  "!/apps/storybook/visual/baselines/",
-  "!/apps/storybook/visual/*-snapshots/",
-  "sparse-checkout-cone-mode: false",
+  'filter: blob:none',
+  '!/apps/storybook/visual/baselines/',
+  '!/apps/storybook/visual/*-snapshots/',
+  'sparse-checkout-cone-mode: false',
 ];
 
-describe("baseline PNGs reach only the jobs that read them", () => {
-  it("every other checkout is sparse and leaves them out", () => {
+describe('baseline PNGs reach only the jobs that read them', () => {
+  it('every other checkout is sparse and leaves them out', () => {
     const full = all
       .filter((c) => !keepsBaselines(c.where))
       .filter((c) => !SPARSE.every((s) => c.block.includes(s)))
@@ -64,54 +66,200 @@ describe("baseline PNGs reach only the jobs that read them", () => {
     expect(full).toEqual([]);
   });
 
-  it("no pull request job compares screenshots", () => {
-    const ci = readFileSync(join(workflows, "ci.yml"), "utf8");
+  it('no pull request job compares screenshots', () => {
+    const ci = readFileSync(join(workflows, 'ci.yml'), 'utf8');
     expect(ci).not.toMatch(/--project=matrix|--project=chromium|name: storybook \(visual\)/);
-    expect(readFileSync(join(workflows, "cq-vrt.yml"), "utf8")).not.toMatch(/^\s+pull_request/m);
+    expect(readFileSync(join(workflows, 'cq-vrt.yml'), 'utf8')).not.toMatch(/^\s+pull_request/m);
   });
 });
 
-describe("a pull request runs the a11y checks in delta mode", () => {
-  const ci = readFileSync(join(workflows, "ci.yml"), "utf8");
-  const job = (name: string) => ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${name}:`)) ?? "";
+describe('a pull request runs the a11y checks in delta mode', () => {
+  const ci = readFileSync(join(workflows, 'ci.yml'), 'utf8');
+  const job = (name: string) =>
+    ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${name}:`)) ?? '';
 
-  it("storybook (build) scopes a pull request by its diff", () => {
-    const build = job("storybook-build");
-    expect(build).toContain("--stats-json");
-    expect(build).toContain("fetch-depth: 2");
-    expect(build).toMatch(/git diff [^\n]*--name-only HEAD\^1 HEAD/);
+  it('storybook (build) scopes a pull request by its diff', () => {
+    const build = job('storybook-build');
+    expect(build).toContain('--stats-json');
+    expect(build).toContain('fetch-depth: 2');
     expect(build).toMatch(/node visual\/scope\.mjs storybook-static "\$RUNNER_TEMP\/changed\.txt"/);
   });
 
-  it("the shards come from that scope, and the specs read it", () => {
-    const visual = job("storybook-a11y-matrix");
-    expect(visual).toContain("include: ${{ fromJSON(needs.storybook-build.outputs.matrix) }}");
-    expect(visual).toContain("INTERLACE_VISUAL_SCOPE: storybook-static/visual-scope.json");
-    const docker = readFileSync(join(repo, "apps/storybook/scripts/visual-docker.sh"), "utf8");
-    expect(docker).toContain("-e INTERLACE_VISUAL_SCOPE=");
-    const matrix = readFileSync(join(repo, "apps/storybook/visual/matrix.ts"), "utf8");
-    expect(matrix).toContain("process.env.INTERLACE_VISUAL_SCOPE");
+  it('a merge to main compares with the last green main run, and only those two events are scoped', () => {
+    const build = job('storybook-build');
+    expect(build).toMatch(/= pull_request \]; then\n +base=HEAD\^1\n/);
+    expect(build).toMatch(
+      /elif \[ "\$EVENT" = push \]; then[^]*branch=main&event=push&status=success/,
+    );
+    expect(build).toMatch(
+      /if \[ -n "\$base" \]; then\n +git diff --no-renames --name-only "\$base" HEAD/,
+    );
   });
 
-  it("the story-by-story axe gate takes the same scope", () => {
-    expect(job("storybook-a11y")).toContain("needs.storybook-build.outputs.axe");
+  it('the shards come from that scope, and the specs read it', () => {
+    const visual = job('storybook-a11y-matrix');
+    expect(visual).toContain('include: ${{ fromJSON(needs.storybook-build.outputs.matrix) }}');
+    expect(visual).toContain('INTERLACE_VISUAL_SCOPE: storybook-static/visual-scope.json');
+    const docker = readFileSync(join(repo, 'apps/storybook/scripts/visual-docker.sh'), 'utf8');
+    expect(docker).toContain('-e INTERLACE_VISUAL_SCOPE=');
+    const matrix = readFileSync(join(repo, 'apps/storybook/visual/matrix.ts'), 'utf8');
+    expect(matrix).toContain('process.env.INTERLACE_VISUAL_SCOPE');
+  });
+
+  it('the story-by-story axe gate takes the same scope', () => {
+    expect(job('storybook-a11y-shard')).toContain('needs.storybook-build.outputs.axe');
+  });
+
+  it('the axe gate runs as the shards storybook (build) chose', () => {
+    expect(job('storybook-build')).toContain('axe_shards: ${{ steps.scope.outputs.axe_shards }}');
+    const shard = job('storybook-a11y-shard');
+    expect(shard).toContain('name: storybook (a11y ${{ matrix.shard }})');
+    expect(shard).toContain('needs: storybook-build');
+    expect(shard).toContain("if: needs.storybook-build.outputs.axe != 'none'");
+    expect(shard).toContain('fail-fast: false');
+    expect(shard).toContain('shard: ${{ fromJSON(needs.storybook-build.outputs.axe_shards) }}');
+    expect(shard).toMatch(/run: npx playwright install --only-shell chromium\n/);
+    expect(shard).not.toMatch(/run: [^\n]*--with-deps/);
+    expect(shard).not.toMatch(/^\s+continue-on-error:/m);
+  });
+
+  it('both axe runs take their shard and stories, and no story is read as a tag', () => {
+    const shard = job('storybook-a11y-shard');
+    const commands = shard
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith('npx test-storybook '));
+    const run = (port: number) =>
+      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} --maxWorkers=100% $STORIES`;
+    // --includeTags takes every argument after it as a tag, so it comes last.
+    expect(commands).toEqual([run(6006), `${run(6007)} --includeTags play-fn`]);
+    const stories =
+      "STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}";
+    expect(shard.split(stories)).toHaveLength(3);
+    expect(shard).toContain("SB_REDUCED_MOTION: '1'");
+  });
+
+  it('storybook (a11y) collects the shards, whatever became of them', () => {
+    const gate = job('storybook-a11y');
+    expect(gate).toContain('name: storybook (a11y)\n');
+    expect(gate).toContain('needs: [storybook-build, storybook-a11y-shard]');
+    expect(gate).toContain('if: always()');
+    expect(gate).toContain('BUILD: ${{ needs.storybook-build.result }}');
+    expect(gate).toContain('AXE: ${{ needs.storybook-build.outputs.axe }}');
+    expect(gate).toContain('SHARDS: ${{ needs.storybook-a11y-shard.result }}');
+    expect(gate).not.toMatch(/^\s+continue-on-error:/m);
+    expect(gate.match(/^ {6}- /gm)).toHaveLength(1);
+  });
+
+  it.each([
+    ['success', 'all', 'success', 0],
+    ['success', 'src/stories/A.stories.tsx', 'success', 0],
+    ['success', 'none', 'skipped', 0],
+    ['success', 'all', 'failure', 1],
+    ['success', 'all', 'cancelled', 1],
+    ['success', 'all', 'skipped', 1],
+    ['success', 'none', 'failure', 1],
+    ['success', 'none', 'cancelled', 1],
+    ['failure', '', 'skipped', 1],
+    ['failure', 'none', 'skipped', 1],
+    ['cancelled', 'none', 'skipped', 1],
+  ])('storybook (a11y): build %s, axe %s, shards %s exits %i', (BUILD, AXE, SHARDS, status) => {
+    const gate = job('storybook-a11y');
+    // Only the gate's script is run here, never a step that starts a server.
+    expect(gate).toContain('SHARDS: ');
+    const script = /run: \|\n((?: {10}.*\n?)+)/.exec(gate)?.[1];
+    expect(script).toBeDefined();
+    // -e -o pipefail is how GitHub runs a `shell: bash` step.
+    // --norc: bash with a socket for stdin reads ~/.bashrc.
+    const run = spawnSync('bash', ['--norc', '-eo', 'pipefail', '-c', script as string], {
+      env: { PATH: process.env.PATH, BUILD, AXE, SHARDS },
+    });
+    expect(run.status).toBe(status);
+  });
+});
+
+// A pull request and its merge to main run only the stories the diff reaches, so this run is the
+// one that covers every story.
+describe('every story runs nightly, and a red night is heard', () => {
+  const read = (file: string) => readFileSync(join(workflows, file), 'utf8');
+
+  it('ci-nightly calls ci.yml on a schedule, copying none of its jobs', () => {
+    const nightly = read('ci-nightly.yml');
+    expect(nightly).toMatch(/^ {2}schedule:\n {4}- cron: /m);
+    expect(nightly).toContain('uses: ./.github/workflows/ci.yml\n');
+    expect(nightly).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+    expect(nightly).not.toMatch(/steps:|runs-on:|secrets|\bpush:/);
+    expect(read('ci.yml')).toMatch(/^ {2}workflow_call:/m);
+  });
+
+  it("no push or manual run shares the scheduled run's concurrency group", () => {
+    expect(read('ci.yml')).toMatch(/group: ci-.*github\.workflow.*github\.event_name/);
+  });
+
+  it('a failure, timeout or cancellation opens an issue', () => {
+    expect(read('scheduled-failure-report.yml')).toMatch(/^ {6}- ci-nightly$/m);
+  });
+});
+
+describe('the storybook jobs repeat no install and no download', () => {
+  const ci = readFileSync(join(workflows, 'ci.yml'), 'utf8');
+  const job = (name: string) =>
+    ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${name}:`)) ?? '';
+
+  it.each(['storybook-build', 'storybook-a11y-shard', 'storybook-a11y-matrix'])(
+    '%s restores the installed tree instead of running npm ci',
+    (name) => {
+      expect(job(name)).toContain('uses: ./.github/actions/install\n');
+      expect(job(name)).not.toContain('npm ci');
+    },
+  );
+
+  // The cache is keyed by runner image: the build saves it for the shards that wait on it.
+  it("storybook (build) runs on the shards' image", () => {
+    for (const name of ['storybook-build', 'storybook-a11y-shard', 'storybook-a11y-matrix'])
+      expect(job(name)).toContain('runs-on: ubuntu-24.04\n');
+  });
+
+  it('a matrix shard pulls its image while it installs', () => {
+    const matrix = job('storybook-a11y-matrix');
+    const pull = matrix.indexOf('scripts/visual-docker.sh --pull');
+    expect(pull).toBeGreaterThan(-1);
+    expect(pull).toBeLessThan(matrix.indexOf('actions/install'));
   });
 });
 
 // Wall time on a pull request is mostly waiting for a runner from the shared pool, not job time.
-describe("no run waits in the runner queue for nothing", () => {
-  const ci = readFileSync(join(workflows, "ci.yml"), "utf8");
+describe('no run waits in the runner queue for nothing', () => {
+  const ci = readFileSync(join(workflows, 'ci.yml'), 'utf8');
 
-  it("no job waits for a separate install job (setup-node's npm cache already warms each one)", () => {
+  it('no job waits for a separate install job (each job restores its own cache)', () => {
     expect(ci).not.toMatch(/^ {2}install:\s*$/m);
     expect(ci).not.toMatch(/needs: \[?install/);
   });
 
-  it("a newer push to main cancels the older run in ci, lint and codeql", () => {
-    for (const file of ["ci.yml", "lint.yml", "codeql.yml"]) {
-      const text = readFileSync(join(workflows, file), "utf8");
+  it('a newer push to main cancels the older run in ci, lint and codeql', () => {
+    for (const file of ['ci.yml', 'lint.yml', 'codeql.yml']) {
+      const text = readFileSync(join(workflows, file), 'utf8');
       expect(text, file).toMatch(/group: .*github\.head_ref \|\| github\.ref \}\}/);
       expect(text, file).not.toMatch(/group: .*github\.run_id/);
     }
+  });
+
+  it("closing a pull request cancels its own ci run, by joining that run's group", () => {
+    const stop = readFileSync(join(workflows, 'ci-stop-closed.yml'), 'utf8');
+    const group = (text: string) =>
+      /^concurrency:\n(?: {2}.*\n)*? {2}group: (.+)$/m.exec(text)?.[1];
+    const name = /^name: (.+)$/m.exec(ci)?.[1] as string;
+    // Written out: in the other workflow, github.workflow is that workflow's own name.
+    expect(group(stop)).toBe(group(ci)?.replace('${{ github.workflow }}', name));
+    // A fork's branch may carry the name of another pull request's branch.
+    expect(group(ci)).toContain('head.repo.full_name != github.repository');
+    expect(group(ci)).toContain("format(':{0}', github.event.pull_request.number)");
+    expect(stop).toMatch(/^ {2}cancel-in-progress: true$/m);
+    expect(stop).toMatch(
+      /^on:\n {2}pull_request:\n {4}branches: \[main\]\n {4}types: \[closed\]\n(?! )/m,
+    );
+    expect(stop).toMatch(/^permissions: \{\}$/m);
+    expect(stop).not.toContain('uses:');
   });
 });

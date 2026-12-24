@@ -76,7 +76,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof BaseTabs.
     <BaseTabs.List
       data-slot="tabs-list"
       className={cn(
-        'border-border text-muted-foreground inline-flex min-h-control w-fit items-stretch justify-center border-b',
+        'border-border text-muted-foreground inline-flex min-h-control w-fit flex-wrap items-stretch justify-center border-b',
         className,
       )}
       {...props}

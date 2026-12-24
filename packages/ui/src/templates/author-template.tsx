@@ -50,17 +50,14 @@ function AuthorTemplate({
     >
       <Topbar {...topbar} />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <Container size="prose">
           <Stack gap="xl" className="py-16">
             <SectionBoundary name="author-bio" skeletonVariant="author-byline">
               {bio}
             </SectionBoundary>
 
-            <SectionBoundary
-              name="author-articles"
-              skeletonVariant="article-card"
-            >
+            <SectionBoundary name="author-articles" skeletonVariant="article-card">
               {articles}
             </SectionBoundary>
           </Stack>
@@ -83,10 +80,7 @@ AuthorTemplate.displayName = 'AuthorTemplate';
  * `role="status"` region for the page; inner skeletons pass
  * `label={null}` so screen readers hear one announcement, not ten.
  */
-function AuthorTemplateSkeleton({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+function AuthorTemplateSkeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="author-template-skeleton"
@@ -97,11 +91,7 @@ function AuthorTemplateSkeleton({
       className={cn('bg-background text-foreground', className)}
       {...props}
     >
-      <Skeleton
-        variant="rect"
-        className="h-14 w-full rounded-none"
-        label={null}
-      />
+      <Skeleton variant="rect" className="h-14 w-full rounded-none" label={null} />
       <Container size="prose">
         <Stack gap="xl" className="py-16">
           <Skeleton variant="author-byline" label={null} />

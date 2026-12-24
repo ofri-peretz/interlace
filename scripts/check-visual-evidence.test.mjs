@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { isVisual, evidenceRows, evidenceLinks, judge } from './check-visual-evidence.mjs';
+import { fileURLToPath } from 'node:url';
+import {
+  isVisual,
+  evidenceRows,
+  evidenceLinks,
+  judge,
+  reminder,
+} from './check-visual-evidence.mjs';
 
 const IMG = 'https://example.test/shot.png';
 const body = (rows) =>
@@ -144,4 +155,62 @@ test('a motion change needs a GIF or video in at least one row', async () => {
     media('image/gif'),
   );
   assert.deepEqual(moving.problems, []);
+});
+
+test('before a push, the reminder names both viewports, and stays quiet without a visual change', () => {
+  assert.equal(reminder(['scripts/x.mjs', 'packages/ui/src/primitives/button.test.tsx']), null);
+  const still = reminder(UI);
+  assert.match(still, /button\.tsx/);
+  assert.match(still, /390 px/);
+  assert.match(still, /desktop row/);
+  assert.doesNotMatch(still, /GIF/);
+  assert.match(reminder(['packages/ui/src/effects/aurora.tsx']), /GIF or video/);
+});
+
+/** A repo with `file` on origin/main and one commit on top, and what --remind prints in it. */
+function remindAfter(file, change, { originMain = true } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'remind-'));
+  // A hook exports GIT_DIR and friends: without this, git would act on the real repository.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+  );
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args], {
+      cwd: dir,
+      env,
+    });
+  const commit = () => {
+    git('add', '-A');
+    git('commit', '-qm', 'x', '--no-verify', '--no-gpg-sign');
+  };
+  try {
+    git('init', '-q');
+    mkdirSync(join(dir, dirname(file)), { recursive: true });
+    writeFileSync(join(dir, file), 'export const x = 1;\n');
+    commit();
+    if (originMain) git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    change({ dir, git });
+    commit();
+    const script = fileURLToPath(new URL('./check-visual-evidence.mjs', import.meta.url));
+    return execFileSync(process.execPath, [script, '--remind'], {
+      cwd: dir,
+      env,
+      encoding: 'utf8',
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('--remind reads the diff against origin/main, a file renamed out of a visual path too', () => {
+  const button = UI[0];
+  const edit = ({ dir }) => writeFileSync(join(dir, button), 'export const x = 2;\n');
+  const moveOut = ({ git }) => git('mv', button, 'button.tsx.bak');
+  assert.match(remindAfter(button, edit), /1 visual file\(s\) changed, e\.g\. .*button\.tsx/);
+  assert.equal(
+    remindAfter('scripts/x.mjs', ({ git }) => git('mv', 'scripts/x.mjs', 'y.mjs')),
+    '',
+  );
+  assert.equal(remindAfter(button, edit, { originMain: false }), '');
+  assert.match(remindAfter(button, moveOut), /button\.tsx\./);
 });

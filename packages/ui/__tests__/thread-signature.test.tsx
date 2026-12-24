@@ -14,7 +14,7 @@ import { Hero } from '../src/patterns/hero.js';
 import { buttonVariants } from '../src/primitives/button-variants.js';
 import { Card, CardLink } from '../src/primitives/card.js';
 import { Tabs, TabsList, TabsTrigger } from '../src/primitives/tabs.js';
-import { ArticleCard } from '../src/patterns/article-card.js';
+import { ArticleCard, FeaturedArticleCard } from '../src/patterns/article-card.js';
 import { CodeWindowTitleBar } from '../src/patterns/code-window.js';
 import { CTASection } from '../src/patterns/cta-section.js';
 import { FeatureGrid } from '../src/patterns/feature-grid.js';
@@ -56,6 +56,10 @@ describe('Tabs: one strand under the selected tab', () => {
   it('is flat: no pill, no raised face', () => {
     expect(classesOf(tabs, 'tabs-list')).not.toContain('bg-muted');
     expect(classesOf(tabs, 'tabs-trigger').filter((c) => c.includes('shadow'))).toEqual([]);
+  });
+
+  it('wraps instead of pushing the page sideways at large text', () => {
+    expect(classesOf(tabs, 'tabs-list')).toContain('flex-wrap');
   });
 });
 
@@ -244,6 +248,14 @@ describe('ArticleCard: a missing cover is a flat surface', () => {
     expect(html).not.toContain('bg-linear-to-br');
     expect(html).toContain('data-slot="thread-mark"');
     expect(html.match(/Rule notes/g)).toHaveLength(1);
+  });
+  it('carries the thread on a full-bleed card too, with knots that show on the scrim', () => {
+    const html = renderToStaticMarkup(
+      <FeaturedArticleCard data-testid="card" title="Rule notes" href="#" />,
+    );
+    expect(html).toContain('data-slot="article-card-scrim"');
+    expect(html).toContain('data-slot="thread-mark"');
+    expect(html).toContain('[&amp;_circle]:fill-scrim-foreground');
   });
 });
 

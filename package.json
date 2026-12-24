@@ -16,7 +16,7 @@
     "packages/*"
   ],
   "scripts": {
-    "prepare": "[ -e .git ] && git config merge.interlace-generated.driver true && lefthook install || true",
+    "prepare": "[ -e .git ] && git config merge.interlace-generated.driver true && { [ -n \"$CI\" ] || lefthook install; } || true",
     "hook:staged": "oxlint -c .oxlintrc.json --no-error-on-unmatched-pattern",
     "hook:verify": "B=${TURBO_SCM_BASE:-origin/main}; if git rev-parse -q --verify \"$B\" >/dev/null; then TURBO_SCM_BASE=$B turbo run typecheck test build --affected --output-logs=errors-only; else turbo run typecheck test build --output-logs=errors-only; fi",
     "hook:provedone": "provedone gate --mode enforce",
@@ -65,7 +65,10 @@
     "check:tokens:test": "node --test scripts/check-tokens.test.mjs",
     "ci-table:check": "node scripts/ci-table-lock.mjs",
     "ci-table:test": "node --test scripts/ci-table-lock.test.mjs",
-    "main-alarm:test": "node --test scripts/main-alarm.test.mjs",
+    "vrt-drift:test": "node --test scripts/vrt-drift-steps.test.mjs",
+    "main-alarm:test": "node --test scripts/main-alarm.test.mjs scripts/scheduled-failure-report.test.mjs",
+    "release-sites:test": "node --test scripts/release-sites.test.mjs",
+    "ci-jobs:test": "node --test scripts/ci-test-jobs.test.mjs",
     "check:visual-evidence:test": "node --test scripts/check-visual-evidence.test.mjs",
     "mutate:scope-lock": "node scripts/mutation-ratchet.mjs --scope-lock",
     "mutate:canaries": "node scripts/mutation-canaries.mjs",

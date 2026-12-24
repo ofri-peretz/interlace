@@ -59,7 +59,10 @@ export const HEADLINE_MAX_WORDS = 12;
 
 const COPIED_RESET_MS = 1500;
 
-type InstallHeroProps = Omit<React.ComponentProps<typeof Hero>, 'headline' | 'actions' | 'media'> & {
+type InstallHeroProps = Omit<
+  React.ComponentProps<typeof Hero>,
+  'headline' | 'actions' | 'media'
+> & {
   /** The promise, twelve words or fewer. */
   headline: string;
   /** The exact command a reader pastes into a terminal, without the `$`. */
@@ -86,7 +89,10 @@ function InstallHero({
   const [copied, setCopied] = React.useState(false);
   const reset = useTimeout();
 
-  if (process.env.NODE_ENV !== 'production' && headline.trim().split(/\s+/).length > HEADLINE_MAX_WORDS) {
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    headline.trim().split(/\s+/).length > HEADLINE_MAX_WORDS
+  ) {
     console.warn(`InstallHero: headline has more than ${HEADLINE_MAX_WORDS} words: "${headline}"`);
   }
 
@@ -109,8 +115,10 @@ function InstallHero({
             data-slot="install-hero-command"
             className="flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-border bg-muted/50 ps-4 pe-2"
           >
-            <code className="min-w-0 break-all py-2 font-mono text-code">
-              <span aria-hidden className="select-none text-muted-foreground">$ </span>
+            <code dir="ltr" className="min-w-0 break-all py-2 font-mono text-code">
+              <span aria-hidden className="select-none text-muted-foreground">
+                ${' '}
+              </span>
               {command}
             </code>
             <button
@@ -124,7 +132,11 @@ function InstallHero({
                 'transition-[color,scale] motion-safe:active:scale-[0.97]',
               )}
             >
-              {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+              {copied ? (
+                <Check aria-hidden className="size-4" />
+              ) : (
+                <Copy aria-hidden className="size-4" />
+              )}
               <span aria-live="polite" className="sr-only">
                 {copied ? 'Copied' : ''}
               </span>

@@ -212,7 +212,7 @@ that cries wolf gets approved without reading.
 
 ### CI/CD
 
-**Where we are:** ✅ `auto-deploy.yml` on merge to `main`, per-app deploy workflows,
+**Where we are:** ✅ `scheduled-release.yml` at 07:00 and 19:00 Eastern and on demand, never on merge,
 turbo-affected computation, production URL verification.
 
 ---

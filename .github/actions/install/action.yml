@@ -1,0 +1,8 @@
+name: install
+description: >-
+  Node from .nvmrc and the installed tree, from the setup action our TypeScript repositories share.
+  node_modules is restored on an exact key, so it is what `npm ci` wrote or `npm ci` runs.
+runs:
+  using: composite
+  steps:
+    - uses: ofri-peretz/ts-monorepo-ci/setup@c6a502788f5d17d42d974fc43a6375d9ff97e3fb # main, 2026-12-24

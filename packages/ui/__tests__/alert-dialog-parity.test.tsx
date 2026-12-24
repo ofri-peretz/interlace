@@ -32,3 +32,14 @@ describe('AlertDialogCompose dismiss parity (ENG-54)', () => {
     },
   );
 });
+
+describe('AlertDialogBackdrop', () => {
+  it('dims the page in both themes instead of taking the text colour', () => {
+    render(
+      <AlertDialogCompose open trigger={<button type="button">Open</button>} title="Delete?" />,
+    );
+    const backdrop = document.querySelector('[data-slot="alert-dialog-backdrop"]');
+    expect(backdrop?.className).toContain('bg-black/50');
+    expect(backdrop?.className).not.toContain('bg-foreground');
+  });
+});

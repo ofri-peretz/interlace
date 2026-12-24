@@ -19,32 +19,28 @@ export default function NotFound() {
   return (
     <main
       id="main"
+      tabIndex={-1}
       data-slot="not-found-page"
       className="mx-auto flex min-h-[70vh] w-full max-w-prose flex-col items-center justify-center px-6 py-24 text-center"
     >
       <BrandMark size={56} />
 
-      <p className="mt-8 font-mono text-sm tracking-widest text-muted-foreground">
-        404
-      </p>
+      <p className="mt-8 font-mono text-sm tracking-widest text-muted-foreground">404</p>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         That page wandered off
       </h1>
 
       <p className="mt-4 text-muted-foreground">
-        The URL does not match anything published here. It may have been moved,
-        renamed, or never existed in the first place.
+        The URL does not match anything published here. It may have been moved, renamed, or never
+        existed in the first place.
       </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href="/" className={buttonVariants({ variant: 'default' })}>
           Go home
         </Link>
-        <Link
-          href="/getting-started"
-          className={buttonVariants({ variant: 'outline' })}
-        >
+        <Link href="/getting-started" className={buttonVariants({ variant: 'outline' })}>
           Getting started
         </Link>
       </div>

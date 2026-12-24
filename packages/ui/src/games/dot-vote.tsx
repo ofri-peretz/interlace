@@ -125,7 +125,11 @@ function DotVote({
   const left = dotsLeft(draft, rules);
   const cap = Math.min(dots, maxPerIdea ?? dots);
   const mine = sent ? cleanBallot(sent, ids, rules) : null;
-  const room = tallyDots(mine && !ballotsIncludeOwn ? { ...ballots, 'you': mine } : ballots, ids, rules);
+  const room = tallyDots(
+    mine && !ballotsIncludeOwn ? { ...ballots, 'you': mine } : ballots,
+    ids,
+    rules,
+  );
   const top = Math.max(1, ...room.rows.map((r) => r.dots));
   const textOf = (id: string) => ideas.find((i) => i.id === id)?.text ?? id;
   const countWords = labels?.count ?? plural('dot');
@@ -165,7 +169,11 @@ function DotVote({
       className={cn('grid gap-4', className)}
       {...props}
     >
-      <p id={questionId} data-slot="dot-vote-question" className="font-heading text-lg font-semibold text-balance">
+      <p
+        id={questionId}
+        data-slot="dot-vote-question"
+        className="font-heading text-lg font-semibold text-balance"
+      >
         {question}
       </p>
 
@@ -194,7 +202,9 @@ function DotVote({
                         className={cn(
                           'size-2.5 rounded-full border',
                           'motion-safe:transition-[transform,background-color] motion-safe:duration-(--duration-fast) motion-safe:ease-enter',
-                          i < n ? 'bg-primary border-primary scale-110' : 'border-muted-foreground/50 scale-100',
+                          i < n
+                            ? 'bg-primary border-primary scale-110'
+                            : 'border-muted-foreground/50 scale-100',
                         )}
                       />
                     ))}
@@ -205,7 +215,9 @@ function DotVote({
                       type="button"
                       variant="outline"
                       size="icon"
-                      aria-label={(labels?.remove ?? ((t: string) => `Take a dot from ${t}`))(idea.text)}
+                      aria-label={(labels?.remove ?? ((t: string) => `Take a dot from ${t}`))(
+                        idea.text,
+                      )}
                       disabled={n === 0}
                       onClick={() => change(idea.id, -1)}
                     >
@@ -226,12 +238,14 @@ function DotVote({
               );
             })}
           </ul>
-          <div data-slot="dot-vote-footer" className="flex flex-wrap items-center justify-between gap-4">
+          <div
+            data-slot="dot-vote-footer"
+            className="flex flex-wrap items-center justify-between gap-4"
+          >
             <p aria-live="polite" className="text-muted-foreground text-sm tabular-nums">
-              {(labels?.left ?? ((n: number, f: string) => `${f} ${n === 1 ? 'dot' : 'dots'} left`))(
-                left,
-                nf.format(left),
-              )}
+              {(
+                labels?.left ?? ((n: number, f: string) => `${f} ${n === 1 ? 'dot' : 'dots'} left`)
+              )(left, nf.format(left))}
             </p>
             <Button data-slot="dot-vote-send" size="lg" disabled={left === dots} onClick={send}>
               {labels?.send ?? 'Send my dots'}
@@ -250,7 +264,8 @@ function DotVote({
         {sent
           ? (
               labels?.result ??
-              ((v: number, f: string) => `Sent. ${f} ${v === 1 ? 'person has' : 'people have'} voted so far.`)
+              ((v: number, f: string) =>
+                `Sent. ${f} ${v === 1 ? 'person has' : 'people have'} voted so far.`)
             )(room.voters, nf.format(room.voters))
           : ''}
       </p>
@@ -271,16 +286,26 @@ function DotVote({
                   <span className="text-muted-foreground text-sm font-semibold tabular-nums">
                     {row.rank > 0 ? nf.format(row.rank) : ''}
                   </span>
-                  <span className={cn('min-w-0 text-base text-pretty', yours > 0 && 'font-semibold')}>
+                  <span
+                    className={cn('min-w-0 text-base text-pretty', yours > 0 && 'font-semibold')}
+                  >
                     {textOf(row.id)}
                     {yours > 0 ? (
-                      <span className="text-primary ms-2 text-xs font-medium">
-                        {(labels?.mine ?? ((_: number, f: string) => `Yours: ${f}`))(yours, nf.format(yours))}
+                      <span className="text-primary ms-2 inline-block text-xs font-medium">
+                        {(labels?.mine ?? ((_: number, f: string) => `Yours: ${f}`))(
+                          yours,
+                          nf.format(yours),
+                        )}
                       </span>
                     ) : null}
                   </span>
-                  <span className="text-sm tabular-nums">{countWords(row.dots, nf.format(row.dots))}</span>
-                  <span aria-hidden className="bg-muted col-start-2 col-end-4 block h-2 overflow-hidden rounded-full">
+                  <span className="text-sm tabular-nums">
+                    {countWords(row.dots, nf.format(row.dots))}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="bg-muted col-start-2 col-end-4 block h-2 overflow-hidden rounded-full"
+                  >
                     <span
                       data-slot="dot-vote-fill"
                       className={cn(

@@ -178,3 +178,6 @@ reports/
 # Lost Pixel shots (baselines live in the vrt-baselines release)
 **/.lostpixel/
 alias/ui/LICENSE
+
+# Vitest blob reports (CI shards, merged by `test (lock + unit)`).
+.vitest-reports/

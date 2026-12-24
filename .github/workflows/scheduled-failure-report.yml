@@ -1,0 +1,75 @@
+name: scheduled-failure-report
+
+# Nobody reads scheduled runs. When one of these fails, is cancelled or times out on main, this
+# keeps one open `ci-failure` issue for that workflow and comments on it for each further red run.
+# A person or the sweep agent closes it. scripts/scheduled-failure-report.test.mjs fails when a
+# scheduled workflow is neither listed here nor reports every red run itself.
+#
+# `workflow_run` runs this file from main. It checks out nothing and holds no secret.
+
+on:
+  workflow_run:
+    workflows:
+      - ai-sdlc-audit
+      - ci-duration
+      - ci-nightly
+      - codeql
+      - Control Bands
+      - cq-vrt
+      - review-pace
+      - ringosec fix
+      - Scheduled Release
+      - typescript-benchmarks
+      - ui-nightly
+      - Verification Scorecard
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: scheduled-failure-report-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: report the failed scheduled run
+    if: >-
+      github.event.workflow_run.event == 'schedule' &&
+      contains(fromJSON('["failure", "cancelled", "timed_out"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          # cq-vrt's `drift` job opens the `vrt-drift` issue for a failed run; only when that job
+          # did not succeed is the failure still unheard.
+          if [ "$WORKFLOW/$CONCLUSION" = cq-vrt/failure ]; then
+            drift="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "vrt (drift issue)") | .conclusion')"
+            if [ "$drift" = success ]; then exit 0; fi
+          fi
+          export TITLE="Scheduled run failed: $WORKFLOW"
+          jobs="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | "- \(.name): \(.conclusion)"')"
+          body="$(printf '`%s` ended `%s` on a scheduled run at %s: %s\n\nFailed jobs:\n%s' \
+            "$WORKFLOW" "$CONCLUSION" "$SHA" "$RUN_URL" "${jobs:-- (none listed)}")"
+          gh label create ci-failure --color B60205 --description 'A scheduled run failed on main' --force
+          n="$(gh issue list --state open --label ci-failure --limit 100 --json number,title --jq '[.[] | select(.title == env.TITLE)][0].number')"
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body "$body"
+          else
+            gh issue create --title "$TITLE" --label ci-failure --body "$body"
+          fi

@@ -20,7 +20,7 @@ commit to main (needs an admin token), and a bot "regenerate" PR (its checks nev
 ## Decision
 
 
-1. A feature PR commits sources only. The gate `registry (no generated output in PRs)` fails a
+1. A feature PR commits sources only. The gate, a step of the `packages and registry` job, fails a
    PR whose diff against its merge base touches a generated file, and prints the command that
    puts them back. The release branch (`changeset-release/*`) is the one exemption.
 2. The output is rebuilt from source by every build (`npm run generate -w registry`), so the

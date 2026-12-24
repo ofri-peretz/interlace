@@ -1,0 +1,15 @@
+# Weekly dependency fix, dry run only: it prints the PR it would open and opens nothing.
+name: ringosec fix
+on:
+  schedule:
+    - cron: '37 9 * * 1'
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  fix:
+    # The called workflow declares these; with dry-run on, nothing is written.
+    permissions: { contents: write, pull-requests: write }
+    uses: ringosec/scan/.github/workflows/fix.yml@5b40b5de7db7d4a64437c12a99470bd6e461a5fa
+    with:
+      dry-run: true
+      test-command: npm run generate --workspace=registry && npm test -- --filter='!@interlace/ui'
