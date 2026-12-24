@@ -183,4 +183,22 @@ describe('no run waits in the runner queue for nothing', () => {
       expect(text, file).not.toMatch(/group: .*github\.run_id/);
     }
   });
+
+  it("closing a pull request cancels its own ci run, by joining that run's group", () => {
+    const stop = readFileSync(join(workflows, 'ci-stop-closed.yml'), 'utf8');
+    const group = (text: string) =>
+      /^concurrency:\n(?: {2}.*\n)*? {2}group: (.+)$/m.exec(text)?.[1];
+    const name = /^name: (.+)$/m.exec(ci)?.[1] as string;
+    // Written out: in the other workflow, github.workflow is that workflow's own name.
+    expect(group(stop)).toBe(group(ci)?.replace('${{ github.workflow }}', name));
+    // A fork's branch may carry the name of another pull request's branch.
+    expect(group(ci)).toContain('head.repo.full_name != github.repository');
+    expect(group(ci)).toContain("format(':{0}', github.event.pull_request.number)");
+    expect(stop).toMatch(/^ {2}cancel-in-progress: true$/m);
+    expect(stop).toMatch(
+      /^on:\n {2}pull_request:\n {4}branches: \[main\]\n {4}types: \[closed\]\n(?! )/m,
+    );
+    expect(stop).toMatch(/^permissions: \{\}$/m);
+    expect(stop).not.toContain('uses:');
+  });
 });

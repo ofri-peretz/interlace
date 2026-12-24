@@ -1,0 +1,23 @@
+name: ci-stop-closed
+
+# A merged or closed pull request's `ci` run has nobody left to tell, and holds runner slots other
+# pull requests wait for. Entering that run's concurrency group cancels it: no token, no API call.
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+# ci.yml's group as it reads for this pull request, with its workflow name written out.
+concurrency:
+  group: ci-ci-${{ github.head_ref || github.ref }}${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format(':{0}', github.event.pull_request.number) || '' }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  stop:
+    name: stop ci of a closed pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Joined this pull request's ci concurrency group, which cancels its unfinished run."

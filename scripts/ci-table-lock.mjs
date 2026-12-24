@@ -27,6 +27,7 @@ export const NOT_IN_TABLE = {
   review: 'Claude review: advisory comments, not a gate',
   bench: 'typescript-benchmarks: weekly and manual runs only; skipped on a PR',
   publish: 'typescript-benchmarks: commits the weekly results; skipped on a PR',
+  'stop ci of a closed pull request': 'runs as a PR closes, to cancel its ci run; judges nothing',
 };
 
 // A job's check name: its `name:` (or its key); `${{ … }}` parts match any text. A job that
