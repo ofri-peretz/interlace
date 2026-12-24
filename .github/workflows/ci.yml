@@ -8,11 +8,14 @@ on:
   # The merge queue runs the required checks (typecheck, test, build) on the queued commit.
   merge_group:
     types: [checks_requested]
+  # ci-nightly.yml runs all of this on a schedule, where no push can cancel it.
+  workflow_call:
 
 concurrency:
   # A pull request by its branch; main by ref, so a newer merge cancels the older run (the
-  # newest commit covers it) instead of queueing beside it for the shared runner pool.
-  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # newest commit covers it) instead of queueing beside it for the shared runner pool. By event
+  # too, so a manual run of ci-nightly never cancels the scheduled one.
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -420,7 +423,8 @@ jobs:
   # prevents the same surprise next time.
   storybook-build:
     name: storybook (build)
-    runs-on: ubuntu-latest
+    # The shards' image: node_modules is cached per image, and this job saves it before they start.
+    runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.scope.outputs.matrix }}
       axe: ${{ steps.scope.outputs.axe }}
@@ -437,11 +441,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       # Use turbo so the dep graph fires `@interlace/ui#build` first —
       # storybook stories import from compiled dist (per packages/ui
       # `exports` map pointing at ./dist), so the package must be built
@@ -511,14 +511,11 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       # No --with-deps: apt once took 8 minutes, and the runner image has Chrome's system libraries.
+      # --only-shell: a headless run uses the shell, never the full browser.
       - name: Install Playwright browsers (test-runner uses chromium)
-        run: npx playwright install chromium
+        run: npx playwright install --only-shell chromium
       - name: Restore storybook static build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -594,11 +591,10 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      # The image pull takes as long as the install, so the two run together; `docker run` below
+      # waits for the layers still coming.
+      - run: nohup bash apps/storybook/scripts/visual-docker.sh --pull > /dev/null 2>&1 &
+      - uses: ./.github/actions/install
       - name: Restore storybook static build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:

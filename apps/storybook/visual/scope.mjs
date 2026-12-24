@@ -7,7 +7,8 @@
  * point `@interlace/ui` at `src/`; `packages/<pkg>/src/a/b.tsx` is also looked up as
  * `packages/<pkg>/dist/a/b.js` (tsc writes dist one file per source file) for what has no alias.
  *
- * Unsure means everything: a file the graph cannot place, or one that reaches something other
+ * Unsure means everything: a deleted or renamed script (an unchanged import of it may now resolve
+ * to another file), a file the graph cannot place, or one that reaches something other
  * than a stories file (preview.ts, its CSS, decorators), runs the whole matrix. Only files that
  * cannot change a pixel are skipped (IGNORED below). main and the merge queue always run it all.
  *
@@ -15,12 +16,18 @@
  * writes <storybook-static>/visual-scope.json and prints the GitHub matrix, axe patterns and
  * axe shards for ci.yml.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** Shards a full run uses, per check. A delta run gets its share of these, at least one. */
+/** Shards a full run uses, per check; a delta run never takes more. */
 export const FULL_SHARDS = { a11y: 8, axe: 12 };
+
+/**
+ * Stories files one delta shard takes: about 3 s of axe or matrix work each, which with the job's
+ * own setup stays under 150 s.
+ */
+export const FILES_PER_SHARD = { a11y: 35, axe: 30 };
 
 /** Changed paths that cannot move a pixel or an axe result. */
 const IGNORED = [
@@ -39,6 +46,7 @@ const IGNORED = [
   /^apps\/storybook\/vercel\.json$/,
 ];
 
+const SCRIPT = /\.[cm]?[jt]sx?$/;
 const STORY = /^\.\/src\/stories\/.*\.stories\.[jt]sx?$/;
 const DOCS = /^\.\/src\/stories\/.*\.mdx$/;
 const BASELINE = /^apps\/storybook\/visual\/baselines\/[^/]+\/(.+)\.png$/;
@@ -54,16 +62,20 @@ function graphNames(file) {
 }
 
 /**
- * @param {{ changed: string[], modules: {name: string, reasons?: {moduleName: string}[]}[],
+ * @param {{ changed: string[], deleted?: string[],
+ *   modules: {name: string, reasons?: {moduleName: string}[]}[],
  *   entries: {id: string, importPath: string}[] }} input
  * @returns {{ scope: 'all', reason: string } | { scope: 'delta', stories: string[] }}
  */
-export function scope({ changed, modules, entries }) {
+export function scope({ changed, deleted = [], modules, entries }) {
   const byName = new Map(modules.map((m) => [m.name, m]));
   const importPathOf = new Map(entries.map((e) => [e.id, e.importPath]));
   const stories = new Set();
   for (const file of changed) {
     if (IGNORED.some((re) => re.test(file))) continue;
+    if (SCRIPT.test(file) && deleted.includes(file)) {
+      return { scope: 'all', reason: `${file} was deleted or renamed` };
+    }
     const shot = BASELINE.exec(file);
     if (shot) {
       const path = importPathOf.get(shot[1]);
@@ -75,7 +87,7 @@ export function scope({ changed, modules, entries }) {
     const name = names.find((n) => byName.has(n));
     if (!name) {
       // A script or type file no story imports cannot change a story; anything else might.
-      if (/\.[cm]?[jt]sx?$/.test(file)) continue;
+      if (SCRIPT.test(file)) continue;
       return { scope: 'all', reason: `${file} is not in the story graph` };
     }
     const seen = new Set([name]);
@@ -101,14 +113,14 @@ export function scope({ changed, modules, entries }) {
 }
 
 /**
- * `1/n` … `n/n` for one check: a full run takes all `full` shards, a delta run its share of them,
- * at least one and never more than it has stories files (`total` is every stories file).
+ * `1/n` … `n/n` for one check: a full run takes every shard, a delta run one per `perShard` stories
+ * files it runs, at least one.
  */
-function split(result, total, full) {
+function split(result, full, perShard) {
   const n =
     result.scope === 'all'
       ? full
-      : Math.min(full, Math.max(1, Math.ceil((full * result.stories.length) / total)));
+      : Math.min(full, Math.max(1, Math.ceil(result.stories.length / perShard)));
   return Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
 }
 
@@ -116,8 +128,8 @@ function split(result, total, full) {
  * The GitHub matrix for one scope. Pixels are not judged on a pull request: VRT runs nightly in
  * cq-vrt.yml.
  */
-export function shards(result, total) {
-  return split(result, total, FULL_SHARDS.a11y).map((shard) => ({
+export function shards(result) {
+  return split(result, FULL_SHARDS.a11y, FILES_PER_SHARD.a11y).map((shard) => ({
     check: 'a11y matrix',
     project: '--project=a11y',
     shard,
@@ -125,8 +137,8 @@ export function shards(result, total) {
 }
 
 /** The shards of the story-by-story axe gate. */
-export function axeShards(result, total) {
-  return split(result, total, FULL_SHARDS.axe);
+export function axeShards(result) {
+  return split(result, FULL_SHARDS.axe, FILES_PER_SHARD.axe);
 }
 
 /**
@@ -144,9 +156,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [dir, changedFile] = process.argv.slice(2);
   const entries = Object.values(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).entries);
   const primary = new Set(entries.filter((e) => e.type === 'story').map((e) => e.importPath));
+  const changed = changedFile ? readFileSync(changedFile, 'utf8').split('\n').filter(Boolean) : [];
+  // The diff's paths are from the repo root, and the checkout is the merged tree.
+  const root = fileURLToPath(new URL('../../../', import.meta.url));
   const result = changedFile
     ? scope({
-        changed: readFileSync(changedFile, 'utf8').split('\n').filter(Boolean),
+        changed,
+        deleted: changed.filter((file) => !existsSync(join(root, file))),
         modules: JSON.parse(readFileSync(join(dir, 'preview-stats.json'), 'utf8')).modules,
         entries,
       })
@@ -160,7 +176,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   console.error(
     process.env.GITHUB_ACTIONS ? `::notice title=Storybook accessibility::${ran}` : ran,
   );
-  console.log(`matrix=${JSON.stringify(shards(result, primary.size))}`);
+  console.log(`matrix=${JSON.stringify(shards(result))}`);
   console.log(`axe=${axeArgs(result)}`);
-  console.log(`axe_shards=${JSON.stringify(axeShards(result, primary.size))}`);
+  console.log(`axe_shards=${JSON.stringify(axeShards(result))}`);
 }

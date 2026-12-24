@@ -108,7 +108,7 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     expect(shard).toContain("if: needs.storybook-build.outputs.axe != 'none'");
     expect(shard).toContain('fail-fast: false');
     expect(shard).toContain('shard: ${{ fromJSON(needs.storybook-build.outputs.axe_shards) }}');
-    expect(shard).toMatch(/run: npx playwright install chromium\n/);
+    expect(shard).toMatch(/run: npx playwright install --only-shell chromium\n/);
     expect(shard).not.toMatch(/run: [^\n]*--with-deps/);
     expect(shard).not.toMatch(/^\s+continue-on-error:/m);
   });
@@ -167,11 +167,61 @@ describe('a pull request runs the a11y checks in delta mode', () => {
   });
 });
 
+// A push to main runs every story, but a newer merge cancels it and main-alarm ignores cancelled
+// runs, so what a pull request skipped could go untested for days.
+describe('every story runs nightly, and a red night is heard', () => {
+  const read = (file: string) => readFileSync(join(workflows, file), 'utf8');
+
+  it('ci-nightly calls ci.yml on a schedule, copying none of its jobs', () => {
+    const nightly = read('ci-nightly.yml');
+    expect(nightly).toMatch(/^ {2}schedule:\n {4}- cron: /m);
+    expect(nightly).toContain('uses: ./.github/workflows/ci.yml\n');
+    expect(nightly).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+    expect(nightly).not.toMatch(/steps:|runs-on:|secrets|\bpush:/);
+    expect(read('ci.yml')).toMatch(/^ {2}workflow_call:/m);
+  });
+
+  it("no push or manual run shares the scheduled run's concurrency group", () => {
+    expect(read('ci.yml')).toMatch(/group: ci-.*github\.workflow.*github\.event_name/);
+  });
+
+  it('a failure, timeout or cancellation opens an issue', () => {
+    expect(read('scheduled-failure-report.yml')).toMatch(/^ {6}- ci-nightly$/m);
+  });
+});
+
+describe('the storybook jobs repeat no install and no download', () => {
+  const ci = readFileSync(join(workflows, 'ci.yml'), 'utf8');
+  const job = (name: string) =>
+    ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${name}:`)) ?? '';
+
+  it.each(['storybook-build', 'storybook-a11y-shard', 'storybook-a11y-matrix'])(
+    '%s restores the installed tree instead of running npm ci',
+    (name) => {
+      expect(job(name)).toContain('uses: ./.github/actions/install\n');
+      expect(job(name)).not.toContain('npm ci');
+    },
+  );
+
+  // The cache is keyed by runner image: the build saves it for the shards that wait on it.
+  it("storybook (build) runs on the shards' image", () => {
+    for (const name of ['storybook-build', 'storybook-a11y-shard', 'storybook-a11y-matrix'])
+      expect(job(name)).toContain('runs-on: ubuntu-24.04\n');
+  });
+
+  it('a matrix shard pulls its image while it installs', () => {
+    const matrix = job('storybook-a11y-matrix');
+    const pull = matrix.indexOf('scripts/visual-docker.sh --pull');
+    expect(pull).toBeGreaterThan(-1);
+    expect(pull).toBeLessThan(matrix.indexOf('actions/install'));
+  });
+});
+
 // Wall time on a pull request is mostly waiting for a runner from the shared pool, not job time.
 describe('no run waits in the runner queue for nothing', () => {
   const ci = readFileSync(join(workflows, 'ci.yml'), 'utf8');
 
-  it("no job waits for a separate install job (setup-node's npm cache already warms each one)", () => {
+  it('no job waits for a separate install job (each job restores its own cache)', () => {
     expect(ci).not.toMatch(/^ {2}install:\s*$/m);
     expect(ci).not.toMatch(/needs: \[?install/);
   });
