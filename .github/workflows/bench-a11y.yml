@@ -15,6 +15,7 @@ jobs:
       - name: Matrix shard 4/8 in each variant
         working-directory: apps/storybook
         run: |
+          bash scripts/visual-docker.sh --pull
           for v in base:: noroute::1 reuse:1:1; do
             IFS=: read -r name reuse noroute <<< "$v"
             start=$(date +%s)
