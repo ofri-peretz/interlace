@@ -3,23 +3,24 @@
  * Which stories a pull request can have changed, so its a11y matrix checks only those.
  *
  * Reads the module graph Storybook writes with `--stats-json` (`preview-stats.json`) and walks
- * each changed file up through its importers to the stories files that render it. Stories import
- * `@interlace/ui` from `dist/`, so `packages/<pkg>/src/a/b.tsx` is looked up as
- * `packages/<pkg>/dist/a/b.js` (tsc writes dist one file per source file).
+ * each changed file up through its importers to the stories files that render it. The vite aliases
+ * point `@interlace/ui` at `src/`; `packages/<pkg>/src/a/b.tsx` is also looked up as
+ * `packages/<pkg>/dist/a/b.js` (tsc writes dist one file per source file) for what has no alias.
  *
  * Unsure means everything: a file the graph cannot place, or one that reaches something other
  * than a stories file (preview.ts, its CSS, decorators), runs the whole matrix. Only files that
  * cannot change a pixel are skipped (IGNORED below). main and the merge queue always run it all.
  *
  *   node visual/scope.mjs <storybook-static> <changed-files.txt>
- * writes <storybook-static>/visual-scope.json and prints the GitHub matrix and axe patterns for ci.yml.
+ * writes <storybook-static>/visual-scope.json and prints the GitHub matrix, axe patterns and
+ * axe shards for ci.yml.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** Shards a full run uses, per check. A delta run gets its share of these, at least one. */
-export const FULL_SHARDS = { a11y: 3 };
+export const FULL_SHARDS = { a11y: 8, axe: 12 };
 
 /** Changed paths that cannot move a pixel or an axe result. */
 const IGNORED = [
@@ -33,17 +34,23 @@ const IGNORED = [
   /^\.github\/(?!workflows\/(ci|visual-baselines)\.yml$)/,
   /^\.claude\//,
   /^apps\/storybook\/visual\/a11y-known\.json$/,
+  /^(benchmarks|evals|\.sdlc)\//,
+  /^lefthook\.yml$/,
+  /^apps\/storybook\/vercel\.json$/,
 ];
 
 const STORY = /^\.\/src\/stories\/.*\.stories\.[jt]sx?$/;
 const DOCS = /^\.\/src\/stories\/.*\.mdx$/;
 const BASELINE = /^apps\/storybook\/visual\/baselines\/[^/]+\/(.+)\.png$/;
 
-/** A repo path as the graph names it, or null when it lives outside the graph's two trees. */
-function graphName(file) {
-  if (file.startsWith('apps/storybook/src/')) return `./${file.slice('apps/storybook/'.length)}`;
+/**
+ * The names the graph may give a repo path, none when it lives outside the graph's two trees. A
+ * package source is in the graph as itself (the vite aliases) or as its built file in `dist/`.
+ */
+function graphNames(file) {
+  if (file.startsWith('apps/storybook/src/')) return [`./${file.slice('apps/storybook/'.length)}`];
   const m = /^packages\/([^/]+)\/src\/(.+)\.[cm]?[jt]sx?$/.exec(file);
-  return m ? `./../../packages/${m[1]}/dist/${m[2]}.js` : null;
+  return m ? [`./../../${file}`, `./../../packages/${m[1]}/dist/${m[2]}.js`] : [];
 }
 
 /**
@@ -63,9 +70,10 @@ export function scope({ changed, modules, entries }) {
       if (path) stories.add(path);
       continue; // a baseline whose story is gone is a deletion: nothing to shoot
     }
-    const name = graphName(file);
-    if (!name) return { scope: 'all', reason: `${file} is outside the story graph` };
-    if (!byName.has(name)) {
+    const names = graphNames(file);
+    if (!names.length) return { scope: 'all', reason: `${file} is outside the story graph` };
+    const name = names.find((n) => byName.has(n));
+    if (!name) {
       // A script or type file no story imports cannot change a story; anything else might.
       if (/\.[cm]?[jt]sx?$/.test(file)) continue;
       return { scope: 'all', reason: `${file} is not in the story graph` };
@@ -93,13 +101,32 @@ export function scope({ changed, modules, entries }) {
 }
 
 /**
- * The GitHub matrix for one scope: a delta run gets its share of the full shards. Pixels are not
- * judged on a pull request: VRT runs nightly in cq-vrt.yml.
+ * `1/n` … `n/n` for one check: a full run takes all `full` shards, a delta run its share of them,
+ * at least one and never more than it has stories files (`total` is every stories file).
+ */
+function split(result, total, full) {
+  const n =
+    result.scope === 'all'
+      ? full
+      : Math.min(full, Math.max(1, Math.ceil((full * result.stories.length) / total)));
+  return Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
+}
+
+/**
+ * The GitHub matrix for one scope. Pixels are not judged on a pull request: VRT runs nightly in
+ * cq-vrt.yml.
  */
 export function shards(result, total) {
-  const full = FULL_SHARDS.a11y;
-  const n = result.scope === 'all' ? full : Math.min(full, Math.max(1, Math.ceil((full * result.stories.length) / total)));
-  return Array.from({ length: n }, (_, i) => ({ check: 'a11y matrix', project: '--project=a11y', shard: `${i + 1}/${n}` }));
+  return split(result, total, FULL_SHARDS.a11y).map((shard) => ({
+    check: 'a11y matrix',
+    project: '--project=a11y',
+    shard,
+  }));
+}
+
+/** The shards of the story-by-story axe gate. */
+export function axeShards(result, total) {
+  return split(result, total, FULL_SHARDS.axe);
 }
 
 /**
@@ -108,7 +135,9 @@ export function shards(result, total) {
  */
 export function axeArgs(result) {
   if (result.scope === 'all') return 'all';
-  return result.stories.length ? result.stories.map((p) => p.replace(/^\.\//, '')).join(' ') : 'none';
+  return result.stories.length
+    ? result.stories.map((p) => p.replace(/^\.\//, '')).join(' ')
+    : 'none';
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -123,9 +152,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       })
     : { scope: 'all', reason: 'no diff given (main, merge queue)' };
   writeFileSync(join(dir, 'visual-scope.json'), `${JSON.stringify(result, null, 2)}\n`);
+  const ran =
+    result.scope === 'all'
+      ? `full run: ${result.reason}`
+      : `delta run: ${result.stories.length} of ${primary.size} stories files`;
+  // stderr: ci.yml appends stdout to GITHUB_OUTPUT. The runner reads workflow commands from both.
   console.error(
-    result.scope === 'all' ? `full run: ${result.reason}` : `delta run: ${result.stories.length} stories files`,
+    process.env.GITHUB_ACTIONS ? `::notice title=Storybook accessibility::${ran}` : ran,
   );
   console.log(`matrix=${JSON.stringify(shards(result, primary.size))}`);
   console.log(`axe=${axeArgs(result)}`);
+  console.log(`axe_shards=${JSON.stringify(axeShards(result, primary.size))}`);
 }
