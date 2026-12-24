@@ -58,6 +58,7 @@ jobs:
       - name: the same files in the Vitest addon
         working-directory: apps/storybook
         run: |
+          set +e
           files=$(grep -oE "(PASS|FAIL).*stories\.tsx?" /tmp/r.log | awk '{print $NF}' | sed 's|.*src/stories|src/stories|' | sort -u)
           echo "$files" | wc -l
           npm i --no-save @storybook/addon-vitest@^10.4.0 @vitest/browser-playwright@^4.1.6 @vitest/browser@^4.1.6 --workspace=@interlace/storybook
