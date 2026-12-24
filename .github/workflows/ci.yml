@@ -39,8 +39,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
 
-  test:
-    name: test (lock + unit)
+  # `test (lock + unit)` is the job that carries the required name, over two halves side by side:
+  # the root gates with every workspace's tests but @interlace/ui's, and @interlace/ui's in two
+  # shards, whose coverage it merges and holds.
+  test-gates:
+    name: test (gates)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -52,11 +55,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       # The mutation ratchet's own tests (scripts/mutation-ratchet.mjs): no dependencies, a second.
       - run: npm run mutate:ratchet:test
       # Each canary patch still applies, so moving a line it breaks fails here, not nightly.
@@ -100,13 +99,86 @@ jobs:
       # main-alarm.yml opens an issue while main is red; its logic is tested here, on PRs.
       - run: npm run main-alarm:test
       - run: npm run release-sites:test
+      # The shape of these test jobs and of e2e kit (selftest): nothing dropped, both halves required.
+      - run: npm run ci-jobs:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
       # test first, as registry (drift) does. The release branch keeps its own.
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
-      - run: npm test
+      - run: npm test -- --filter='!@interlace/ui'
+
+  test-ui:
+    name: test (ui ${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/install
+      # Some tests read the published files (the craft skill, llms.txt). A
+      # feature PR no longer commits them, so regenerate from the sources under
+      # test first, as registry (drift) does. The release branch keeps its own.
+      - name: Regenerate the registry output from these sources
+        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+        run: npm run generate --workspace=registry
+      # A shard runs half the files, so it covers half the code: the 100% thresholds are zeroed
+      # here and held by `test (lock + unit)` over the two shards' merged coverage.
+      - run: >-
+          npm test -- --filter=@interlace/ui -- --shard=${{ matrix.shard }}/2
+          --reporter=default --reporter=blob
+          --coverage.thresholds.lines=0 --coverage.thresholds.statements=0
+          --coverage.thresholds.functions=0 --coverage.thresholds.branches=0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ui-blob-${{ matrix.shard }}
+          path: packages/ui/.vitest-reports
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs even when a half failed or was cancelled: a skipped required check counts as passed.
+  test:
+    name: test (lock + unit)
+    needs: [test-gates, test-ui]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Both halves passed
+        env:
+          GATES: ${{ needs.test-gates.result }}
+          UI: ${{ needs.test-ui.result }}
+        run: '[[ "$GATES" == success && "$UI" == success ]]'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/install
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ui-blob-*
+          merge-multiple: true
+          path: packages/ui/.vitest-reports
+      # The thresholds of packages/ui/vitest.config.ts, over both shards: a missing one fails here.
+      - name: Hold @interlace/ui's coverage over both shards
+        working-directory: packages/ui
+        run: npx vitest run --merge-reports
 
   build:
     name: build (turbo)
@@ -565,11 +637,10 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      # The image pull takes as long as the install, so the two run together; `docker run` below
+      # waits for the layers still coming.
+      - run: nohup bash packages/e2e/scripts/selftest-docker.sh --pull > /dev/null 2>&1 &
+      - uses: ./.github/actions/install
       - run: bash packages/e2e/scripts/selftest-docker.sh
 
   # ─── Publish to Chromatic (main only, publish-only) ───────────────────

@@ -6,9 +6,6 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
-// One scenario at a time: each starts a Playwright run with its own browsers.
-test.describe.configure({ mode: 'serial' });
-
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cli = createRequire(import.meta.url).resolve('@playwright/test/cli');
 
@@ -21,7 +18,11 @@ interface Spec {
 }
 
 function runScenario(scenario: string) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k === 'PLAYWRIGHT_BROWSERS_PATH' || !/^(PW_|PLAYWRIGHT)/.test(k)));
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([k]) => k === 'PLAYWRIGHT_BROWSERS_PATH' || !/^(PW_|PLAYWRIGHT)/.test(k),
+    ),
+  );
   const r = spawnSync(process.execPath, [cli, 'test', '-c', 'selftest/inner.config.ts'], {
     cwd: root,
     env: { ...env, SCENARIO: scenario },
@@ -43,7 +44,8 @@ function runScenario(scenario: string) {
           messages: t.results.map((x: any) => x.error?.message ?? '').join('\n'),
           annotations: t.annotations,
         });
-    for (const child of suite.suites ?? []) walk(child, child.title ? [...titles, child.title] : titles);
+    for (const child of suite.suites ?? [])
+      walk(child, child.title ? [...titles, child.title] : titles);
   };
   for (const s of report.suites as any[]) walk(s, []);
   const red = specs.filter((s) => s.status === 'unexpected');
@@ -58,7 +60,12 @@ function runScenario(scenario: string) {
 
 const results = (s: ReturnType<typeof runScenario>) =>
   s.specs.flatMap((x) =>
-    x.annotations.filter((a) => a.type === 'check').map((a) => JSON.parse(a.description ?? '{}') as { id: string; result: string; findings: unknown[] }),
+    x.annotations
+      .filter((a) => a.type === 'check')
+      .map(
+        (a) =>
+          JSON.parse(a.description ?? '{}') as { id: string; result: string; findings: unknown[] },
+      ),
   );
 
 test('a clean site passes every check, in every condition', () => {
@@ -66,7 +73,21 @@ test('a clean site passes every check, in every condition', () => {
   expect(s.red.map((r) => `${r.title}: ${r.messages}`)).toEqual([]);
   expect(s.code).toBe(0);
   const ids = results(s).map((r) => r.id);
-  for (const id of ['structure clean', 'axe clean dark-390', 'reflow clean reflow-320', 'axe clean contrast-more-390', 'script-direction clean', 'header-on-top clean 390', 'header-on-top clean 1440', 'reveals-arrived clean', 'cls clean', 'first-paint-solid clean', 'settles clean phone', 'settles clean desktop', 'structure not-found'])
+  for (const id of [
+    'structure clean',
+    'axe clean dark-390',
+    'reflow clean reflow-320',
+    'axe clean contrast-more-390',
+    'script-direction clean',
+    'header-on-top clean 390',
+    'header-on-top clean 1440',
+    'reveals-arrived clean',
+    'cls clean',
+    'first-paint-solid clean',
+    'settles clean phone',
+    'settles clean desktop',
+    'structure not-found',
+  ])
     expect(ids).toContain(id);
   expect(results(s).every((r) => r.result === 'pass')).toBe(true);
 });
@@ -95,19 +116,25 @@ test('an unlisted failure is red: page, condition, measured value and fix', () =
   const s = runScenario('unlisted');
   expect(s.code).toBe(1);
   expect(s.red).toHaveLength(1);
-  expect(s.red[0]?.messages).toMatch(/reflow failed on broken-reflow at reflow-320: the page scrolls sideways by \d+px\nfix: let the widest element wrap/);
+  expect(s.red[0]?.messages).toMatch(
+    /reflow failed on broken-reflow at reflow-320: the page scrolls sideways by \d+px\nfix: let the widest element wrap/,
+  );
 });
 
 test('a listed failure that now passes is red, with the line to delete', () => {
   const s = runScenario('known-stale');
   expect(s.code).toBe(1);
   expect(s.red).toHaveLength(1);
-  expect(s.red[0]?.messages).toContain('"axe clean light-1440" is listed as a known failure and now passes: delete the line');
+  expect(s.red[0]?.messages).toContain(
+    '"axe clean light-1440" is listed as a known failure and now passes: delete the line',
+  );
 });
 
 test('a known failure that names no check is red', () => {
   const s = runScenario('known-typo');
-  expect(s.red.map((r) => r.title)).toEqual(['page list > the known failures name checks that exist']);
+  expect(s.red.map((r) => r.title)).toEqual([
+    'page list > the known failures name checks that exist',
+  ]);
   expect(s.red[0]?.messages).toContain('axe clean no-such-condition');
 });
 
