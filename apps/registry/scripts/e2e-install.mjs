@@ -86,7 +86,9 @@ const ONLY = flag('only')?.split(',').filter(Boolean) ?? null;
 const INSTALLER = (flag('installer') || 'npx --yes shadcn@latest add').split(/\s+/).filter(Boolean);
 const install = (baseUrl, names, cwd) => {
   const [cmd, ...args] = INSTALLER.map((t) => t.replaceAll('{registry}', baseUrl));
-  return run(cmd, [...args, '--overwrite', '--yes', ...names.map((n) => `@interlace/${n}`)], cwd, { quiet: true });
+  return run(cmd, [...args, '--overwrite', '--yes', ...names.map((n) => `@interlace/${n}`)], cwd, {
+    quiet: true,
+  });
 };
 
 // ─── Subprocess helper ───────────────────────────────────────────────────────
@@ -254,84 +256,29 @@ const transitiveClosure = async (roots) => {
     seen.add(name);
     let item;
     try {
-      item = JSON.parse(
-        await readFile(path.join(PUBLIC_DIR, 'r', `${name}.json`), 'utf8'),
-      );
+      item = JSON.parse(await readFile(path.join(PUBLIC_DIR, 'r', `${name}.json`), 'utf8'));
     } catch {
       continue;
     }
     for (const dep of item.registryDependencies ?? []) {
-      const depName = dep.split('/').pop().replace(/\.json$/, '');
+      const depName = dep
+        .split('/')
+        .pop()
+        .replace(/\.json$/, '');
       if (!seen.has(depName)) queue.push(depName);
     }
   }
   return seen;
 };
 
-// ─── Main ────────────────────────────────────────────────────────────────────
+// ─── The consumer's app ──────────────────────────────────────────────────────
 
-const main = async () => {
-  const started = Date.now();
-  let registry = null;
-  let baseUrl = REMOTE_URL;
-
-  if (!baseUrl) {
-    registry = await startRegistryServer();
-    baseUrl = registry.url;
-    console.log(`registry served at ${baseUrl}`);
-  }
-
-  const index = JSON.parse(
-    await readFile(path.join(PUBLIC_DIR, 'r', 'index.json'), 'utf8'),
-  );
-  // Every name here becomes BOTH a URL path (`/r/<name>.json`) and a file path
-  // in the scratch tree, and it arrives from a JSON file on disk — so this
-  // validation is not ceremony. CodeQL flags the dataflow as
-  // `js/file-access-to-http` ("outbound network request depends on file data")
-  // and the honest response is a guard, not a suppression: a generated
-  // `index.json` with a `..` or a slash in a name would escape both the URL
-  // and the directory. The registry's own naming rule is this exact charset.
-  const NAME_RE = /^[a-z][a-z0-9-]*$/;
-  const itemNames = index.items
-    .map((i) => i.name)
-    .filter((n) => !ONLY || ONLY.includes(n));
-  const badNames = itemNames.filter((n) => !NAME_RE.test(n));
-  if (badNames.length) {
-    throw new Error(
-      `registry index contains item name(s) outside [a-z0-9-]: ${badNames.join(', ')}`,
-    );
-  }
-
-  const scratchRoot = await mkdtemp(path.join(tmpdir(), 'interlace-e2e-'));
+/**
+ * A plain Next.js app in `scratchRoot/app`, dependencies installed. It needs nothing from the
+ * registry, so it runs beside the registry's `next build` instead of after it.
+ */
+const scaffoldApp = async (scratchRoot) => {
   const app = path.join(scratchRoot, 'app');
-  const results = {
-    generatedAt: new Date().toISOString(),
-    registryUrl: REMOTE_URL ?? '(next start + recording proxy)',
-    consumerProfile:
-      'pre-existing components.json — `shadcn init` is NOT run, so lib/utils.ts must arrive from the `cn` item',
-    itemCount: itemNames.length,
-    steps: {},
-    items: {},
-  };
-
-  const finish = async (exitCode) => {
-    results.durationSeconds = Math.round((Date.now() - started) / 1000);
-    results.ok = exitCode === 0;
-    // A `--only` run is a partial: writing it would replace the committed
-    // record of the last FULL pass with a two-item file.
-    const resultsPath = ONLY
-      ? RESULTS_FILE.replace(/\.json$/, '.partial.json')
-      : RESULTS_FILE;
-    await writeFile(resultsPath, JSON.stringify(results, null, 2) + '\n');
-    registry?.close();
-    if (!KEEP) await rm(scratchRoot, { recursive: true, force: true });
-    else console.log(`scratch app kept at ${app}`);
-    console.log(
-      `${results.ok ? 'PASS' : 'FAIL'} — results written to ${resultsPath}`,
-    );
-    process.exit(exitCode);
-  };
-
   // 1. Scaffold a real Next.js app. NOT followed by `shadcn init` — see the
   //    header. This is a plain app that has never met our registry.
   console.log('\n▸ scaffolding Next.js app …');
@@ -339,9 +286,7 @@ const main = async () => {
   // we pin below. `@latest` emits config the pinned next rejects (observed
   // 2026-10-11: create-next-app 16.4.0 writes `partialPrefetching`, which
   // next 16.2.9's NextConfig type lacks → the build fails type-checking).
-  const nextVersion = createRequire(import.meta.url)(
-    'next/package.json',
-  ).version;
+  const nextVersion = createRequire(import.meta.url)('next/package.json').version;
   const create = await run(
     'npx',
     [
@@ -361,9 +306,7 @@ const main = async () => {
     { quiet: true },
   );
   if (create.code !== 0) {
-    results.steps.createNextApp = { ok: false, log: tail(create.out) };
-    console.error(create.out);
-    return finish(1);
+    return { step: { ok: false, log: tail(create.out) }, output: create.out };
   }
 
   // Pin the scaffold to the next WE ship. create-next-app resolves the
@@ -378,13 +321,81 @@ const main = async () => {
   appPkg.dependencies.next = nextVersion;
   await writeFile(appPkgPath, JSON.stringify(appPkg, null, 2) + '\n');
   const scaffoldInstall = await run('npm', ['install'], app, { quiet: true });
-  results.steps.createNextApp = {
-    ok: scaffoldInstall.code === 0,
-    pinnedNext: nextVersion,
-    log: tail(create.out + scaffoldInstall.out),
+  return {
+    step: {
+      ok: scaffoldInstall.code === 0,
+      pinnedNext: nextVersion,
+      log: tail(create.out + scaffoldInstall.out),
+    },
+    output: scaffoldInstall.out,
   };
-  if (scaffoldInstall.code !== 0) {
-    console.error(scaffoldInstall.out);
+};
+
+// ─── Main ────────────────────────────────────────────────────────────────────
+
+const main = async () => {
+  const started = Date.now();
+  let registry = null;
+  let baseUrl = REMOTE_URL;
+
+  const scratchRoot = await mkdtemp(path.join(tmpdir(), 'interlace-e2e-'));
+  const app = path.join(scratchRoot, 'app');
+  const scaffolding = scaffoldApp(scratchRoot);
+  // Awaited below; this only stops a failure during the registry build being reported twice.
+  scaffolding.catch(() => undefined);
+
+  if (!baseUrl) {
+    registry = await startRegistryServer();
+    baseUrl = registry.url;
+    console.log(`registry served at ${baseUrl}`);
+  }
+
+  const index = JSON.parse(await readFile(path.join(PUBLIC_DIR, 'r', 'index.json'), 'utf8'));
+  // Every name here becomes BOTH a URL path (`/r/<name>.json`) and a file path
+  // in the scratch tree, and it arrives from a JSON file on disk — so this
+  // validation is not ceremony. CodeQL flags the dataflow as
+  // `js/file-access-to-http` ("outbound network request depends on file data")
+  // and the honest response is a guard, not a suppression: a generated
+  // `index.json` with a `..` or a slash in a name would escape both the URL
+  // and the directory. The registry's own naming rule is this exact charset.
+  const NAME_RE = /^[a-z][a-z0-9-]*$/;
+  const itemNames = index.items.map((i) => i.name).filter((n) => !ONLY || ONLY.includes(n));
+  const badNames = itemNames.filter((n) => !NAME_RE.test(n));
+  if (badNames.length) {
+    throw new Error(
+      `registry index contains item name(s) outside [a-z0-9-]: ${badNames.join(', ')}`,
+    );
+  }
+
+  const results = {
+    generatedAt: new Date().toISOString(),
+    registryUrl: REMOTE_URL ?? '(next start + recording proxy)',
+    consumerProfile:
+      'pre-existing components.json — `shadcn init` is NOT run, so lib/utils.ts must arrive from the `cn` item',
+    itemCount: itemNames.length,
+    steps: {},
+    items: {},
+  };
+
+  const finish = async (exitCode) => {
+    results.durationSeconds = Math.round((Date.now() - started) / 1000);
+    results.ok = exitCode === 0;
+    // A `--only` run is a partial: writing it would replace the committed
+    // record of the last FULL pass with a two-item file.
+    const resultsPath = ONLY ? RESULTS_FILE.replace(/\.json$/, '.partial.json') : RESULTS_FILE;
+    await writeFile(resultsPath, JSON.stringify(results, null, 2) + '\n');
+    registry?.close();
+    if (!KEEP) await rm(scratchRoot, { recursive: true, force: true });
+    else console.log(`scratch app kept at ${app}`);
+    console.log(`${results.ok ? 'PASS' : 'FAIL'} — results written to ${resultsPath}`);
+    process.exit(exitCode);
+  };
+
+  // 1. The scaffold, started above beside the registry build.
+  const scaffold = await scaffolding;
+  results.steps.createNextApp = scaffold.step;
+  if (!scaffold.step.ok) {
+    console.error(scaffold.output);
     return finish(1);
   }
 
@@ -397,8 +408,7 @@ const main = async () => {
   );
   // The premise of the whole profile: this file does not exist yet.
   const utilsPreexisting =
-    existsSync(path.join(app, 'lib/utils.ts')) ||
-    existsSync(path.join(app, 'src/lib/utils.ts'));
+    existsSync(path.join(app, 'lib/utils.ts')) || existsSync(path.join(app, 'src/lib/utils.ts'));
   results.steps.consumerProfile = {
     ok: !utilsPreexisting,
     shadcnInitRun: false,
@@ -415,14 +425,16 @@ const main = async () => {
   //    code answers "does this registry install at all".
   console.log(`\n▸ installing ${itemNames.length} items …`);
   const add = await install(baseUrl, itemNames, app);
-  results.steps.add = { ok: add.code === 0, installer: INSTALLER.join(' '), log: tail(add.out, 20000) };
+  results.steps.add = {
+    ok: add.code === 0,
+    installer: INSTALLER.join(' '),
+    log: tail(add.out, 20000),
+  };
 
   // 4. Per-item attribution: every declared target must exist on disk.
   let missing = 0;
   for (const name of itemNames) {
-    const item = JSON.parse(
-      await readFile(path.join(PUBLIC_DIR, 'r', `${name}.json`), 'utf8'),
-    );
+    const item = JSON.parse(await readFile(path.join(PUBLIC_DIR, 'r', `${name}.json`), 'utf8'));
     // shadcn reads a leading `~/` as the project root (a root config file such as .browserslistrc).
     const targets = item.files.map((f) => f.target.replace(/^~\//, ''));
     const absent = targets.filter(
@@ -459,9 +471,7 @@ const main = async () => {
   if (registry) {
     const closure = await transitiveClosure(itemNames);
     const fetched = new Set(
-      registry.requested
-        .map((u) => /^\/r\/(.+)\.json$/.exec(u)?.[1])
-        .filter(Boolean),
+      registry.requested.map((u) => /^\/r\/(.+)\.json$/.exec(u)?.[1]).filter(Boolean),
     );
     const unfetched = [...closure].filter((n) => !fetched.has(n)).sort();
     // And assert the served dependency lists themselves no longer name
@@ -476,14 +486,10 @@ const main = async () => {
     // after that guard landed. Testing `probe` itself is both the honest place
     // for the check and the one a static analyser can follow.
     if (!NAME_RE.test(probe)) {
-      throw new Error(
-        `refusing to build a URL from an item name outside [a-z0-9-]: ${probe}`,
-      );
+      throw new Error(`refusing to build a URL from an item name outside [a-z0-9-]: ${probe}`);
     }
     const served = await (await fetch(`${baseUrl}/r/${probe}.json`)).json();
-    const leakedOrigin = (served.registryDependencies ?? []).some((d) =>
-      d.startsWith(PROD_ORIGIN),
-    );
+    const leakedOrigin = (served.registryDependencies ?? []).some((d) => d.startsWith(PROD_ORIGIN));
     results.steps.originProvenance = {
       ok: unfetched.length === 0 && !leakedOrigin,
       closureSize: closure.size,
@@ -511,9 +517,7 @@ const main = async () => {
   //    deleted with it — which is how a 14,314-byte item arrived as 2,712
   //    bytes with no version in it. Flipping the flag and re-adding is cheap
   //    and is the only way this assertion means anything.
-  const bannerProbe = ['button', 'card', 'skeleton'].filter((n) =>
-    itemNames.includes(n),
-  );
+  const bannerProbe = ['button', 'card', 'skeleton'].filter((n) => itemNames.includes(n));
   const bannerFor = (name) => {
     const p = ['components/ui', 'src/components/ui']
       .map((d) => path.join(app, d, `${name}.tsx`))
@@ -524,10 +528,7 @@ const main = async () => {
   for (const rsc of [true, false]) {
     const cfg = componentsJsonFor(baseUrl);
     cfg.rsc = rsc;
-    await writeFile(
-      path.join(app, 'components.json'),
-      JSON.stringify(cfg, null, 2) + '\n',
-    );
+    await writeFile(path.join(app, 'components.json'), JSON.stringify(cfg, null, 2) + '\n');
     await install(baseUrl, bannerProbe, app);
     const missingBanner = [];
     for (const name of bannerProbe) {
@@ -565,9 +566,7 @@ const main = async () => {
       .map((p) => path.join(app, p))
       .find((p) => existsSync(p));
     const barrel = styleDir && path.join(styleDir, 'index.css');
-    const sheets = styleDir
-      ? (await readdir(styleDir)).filter((f) => f.endsWith('.css'))
-      : [];
+    const sheets = styleDir ? (await readdir(styleDir)).filter((f) => f.endsWith('.css')) : [];
     if (barrel && existsSync(barrel)) {
       const rel = path.relative(path.dirname(cssPath), styleDir);
       const css = await readFile(cssPath, 'utf8');
