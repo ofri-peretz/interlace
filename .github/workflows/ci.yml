@@ -522,6 +522,7 @@ jobs:
           name: storybook-static
           path: apps/storybook/storybook-static
       # Every story on main; on a pull request the stories files its diff reaches (STORIES).
+      # Every core gets a worker (the default leaves one idle): pages wait on the browser.
       - name: Run axe against the stories this change reaches
         working-directory: apps/storybook
         env:
@@ -529,7 +530,7 @@ jobs:
         run: |
           npx http-server storybook-static -p 6006 -s &
           npx wait-on tcp:6006
-          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=${{ matrix.shard }} $STORIES
+          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES
       # ENG-88: every play() again with prefers-reduced-motion: reduce. Same
       # assertions, same end state; only stories with a play function (play-fn tag).
       # --includeTags last: it reads every argument after it as a tag, stories files included.
@@ -541,7 +542,7 @@ jobs:
         run: |
           (npx http-server storybook-static -p 6007 -s &)
           npx wait-on tcp:6007
-          npx test-storybook --config-dir .storybook --url http://localhost:6007 --shard=${{ matrix.shard }} $STORIES --includeTags play-fn
+          npx test-storybook --config-dir .storybook --url http://localhost:6007 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES --includeTags play-fn
 
   # The one `storybook (a11y)` result over every shard. Red unless the build passed and the shards
   # passed, or there was nothing to run.

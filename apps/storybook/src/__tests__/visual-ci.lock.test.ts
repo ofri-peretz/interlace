@@ -120,7 +120,7 @@ describe('a pull request runs the a11y checks in delta mode', () => {
       .map((l) => l.trim())
       .filter((l) => l.startsWith('npx test-storybook '));
     const run = (port: number) =>
-      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} $STORIES`;
+      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} --maxWorkers=100% $STORIES`;
     // --includeTags takes every argument after it as a tag, so it comes last.
     expect(commands).toEqual([run(6006), `${run(6007)} --includeTags play-fn`]);
     const stories =
