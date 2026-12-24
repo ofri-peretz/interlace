@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isVisual, evidenceRows, evidenceLinks, judge } from './check-visual-evidence.mjs';
+import {
+  isVisual,
+  evidenceRows,
+  evidenceLinks,
+  judge,
+  reminder,
+} from './check-visual-evidence.mjs';
 
 const IMG = 'https://example.test/shot.png';
 const body = (rows) =>
@@ -144,4 +150,14 @@ test('a motion change needs a GIF or video in at least one row', async () => {
     media('image/gif'),
   );
   assert.deepEqual(moving.problems, []);
+});
+
+test('before a push, the reminder names both viewports, and stays quiet without a visual change', () => {
+  assert.equal(reminder(['scripts/x.mjs', 'packages/ui/src/primitives/button.test.tsx']), null);
+  const still = reminder(UI);
+  assert.match(still, /button\.tsx/);
+  assert.match(still, /390 px/);
+  assert.match(still, /desktop row/);
+  assert.doesNotMatch(still, /GIF/);
+  assert.match(reminder(['packages/ui/src/effects/aurora.tsx']), /GIF or video/);
 });
