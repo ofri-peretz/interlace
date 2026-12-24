@@ -1,0 +1,17 @@
+name: ci-nightly
+
+# All of ci.yml on main once a night: every story, never cancelled by a push. A push to main runs
+# the same, but a newer merge cancels it and main-alarm ignores cancelled runs, so what a pull
+# request skipped could stay untested. A red night opens an issue (scheduled-failure-report.yml).
+
+on:
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml

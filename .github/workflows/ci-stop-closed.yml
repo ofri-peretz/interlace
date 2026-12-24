@@ -9,7 +9,7 @@ on:
 
 # ci.yml's group as it reads for this pull request, with its workflow name written out.
 concurrency:
-  group: ci-ci-${{ github.head_ref || github.ref }}${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format(':{0}', github.event.pull_request.number) || '' }}
+  group: ci-ci-${{ github.event_name }}-${{ github.head_ref || github.ref }}${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format(':{0}', github.event.pull_request.number) || '' }}
   cancel-in-progress: true
 
 permissions: {}
