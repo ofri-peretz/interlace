@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './bench';
 
 import { MODES, storiesFor, type Mode } from './matrix';
 import { stage } from './stage';
@@ -163,6 +164,7 @@ async function focusFindings(page: Page): Promise<Finding[]> {
 function judge(key: string, findings: Finding[]): void {
   const known = new Set(KNOWN[key] ?? []);
   const found = new Set(findings.map((f) => f.rule));
+  console.log(`BF ${key} ${[...found].sort().join(',')}`);
   const fresh = findings.filter((f) => !known.has(f.rule));
   const fixed = [...known].filter((r) => !found.has(r));
   const lines: string[] = [];
@@ -183,11 +185,14 @@ for (const mode of A11Y_MODES) {
   test.describe(mode.name, () => {
     for (const story of storiesFor(mode)) {
       test(`${story.title} › ${story.name}`, async ({ page }) => {
+        const t0 = Date.now();
         await stage(page, story.id, mode);
+        const t1 = Date.now();
         const findings = [
           ...(REFLOW_MODES.has(mode.name) ? await reflowFinding(page) : []),
           ...(await axeFindings(page, mode)),
         ];
+        console.log(`BT stage=${t1 - t0} check=${Date.now() - t1}`);
         judge(`${mode.name}/${story.id}`, findings);
       });
     }
@@ -197,8 +202,12 @@ for (const mode of A11Y_MODES) {
 test.describe('focus', () => {
   for (const story of storiesFor(LIGHT).filter((s) => !s.reference)) {
     test(`${story.title} › ${story.name}`, async ({ page }) => {
+      const t0 = Date.now();
       await stage(page, story.id, LIGHT);
-      judge(`focus/${story.id}`, await focusFindings(page));
+      const t1 = Date.now();
+      const found = await focusFindings(page);
+      console.log(`BT focusstage=${t1 - t0} focus=${Date.now() - t1}`);
+      judge(`focus/${story.id}`, found);
     });
   }
 });

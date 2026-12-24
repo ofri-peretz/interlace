@@ -1,0 +1,85 @@
+name: bench a11y
+on:
+  push:
+    branches: ['bench/**']
+permissions:
+  contents: read
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/install
+      - run: npx turbo run build-storybook --filter=@interlace/storybook
+      - name: Matrix shard 4/8 in each variant
+        working-directory: apps/storybook
+        run: |
+          for v in base:: noroute::1 reuse:1:1; do
+            IFS=: read -r name reuse noroute <<< "$v"
+            start=$(date +%s)
+            BENCH_REUSE=$reuse BENCH_NOROUTE=$noroute bash scripts/visual-docker.sh --project=a11y --shard=4/8 --reporter=list > /tmp/$name.log 2>&1 || true
+            BENCH_REUSE=$reuse BENCH_NOROUTE=$noroute bash scripts/visual-docker.sh --project=a11y --grep=Seeded --reporter=list > /tmp/$name-seed.log 2>&1 || true
+            echo "== $name $(( $(date +%s) - start ))s"
+            grep -E "^ +[0-9]+ (passed|failed|flaky|skipped)" /tmp/$name.log
+            cat /tmp/$name.log /tmp/$name-seed.log | grep -o 'BT .*' | tr ' ' '\n' | awk -F= 'NF==2{s[$1]+=$2;n[$1]++} END{for(k in s) printf "%s n=%d mean=%dms\n",k,n[k],s[k]/n[k]}'
+            cat /tmp/$name.log | grep -o 'BF .*' | sort > /tmp/$name.findings
+            grep -o 'BF .*' /tmp/$name-seed.log | sort
+            wc -l < /tmp/$name.findings
+          done
+          diff /tmp/base.findings /tmp/noroute.findings && echo "noroute: same findings as base"
+          diff /tmp/base.findings /tmp/reuse.findings && echo "reuse: same findings as base" || true
+  runner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/install
+      - run: npx playwright install --only-shell chromium
+      - run: npx turbo run build-storybook --filter=@interlace/storybook
+      - name: test-runner shard 3/12 and the seeded story
+        working-directory: apps/storybook
+        run: |
+          (npx http-server storybook-static -p 6006 -s &)
+          npx wait-on tcp:6006
+          start=$(date +%s)
+          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=3/12 --maxWorkers=100% > /tmp/r.log 2>&1 || true
+          echo "== test-runner 3/12 $(( $(date +%s) - start ))s"
+          grep -E "^(Tests:|Time:)" /tmp/r.log
+          grep -o 'BR .*' /tmp/r.log | tr ' ' '\n' | awk -F= 'NF==2{s[$1]+=$2;n[$1]++} END{for(k in s) printf "%s n=%d mean=%dms total=%ds\n",k,n[k],s[k]/n[k],s[k]/1000}'
+          npx test-storybook --config-dir .storybook --url http://localhost:6006 zz-seeded > /tmp/s.log 2>&1 || true
+          grep -E "\[(critical|serious|moderate|minor)\]|violation|Tests:" /tmp/s.log | head -20
+      - name: the same files in the Vitest addon
+        working-directory: apps/storybook
+        run: |
+          files=$(grep -oE "(PASS|FAIL).*stories\.tsx?" /tmp/r.log | awk '{print $NF}' | sed 's|.*src/stories|src/stories|' | sort -u)
+          echo "$files" | wc -l
+          npm i --no-save @storybook/addon-vitest@^10.4.0 @vitest/browser-playwright@^4.1.6 @vitest/browser@^4.1.6 --workspace=@interlace/storybook
+          cat > vitest.bench.config.ts <<'C'
+          import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+          import { playwright } from '@vitest/browser-playwright';
+          import { defineConfig } from 'vitest/config';
+
+          export default defineConfig({
+            plugins: [storybookTest({ configDir: '.storybook' })],
+            test: {
+              name: 'storybook',
+              browser: {
+                enabled: true,
+                headless: true,
+                provider: playwright(),
+                instances: [{ browser: 'chromium' }],
+              },
+            },
+          });
+          C
+          sed -i "0,/^    a11y: {/s//    a11y: {\n      test: 'error',/" .storybook/preview.ts
+          grep -A2 "^    a11y: {" .storybook/preview.ts
+          for run in 1 2; do
+            start=$(date +%s)
+            npx vitest run -c vitest.bench.config.ts $files > /tmp/v.log 2>&1 || true
+            echo "== vitest addon run $run $(( $(date +%s) - start ))s"
+            grep -E "Test Files|Tests |Duration|Error:" /tmp/v.log | head -20
+          done
+          npx vitest run -c vitest.bench.config.ts zz-seeded > /tmp/vs.log 2>&1 || true
+          head -80 /tmp/vs.log

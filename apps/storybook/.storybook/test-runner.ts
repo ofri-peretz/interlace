@@ -152,7 +152,10 @@ const config: TestRunnerConfig = {
 
     // A play may wait for its first piece only (Reveal > Sequenced), or not
     // wait at all. Judge the story at rest, never a fade part of the way in.
+    const marks: [string, number][] = [['start', Date.now()]];
+    const mark = (n: string) => marks.push([n, Date.now()]);
     await page.evaluate(settle);
+    mark('settle');
 
     /**
      * A padded story's root must FILL the canvas.
@@ -238,6 +241,7 @@ const config: TestRunnerConfig = {
       { tags: STRICT_TAGS, rules: ruleOverrides, aaaDisabled: AAA_RULES_DISABLED },
     );
 
+    mark('axe');
     if (results.violations.length > 0) {
       const lines = ['', `=== A11Y violations in story: ${context.title} > ${context.name} ===`];
       for (const v of results.violations) {
@@ -342,6 +346,7 @@ const config: TestRunnerConfig = {
       { rules: ruleOverrides, colourRules: COLOUR_RULES },
     );
 
+    mark('themes');
     if (matrix.themes.length < MIN_THEMES) {
       throw new Error(
         `Theme sweep found ${matrix.themes.length} theme(s) (${matrix.themes.join(', ')}) ` +
@@ -368,6 +373,10 @@ const config: TestRunnerConfig = {
     }
 
     await checkAtPhoneWidth(page, `${context.title} > ${context.name}`, ruleOverrides);
+    mark('phone');
+    console.log(
+      `BR ${marks.slice(1).map(([n, t], i) => `${n}=${t - marks[i][1]}`).join(' ')}`,
+    );
 
     // ─── Styling-sanity sweep ─────────────────────────────────────────
     // Cheap per-story computed-style checks. Catches the failure mode where

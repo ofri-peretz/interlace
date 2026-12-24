@@ -23,7 +23,7 @@ import { settle } from './settle';
  */
 export async function stage(page: Page, id: string, mode: Mode): Promise<void> {
   await page.setViewportSize(mode.viewport);
-  await page.route(
+  if (!process.env.BENCH_NOROUTE) await page.route(
     (url) => url.hostname !== '127.0.0.1' && url.hostname !== 'localhost',
     (route) => route.abort(),
   );

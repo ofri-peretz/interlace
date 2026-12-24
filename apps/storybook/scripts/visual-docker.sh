@@ -26,6 +26,8 @@ exec docker run --rm --ipc=host --init \
   -e HOME=/tmp \
   -e CI="${CI:-}" \
   -e INTERLACE_VISUAL_DOCKER=1 \
+  -e BENCH_REUSE="${BENCH_REUSE:-}" \
+  -e BENCH_NOROUTE="${BENCH_NOROUTE:-}" \
   -e INTERLACE_VISUAL_SCOPE="${INTERLACE_VISUAL_SCOPE:-}" \
   -v "$root:$root" \
   -w "$here" \

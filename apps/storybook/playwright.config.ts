@@ -24,6 +24,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:6007',
     // The determinism contract: reduce completes every draw instantly.
+    launchOptions: process.env.BENCH_NOROUTE
+      ? { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] }
+      : {},
     // A context option: directly under `use` Playwright ignores it silently.
     contextOptions: { reducedMotion: 'reduce' },
     // Canvas is Desktop Chrome's 1280×720 @1x (the project spread below
