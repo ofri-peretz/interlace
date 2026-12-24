@@ -1,41 +1,8 @@
 name: install
 description: >-
-  Node from .nvmrc and the installed tree. node_modules is restored by OS image, Node version and
-  lockfile hash, with no fallback key, so it is either what `npm ci` wrote for this lockfile or
-  `npm ci` runs.
+  Node from .nvmrc and the installed tree, from the setup action our TypeScript repositories share.
+  node_modules is restored on an exact key, so it is what `npm ci` wrote or `npm ci` runs.
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-      id: node
-      with:
-        node-version-file: .nvmrc
-    # ubuntu-latest and ubuntu-24.04 are different images behind the same runner.os.
-    - id: image
-      shell: bash
-      run: echo "os=$ImageOS" >> "$GITHUB_OUTPUT"
-    - id: modules
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-      with:
-        path: |
-          node_modules
-          apps/*/node_modules
-          packages/*/node_modules
-        key: node-modules-${{ runner.os }}-${{ steps.image.outputs.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
-    - if: steps.modules.outputs.cache-hit != 'true'
-      shell: bash
-      run: npm ci --no-audit --no-fund
-    # Saved straight after the install, before a test can write into the tree.
-    - if: steps.modules.outputs.cache-hit != 'true'
-      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-      with:
-        path: |
-          node_modules
-          apps/*/node_modules
-          packages/*/node_modules
-        key: node-modules-${{ runner.os }}-${{ steps.image.outputs.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
-    # What a workspace's postinstall writes outside node_modules (apps/landing's .source) is not in
-    # the cache and follows the sources, not the lockfile.
-    - if: steps.modules.outputs.cache-hit == 'true'
-      shell: bash
-      run: npm run postinstall --workspaces --if-present
+    - uses: ofri-peretz/ts-monorepo-ci/setup@48076228fff61e04754af3d461ed44e50b2e50b8 # main, 2026-12-24
