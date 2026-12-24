@@ -11,7 +11,7 @@
   "date": "2026-12-22",
   "machine": {
     "os": "linux 7.0.0-1020-azure",
-    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
     "cores": 4,
     "memGB": 16
   },
@@ -21,21 +21,21 @@
       "contender": "tsc-ls",
       "version": "7.1.2",
       "cold": {
-        "median": 0.158,
-        "min": 0.157,
+        "median": 0.118,
+        "min": 0.105,
         "n": 5
       },
       "warm": {
-        "median": 0.161,
-        "min": 0.157,
+        "median": 0.111,
+        "min": 0.108,
         "n": 5
       },
       "oneFile": {
-        "median": 0.01,
-        "min": 0.009,
+        "median": 0.009,
+        "min": 0.008,
         "n": 5
       },
-      "rssMB": 129,
+      "rssMB": 134,
       "incremental": "yes"
     },
     {
@@ -43,21 +43,21 @@
       "contender": "tsgo-ls",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 0.179,
-        "min": 0.173,
+        "median": 0.128,
+        "min": 0.123,
         "n": 5
       },
       "warm": {
-        "median": 0.179,
-        "min": 0.173,
+        "median": 0.126,
+        "min": 0.124,
         "n": 5
       },
       "oneFile": {
-        "median": 0.01,
-        "min": 0.009,
+        "median": 0.009,
+        "min": 0.008,
         "n": 5
       },
-      "rssMB": 148,
+      "rssMB": 151,
       "incremental": "yes",
       "star": true,
       "footnote": "Nightly build."
@@ -67,18 +67,18 @@
       "contender": "biome-ls",
       "version": "2.6.11",
       "cold": {
-        "median": 0.363,
-        "min": 0.363,
+        "median": 0.349,
+        "min": 0.347,
         "n": 5
       },
       "warm": {
-        "median": 0.363,
-        "min": 0.36,
+        "median": 0.349,
+        "min": 0.346,
         "n": 5
       },
       "oneFile": {
         "median": 0.253,
-        "min": 0.252,
+        "min": 0.253,
         "n": 5
       },
       "rssMB": 71,
@@ -89,13 +89,13 @@
       "contender": "oxc-ls",
       "version": "1.98.0",
       "cold": {
-        "median": 0.061,
-        "min": 0.059,
+        "median": 0.047,
+        "min": 0.044,
         "n": 5
       },
       "warm": {
-        "median": 0.063,
-        "min": 0.057,
+        "median": 0.049,
+        "min": 0.045,
         "n": 5
       },
       "oneFile": {
@@ -103,7 +103,7 @@
         "min": 0.001,
         "n": 5
       },
-      "rssMB": 92,
+      "rssMB": 88,
       "incremental": "yes"
     }
   ]

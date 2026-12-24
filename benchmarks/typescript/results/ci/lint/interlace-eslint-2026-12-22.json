@@ -21,21 +21,21 @@
       "contender": "eslint",
       "version": "10.17.0",
       "cold": {
-        "median": 18.038,
-        "min": 17.447,
+        "median": 18.659,
+        "min": 17.641,
         "n": 5
       },
       "warm": {
-        "median": 1.184,
-        "min": 1.118,
+        "median": 1.177,
+        "min": 1.139,
         "n": 5
       },
       "oneFile": {
-        "median": 1.227,
-        "min": 1.154,
+        "median": 1.196,
+        "min": 1.164,
         "n": 5
       },
-      "rssMB": 806,
+      "rssMB": 799,
       "incremental": "yes",
       "star": true,
       "footnote": "Inline disable comments are ignored: they name rules this config does not load."
@@ -45,21 +45,21 @@
       "contender": "oxlint",
       "version": "1.98.0",
       "cold": {
-        "median": 0.174,
+        "median": 0.176,
         "min": 0.167,
         "n": 5
       },
       "warm": {
-        "median": 0.173,
-        "min": 0.17,
+        "median": 0.18,
+        "min": 0.164,
         "n": 5
       },
       "oneFile": {
-        "median": 0.181,
-        "min": 0.173,
+        "median": 0.171,
+        "min": 0.169,
         "n": 5
       },
-      "rssMB": 138,
+      "rssMB": 137,
       "incremental": "no",
       "star": true,
       "footnote": "No cache: warm equals cold."
@@ -69,21 +69,21 @@
       "contender": "biome-lint",
       "version": "2.6.11",
       "cold": {
-        "median": 0.747,
-        "min": 0.737,
+        "median": 0.753,
+        "min": 0.721,
         "n": 5
       },
       "warm": {
-        "median": 0.742,
-        "min": 0.719,
+        "median": 0.738,
+        "min": 0.714,
         "n": 5
       },
       "oneFile": {
-        "median": 0.734,
-        "min": 0.724,
+        "median": 0.73,
+        "min": 0.722,
         "n": 5
       },
-      "rssMB": 503,
+      "rssMB": 504,
       "incremental": "no",
       "star": true,
       "footnote": "Reports every finding, as the others do; by default Biome stops at 20. On minified files the reporting, not the linting, takes most of its time. Not in the typed table: its floating-promise rule uses Biome's own type inference, not the TypeScript checker. No cache: warm equals cold."
@@ -93,21 +93,21 @@
       "contender": "deno-lint",
       "version": "2.9.9",
       "cold": {
-        "median": 0.918,
-        "min": 0.897,
+        "median": 0.978,
+        "min": 0.887,
         "n": 5
       },
       "warm": {
-        "median": 0.247,
-        "min": 0.24,
+        "median": 0.258,
+        "min": 0.25,
         "n": 5
       },
       "oneFile": {
-        "median": 0.244,
-        "min": 0.237,
+        "median": 0.247,
+        "min": 0.242,
         "n": 5
       },
-      "rssMB": 103,
+      "rssMB": 104,
       "incremental": "yes",
       "star": true,
       "footnote": "Not in the typed table: it has no typed rules. Exits 1 when it finds a violation and has no warning level, so exit 1 counts as a finished run."
@@ -117,13 +117,13 @@
       "contender": "eslint",
       "version": "10.17.0",
       "cold": {
-        "median": 40.339,
-        "min": 39.57,
+        "median": 39.197,
+        "min": 38.98,
         "n": 5
       },
       "warm": null,
       "oneFile": null,
-      "rssMB": 3859,
+      "rssMB": 3853,
       "incremental": "yes",
       "star": true,
       "footnote": "typescript-eslint 8.76.0 refuses TypeScript 7, so its types come from TypeScript 6.0.3. types come from one program over every tracked TypeScript file, not from each package's tsconfig. Inline disable comments are ignored: they name rules this config does not load."
@@ -133,21 +133,21 @@
       "contender": "oxlint",
       "version": "1.98.0",
       "cold": {
-        "median": 3.315,
-        "min": 3.225,
+        "median": 3.395,
+        "min": 3.348,
         "n": 5
       },
       "warm": {
-        "median": 3.334,
-        "min": 3.233,
+        "median": 3.341,
+        "min": 3.324,
         "n": 5
       },
       "oneFile": {
-        "median": 3.305,
-        "min": 3.176,
+        "median": 3.388,
+        "min": 3.325,
         "n": 5
       },
-      "rssMB": 773,
+      "rssMB": 761,
       "incremental": "no",
       "star": true,
       "footnote": "No cache: warm equals cold. exits 1 when a codebase's tsconfig uses an option TypeScript 7 removed (burgee vendors two that set baseUrl), so exit 1 counts as a finished run."
@@ -157,21 +157,21 @@
       "contender": "tsrs-lint",
       "version": "7.1.0",
       "cold": {
-        "median": 3.296,
-        "min": 3.172,
+        "median": 3.344,
+        "min": 3.322,
         "n": 5
       },
       "warm": {
-        "median": 3.325,
-        "min": 3.176,
+        "median": 3.337,
+        "min": 3.277,
         "n": 5
       },
       "oneFile": {
-        "median": 3.199,
-        "min": 3.151,
+        "median": 3.334,
+        "min": 3.28,
         "n": 5
       },
-      "rssMB": 753,
+      "rssMB": 769,
       "incremental": "no",
       "star": true,
       "footnote": "it takes no paths of its own, so it runs as the type-aware engine of oxlint, in place of tsgolint. Not in the syntax table: it has only typed rules. No incremental mode: the warm column repeats a cold run. exits 1 when a codebase's tsconfig uses an option TypeScript 7 removed (burgee vendors two that set baseUrl), so exit 1 counts as a finished run."

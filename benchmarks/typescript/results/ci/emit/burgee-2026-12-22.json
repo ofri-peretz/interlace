@@ -21,18 +21,18 @@
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 0.178,
-        "min": 0.174,
+        "median": 0.174,
+        "min": 0.169,
         "n": 5
       },
       "warm": {
-        "median": 0.175,
-        "min": 0.172,
+        "median": 0.176,
+        "min": 0.173,
         "n": 5
       },
       "oneFile": {
-        "median": 0.167,
-        "min": 0.165,
+        "median": 0.176,
+        "min": 0.166,
         "n": 5
       },
       "rssMB": 94,
@@ -45,18 +45,18 @@
       "contender": "tsgo",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 0.213,
-        "min": 0.208,
+        "median": 0.21,
+        "min": 0.2,
         "n": 5
       },
       "warm": {
-        "median": 0.22,
-        "min": 0.21,
+        "median": 0.209,
+        "min": 0.205,
         "n": 5
       },
       "oneFile": {
-        "median": 0.219,
-        "min": 0.204,
+        "median": 0.213,
+        "min": 0.208,
         "n": 5
       },
       "rssMB": 117,
@@ -69,21 +69,21 @@
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
-        "median": 0.111,
+        "median": 0.115,
         "min": 0.11,
         "n": 5
       },
       "warm": {
-        "median": 0.114,
-        "min": 0.107,
+        "median": 0.112,
+        "min": 0.11,
         "n": 5
       },
       "oneFile": {
-        "median": 0.115,
-        "min": 0.107,
+        "median": 0.11,
+        "min": 0.106,
         "n": 5
       },
-      "rssMB": 65,
+      "rssMB": 66,
       "incremental": "no",
       "star": true,
       "footnote": "Incremental builds need a project, not a file list; the type check page times them."
@@ -93,18 +93,18 @@
       "contender": "oxc-transform",
       "version": "0.163.0",
       "cold": {
-        "median": 0.051,
-        "min": 0.05,
+        "median": 0.053,
+        "min": 0.049,
         "n": 5
       },
       "warm": {
         "median": 0.056,
-        "min": 0.055,
+        "min": 0.054,
         "n": 5
       },
       "oneFile": {
-        "median": 0.055,
-        "min": 0.053,
+        "median": 0.053,
+        "min": 0.052,
         "n": 5
       },
       "rssMB": 104,
@@ -117,21 +117,21 @@
       "contender": "swc",
       "version": "0.8.2",
       "cold": {
-        "median": 0.271,
-        "min": 0.264,
+        "median": 0.269,
+        "min": 0.266,
         "n": 5
       },
       "warm": {
-        "median": 0.211,
+        "median": 0.212,
         "min": 0.207,
         "n": 5
       },
       "oneFile": {
-        "median": 0.215,
-        "min": 0.212,
+        "median": 0.214,
+        "min": 0.211,
         "n": 5
       },
-      "rssMB": 184,
+      "rssMB": 185,
       "incremental": "no",
       "star": true,
       "footnote": "Writes no .d.ts here: its declaration output is experimental. No incremental mode: the warm column repeats a cold run."
@@ -146,7 +146,7 @@
         "n": 5
       },
       "warm": {
-        "median": 0.068,
+        "median": 0.069,
         "min": 0.067,
         "n": 5
       },
@@ -165,21 +165,21 @@
       "contender": "bun-emit",
       "version": "1.4.5",
       "cold": {
-        "median": 0.033,
+        "median": 0.037,
         "min": 0.033,
         "n": 5
       },
       "warm": {
-        "median": 0.034,
-        "min": 0.032,
+        "median": 0.033,
+        "min": 0.031,
         "n": 5
       },
       "oneFile": {
         "median": 0.033,
-        "min": 0.033,
+        "min": 0.032,
         "n": 5
       },
-      "rssMB": 30,
+      "rssMB": 31,
       "incremental": "no",
       "star": true,
       "footnote": "Writes no .d.ts. No incremental mode: the warm column repeats a cold run."
@@ -189,21 +189,21 @@
       "contender": "babel",
       "version": "8.1.8",
       "cold": {
-        "median": 0.801,
-        "min": 0.792,
+        "median": 0.798,
+        "min": 0.787,
         "n": 5
       },
       "warm": {
-        "median": 0.813,
-        "min": 0.803,
+        "median": 0.8,
+        "min": 0.781,
         "n": 5
       },
       "oneFile": {
-        "median": 0.807,
-        "min": 0.785,
+        "median": 0.787,
+        "min": 0.779,
         "n": 5
       },
-      "rssMB": 291,
+      "rssMB": 289,
       "incremental": "no",
       "star": true,
       "footnote": "Run by a 30-line Node script: its command writes same-named files over each other when given a file list. Writes no .d.ts. No incremental mode: the warm column repeats a cold run."
@@ -213,21 +213,21 @@
       "contender": "tsc",
       "version": "7.1.2",
       "cold": {
-        "median": 0.421,
-        "min": 0.416,
+        "median": 0.42,
+        "min": 0.417,
         "n": 5
       },
       "warm": {
-        "median": 0.426,
-        "min": 0.415,
+        "median": 0.422,
+        "min": 0.406,
         "n": 5
       },
       "oneFile": {
         "median": 0.419,
-        "min": 0.415,
+        "min": 0.409,
         "n": 5
       },
-      "rssMB": 242,
+      "rssMB": 244,
       "incremental": "no",
       "star": true,
       "footnote": "Incremental builds need a project, not a file list; the type check page times them."
@@ -237,21 +237,21 @@
       "contender": "tsgo",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 0.632,
-        "min": 0.62,
+        "median": 0.66,
+        "min": 0.623,
         "n": 5
       },
       "warm": {
-        "median": 0.662,
-        "min": 0.611,
+        "median": 0.666,
+        "min": 0.619,
         "n": 5
       },
       "oneFile": {
-        "median": 0.665,
-        "min": 0.616,
+        "median": 0.657,
+        "min": 0.648,
         "n": 5
       },
-      "rssMB": 384,
+      "rssMB": 387,
       "incremental": "no",
       "star": true,
       "footnote": "Incremental builds need a project, not a file list; the type check page times them."
@@ -261,18 +261,18 @@
       "contender": "tsrs",
       "version": "7.1.0",
       "cold": {
+        "median": 0.2,
+        "min": 0.197,
+        "n": 5
+      },
+      "warm": {
         "median": 0.205,
         "min": 0.199,
         "n": 5
       },
-      "warm": {
-        "median": 0.208,
-        "min": 0.201,
-        "n": 5
-      },
       "oneFile": {
-        "median": 0.207,
-        "min": 0.203,
+        "median": 0.204,
+        "min": 0.198,
         "n": 5
       },
       "rssMB": 130,
