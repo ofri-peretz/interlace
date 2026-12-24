@@ -6,6 +6,7 @@ import { expect, type Page } from '@playwright/test';
 import { test } from './bench';
 
 import { MODES, storiesFor, type Mode } from './matrix';
+import { settle } from './settle';
 import { stage } from './stage';
 
 /**
@@ -178,10 +179,59 @@ function judge(key: string, findings: Finding[]): void {
         `from visual/a11y-known.json so it cannot come back.`,
     );
   }
-  expect(lines, lines.join('\n')).toEqual([]);
+  expect.soft(lines, lines.join('\n')).toEqual([]);
 }
 
-for (const mode of A11Y_MODES) {
+/** bench: one load per story, then each condition by globals + remount. */
+async function restage(page: Page, id: string, mode: Mode): Promise<void> {
+  await page.setViewportSize(mode.viewport);
+  await page.evaluate(
+    async ({ id, globals }) => {
+      // eslint-disable-next-line
+      const channel = (window as any).__STORYBOOK_ADDONS_CHANNEL__;
+      const next = (name: string) => new Promise<void>((r) => channel.once(name, () => r()));
+      (document.activeElement as HTMLElement | null)?.blur();
+      window.scrollTo(0, 0);
+      const updated = next('globalsUpdated');
+      channel.emit('updateGlobals', {
+        globals: { interlaceDir: 'ltr', interlaceTextSize: 'base', interlaceContrast: 'default', ...globals },
+      });
+      await updated;
+      const rendered = next('storyRendered');
+      channel.emit('forceRemount', { storyId: id });
+      await rendered;
+    },
+    { id, globals: mode.globals },
+  );
+  await page.waitForFunction(
+    (dark) => document.documentElement.classList.contains('dark') === dark,
+    mode.globals.theme === 'dark',
+  );
+  await page.evaluate(settle);
+}
+
+if (process.env.BENCH_INPLACE) {
+  for (const story of storiesFor(LIGHT)) {
+    const modes = A11Y_MODES.filter((m) => storiesFor(m).some((s) => s.id === story.id));
+    test(`${story.title} › ${story.name}`, async ({ page }) => {
+      test.setTimeout(150_000);
+      for (const [i, mode] of modes.entries()) {
+        const t0 = Date.now();
+        if (i === 0) await stage(page, story.id, mode);
+        else await restage(page, story.id, mode);
+        const t1 = Date.now();
+        const findings = [
+          ...(REFLOW_MODES.has(mode.name) ? await reflowFinding(page) : []),
+          ...(await axeFindings(page, mode)),
+        ];
+        console.log(`BT ${i === 0 ? 'load' : 'switch'}=${t1 - t0} check=${Date.now() - t1}`);
+        judge(`${mode.name}/${story.id}`, findings);
+      }
+    });
+  }
+}
+
+for (const mode of process.env.BENCH_INPLACE ? [] : A11Y_MODES) {
   test.describe(mode.name, () => {
     for (const story of storiesFor(mode)) {
       test(`${story.title} › ${story.name}`, async ({ page }) => {

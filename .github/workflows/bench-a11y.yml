@@ -16,20 +16,22 @@ jobs:
         working-directory: apps/storybook
         run: |
           bash scripts/visual-docker.sh --pull
-          for v in base:: noroute::1 reuse:1:1; do
-            IFS=: read -r name reuse noroute <<< "$v"
+          set +e
+          for v in base: inplace:1; do
+            IFS=: read -r name inplace <<< "$v"
             start=$(date +%s)
-            BENCH_REUSE=$reuse BENCH_NOROUTE=$noroute bash scripts/visual-docker.sh --project=a11y --shard=4/8 --reporter=list > /tmp/$name.log 2>&1 || true
-            BENCH_REUSE=$reuse BENCH_NOROUTE=$noroute bash scripts/visual-docker.sh --project=a11y --grep=Seeded --reporter=list > /tmp/$name-seed.log 2>&1 || true
+            BENCH_INPLACE=$inplace bash scripts/visual-docker.sh --project=a11y --grep-invert=focus --reporter=list > /tmp/$name.log 2>&1
             echo "== $name $(( $(date +%s) - start ))s"
             grep -E "^ +[0-9]+ (passed|failed|flaky|skipped)" /tmp/$name.log
-            cat /tmp/$name.log /tmp/$name-seed.log | grep -o 'BT .*' | tr ' ' '\n' | awk -F= 'NF==2{s[$1]+=$2;n[$1]++} END{for(k in s) printf "%s n=%d mean=%dms\n",k,n[k],s[k]/n[k]}'
-            cat /tmp/$name.log | grep -o 'BF .*' | sort > /tmp/$name.findings
-            grep -o 'BF .*' /tmp/$name-seed.log | sort
-            wc -l < /tmp/$name.findings
+            grep -o 'BT .*' /tmp/$name.log | tr ' ' '\n' | awk -F= 'NF==2{s[$1]+=$2;n[$1]++} END{for(k in s) printf "%s n=%d mean=%dms total=%ds\n",k,n[k],s[k]/n[k],s[k]/1000}'
+            grep -o 'BF .*' /tmp/$name.log | sort -u > /tmp/$name.findings
+            echo "findings: $(wc -l < /tmp/$name.findings)"
           done
-          diff /tmp/base.findings /tmp/noroute.findings && echo "noroute: same findings as base"
-          diff /tmp/base.findings /tmp/reuse.findings && echo "reuse: same findings as base" || true
+          echo "== diff base inplace"; diff /tmp/base.findings /tmp/inplace.findings && echo same
+          echo "== all findings"; cat /tmp/inplace.findings
+          echo "== first failures"; grep -m20 -A6 -E "Error:|✘" /tmp/inplace.log
+          true
+
   runner:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -44,9 +46,9 @@ jobs:
           (npx http-server storybook-static -p 6006 -s &)
           npx wait-on tcp:6006
           start=$(date +%s)
-          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=3/12 --maxWorkers=100% > /tmp/r.log 2>&1 || true
+          set +e; npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=3/12 --maxWorkers=100% > /tmp/r.log 2>&1 || true
           echo "== test-runner 3/12 $(( $(date +%s) - start ))s"
-          grep -E "^(Tests:|Time:)" /tmp/r.log
+          sed -i 's/\x1b\[[0-9;]*m//g' /tmp/r.log; grep -E "^(Tests:|Time:)" /tmp/r.log
           grep -o 'BR .*' /tmp/r.log | tr ' ' '\n' | awk -F= 'NF==2{s[$1]+=$2;n[$1]++} END{for(k in s) printf "%s n=%d mean=%dms total=%ds\n",k,n[k],s[k]/n[k],s[k]/1000}'
           npx test-storybook --config-dir .storybook --url http://localhost:6006 zz-seeded > /tmp/s.log 2>&1 || true
           grep -E "\[(critical|serious|moderate|minor)\]|violation|Tests:" /tmp/s.log | head -20
