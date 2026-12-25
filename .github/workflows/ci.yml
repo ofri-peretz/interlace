@@ -49,12 +49,15 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      # The two shared gates whose names the rulesets require (see the `hookset-*` jobs below). Before
-      # the install: they need only the bare checkout.
+      # The shared gates whose names are required (see the `hookset-*` and `triggerlist-protect` jobs
+      # below). Before the install: they need only the bare checkout.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
       - uses: ofri-peretz/ts-monorepo-ci/git-hook-gates@b24b6386fd453ff65ffbd6861558dd937a9eb849 # main, 2026-12-24
+      # Observe mode: a pull request that changes a gate and the code it judges gets a warning.
+      - uses: ofri-peretz/ts-monorepo-ci/triggerlist-protect@ce71e3ee3d701e626bc904fa4dfd5a3db8187952 # main, 2026-12-25
+        if: ${{ !cancelled() }}
       - uses: ./.github/actions/install
         id: install
         # A failed gate above must not skip the install and every check after it.
@@ -192,6 +195,15 @@ jobs:
     steps:
       - run: exit 1
 
+  triggerlist-protect:
+    name: triggerlist protect
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
   # `test (lock + unit)` is the job that carries the required name, over two halves side by side:
   # the root gates with every workspace's tests but @interlace/ui's, and @interlace/ui's in two
   # shards, whose coverage it merges and holds.
@@ -213,7 +225,7 @@ jobs:
       - run: npm run mutate:ratchet:test
       # Each canary patch still applies, so moving a line it breaks fails here, not nightly.
       - run: npm run mutate:canaries:check
-      # triggerlist-protect.yml stays on every PR, against the base SHA, in observe mode.
+      # `triggerlist protect` stays in the shared job on every PR, in observe mode.
       - run: npm run protect:test
       # verification-scorecard.yml scores pass^3 from CI re-runs (--ci) and holds it with minPassK.
       - run: npm run scorecard:test
