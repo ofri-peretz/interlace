@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { uncovered } from './ui-coverage-join.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -40,11 +41,14 @@ test('the two halves run every workspace test once between them', () => {
 });
 
 test('ui coverage is held at 100 over both shards, not waived with them', () => {
-  assert.match(job('test-ui'), /--reporter=blob/);
-  assert.match(job('test-ui'), /include-hidden-files: true\n +if-no-files-found: error/);
+  assert.match(job('test-ui'), /--coverage\.reporter=json\n/);
+  assert.match(job('test-ui'), /coverage\/coverage-final\.json\n +if-no-files-found: error/);
   const gate = job('test');
-  assert.match(gate, /pattern: ui-blob-\*\n/);
-  assert.match(gate, /working-directory: packages\/ui\n +run: npx vitest run --merge-reports\n/);
+  assert.match(gate, /pattern: ui-coverage-\*\n/);
+  assert.match(
+    gate,
+    /run: node scripts\/ui-coverage-join\.mjs ui-coverage\/ui-coverage-\{1,2\}\/coverage-final\.json\n/,
+  );
   assert.doesNotMatch(gate, /coverage\.thresholds/);
   assert.match(
     read('packages/ui/vitest.config.ts'),
@@ -52,9 +56,34 @@ test('ui coverage is held at 100 over both shards, not waived with them', () => 
   );
 });
 
+test('the joined coverage names what no shard ran, and refuses reports it cannot join', () => {
+  const at = (line) => ({ start: { line }, end: { line } });
+  const report = (s, f, b) => ({
+    'a.ts': {
+      statementMap: { 0: at(1), 1: at(2) },
+      fnMap: { 0: { loc: at(3) } },
+      branchMap: { 0: { loc: at(4), locations: [at(4), at(5)] } },
+      s: { 0: s[0], 1: s[1] },
+      f: { 0: f },
+      b: { 0: b },
+    },
+  });
+  assert.deepEqual(uncovered([report([1, 0], 0, [0, 2]), report([0, 1], 1, [1, 0])]), []);
+  assert.deepEqual(uncovered([report([1, 0], 0, [1, 0]), report([1, 0], 0, [1, 0])]), [
+    'a.ts:2 statement',
+    'a.ts:3 fn',
+    'a.ts:5 branch',
+  ]);
+  const whole = report([1, 1], 1, [1, 1]);
+  assert.throws(() => uncovered([whole]), /every shard's report/);
+  assert.throws(() => uncovered([{}, {}]), /name no file/);
+  assert.throws(() => uncovered([whole, {}]), /disagree/);
+  assert.throws(() => uncovered([whole, { ...whole, 'b.ts': whole['a.ts'] }]), /different files/);
+});
+
 // The key itself is tested where the action lives: ofri-peretz/ts-monorepo-ci, .github/workflows/ci.yml.
 test('both suites install through the shared setup action, pinned, with its cache on', () => {
-  for (const id of ['test', 'test-gates', 'test-ui', 'e2e-kit-selftest']) {
+  for (const id of ['test-gates', 'test-ui', 'e2e-kit-selftest']) {
     const body = job(id, id === 'e2e-kit-selftest' ? e2eKit : ci);
     assert.match(body, /uses: \.\/\.github\/actions\/install\n/, id);
     assert.doesNotMatch(body, /npm ci/, id);
