@@ -117,81 +117,64 @@ test('codeql still cancels a superseded pull request run', () => {
   assert.match(code('codeql.yml'), /group: .*github\.head_ref.*\n {2}cancel-in-progress: true/u);
 });
 
-// Runs the reporting step with a fake `gh` that records each call and applies `--jq` to `jobs`.
-function report(
-  openIssue,
-  {
-    workflow = 'Control Bands',
-    conclusion = 'failure',
-    jobs = [{ name: 'bench (xl-single)', conclusion: 'timed_out' }],
-  } = {},
-) {
-  const script = code(REPORTER)
-    .match(/^ {8}run: \|\n((?: {10}.*\n|\n)+)/mu)[1]
-    .replace(/^ {10}/gmu, '');
-  const dir = mkdtempSync(join(tmpdir(), 'sched-'));
-  const log = join(dir, 'calls');
-  writeFileSync(join(dir, 'jobs.json'), JSON.stringify({ jobs }));
-  writeFileSync(
-    join(dir, 'gh'),
-    `#!/usr/bin/env bash
-printf '%s\\n' "$*" >> '${log}'
-case "$1 $2" in
-  "api "*) jq -r "\${@: -1}" '${join(dir, 'jobs.json')}' ;;
-  "issue list") echo '${openIssue}' ;;
-esac
-`,
-  );
-  chmodSync(join(dir, 'gh'), 0o755);
-  const step = join(dir, 'step.sh');
-  writeFileSync(step, script);
-  execFileSync('bash', ['-eo', 'pipefail', step], {
-    env: {
-      PATH: `${dir}:${process.env.PATH}`,
-      GH_REPO: 'o/r',
-      WORKFLOW: workflow,
-      CONCLUSION: conclusion,
-      SHA: 'abc123',
-      RUN_ID: '1',
-      ATTEMPT: '1',
-      RUN_URL: 'https://example.test/runs/1',
-    },
-  });
-  return readFileSync(log, 'utf8');
-}
-
-test('with no open issue, opens one with the failed jobs, commit and run', () => {
-  const calls = report('');
-  assert.match(
-    calls,
-    /^issue create --title Scheduled run failed: Control Bands --label ci-failure/mu,
-  );
-  for (const part of ['- bench (xl-single): timed_out', 'abc123', 'https://example.test/runs/1'])
-    assert.ok(calls.includes(part), `body is missing ${part}`);
-  assert.doesNotMatch(calls, /^issue comment/mu);
-});
-
-test('with an open issue, comments on it and opens no second one', () => {
-  const calls = report('42');
-  assert.match(calls, /^issue comment 42 /mu);
-  assert.doesNotMatch(calls, /^issue create/mu);
+// Opening, commenting and listing the failed jobs are tested in ofri-peretz/ts-monorepo-ci. Here:
+// the shared action is told about the run that failed, not about this reporting run.
+test('the shared action reports the run that failed, under a stable title', () => {
+  const step = code(REPORTER)
+    .split(/^(?= {6}- )/mu)
+    .at(-1);
+  assert.match(step, /uses: ofri-peretz\/ts-monorepo-ci\/report-failure@[0-9a-f]{40}\b/u);
+  for (const line of [
+    "title: 'Scheduled run failed: ${{ github.event.workflow_run.name }}'",
+    'label: ci-failure',
+    'run-id: ${{ github.event.workflow_run.id }}',
+    'run-attempt: ${{ github.event.workflow_run.run_attempt }}',
+  ])
+    assert.ok(step.includes(`          ${line}\n`), `missing ${line}`);
+  assert.match(step, /body: .*workflow_run\.conclusion.*workflow_run\.head_sha/u);
 });
 
 // cq-vrt's `drift` job opens the `vrt-drift` issue for a failed build or shoot. Only a failure of
 // that job itself, or a cancelled or timed-out run, is left for this reporter.
 test('cq-vrt: a failure is reported here only when its drift job did not report it', () => {
   const name = code('cq-vrt.yml').match(/^ {2}drift:\n\s+name: (.+)$/mu)[1];
-  const run = (drift, conclusion = 'failure') =>
-    report('', {
-      workflow: 'cq-vrt',
-      conclusion,
-      jobs: [
-        { name: 'vrt (light 1/6)', conclusion: 'failure' },
-        { name, conclusion: drift },
-      ],
+  const [drift, issue] = code(REPORTER)
+    .split(/^(?= {6}- )/mu)
+    .slice(-2);
+  assert.match(
+    drift,
+    /if: github\.event\.workflow_run\.name == 'cq-vrt' && github\.event\.workflow_run\.conclusion == 'failure'\n/u,
+  );
+  assert.match(issue, /if: steps\.drift\.outputs\.conclusion != 'success'\n/u);
+
+  const dir = mkdtempSync(join(tmpdir(), 'sched-'));
+  const step = join(dir, 'step.sh');
+  writeFileSync(step, drift.match(/^ {8}run: \|\n((?: {10}.*\n)+)/mu)[1].replace(/^ {10}/gmu, ''));
+  const run = (gh) => {
+    writeFileSync(join(dir, 'gh'), `#!/usr/bin/env bash\n${gh}\n`);
+    chmodSync(join(dir, 'gh'), 0o755);
+    const GITHUB_OUTPUT = join(dir, 'out');
+    writeFileSync(GITHUB_OUTPUT, '');
+    execFileSync('bash', ['-e', step], {
+      env: {
+        PATH: `${dir}:${process.env.PATH}`,
+        GH_REPO: 'o/r',
+        RUN_ID: '1',
+        ATTEMPT: '1',
+        GITHUB_OUTPUT,
+      },
     });
-  assert.doesNotMatch(run('success'), /^issue (?:create|comment)/mu);
-  for (const drift of ['failure', 'cancelled', 'skipped'])
-    assert.match(run(drift), /^issue create/mu, `drift ${drift}`);
-  assert.match(run('success', 'cancelled'), /^issue create/mu);
+    return readFileSync(GITHUB_OUTPUT, 'utf8').trim();
+  };
+  const jobs = (conclusion) => {
+    const list = [
+      { name: 'vrt (light 1/6)', conclusion: 'failure' },
+      { name, conclusion },
+    ];
+    writeFileSync(join(dir, 'jobs.json'), JSON.stringify({ jobs: list }));
+    return `jq -r "\${@: -1}" '${join(dir, 'jobs.json')}'`;
+  };
+  for (const conclusion of ['success', 'failure', 'skipped'])
+    assert.equal(run(jobs(conclusion)), `conclusion=${conclusion}`);
+  assert.equal(run('exit 1'), 'conclusion=', 'an API error must not hide the failure');
 });
