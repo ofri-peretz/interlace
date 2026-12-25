@@ -178,3 +178,14 @@ test('cq-vrt: a failure is reported here only when its drift job did not report 
     assert.equal(run(jobs(conclusion)), `conclusion=${conclusion}`);
   assert.equal(run('exit 1'), 'conclusion=', 'an API error must not hide the failure');
 });
+
+// CodeQL reuses main's stored database only while no `queries:` are set, so a PR or main run must pass none.
+test('codeql runs its wider query set at night only, and a new alert fails that run', () => {
+  const file = code('codeql.yml');
+  assert.deepEqual(
+    file.match(/^ +queries: .*$/gmu)?.map((line) => line.trim()),
+    ["queries: ${{ github.event_name == 'schedule' && 'security-and-quality' || '' }}"],
+  );
+  assert.match(file, /cron: '0 4 \* \* \*'/u);
+  assert.match(file, /if: github\.event_name == 'schedule'\n[\s\S]*test ! -s new-alerts\.txt/u);
+});

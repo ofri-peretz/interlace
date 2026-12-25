@@ -2,9 +2,14 @@ name: codeql
 
 # GitHub's free security analysis for public repos. Catches the SQL-injection /
 # XSS / prototype-pollution class of bugs before they ship — even when no
-# explicit unit test for them exists. Runs on every PR, every push to main,
-# and once a week on schedule (catches CVE additions to the rule database
-# even when the repo is quiet).
+# explicit unit test for them exists. Every PR and every push to main runs
+# CodeQL's default security queries. Every night the wider
+# `security-and-quality` set runs on main, and a new alert fails that run, so
+# scheduled-failure-report.yml opens an issue.
+#
+# Why two sets: CodeQL reuses main's stored database on a PR only while the
+# default queries run. Any `queries:` turns that off, and each PR then scans
+# the whole repo again.
 #
 # Free + unlimited on public repos. Reports show up under Security → Code
 # scanning, with one alert per finding. Branch protection can require the
@@ -16,9 +21,9 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Weekly Sunday 04:00 UTC — picks up new CVE rules without waiting for
-    # the next push. Late enough to not collide with backup windows.
-    - cron: '0 4 * * 0'
+    # Nightly 04:00 UTC: the wider query set, and new CVE rules without
+    # waiting for the next push.
+    - cron: '0 4 * * *'
 
 concurrency:
   group: codeql-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
@@ -55,16 +60,23 @@ jobs:
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
         with:
           languages: ${{ matrix.language }}
-          # `security-and-quality` is broader than the default `security-extended`;
-          # adds maintainability + reliability queries (e.g. unused imports,
-          # complexity hotspots). On a small public DS repo the noise budget is
-          # cheap and the signal is good.
-          queries: security-and-quality
-
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
+          # Empty outside the nightly run, on purpose: see the header.
+          queries: ${{ github.event_name == 'schedule' && 'security-and-quality' || '' }}
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
         with:
-          category: '/language:${{ matrix.language }}'
+          # Its own category at night: the two sets must not close each other's alerts.
+          category: "/language:${{ matrix.language }}${{ github.event_name == 'schedule' && '/nightly' || '' }}"
+
+      # 36 hours, not 24: GitHub starts nightly runs hours late.
+      - name: Fail on an alert from the last day and a half
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=open&tool_name=CodeQL&ref=refs/heads/main&per_page=100" \
+            --jq '.[] | select((.created_at | fromdate) > (now - 129600)) | "::error::\(.rule.id): \(.rule.description) \(.html_url)"' > new-alerts.txt
+          cat new-alerts.txt
+          test ! -s new-alerts.txt
