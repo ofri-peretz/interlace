@@ -100,21 +100,27 @@ test('the checks a pull request can skip still run every night, and on their own
   assert.match(read('.github/workflows/registry-install.yml'), /^ {6}- '\.browserslistrc'/m);
 });
 
-test('the four short package and registry checks share one runner and all still run', () => {
-  const ci = read('.github/workflows/ci.yml');
-  const job = ci.split('\n  packages-and-registry:\n')[1]?.split(/\n {2}[a-z0-9-]+:\n/)[0] ?? '';
+test('the package and registry checks run in the shared job, each despite another failing', () => {
+  // Comments out first: they name these scripts too.
+  const steps = job('typecheck')
+    .replace(/^ *#.*$/gm, '')
+    .split('\n      - ');
   for (const run of [
     'apps/registry/scripts/check-no-generated-output.mjs',
     'scripts/require-changeset.mjs',
-    'scripts/package-contract.mjs',
-  ])
-    assert.ok(job.includes(run), `packages-and-registry no longer runs ${run}`);
-  // Without !cancelled(), one failure would hide the checks after it.
-  const checks = job
-    .split('\n      - ')
-    .filter((step) => /\n {8}run: /.test(step) && !step.includes('git fetch'));
-  assert.ok(checks.length >= 9, `${checks.length} checks left`);
-  for (const step of checks) assert.match(step, /\n {8}if: \$\{\{ !cancelled\(\)/);
+    'npm run generate --workspace=registry',
+    'apps/registry/scripts/build-registry.mjs --check',
+    'apps/registry/scripts/validate-registry.mjs',
+    'apps/registry/scripts/build-tokens.mjs --check',
+    'npm run versions:check',
+    'npm run changelog:check --workspace=registry',
+    'scripts/package-contract.mjs --base',
+    'scripts/package-contract.mjs --all',
+  ]) {
+    const step = steps.find((s) => s.includes(run));
+    assert.ok(step, `the shared job no longer runs ${run}`);
+    assert.match(step, /\n {8}if: \$\{\{ !cancelled\(\)/, run);
+  }
 });
 
 test('no job in ci.yml installs from scratch', () => {
@@ -150,5 +156,23 @@ test('the two required lint names fail whenever the shared job did not pass', ()
     assert.match(gate, /if: \$\{\{ always\(\) && needs\.typecheck\.result != 'success' \}\}\n/);
     assert.match(gate, /- run: exit 1\n/);
     assert.doesNotMatch(gate, /continue-on-error/);
+  }
+});
+
+test('the shared git-hook gates run in the shared job, and both required names follow it', () => {
+  const shared = job('typecheck');
+  // Pinned to a full commit: this step decides two required checks.
+  assert.match(shared, /\n {6}- uses: ofri-peretz\/ts-monorepo-ci\/git-hook-gates@[0-9a-f]{40} /);
+  assert.ok(shared.indexOf('/git-hook-gates@') < shared.indexOf('actions/install'));
+  assert.match(shared, /permissions:\n {6}contents: read\n/);
+  for (const [id, name] of [
+    ['hookset-check', 'hookset / hookset check'],
+    ['hookset-receipts', 'hookset / provedone receipts'],
+  ]) {
+    const gate = job(id);
+    assert.ok(gate.includes(`name: ${name}\n`), id);
+    assert.match(gate, /needs: \[typecheck\]\n/);
+    assert.match(gate, /if: \$\{\{ always\(\) && needs\.typecheck\.result != 'success' \}\}\n/);
+    assert.match(gate, /- run: exit 1\n/);
   }
 });

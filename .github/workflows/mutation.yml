@@ -12,7 +12,7 @@ name: mutation
 # `mutation / pr` reports on EVERY pull request, so it can be a required check: a workflow filtered
 # by `paths` never reports on a PR outside them, and a required check that never reports blocks that
 # PR forever. The scope job below decides whether the PR touches mutated code; when it does not,
-# `mutation / pr` passes in seconds without installing anything. A PR that is in scope but changes no
+# `mutation / pr` is skipped, which reports success without a runner. A PR that is in scope but changes no
 # line oxmutate could mutate (a test edit, say) checks the floors and ledger only: oxmutate would
 # score 0 mutants after running the whole suite twice (about 210 s), which `test (lock + unit)`
 # already runs. Making it required is a
@@ -71,7 +71,7 @@ jobs:
             console.log("^(" + mutate.map(re).join("|") + ")$");')
           touched=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E -e "$mutated" -e "$GATE" || true)
           if [ -n "$touched" ]; then echo hit=true; else echo hit=false; fi >> "$GITHUB_OUTPUT"
-          echo "in scope:"; echo "${touched:-  (nothing: mutation / pr passes without running)}"
+          echo "in scope:"; echo "${touched:-  (nothing: mutation / pr is skipped)}"
       - id: needs
         name: Is there a changed line to mutate
         if: github.event_name == 'pull_request' && steps.scope.outputs.hit == 'true'
@@ -128,7 +128,9 @@ jobs:
   # skipped required check counts as passed), so a broken control turns this red, not grey.
   pr:
     name: mutation / pr
-    if: github.event_name == 'pull_request' && !cancelled()
+    # Out of scope it is skipped: a skip reports success and takes no runner. A scope job that did
+    # not succeed still runs this, and the first step fails it.
+    if: github.event_name == 'pull_request' && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.hit != 'false')
     needs: [scope, control]
     runs-on: ubuntu-latest
     timeout-minutes: 15
