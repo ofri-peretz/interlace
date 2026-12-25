@@ -290,14 +290,13 @@ jobs:
       # here and held by `test (lock + unit)` over the two shards' merged coverage.
       - run: >-
           npm test -- --filter=@interlace/ui -- --shard=${{ matrix.shard }}/2
-          --reporter=default --reporter=blob
+          --coverage.reporter=text-summary --coverage.reporter=json
           --coverage.thresholds.lines=0 --coverage.thresholds.statements=0
           --coverage.thresholds.functions=0 --coverage.thresholds.branches=0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ui-blob-${{ matrix.shard }}
-          path: packages/ui/.vitest-reports
-          include-hidden-files: true
+          name: ui-coverage-${{ matrix.shard }}
+          path: packages/ui/coverage/coverage-final.json
           if-no-files-found: error
           retention-days: 1
 
@@ -313,25 +312,22 @@ jobs:
           GATES: ${{ needs.test-gates.result }}
           UI: ${{ needs.test-ui.result }}
         run: '[[ "$GATES" == success && "$UI" == success ]]'
+      # No install: this job starts when the other two end, so each second here is one the PR waits.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
-            /*
+            /scripts/ui-coverage-join.mjs
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: ./.github/actions/install
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: ui-blob-*
-          merge-multiple: true
-          path: packages/ui/.vitest-reports
-      # The thresholds of packages/ui/vitest.config.ts, over both shards: a missing one fails here.
+          pattern: ui-coverage-*
+          path: ui-coverage
+      # 100% over both shards; a shard whose report is missing fails here.
       - name: Hold @interlace/ui's coverage over both shards
-        working-directory: packages/ui
-        run: npx vitest run --merge-reports
+        run: node scripts/ui-coverage-join.mjs ui-coverage/ui-coverage-{1,2}/coverage-final.json
 
   build:
     name: build (turbo)
