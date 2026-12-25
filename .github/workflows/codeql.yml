@@ -57,14 +57,14 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           # Empty outside the nightly run, on purpose: see the header.
           queries: ${{ github.event_name == 'schedule' && 'security-and-quality' || '' }}
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           # Its own category at night: the two sets must not close each other's alerts.
           category: "/language:${{ matrix.language }}${{ github.event_name == 'schedule' && '/nightly' || '' }}"
