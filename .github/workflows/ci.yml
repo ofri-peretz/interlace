@@ -24,11 +24,15 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
-  # Types, code lint, agent guidance, intents and the dependency list share one runner: each took
-  # under 20 seconds beside 15 of install. Every step runs even after another failed.
+  # Types, code lint, agent guidance, intents, the dependency list, the shared git-hook gates and
+  # the package and registry checks share one runner: each is short beside the install. Every step
+  # runs even after another failed.
   typecheck:
     name: typecheck
     runs-on: ubuntu-latest
+    # The repository's default token can write; nothing here needs to.
+    permissions:
+      contents: read
     env:
       # Pin turbo --affected to the PR diff (empty on push: turbo falls back to the previous commit).
       TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
@@ -45,8 +49,16 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
+      # The two shared gates whose names the rulesets require (see the `hookset-*` jobs below). Before
+      # the install: they need only the bare checkout.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: ofri-peretz/ts-monorepo-ci/git-hook-gates@b24b6386fd453ff65ffbd6861558dd937a9eb849 # main, 2026-12-24
       - uses: ./.github/actions/install
         id: install
+        # A failed gate above must not skip the install and every check after it.
+        if: ${{ !cancelled() }}
       - name: oxlint (turbo --affected)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx --no turbo run lint:oxlint --affected --output-logs=new-only
@@ -65,6 +77,83 @@ jobs:
       - name: third parties (every dependency listed)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run third-parties
+      # ─── Packages and registry ─────────────────────────────────────────
+      # Last: regenerating rewrites apps/registry/public, so the checks above see the tree as committed.
+      - name: Fetch the base branch
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: git fetch --no-tags origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
+      # ─── Gate 5a: a feature PR carries sources only ────────────────────────
+      # Registry output under apps/registry/public is rebuilt from source, so
+      # committed in a feature PR it conflicts with every other PR whenever main
+      # moves (GitHub's "Update branch" ignores the merge driver). It is committed
+      # once, by the release (Version Packages) commit, and rebuilt by every build
+      # and deploy in between. The release branch is the one exemption.
+      - name: The diff against the merge base holds no generated file
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/') }}
+        run: node apps/registry/scripts/check-no-generated-output.mjs origin/${{ github.base_ref }}
+      # ─── Gate 8: every DS change is written down ───────────────────────────
+      # A changelog nobody is forced to write stops after two releases. For a
+      # registry that hands consumers a COPY of the source there is no `npm
+      # update` to carry a fix across — the changelog IS the upgrade path, so the
+      # requirement to write one is a build gate, not a review convention.
+      - name: Require a changeset for design-system changes
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: node scripts/require-changeset.mjs
+        env:
+          CHANGESET_BASE: origin/${{ github.base_ref }}
+      # ─── Gate 5: registry drift ────────────────────────────────────────────
+      # `apps/registry/scripts/build-registry.mjs --check` rebuilds every item
+      # in memory and diffs against the committed `public/r/*.json`. Catches the
+      # case where someone edits a primitive's source but forgets to re-run the
+      # registry generator before pushing.
+      # The committed output is the last release's, so a feature PR (which no
+      # longer commits it) and main between releases are checked the other way
+      # round: regenerate from the sources under test, then run every check
+      # below against what the generators wrote. A generator that throws, writes
+      # invalid items or is not deterministic fails here. Only the release
+      # branch, whose commit carries the output, is checked against its
+      # committed files with no regeneration first.
+      - name: Regenerate the registry output from these sources
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && !startsWith(github.head_ref, 'changeset-release/') }}
+        run: npm run generate --workspace=registry
+      - name: Check registry items match sources
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node apps/registry/scripts/build-registry.mjs --check
+      - name: Validate items against the official shadcn schemas
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node apps/registry/scripts/validate-registry.mjs
+      - name: Check the design-token file matches the brand CSS
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node apps/registry/scripts/build-tokens.mjs --check
+      # Completeness, NOT recomputation. The versions themselves are derived
+      # from git and committed to `component-versions.json`; re-deriving them
+      # here would make the answer depend on HEAD and put this gate in a fight
+      # with the drift check above. What is verified is that every shipped item
+      # has an entry, every entry names a shipped item, and every version is
+      # valid semver — all of which hold under any HEAD.
+      - name: Check every item carries a version
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run versions:check
+      # The public release notes are generated from CHANGELOG.md + the pending
+      # changesets. This fails on a stale `changelog.json`, on a `Components:`
+      # name that is not a registry item (a dead link on the site), and on a
+      # breaking entry with no `Migration:` note.
+      - name: Check release notes compile and reference real components
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run changelog:check --workspace=registry
+      # ─── Package contract: what a consumer of a published package gets ───
+      # publint, attw and a tarball install-and-import for each published package whose files changed
+      # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
+      - name: Check the published packages this PR changed
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          node scripts/package-contract.mjs --base "origin/$BASE_REF"
+      - name: Check every published package
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name != 'pull_request' }}
+        run: node scripts/package-contract.mjs --all
 
   # Two names the main ruleset requires. A skipped job reports success and takes no runner, so each
   # runs, and fails, only when the shared job above did anything but pass.
@@ -81,6 +170,25 @@ jobs:
     needs: [typecheck]
     if: ${{ always() && needs.typecheck.result != 'success' }}
     runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+
+  # The same for the two shared-gate names.
+  hookset-check:
+    name: hookset / hookset check
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
+  hookset-receipts:
+    name: hookset / provedone receipts
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - run: exit 1
 
@@ -148,7 +256,7 @@ jobs:
       - run: npm run ci-jobs:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
-      # test first, as packages and registry does. The release branch keeps its own.
+      # test first, as the typecheck job does. The release branch keeps its own.
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
@@ -174,7 +282,7 @@ jobs:
       - uses: ./.github/actions/install
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
-      # test first, as packages and registry does. The release branch keeps its own.
+      # test first, as the typecheck job does. The release branch keeps its own.
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
@@ -240,105 +348,6 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
       - run: npm run build
-
-  # ─── Packages and registry: four short checks on one runner ────────────
-  # Each took a runner slot and its own checkout for 7 to 46 s. Every step runs even when an
-  # earlier one failed, so one push still shows every problem.
-  packages-and-registry:
-    name: packages and registry
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - name: Fetch the base branch
-        if: github.event_name == 'pull_request'
-        run: git fetch --no-tags origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-      # ─── Gate 5a: a feature PR carries sources only ────────────────────────
-      # Registry output under apps/registry/public is rebuilt from source, so
-      # committed in a feature PR it conflicts with every other PR whenever main
-      # moves (GitHub's "Update branch" ignores the merge driver). It is committed
-      # once, by the release (Version Packages) commit, and rebuilt by every build
-      # and deploy in between. The release branch is the one exemption.
-      - name: The diff against the merge base holds no generated file
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/') }}
-        run: node apps/registry/scripts/check-no-generated-output.mjs origin/${{ github.base_ref }}
-      # ─── Gate 8: every DS change is written down ───────────────────────────
-      # A changelog nobody is forced to write stops after two releases. For a
-      # registry that hands consumers a COPY of the source there is no `npm
-      # update` to carry a fix across — the changelog IS the upgrade path, so the
-      # requirement to write one is a build gate, not a review convention.
-      - name: Require a changeset for design-system changes
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        run: node scripts/require-changeset.mjs
-        env:
-          CHANGESET_BASE: origin/${{ github.base_ref }}
-      - uses: ./.github/actions/install
-        id: install
-        if: ${{ !cancelled() }}
-      # ─── Gate 5: registry drift ────────────────────────────────────────────
-      # `apps/registry/scripts/build-registry.mjs --check` rebuilds every item
-      # in memory and diffs against the committed `public/r/*.json`. Catches the
-      # case where someone edits a primitive's source but forgets to re-run the
-      # registry generator before pushing.
-      # The committed output is the last release's, so a feature PR (which no
-      # longer commits it) and main between releases are checked the other way
-      # round: regenerate from the sources under test, then run every check
-      # below against what the generators wrote. A generator that throws, writes
-      # invalid items or is not deterministic fails here. Only the release
-      # branch, whose commit carries the output, is checked against its
-      # committed files with no regeneration first.
-      - name: Regenerate the registry output from these sources
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && !startsWith(github.head_ref, 'changeset-release/') }}
-        run: npm run generate --workspace=registry
-      - name: Check registry items match sources
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node apps/registry/scripts/build-registry.mjs --check
-      - name: Validate items against the official shadcn schemas
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node apps/registry/scripts/validate-registry.mjs
-      - name: Check the design-token file matches the brand CSS
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node apps/registry/scripts/build-tokens.mjs --check
-      # Completeness, NOT recomputation. The versions themselves are derived
-      # from git and committed to `component-versions.json`; re-deriving them
-      # here would make the answer depend on HEAD and put this gate in a fight
-      # with the drift check above. What is verified is that every shipped item
-      # has an entry, every entry names a shipped item, and every version is
-      # valid semver — all of which hold under any HEAD.
-      - name: Check every item carries a version
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run versions:check
-      # The public release notes are generated from CHANGELOG.md + the pending
-      # changesets. This fails on a stale `changelog.json`, on a `Components:`
-      # name that is not a registry item (a dead link on the site), and on a
-      # breaking entry with no `Migration:` note.
-      - name: Check release notes compile and reference real components
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run changelog:check --workspace=registry
-      # ─── Package contract: what a consumer of a published package gets ───
-      # publint, attw and a tarball install-and-import for each published package whose files changed
-      # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
-      - name: Check the published packages this PR changed
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'pull_request' }}
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
-          node scripts/package-contract.mjs --base "origin/$BASE_REF"
-      - name: Check every published package
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name != 'pull_request' }}
-        run: node scripts/package-contract.mjs --all
 
   # ─── Gate 6: storybook static build ────────────────────────────────────
   # Catches story-side API drift (a story importing a name the primitive no
