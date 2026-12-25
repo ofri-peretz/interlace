@@ -237,8 +237,8 @@ describe('no run waits in the runner queue for nothing', () => {
     expect(ci).not.toMatch(/needs: \[?install/);
   });
 
-  it('a newer push to main cancels the older run in ci, lint and codeql', () => {
-    for (const file of ['ci.yml', 'lint.yml', 'codeql.yml']) {
+  it('a newer push to main cancels the older run in ci and codeql', () => {
+    for (const file of ['ci.yml', 'codeql.yml']) {
       const text = readFileSync(join(workflows, file), 'utf8');
       expect(text, file).toMatch(/group: .*github\.head_ref \|\| github\.ref \}\}/);
       expect(text, file).not.toMatch(/group: .*github\.run_id/);

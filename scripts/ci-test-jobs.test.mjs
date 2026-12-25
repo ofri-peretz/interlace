@@ -117,10 +117,38 @@ test('the four short package and registry checks share one runner and all still 
   for (const step of checks) assert.match(step, /\n {8}if: \$\{\{ !cancelled\(\)/);
 });
 
-test('no job in ci.yml or lint.yml installs from scratch', () => {
-  for (const file of ['ci', 'lint']) {
-    const workflow = read(`.github/workflows/${file}.yml`);
-    assert.match(workflow, /uses: \.\/\.github\/actions\/install\n/, file);
-    assert.doesNotMatch(workflow, /^ +(- )?run: npm (ci|install)\b/m, file);
+test('no job in ci.yml installs from scratch', () => {
+  assert.match(ci, /uses: \.\/\.github\/actions\/install\n/);
+  assert.doesNotMatch(ci, /^ +(- )?run: npm (ci|install)\b/m);
+});
+
+test('types, lint, guidance, intents and dependencies share one runner and all still run', () => {
+  const shared = job('typecheck');
+  for (const run of [
+    'npx --no turbo run lint:oxlint --affected --output-logs=new-only',
+    'npm run typecheck',
+    'npm run lint:guidance',
+    'npm run intent:check',
+    'npm run third-parties',
+  ]) {
+    const step = shared.split('\n      - ').find((s) => s.includes(`\n        run: ${run}`));
+    assert.ok(step, `the shared job no longer runs ${run}`);
+    // Without !cancelled(), one failure would hide the checks after it.
+    assert.match(step, /\n {8}if: \$\{\{ !cancelled\(\)/, run);
+  }
+  assert.match(shared, /fetch-depth: 0\n/);
+  assert.match(shared, /TURBO_SCM_BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\n/);
+  assert.doesNotMatch(shared, /continue-on-error|\n {4}if:/);
+});
+
+test('the two required lint names fail whenever the shared job did not pass', () => {
+  for (const id of ['oxlint', 'eslint']) {
+    const gate = job(id);
+    assert.match(gate, new RegExp(`name: ${id} \\(affected\\)\\n`));
+    assert.match(gate, /needs: \[typecheck\]\n/);
+    // always(): without it a failed or cancelled need skips this job, and a skip reads as a pass.
+    assert.match(gate, /if: \$\{\{ always\(\) && needs\.typecheck\.result != 'success' \}\}\n/);
+    assert.match(gate, /- run: exit 1\n/);
+    assert.doesNotMatch(gate, /continue-on-error/);
   }
 });

@@ -24,12 +24,20 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  # Types, code lint, agent guidance, intents and the dependency list share one runner: each took
+  # under 20 seconds beside 15 of install. Every step runs even after another failed.
   typecheck:
     name: typecheck
     runs-on: ubuntu-latest
+    env:
+      # Pin turbo --affected to the PR diff (empty on push: turbo falls back to the previous commit).
+      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+      TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          # turbo --affected diffs against the base ref, so it needs the history.
+          fetch-depth: 0
           # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
@@ -38,7 +46,43 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
-      - run: npm run typecheck
+        id: install
+      - name: oxlint (turbo --affected)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx --no turbo run lint:oxlint --affected --output-logs=new-only
+      - name: typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      # Markdown agent guidance, which oxlint cannot parse.
+      - name: eslint (agent guidance)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint:guidance
+      # Title, status, sections, success criteria, and the design.md an approved intent owes.
+      - name: intents (provedone intent check)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run intent:check
+      # Every direct dependency is listed in docs/third-parties.md with its kind (PRINCIPLES.md rule 2).
+      - name: third parties (every dependency listed)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run third-parties
+
+  # Two names the main ruleset requires. A skipped job reports success and takes no runner, so each
+  # runs, and fails, only when the shared job above did anything but pass.
+  oxlint:
+    name: oxlint (affected)
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+
+  eslint:
+    name: eslint (affected)
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
 
   # `test (lock + unit)` is the job that carries the required name, over two halves side by side:
   # the root gates with every workspace's tests but @interlace/ui's, and @interlace/ui's in two
@@ -88,7 +132,7 @@ jobs:
         run: |
           git fetch --no-tags --filter=blob:none --unshallow origin 2>/dev/null || git fetch --no-tags --filter=blob:none origin
           npm run check:private-refs -- --base origin/${{ github.base_ref }}
-      # Spec-path gate's own tests (intent:check runs the gate itself, in lint.yml and pre-push).
+      # Spec-path gate's own tests (intent:check runs the gate itself, in the typecheck job and pre-push).
       - run: npm run check:spec-paths:test
       # cq-vrt.yml's report steps, run against the root-owned directory the nightly hits.
       - run: npm run vrt-drift:test
