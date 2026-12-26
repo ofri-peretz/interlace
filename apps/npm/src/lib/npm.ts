@@ -65,6 +65,8 @@ export const licenseOf = (latest: Latest): string | null =>
   typeof latest.license === 'string' ? latest.license : (latest.license?.type ?? null);
 
 export interface Bundle {
+  /** The version bundlephobia measured, whatever tag was asked for. */
+  version?: string;
   size: number;
   gzip: number;
   dependencyCount: number;
@@ -112,7 +114,7 @@ interface HistoryBody {
 }
 
 /** Release versions by their numbers; prereleases are filtered out before this. */
-const semverCompare = (a: string, b: string): number => {
+export const semverCompare = (a: string, b: string): number => {
   const [x, y] = [a, b].map((v) => v.split('.').map(Number));
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
   return 0;

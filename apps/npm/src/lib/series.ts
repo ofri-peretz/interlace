@@ -1,5 +1,5 @@
 /** Pure series arithmetic. A missing day is `null`, never 0. */
-import { eachDay, weekStart } from './dates';
+import { addDays, eachDay, weekStart } from './dates';
 
 export interface Point {
   t: string;
@@ -35,6 +35,36 @@ export function weeklySums(points: readonly Point[]): Point[] {
       t,
       v: days.some((d) => d.v === null) ? null : days.reduce((sum, d) => sum + (d.v ?? 0), 0),
     }));
+}
+
+/**
+ * The newest day npm has counted. Days it did not return are skipped, and so is one trailing 0:
+ * npm reports yesterday as 0 until it has counted it.
+ */
+export function lastCounted(points: readonly Point[]): string | null {
+  let i = points.length - 1;
+  while (i >= 0 && points[i].v === null) i--;
+  if (i > 0 && points[i].v === 0) i--;
+  return points[i]?.t ?? null;
+}
+
+/**
+ * Seven-day sums counted back from `end`, oldest first, each named by its first day. The newest one
+ * is the "weekly downloads" npm shows. A calendar week would lag it by up to six days, so
+ * `weeklySums` is for charts only. A partial first week is dropped and a missing day is a gap.
+ */
+export function trailingWeeks(points: readonly Point[], end = lastCounted(points)): Point[] {
+  if (end === null) return [];
+  const byDay = new Map(points.map((p) => [p.t, p.v]));
+  const out: Point[] = [];
+  for (let t = addDays(end, -6); byDay.has(t); t = addDays(t, -7)) {
+    const days = eachDay(t, addDays(t, 6)).map((d) => byDay.get(d) ?? null);
+    out.unshift({
+      t,
+      v: days.reduce((sum, v) => (sum === null || v === null ? null : sum + v), 0),
+    });
+  }
+  return out;
 }
 
 export type Grain = 'day' | 'week' | 'month' | 'year';

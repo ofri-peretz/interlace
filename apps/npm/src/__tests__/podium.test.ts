@@ -9,7 +9,7 @@ const pkg = (name: string, gzip: number | null) =>
   }) as unknown as PackageFacts;
 const m = {
   label: 'Smallest',
-  of: (p: PackageFacts) => (p.bundle.ok ? p.bundle.value.gzip : null),
+  of: (p: PackageFacts) => (p.bundle?.ok ? p.bundle.value.gzip : null),
   low: true,
   fmt: String,
 };

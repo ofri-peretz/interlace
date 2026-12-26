@@ -10,10 +10,10 @@ import { Reveal } from '@interlace/ui/effects/reveal';
 import { Typography } from '@interlace/ui/typography';
 import { useAsync } from '@/components/use-async';
 import { addDays, NPM_EPOCH, yesterday } from '@/lib/dates';
-import { fmtCompact, fmtPct, fmtSlot } from '@/lib/format';
+import { fmtCompact, fmtPct, fmtSlot, UNAVAILABLE } from '@/lib/format';
 import { fetchManyDownloads } from '@/lib/npm';
 import { compareHref, searchTarget } from '@/lib/params';
-import { growthPct, latestValue, needsLog, weeklySums, type Point } from '@/lib/series';
+import { growthPct, latestValue, needsLog, trailingWeeks, type Point } from '@/lib/series';
 
 export const COMPARISONS = [
   ['react', 'vue', 'svelte'],
@@ -23,12 +23,12 @@ export const COMPARISONS = [
 ];
 const HERO = COMPARISONS[0];
 
-/** A year of complete weeks for every showcased package, in one bulk call plus the scoped ones. */
+/** A year of seven-day sums, ending on the last counted day, for every showcased package, in one bulk call plus the scoped ones. */
 async function load(): Promise<Record<string, Point[]>> {
   const end = yesterday(new Date());
   const res = await fetchManyDownloads(fetch, COMPARISONS.flat(), addDays(end, -364), end);
   return Object.fromEntries(
-    Object.entries(res).map(([name, r]) => [name, r.ok ? weeklySums(r.value) : []]),
+    Object.entries(res).map(([name, r]) => [name, r.ok ? trailingWeeks(r.value) : []]),
   );
 }
 
@@ -47,10 +47,9 @@ export function Showcase() {
   const { data, loading } = useAsync('showcase', load);
   const weeks = data ?? {};
   const hero = HERO.map((name) => ({ name, points: weeks[name] ?? [] }));
-  const total = COMPARISONS.flat().reduce(
-    (sum, name) => sum + (latestValue(weeks[name] ?? []) ?? 0),
-    0,
-  );
+  // The label says "these 11 packages", so one missing package makes the sum unavailable, not smaller.
+  const last = COMPARISONS.flat().map((name) => latestValue(weeks[name] ?? []));
+  const total = last.reduce((sum, v) => (sum === null || v === null ? null : sum + v), 0);
 
   return (
     <>
@@ -60,7 +59,7 @@ export function Showcase() {
             { label: 'downloads last week, these 11 packages', value: total },
             {
               label: 'react downloads last week',
-              value: latestValue(weeks.react ?? []) ?? 0,
+              value: latestValue(weeks.react ?? []),
             },
             {
               label: 'years of daily npm history to explore',
@@ -71,6 +70,8 @@ export function Showcase() {
               <Typography variant="h2" as="p" className="tabular-nums">
                 {loading ? (
                   '…'
+                ) : s.value === null ? (
+                  UNAVAILABLE
                 ) : (
                   <CountUp
                     value={s.value}

@@ -35,8 +35,16 @@ import {
   fmtSlot,
   UNAVAILABLE,
 } from '@/lib/format';
-import { growthOf, loadPackage, momentumOf, weeklyValue, type PackageFacts } from '@/lib/load';
-import { licenseOf, SRC } from '@/lib/npm';
+import {
+  growthOf,
+  loadMeta,
+  loadWeekly,
+  sizeOf,
+  momentumOf,
+  weeklyValue,
+  type PackageFacts,
+} from '@/lib/load';
+import { fetchBundle, fetchBundleHistory, licenseOf, SRC } from '@/lib/npm';
 import { compareHref, MAX_COMPARE, packageHref, parseNames } from '@/lib/params';
 import {
   MOMENTUM_RANK,
@@ -47,12 +55,21 @@ import {
   type Point,
 } from '@/lib/series';
 
-async function load(key: string): Promise<PackageFacts[]> {
-  const [names, start, end, daily] = key.split('|');
+// Bundlephobia can take 30 seconds on one package, so its two answers load apart from the rest, and
+// a new timeframe refetches downloads alone.
+const each =
+  <T,>(fn: (name: string) => Promise<T>) =>
+  (names: string): Promise<T[]> =>
+    Promise.all(names.split(',').map(fn));
+const loadDownloads = (key: string) => {
+  const [names, start, end, by] = key.split('|');
   const now = new Date();
-  const range = rangeOfKey(start, end, daily);
-  return Promise.all(names.split(',').map((name) => loadPackage(fetch, name, range, now)));
-}
+  const range = rangeOfKey(start, end, by);
+  return each((name) => loadWeekly(fetch, name, range, now))(names);
+};
+const loadMetas = each((name) => loadMeta(fetch, name));
+const loadHistories = each((name) => fetchBundleHistory(fetch, name));
+const loadBuilds = each((name) => fetchBundle(fetch, name));
 
 const momentumTone = (label: MomentumLabel | null | undefined) =>
   label == null
@@ -63,7 +80,15 @@ const momentumTone = (label: MomentumLabel | null | undefined) =>
         ? ('danger' as const)
         : ('default' as const);
 
-const bundleOf = (r: PackageFacts) => (r.bundle.ok ? r.bundle.value : null);
+const bundleOf = (r: PackageFacts) => (r.bundle?.ok ? r.bundle.value : null);
+
+/** A size, named by its version when that is not the latest one. */
+const sizeCell = (r: PackageFacts, k: 'size' | 'gzip'): string => {
+  const b = bundleOf(r);
+  if (!b) return r.bundle ? UNAVAILABLE : 'loading';
+  const old = r.latest.ok && r.latest.value.version !== b.version;
+  return `${fmtBytes(b[k])}${old ? ` (${b.version})` : ''}`;
+};
 
 /** Every column sorts; `value` is what it sorts by, `cell` what it prints. */
 type Column = DataTableColumn<PackageFacts> & {
@@ -134,7 +159,7 @@ const COLUMNS: Column[] = (
       header: <WithSource source={SRC.bundle}>Bundle min</WithSource>,
       align: 'end',
       value: (r) => bundleOf(r)?.size,
-      cell: (r) => fmtBytes(bundleOf(r)?.size),
+      cell: (r) => sizeCell(r, 'size'),
     },
     {
       id: 'gzip',
@@ -142,7 +167,7 @@ const COLUMNS: Column[] = (
       header: <WithSource source={SRC.bundle}>Bundle gzip</WithSource>,
       align: 'end',
       value: (r) => bundleOf(r)?.gzip,
-      cell: (r) => fmtBytes(bundleOf(r)?.gzip),
+      cell: (r) => sizeCell(r, 'gzip'),
     },
     {
       id: 'deps',
@@ -200,7 +225,7 @@ const METRICS: {
   },
   {
     label: 'Smallest bundle',
-    of: (p) => (p.bundle.ok ? p.bundle.value.gzip : null),
+    of: (p) => bundleOf(p)?.gzip ?? null,
     low: true,
     fmt: (v) => `${fmtBytes(v)} gzip`,
   },
@@ -226,7 +251,11 @@ export function CompareView() {
   const router = useRouter();
   const names = parseNames(params.get('p'));
   const tf = useTimeframe(compareHref(names));
-  const { data, loading } = useAsync(`${names.join(',')}|${tf.key}`, load);
+  const key = names.join(',');
+  const downloads = useAsync(key && `${key}|${tf.key}`, loadDownloads);
+  const metas = useAsync(key, loadMetas);
+  const histories = useAsync(key, loadHistories);
+  const builds = useAsync(key, loadBuilds);
   const [normalized, setNormalized] = useState(false);
   const [sort, setSort] = useState<DataTableSort | null>(null);
 
@@ -239,6 +268,23 @@ export function CompareView() {
     );
   }
 
+  const loading = downloads.loading || metas.loading;
+  const data: PackageFacts[] | null =
+    downloads.data && metas.data
+      ? names.map((name, i) => {
+          const meta = metas.data![i];
+          return {
+            name,
+            ...downloads.data![i],
+            ...meta,
+            bundle: sizeOf(
+              meta.latest.ok ? meta.latest.value.version : null,
+              builds.data?.[i] ?? null,
+              histories.data?.[i] ?? null,
+            ),
+          };
+        })
+      : null;
   const shown = (data ?? []).filter((p) => p.trend.ok);
   const failed = (data ?? []).filter((p) => !p.trend.ok);
   const series = shown.map((p) => {
@@ -284,7 +330,7 @@ export function CompareView() {
               ? `${m.label}: ${fmtPct(m.g4)} 4w, ${fmtPct(m.g13)} 3m, ${fmtPct(m.g52)} 1y`
               : undefined,
             tone: momentumTone(m?.label),
-            footnote: `${b ? `${fmtBytes(b.size)} min, ${fmtBytes(b.gzip)} gzip` : 'bundle unavailable'}, ${fmtCount(depsOf(p))} deps`,
+            footnote: `${b ? `${sizeCell(p, 'size')} min, ${fmtBytes(b.gzip)} gzip` : p.bundle ? 'bundle unavailable' : 'bundle loading'}, ${fmtCount(depsOf(p))} deps`,
           };
         })}
       />
