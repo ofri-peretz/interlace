@@ -272,7 +272,10 @@ jobs:
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
-      - run: npm test -- --filter='!@interlace/ui'
+      # The registry's tests wait for its site build only so the two never write public/ at once.
+      # `build (turbo)` builds the site on every PR, so here only what the tests import is built.
+      - run: npm run build -- --filter=@interlace/ui --filter=interlace-ui
+      - run: npm test -- --only --filter='!@interlace/ui'
 
   test-ui:
     name: test (ui ${{ matrix.shard }}/2)
@@ -347,6 +350,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          # The base commit too: the build compares a pull request with it.
+          fetch-depth: 2
           # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
@@ -355,7 +360,7 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
-      - run: npm run build
+      - run: node scripts/build-affected.mjs
 
   # ─── Gate 6: storybook static build ────────────────────────────────────
   # Catches story-side API drift (a story importing a name the primitive no
