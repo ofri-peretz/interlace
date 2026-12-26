@@ -1,5 +1,5 @@
 /** Page loaders: everything one page needs for one subject, with `fetch` injected. */
-import { addDays, yesterday, type DayRange } from "./dates";
+import { addDays, yesterday, type DayRange } from './dates';
 import {
   fetchBundle,
   fetchDependents,
@@ -9,8 +9,8 @@ import {
   fetchPublished,
   type Bundle,
   type Latest,
-} from "./npm";
-import { ok, type Fetch, type Result } from "./result";
+} from './npm';
+import { ok, type Fetch, type Result } from './result';
 import {
   growthPct,
   latestValue,
@@ -20,7 +20,7 @@ import {
   weeklySums,
   type Grain,
   type Point,
-} from "./series";
+} from './series';
 
 export interface PackageFacts {
   name: string;
@@ -38,8 +38,7 @@ export const weeklyValue = (r: Result<Point[]> | null): number | null =>
   r?.ok ? latestValue(r.value) : null;
 export const growthOf = (r: Result<Point[]> | null): number | null =>
   r?.ok ? growthPct(r.value) : null;
-export const momentumOf = (r: Result<Point[]> | null) =>
-  r?.ok ? momentum(r.value) : null;
+export const momentumOf = (r: Result<Point[]> | null) => (r?.ok ? momentum(r.value) : null);
 
 /** What a chart shows: a day range, drawn by day, complete week, month or year. */
 export type TrendRange = DayRange & { by: Grain };
@@ -60,8 +59,8 @@ function fetchFrom(end: string, range: TrendRange): string {
 export function trendOf(daily: Point[], range: TrendRange): Point[] {
   const all = daily.filter((p) => p.t >= range.start && p.t <= range.end);
   const inWindow = all.at(-1)?.v === 0 ? all.slice(0, -1) : all;
-  if (range.by === "day") return inWindow;
-  if (range.by === "week") return weeklySums(inWindow);
+  if (range.by === 'day') return inWindow;
+  if (range.by === 'week') return weeklySums(inWindow);
   return periodSums(inWindow, range.by);
 }
 
@@ -87,14 +86,13 @@ export async function loadPackage(
   range: TrendRange,
   now: Date,
 ): Promise<PackageFacts> {
-  const [{ weekly, trend }, latest, published, bundle, dependents] =
-    await Promise.all([
-      loadWeekly(f, name, range, now),
-      fetchLatest(f, name),
-      fetchPublished(f, name),
-      fetchBundle(f, name),
-      fetchDependents(f, name),
-    ]);
+  const [{ weekly, trend }, latest, published, bundle, dependents] = await Promise.all([
+    loadWeekly(f, name, range, now),
+    fetchLatest(f, name),
+    fetchPublished(f, name),
+    fetchBundle(f, name),
+    fetchDependents(f, name),
+  ]);
   return { name, weekly, trend, latest, published, bundle, dependents };
 }
 
@@ -122,9 +120,7 @@ export async function loadAuthorTrend(
     trend: trendOf(total, range),
     perPackage: daily.map((d) => ({
       name: d.name,
-      weekly: d.daily.ok
-        ? ok(weeklySums(d.daily.value), d.daily.source)
-        : d.daily,
+      weekly: d.daily.ok ? ok(weeklySums(d.daily.value), d.daily.source) : d.daily,
       trend: d.daily.ok ? trendOf(d.daily.value, range) : [],
     })),
     failed: daily.length - okDaily.length,

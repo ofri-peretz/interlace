@@ -1,16 +1,16 @@
 /** npm-side fetchers. Every one takes `fetch` so tests inject fixtures. */
-import { splitRange } from "./dates";
-import { fillGaps, type DayRow, type Point } from "./series";
-import { fail, getJson, mapLimit, ok, type Fetch, type Result } from "./result";
+import { splitRange } from './dates';
+import { fillGaps, type DayRow, type Point } from './series';
+import { fail, getJson, mapLimit, ok, type Fetch, type Result } from './result';
 
 export const SRC = {
   downloads: {
-    label: "npm downloads API",
-    href: "https://github.com/npm/registry/blob/main/docs/download-counts.md",
+    label: 'npm downloads API',
+    href: 'https://github.com/npm/registry/blob/main/docs/download-counts.md',
   },
-  registry: { label: "npm registry", href: "https://registry.npmjs.org" },
-  bundle: { label: "Bundlephobia", href: "https://bundlephobia.com" },
-  dependents: { label: "ecosyste.ms", href: "https://packages.ecosyste.ms" },
+  registry: { label: 'npm registry', href: 'https://registry.npmjs.org' },
+  bundle: { label: 'Bundlephobia', href: 'https://bundlephobia.com' },
+  dependents: { label: 'ecosyste.ms', href: 'https://packages.ecosyste.ms' },
 };
 
 interface RangeBody {
@@ -25,15 +25,8 @@ export async function fetchDownloads(
   start: string,
   end: string,
 ): Promise<Result<Point[]>> {
-  const parts = await mapLimit(
-    splitRange(start, end),
-    3,
-    ({ start: s, end: e }) =>
-      getJson<RangeBody>(
-        f,
-        `https://api.npmjs.org/downloads/range/${s}:${e}/${name}`,
-        SRC.downloads,
-      ),
+  const parts = await mapLimit(splitRange(start, end), 3, ({ start: s, end: e }) =>
+    getJson<RangeBody>(f, `https://api.npmjs.org/downloads/range/${s}:${e}/${name}`, SRC.downloads),
   );
   const rows: DayRow[] = [];
   for (const part of parts) {
@@ -61,7 +54,7 @@ export const fetchLatest = (f: Fetch, name: string) =>
 
 export interface Packument {
   time?: Record<string, string>;
-  "dist-tags"?: Record<string, string>;
+  'dist-tags'?: Record<string, string>;
 }
 
 /** The full packument carries every publish time; it can be large, so only the package page asks for it. */
@@ -69,9 +62,7 @@ export const fetchPackument = (f: Fetch, name: string) =>
   getJson<Packument>(f, `https://registry.npmjs.org/${name}`, SRC.registry);
 
 export const licenseOf = (latest: Latest): string | null =>
-  typeof latest.license === "string"
-    ? latest.license
-    : (latest.license?.type ?? null);
+  typeof latest.license === 'string' ? latest.license : (latest.license?.type ?? null);
 
 export interface Bundle {
   size: number;
@@ -91,16 +82,15 @@ export const treeShakeable = (b: Bundle): boolean =>
 export function sideEffectsOf(b: Bundle): string | null {
   const s = b.hasSideEffects;
   if (s === undefined) return null;
-  if (Array.isArray(s))
-    return s.length ? `Side effects in ${s.length} files` : "Side-effect free";
-  return s ? "Has side effects" : "Side-effect free";
+  if (Array.isArray(s)) return s.length ? `Side effects in ${s.length} files` : 'Side-effect free';
+  return s ? 'Has side effects' : 'Side-effect free';
 }
 
 /**
  * Seconds to download `gzip` bytes. Rates follow bundlephobia's: slow 3G 50 kB/s, 4G 875 kB/s.
  * ponytail: bandwidth only, no latency; add round trips if anyone compares with real loads.
  */
-export const NETWORKS = { "Slow 3G": 50_000, "4G": 875_000 } as const;
+export const NETWORKS = { 'Slow 3G': 50_000, '4G': 875_000 } as const;
 export const downloadSeconds = (gzip: number, bytesPerSecond: number): number =>
   gzip / bytesPerSecond;
 
@@ -123,9 +113,8 @@ interface HistoryBody {
 
 /** Release versions by their numbers; prereleases are filtered out before this. */
 const semverCompare = (a: string, b: string): number => {
-  const [x, y] = [a, b].map((v) => v.split(".").map(Number));
-  for (let i = 0; i < 3; i++)
-    if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
   return 0;
 };
 
@@ -148,11 +137,11 @@ export async function fetchBundleHistory(
     .filter((v) => v.built !== false && v.size != null && v.gzip != null)
     .map((v) => ({
       version: v.version,
-      publishedAt: v.publishedAt ?? "",
+      publishedAt: v.publishedAt ?? '',
       size: v.size as number,
       gzip: v.gzip as number,
     }))
-    .filter((v) => !v.version.includes("-"))
+    .filter((v) => !v.version.includes('-'))
     .sort((a, b) => semverCompare(a.version, b.version));
   return ok(built.slice(-limit), SRC.bundle);
 }
@@ -180,8 +169,8 @@ export async function fetchDependents(
     SRC.dependents,
   );
   if (!res.ok) return res;
-  if (typeof res.value.dependent_packages_count !== "number")
-    return fail("no count in response", SRC.dependents);
+  if (typeof res.value.dependent_packages_count !== 'number')
+    return fail('no count in response', SRC.dependents);
   return ok(
     {
       packages: res.value.dependent_packages_count,
@@ -212,10 +201,7 @@ export interface PortfolioPackage {
 }
 
 /** Packages whose current maintainer list holds `user`, paged 250 at a time. */
-export async function fetchPortfolio(
-  f: Fetch,
-  user: string,
-): Promise<Result<PortfolioPackage[]>> {
+export async function fetchPortfolio(f: Fetch, user: string): Promise<Result<PortfolioPackage[]>> {
   const packages: PortfolioPackage[] = [];
   if (!user.trim()) return ok(packages, SRC.registry);
   for (let from = 0; ; from += 250) {
@@ -234,8 +220,7 @@ export async function fetchPortfolio(
         date: p.date ?? null,
       });
     }
-    if (objects.length < 250 || packages.length >= (page.value.total ?? 0))
-      break;
+    if (objects.length < 250 || packages.length >= (page.value.total ?? 0)) break;
   }
   return ok(packages, SRC.registry);
 }
@@ -252,11 +237,10 @@ export async function fetchManyDownloads(
   end: string,
 ): Promise<Record<string, Result<Point[]>>> {
   const out: Record<string, Result<Point[]>> = {};
-  const scoped = names.filter((n) => n.startsWith("@"));
-  const plain = names.filter((n) => !n.startsWith("@"));
+  const scoped = names.filter((n) => n.startsWith('@'));
+  const plain = names.filter((n) => !n.startsWith('@'));
   const groups: string[][] = [];
-  for (let i = 0; i < plain.length; i += 128)
-    groups.push(plain.slice(i, i + 128));
+  for (let i = 0; i < plain.length; i += 128) groups.push(plain.slice(i, i + 128));
   const ranges = splitRange(start, end, 11); // ponytail: 11 months keeps a leap-year chunk under the 365-day cap
   const rows = new Map<string, DayRow[]>(plain.map((n) => [n, []]));
   const failed = new Map<string, string>();
@@ -269,21 +253,17 @@ export async function fetchManyDownloads(
       else
         rows
           .get(g[0])!
-          .push(
-            ...one.value.flatMap((p) =>
-              p.v === null ? [] : [{ day: p.t, downloads: p.v }],
-            ),
-          );
+          .push(...one.value.flatMap((p) => (p.v === null ? [] : [{ day: p.t, downloads: p.v }])));
       return;
     }
     const res = await getJson<Record<string, RangeBody | null>>(
       f,
-      `https://api.npmjs.org/downloads/range/${r.start}:${r.end}/${g.join(",")}`,
+      `https://api.npmjs.org/downloads/range/${r.start}:${r.end}/${g.join(',')}`,
       SRC.downloads,
     );
     for (const name of g) {
       if (!res.ok) failed.set(name, res.reason);
-      else if (res.value[name] === null) failed.set(name, "package not found");
+      else if (res.value[name] === null) failed.set(name, 'package not found');
       else rows.get(name)!.push(...(res.value[name]?.downloads ?? []));
     }
   });
@@ -291,29 +271,21 @@ export async function fetchManyDownloads(
     out[name] = failed.has(name)
       ? fail(failed.get(name)!, SRC.downloads)
       : ok(fillGaps(rows.get(name)!, start, end), SRC.downloads);
-  const single = await mapLimit(scoped, 3, (name) =>
-    fetchDownloads(f, name, start, end),
-  );
+  const single = await mapLimit(scoped, 3, (name) => fetchDownloads(f, name, start, end));
   scoped.forEach((name, i) => (out[name] = single[i]));
   return out;
 }
 
 /** `/latest` has no publish time and the full packument can be megabytes; search carries the date of the latest publish. */
-export async function fetchPublished(
-  f: Fetch,
-  name: string,
-): Promise<Result<string>> {
+export async function fetchPublished(f: Fetch, name: string): Promise<Result<string>> {
   const res = await getJson<SearchBody>(
     f,
     `https://registry.npmjs.org/-/v1/search?text=${encodeURIComponent(name)}&size=10`,
     SRC.registry,
   );
   if (!res.ok) return res;
-  const date = res.value.objects?.find((o) => o.package.name === name)?.package
-    .date;
-  return date
-    ? ok(date, SRC.registry)
-    : fail("not in search results", SRC.registry);
+  const date = res.value.objects?.find((o) => o.package.name === name)?.package.date;
+  return date ? ok(date, SRC.registry) : fail('not in search results', SRC.registry);
 }
 
 export interface Suggestion {
@@ -337,11 +309,7 @@ interface NpmsSuggestion {
  * returns react; npms.io's suggestions are prefix- and popularity-aware but carry no download
  * counts. Ask both, list npms.io's order first, and take weekly downloads from the registry.
  */
-export async function searchPackages(
-  f: Fetch,
-  query: string,
-  size = 8,
-): Promise<Suggestion[]> {
+export async function searchPackages(f: Fetch, query: string, size = 8): Promise<Suggestion[]> {
   const q = encodeURIComponent(query.trim());
   if (!q) return [];
   const [reg, npms] = await Promise.all([
@@ -361,8 +329,7 @@ export async function searchPackages(
   for (const o of reg.ok ? (reg.value.objects ?? []) : [])
     weekly.set(o.package.name, o.downloads?.weekly);
   const add = (name: string, description?: string) => {
-    if (!out.has(name))
-      out.set(name, { name, description, weekly: weekly.get(name) });
+    if (!out.has(name)) out.set(name, { name, description, weekly: weekly.get(name) });
   };
   for (const s of npms.ok && Array.isArray(npms.value) ? npms.value : [])
     add(s.package.name, s.package.description);
@@ -380,11 +347,7 @@ interface MaintainerSearch {
  * keeps the maintainers whose username contains it, prefix matches first.
  */
 // ponytail: only finds users who maintain a package matching the text; 250 results (the API max) per lookup; a user index would need a server.
-export async function searchAuthors(
-  f: Fetch,
-  query: string,
-  size = 8,
-): Promise<string[]> {
+export async function searchAuthors(f: Fetch, query: string, size = 8): Promise<string[]> {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const res = await getJson<MaintainerSearch>(
@@ -395,13 +358,8 @@ export async function searchAuthors(
   const names = new Set<string>();
   for (const o of res.ok ? (res.value.objects ?? []) : [])
     for (const m of o.package.maintainers ?? [])
-      if (m.username?.toLowerCase().includes(q))
-        names.add(m.username.toLowerCase());
+      if (m.username?.toLowerCase().includes(q)) names.add(m.username.toLowerCase());
   return [...names]
-    .sort(
-      (a, b) =>
-        Number(!a.startsWith(q)) - Number(!b.startsWith(q)) ||
-        a.localeCompare(b),
-    )
+    .sort((a, b) => Number(!a.startsWith(q)) - Number(!b.startsWith(q)) || a.localeCompare(b))
     .slice(0, size);
 }

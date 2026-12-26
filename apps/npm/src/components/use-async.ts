@@ -1,5 +1,5 @@
-"use client";
-import { useEffect, useState } from "react";
+'use client';
+import { useEffect, useState } from 'react';
 
 /** Run `load(key)` whenever `key` changes. `load` must be a stable module-level function. */
 export function useAsync<T>(
@@ -7,7 +7,7 @@ export function useAsync<T>(
   load: (key: string) => Promise<T>,
 ): { data: T | null; loading: boolean } {
   const [state, setState] = useState<{ key: string; data: T | null }>({
-    key: "",
+    key: '',
     data: null,
   });
   useEffect(() => {

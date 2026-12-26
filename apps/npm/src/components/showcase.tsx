@@ -1,60 +1,40 @@
-"use client";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardLink,
-  CardTitle,
-} from "@interlace/ui/card";
-import { Sparkline } from "@interlace/ui/charts/sparkline";
-import { AreaChart } from "@interlace/ui/charts/xy-chart";
-import { CountUp } from "@interlace/ui/effects/count-up";
-import { Reveal } from "@interlace/ui/effects/reveal";
-import { Typography } from "@interlace/ui/typography";
-import { useAsync } from "@/components/use-async";
-import { addDays, NPM_EPOCH, yesterday } from "@/lib/dates";
-import { fmtCompact, fmtPct, fmtSlot } from "@/lib/format";
-import { fetchManyDownloads } from "@/lib/npm";
-import { compareHref, searchTarget } from "@/lib/params";
-import {
-  growthPct,
-  latestValue,
-  needsLog,
-  weeklySums,
-  type Point,
-} from "@/lib/series";
+'use client';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardLink, CardTitle } from '@interlace/ui/card';
+import { Sparkline } from '@interlace/ui/charts/sparkline';
+import { AreaChart } from '@interlace/ui/charts/xy-chart';
+import { CountUp } from '@interlace/ui/effects/count-up';
+import { Reveal } from '@interlace/ui/effects/reveal';
+import { Typography } from '@interlace/ui/typography';
+import { useAsync } from '@/components/use-async';
+import { addDays, NPM_EPOCH, yesterday } from '@/lib/dates';
+import { fmtCompact, fmtPct, fmtSlot } from '@/lib/format';
+import { fetchManyDownloads } from '@/lib/npm';
+import { compareHref, searchTarget } from '@/lib/params';
+import { growthPct, latestValue, needsLog, weeklySums, type Point } from '@/lib/series';
 
 export const COMPARISONS = [
-  ["react", "vue", "svelte"],
-  ["vitest", "jest"],
-  ["eslint", "oxlint", "@biomejs/biome"],
-  ["express", "fastify", "hono"],
+  ['react', 'vue', 'svelte'],
+  ['vitest', 'jest'],
+  ['eslint', 'oxlint', '@biomejs/biome'],
+  ['express', 'fastify', 'hono'],
 ];
 const HERO = COMPARISONS[0];
 
 /** A year of complete weeks for every showcased package, in one bulk call plus the scoped ones. */
 async function load(): Promise<Record<string, Point[]>> {
   const end = yesterday(new Date());
-  const res = await fetchManyDownloads(
-    fetch,
-    COMPARISONS.flat(),
-    addDays(end, -364),
-    end,
-  );
+  const res = await fetchManyDownloads(fetch, COMPARISONS.flat(), addDays(end, -364), end);
   return Object.fromEntries(
-    Object.entries(res).map(([name, r]) => [
-      name,
-      r.ok ? weeklySums(r.value) : [],
-    ]),
+    Object.entries(res).map(([name, r]) => [name, r.ok ? weeklySums(r.value) : []]),
   );
 }
 
 /** `/?q=react` is the address a browser's site search sends; forward it to the page it names. */
 export function QueryRedirect() {
-  const q = useSearchParams().get("q");
+  const q = useSearchParams().get('q');
   const router = useRouter();
   useEffect(() => {
     const target = q ? searchTarget(q) : null;
@@ -64,7 +44,7 @@ export function QueryRedirect() {
 }
 
 export function Showcase() {
-  const { data, loading } = useAsync("showcase", load);
+  const { data, loading } = useAsync('showcase', load);
   const weeks = data ?? {};
   const hero = HERO.map((name) => ({ name, points: weeks[name] ?? [] }));
   const total = COMPARISONS.flat().reduce(
@@ -77,25 +57,24 @@ export function Showcase() {
       <Reveal effect="rise">
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { label: "downloads last week, these 11 packages", value: total },
+            { label: 'downloads last week, these 11 packages', value: total },
             {
-              label: "react downloads last week",
+              label: 'react downloads last week',
               value: latestValue(weeks.react ?? []) ?? 0,
             },
             {
-              label: "years of daily npm history to explore",
-              value:
-                new Date().getUTCFullYear() - Number(NPM_EPOCH.slice(0, 4)),
+              label: 'years of daily npm history to explore',
+              value: new Date().getUTCFullYear() - Number(NPM_EPOCH.slice(0, 4)),
             },
           ].map((s) => (
             <div key={s.label} className="rounded-lg border bg-card p-4">
               <Typography variant="h2" as="p" className="tabular-nums">
                 {loading ? (
-                  "…"
+                  '…'
                 ) : (
                   <CountUp
                     value={s.value}
-                    format={{ notation: "compact", maximumFractionDigits: 1 }}
+                    format={{ notation: 'compact', maximumFractionDigits: 1 }}
                   />
                 )}
               </Typography>
@@ -110,16 +89,15 @@ export function Showcase() {
       <Reveal effect="rise" delay={120}>
         <div className="rounded-lg border bg-card p-4">
           <Typography variant="h3" as="h2">
-            {HERO.join(" vs ")}, live
+            {HERO.join(' vs ')}, live
           </Typography>
           <Typography tone="muted" variant="caption">
-            Weekly downloads, last year. Hover or use the arrow keys; click a
-            name to hide it.
+            Weekly downloads, last year. Hover or use the arrow keys; click a name to hide it.
           </Typography>
           <AreaChart
             series={hero}
-            label={`Weekly downloads of ${HERO.join(", ")}`}
-            scale={needsLog(hero.map((s) => s.points)) ? "log" : "linear"}
+            label={`Weekly downloads of ${HERO.join(', ')}`}
+            scale={needsLog(hero.map((s) => s.points)) ? 'log' : 'linear'}
             formatTime={fmtSlot}
             loading={loading}
             height={300}
@@ -139,9 +117,7 @@ export function Showcase() {
                   <CardHeader>
                     <CardTitle>
                       <CardLink asChild>
-                        <Link href={compareHref(names)}>
-                          {names.join(" vs ")}
-                        </Link>
+                        <Link href={compareHref(names)}>{names.join(' vs ')}</Link>
                       </CardLink>
                     </CardTitle>
                   </CardHeader>
@@ -155,9 +131,7 @@ export function Showcase() {
                             key={name}
                             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"
                           >
-                            <dt className="truncate font-mono text-sm">
-                              {name}
-                            </dt>
+                            <dt className="truncate font-mono text-sm">{name}</dt>
                             <dd className="flex items-center gap-3">
                               <Sparkline
                                 points={pts.slice(-26)}

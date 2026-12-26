@@ -1,5 +1,5 @@
 /** Pure series arithmetic. A missing day is `null`, never 0. */
-import { eachDay, weekStart } from "./dates";
+import { eachDay, weekStart } from './dates';
 
 export interface Point {
   t: string;
@@ -12,11 +12,7 @@ export interface DayRow {
 }
 
 /** One value per day from start to end; days the API did not return are `null`. */
-export function fillGaps(
-  rows: readonly DayRow[],
-  start: string,
-  end: string,
-): Point[] {
+export function fillGaps(rows: readonly DayRow[], start: string, end: string): Point[] {
   const byDay = new Map(rows.map((row) => [row.day, row.downloads]));
   return eachDay(start, end).map((t) => ({ t, v: byDay.get(t) ?? null }));
 }
@@ -37,32 +33,25 @@ export function weeklySums(points: readonly Point[]): Point[] {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([t, days]) => ({
       t,
-      v: days.some((d) => d.v === null)
-        ? null
-        : days.reduce((sum, d) => sum + (d.v ?? 0), 0),
+      v: days.some((d) => d.v === null) ? null : days.reduce((sum, d) => sum + (d.v ?? 0), 0),
     }));
 }
 
-export type Grain = "day" | "week" | "month" | "year";
+export type Grain = 'day' | 'week' | 'month' | 'year';
 
 /**
  * Days summed into calendar months (`2026-01`) or years (`2026`). Edge periods stay even when
  * partial; a period with a missing day is `null`.
  */
-export function periodSums(
-  points: readonly Point[],
-  grain: "month" | "year",
-): Point[] {
-  const len = grain === "month" ? 7 : 4;
+export function periodSums(points: readonly Point[], grain: 'month' | 'year'): Point[] {
+  const len = grain === 'month' ? 7 : 4;
   const out = new Map<string, number | null>();
   for (const { t, v } of points) {
     const key = t.slice(0, len);
     const cur = out.has(key) ? out.get(key)! : 0;
     out.set(key, cur === null || v === null ? null : cur + v);
   }
-  return [...out.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([t, v]) => ({ t, v }));
+  return [...out.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([t, v]) => ({ t, v }));
 }
 
 /** Add series day by day. A day is `null` only when no series has a number for it. */
@@ -74,9 +63,7 @@ export function sumSeries(list: readonly (readonly Point[])[]): Point[] {
       totals.set(t, v === null ? current : (current ?? 0) + v);
     }
   }
-  return [...totals.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([t, v]) => ({ t, v }));
+  return [...totals.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([t, v]) => ({ t, v }));
 }
 
 /** Last `n` weekly totals against the `n` before them, as a percentage. `null` when it cannot be said. */
@@ -86,8 +73,7 @@ export function growthPct(weekly: readonly Point[], n = 4): number | null {
   const before = weekly.slice(-n * 2, -n);
   const all = [...recent, ...before];
   if (all.some((p) => p.v === null)) return null;
-  const sum = (points: Point[]) =>
-    points.reduce((total, p) => total + (p.v ?? 0), 0);
+  const sum = (points: Point[]) => points.reduce((total, p) => total + (p.v ?? 0), 0);
   const previous = sum(before);
   return previous === 0 ? null : ((sum(recent) - previous) / previous) * 100;
 }
@@ -111,9 +97,7 @@ export function normalizePeak(points: readonly Point[]): Point[] {
 }
 
 /** Largest value over smallest positive value, across every series. `null` with nothing positive. */
-export function spreadRatio(
-  list: readonly (readonly Point[])[],
-): number | null {
+export function spreadRatio(list: readonly (readonly Point[])[]): number | null {
   const values = list
     .flatMap((points) => points.map((p) => p.v))
     .filter((v): v is number => v !== null && v > 0);
@@ -128,36 +112,27 @@ export const needsLog = (list: readonly (readonly Point[])[]): boolean =>
 /** Rows for the CSV download and the table: one row per week, one column per package. */
 export function weeklyRows(
   series: readonly { label: string; points: readonly Point[] }[],
-  key = "week",
+  key = 'week',
 ): Record<string, string | number | null>[] {
-  const slots = [
-    ...new Set(series.flatMap((s) => s.points.map((p) => p.t))),
-  ].sort();
+  const slots = [...new Set(series.flatMap((s) => s.points.map((p) => p.t)))].sort();
   return slots.map((t) => {
     const row: Record<string, string | number | null> = { [key]: t };
-    for (const s of series)
-      row[s.label] = s.points.find((p) => p.t === t)?.v ?? null;
+    for (const s of series) row[s.label] = s.points.find((p) => p.t === t)?.v ?? null;
     return row;
   });
 }
 
 /** How many releases landed in each of the last `months` calendar months. */
-export function releasesPerMonth(
-  times: Record<string, string>,
-  now: Date,
-  months = 24,
-): Point[] {
+export function releasesPerMonth(times: Record<string, string>, now: Date, months = 24): Point[] {
   const counts = new Map<string, number>();
   for (const [version, when] of Object.entries(times)) {
-    if (version === "created" || version === "modified") continue;
+    if (version === 'created' || version === 'modified') continue;
     const key = when.slice(0, 7);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const out: Point[] = [];
   for (let i = months - 1; i >= 0; i--) {
-    const d = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1),
-    );
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
     const key = d.toISOString().slice(0, 7);
     out.push({ t: `${key}-01`, v: counts.get(key) ?? 0 });
   }
@@ -167,7 +142,7 @@ export function releasesPerMonth(
 /** Median days between consecutive releases, or `null` with fewer than two. */
 export function medianGapDays(times: Record<string, string>): number | null {
   const stamps = Object.entries(times)
-    .filter(([version]) => version !== "created" && version !== "modified")
+    .filter(([version]) => version !== 'created' && version !== 'modified')
     .map(([, when]) => Date.parse(when))
     .sort((a, b) => a - b);
   if (stamps.length < 2) return null;
@@ -179,12 +154,7 @@ export function medianGapDays(times: Record<string, string>): number | null {
   return gaps.length % 2 ? gaps[mid] : (gaps[mid - 1] + gaps[mid]) / 2;
 }
 
-export type MomentumLabel =
-  | "Rising fast"
-  | "Rising"
-  | "Steady"
-  | "Cooling"
-  | "Declining";
+export type MomentumLabel = 'Rising fast' | 'Rising' | 'Steady' | 'Cooling' | 'Declining';
 
 /** Rank for sorting: Declining 0 to Rising fast 4. */
 export const MOMENTUM_RANK: Record<MomentumLabel, number> = {
@@ -192,7 +162,7 @@ export const MOMENTUM_RANK: Record<MomentumLabel, number> = {
   Cooling: 1,
   Steady: 2,
   Rising: 3,
-  "Rising fast": 4,
+  'Rising fast': 4,
 };
 
 export interface Momentum {
@@ -225,13 +195,13 @@ export function momentum(weekly: readonly Point[]): Momentum {
     g4 === null
       ? null
       : g4 >= 20 || (g4 >= 8 && (accel ?? 0) >= 5)
-        ? "Rising fast"
+        ? 'Rising fast'
         : g4 >= 5
-          ? "Rising"
+          ? 'Rising'
           : g4 <= -15 || (g4 <= -8 && (accel ?? 0) <= -5)
-            ? "Declining"
+            ? 'Declining'
             : g4 <= -5
-              ? "Cooling"
-              : "Steady";
+              ? 'Cooling'
+              : 'Steady';
   return { g4, g13, g52, accel, label };
 }
