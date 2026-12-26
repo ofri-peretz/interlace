@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-// @ts-expect-error -- plain .mjs build script, no type declarations
 import { storyId } from '../../scripts/build-story-map.mjs';
 
 /**

@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// @ts-expect-error plain .mjs shared with the CI gate
 import { HAND_AUTHORED, isGenerated } from '../../scripts/lib/generated-paths.mjs';
 
 /**
