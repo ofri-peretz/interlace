@@ -3,10 +3,11 @@
 //
 //   node --test scripts/ci-test-jobs.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { filters, REGISTRY_READS } from './build-affected.mjs';
 import { uncovered } from './ui-coverage-join.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,7 +34,12 @@ test('the two halves run every workspace test once between them', () => {
     /npm test -- --filter=@interlace\/ui -- --shard=\$\{\{ matrix\.shard \}\}\/2\n/,
   );
   assert.match(job('test-ui'), /shard: \[1, 2\]\n/);
-  assert.match(job('test-gates'), /run: npm test -- --filter='!@interlace\/ui'\n/);
+  assert.match(
+    job('test-gates'),
+    /run: npm run build -- --filter=@interlace\/ui --filter=interlace-ui\n +- run: npm test -- --only --filter='!@interlace\/ui'\n/,
+  );
+  // The site build the gates job leaves out is this job's.
+  assert.match(job('build'), /fetch-depth: 2\n[\s\S]*run: node scripts\/build-affected\.mjs\n/);
   for (const id of ['test-gates', 'test-ui']) {
     assert.doesNotMatch(job(id), /continue-on-error|\n {4}if:|\n {4}needs:/, id);
     assert.match(job(id), /npm run generate --workspace=registry/, id);
@@ -204,4 +210,27 @@ test('the shared git-hook gates run in the shared job, and both required names f
     assert.match(gate, /if: \$\{\{ always\(\) && needs\.typecheck\.result != 'success' \}\}\n/);
     assert.match(gate, /- run: exit 1\n/);
   }
+});
+
+test('a pull request builds what it can change, and everything when that cannot be told', () => {
+  const affected = '--filter=...[HEAD^1]';
+  assert.deepEqual(filters([]), []);
+  assert.deepEqual(filters(['docs/a.md', '.github/workflows/ci.yml']), []);
+  assert.deepEqual(filters(['apps/landing/src/a.tsx']), [affected]);
+  assert.deepEqual(filters(['.changeset/a.md']), [affected, '--filter=registry']);
+});
+
+test('every path the registry scripts read outside their dependencies rebuilds the registry', () => {
+  const dir = 'apps/registry/scripts';
+  const reads = readdirSync(join(root, dir))
+    .filter((f) => f.endsWith('.mjs'))
+    .flatMap((f) => [...read(`${dir}/${f}`).matchAll(/REPO_ROOT,\s*'([^']+)'/g)].map((m) => m[1]));
+  assert.ok(reads.includes('.changeset'), 'the scan found the reads');
+  const known = [...REGISTRY_READS, 'apps/registry/', 'packages/ui/'];
+  assert.deepEqual(
+    reads.filter(
+      (path) => !known.some((k) => `${path}/`.startsWith(k.endsWith('/') ? k : `${k}/`)),
+    ),
+    [],
+  );
 });
