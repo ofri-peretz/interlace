@@ -106,6 +106,28 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     expect(matrix).toContain('process.env.INTERLACE_VISUAL_SCOPE');
   });
 
+  it('the matrix is skipped when the diff reaches no story', () => {
+    expect(job('storybook-a11y-matrix')).toContain(
+      "\n    if: needs.storybook-build.outputs.axe != 'none'\n",
+    );
+  });
+
+  it('storybook (build) does not wait for the library build', () => {
+    const build = job('storybook-build');
+    expect(build).toContain(
+      'run: npm run build-storybook -w @interlace/storybook -- --stats-json\n',
+    );
+    expect(build).not.toMatch(/run: [^\n]*turbo/);
+  });
+
+  it("a background server never holds its step's output", () => {
+    const servers = job('storybook-a11y-shard')
+      .split('\n')
+      .filter((l) => l.includes('npx http-server '));
+    expect(servers).toHaveLength(2);
+    for (const line of servers) expect(line).toContain('> /dev/null 2>&1 &');
+  });
+
   it('the story-by-story axe gate takes the same scope', () => {
     expect(job('storybook-a11y-shard')).toContain('needs.storybook-build.outputs.axe');
   });

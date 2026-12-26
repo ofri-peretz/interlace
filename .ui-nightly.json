@@ -4,7 +4,11 @@
   "browsers": ["chromium", "firefox", "webkit"],
   "variants": {
     "light": { "colorScheme": "light", "globals": { "theme": "light" } },
-    "dark": { "colorScheme": "dark", "globals": { "theme": "dark" }, "viewports": ["phone", "desktop"] },
+    "dark": {
+      "colorScheme": "dark",
+      "globals": { "theme": "dark" },
+      "viewports": ["phone", "desktop"]
+    },
     "contrast": {
       "colorScheme": "light",
       "contrast": "more",
@@ -32,6 +36,6 @@
       "browsers": ["chromium"]
     }
   },
-  "capture": { "waitForSelector": "body[data-play-done]" },
+  "capture": { "concurrency": 4, "waitForSelector": "body[data-play-done]" },
   "shotsPerShard": 300
 }

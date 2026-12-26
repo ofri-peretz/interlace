@@ -387,12 +387,11 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
-      # Use turbo so the dep graph fires `@interlace/ui#build` first —
-      # storybook stories import from compiled dist (per packages/ui
-      # `exports` map pointing at ./dist), so the package must be built
-      # before storybook resolves any `@interlace/ui/<x>` import.
+      # The package's own script, not `turbo run`: turbo builds @interlace/ui first (about 16 s that
+      # every storybook job waits on), and nothing here reads its dist/. vite.config.ts aliases every
+      # `@interlace/ui/<x>` to packages/ui/src, and required `build (turbo)` still builds the library.
       # --stats-json writes the module graph visual/scope.mjs walks.
-      - run: npx turbo run build-storybook --filter=@interlace/storybook -- --stats-json
+      - run: npm run build-storybook -w @interlace/storybook -- --stats-json
       # A pull request, and its merge to main, shoot and axe only the stories the diff can reach;
       # ci-nightly.yml and the merge queue run them all. Unsure (a config, a lockfile, preview.ts)
       # means all.
@@ -484,8 +483,10 @@ jobs:
         working-directory: apps/storybook
         env:
           STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}
+        # The server's output goes nowhere: a background process holding the step's stdout makes the
+        # runner wait 5 s after the last command before it ends the step.
         run: |
-          npx http-server storybook-static -p 6006 -s &
+          npx http-server storybook-static -p 6006 -s > /dev/null 2>&1 &
           npx wait-on tcp:6006
           npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES
       # ENG-88: every play() again with prefers-reduced-motion: reduce. Same
@@ -497,7 +498,7 @@ jobs:
           SB_REDUCED_MOTION: '1'
           STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}
         run: |
-          (npx http-server storybook-static -p 6007 -s &)
+          (npx http-server storybook-static -p 6007 -s > /dev/null 2>&1 &)
           npx wait-on tcp:6007
           npx test-storybook --config-dir .storybook --url http://localhost:6007 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES --includeTags play-fn
 
@@ -531,6 +532,9 @@ jobs:
   storybook-a11y-matrix:
     name: storybook (${{ matrix.check }} ${{ matrix.shard }})
     needs: storybook-build
+    # No story reached, nothing to judge: the specs that are not per story open fixed stories, and a
+    # change to a spec, a helper or a config runs everything. ci-nightly.yml runs it all anyway.
+    if: needs.storybook-build.outputs.axe != 'none'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:

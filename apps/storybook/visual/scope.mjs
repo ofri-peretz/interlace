@@ -260,12 +260,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.env.GITHUB_ACTIONS ? `::notice title=Storybook accessibility::${ran}` : ran,
   );
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const jobs = axeArgs(result) === 'none' ? 0 : axeShards(result).length;
+    const none = axeArgs(result) === 'none';
     const lines = [
       '## Storybook accessibility',
       '',
       ran,
-      `Jobs: ${jobs} story-by-story axe, ${shards(result).length} other reading conditions.`,
+      `Jobs: ${none ? 0 : axeShards(result).length} story-by-story axe, ${none ? 0 : shards(result).length} other reading conditions.`,
       ...(result.unreached ?? []).map(
         (file) => `Not run for \`${file}\`: nothing the storybook jobs read changed in it.`,
       ),
