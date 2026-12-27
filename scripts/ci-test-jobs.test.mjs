@@ -265,3 +265,13 @@ test('every path the registry scripts read outside their dependencies rebuilds t
     [],
   );
 });
+
+test('the registry build is never taken from the cache after one of those paths changed', () => {
+  const { tasks } = JSON.parse(read('turbo.json'));
+  assert.deepEqual(tasks['registry#build'].inputs, [
+    '$TURBO_DEFAULT$',
+    ...REGISTRY_READS.map((path) => `$TURBO_ROOT$/${path}${path.endsWith('/') ? '**' : ''}`),
+  ]);
+  assert.deepEqual(tasks['registry#build'].outputs, tasks.build.outputs);
+  assert.deepEqual(tasks['registry#build'].dependsOn, tasks.build.dependsOn);
+});

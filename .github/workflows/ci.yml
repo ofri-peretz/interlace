@@ -363,6 +363,8 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
+        with:
+          turbo-cache: 'true'
       - run: node scripts/build-affected.mjs
 
   # ─── Gate 6: storybook static build ────────────────────────────────────
