@@ -21,6 +21,7 @@ export const NOT_IN_TABLE = {
   band: 'ci-duration: measures other repos; on a PR it only tests itself',
   audit: 'ai-sdlc-audit: reads other repos; on a PR it only tests itself',
   review: 'Claude review: advisory comments, not a gate',
+  scan: 'ringosec: advisory warnings (`fail-on: none`), not a gate',
   bench: 'typescript-benchmarks: weekly and manual runs only; skipped on a PR',
   publish: 'typescript-benchmarks: commits the weekly results; skipped on a PR',
   'stop ci of a closed pull request': 'runs as a PR closes, to cancel its ci run; judges nothing',
