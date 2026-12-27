@@ -280,6 +280,8 @@ jobs:
   test-ui:
     name: test (ui ${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.tests.outputs.coverage }}
     strategy:
       fail-fast: false
       matrix:
@@ -289,6 +291,8 @@ jobs:
         with:
           # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
+          # The base commit too: the tests to run come from comparing a pull request with it.
+          fetch-depth: 2
           sparse-checkout: |
             /*
             !/apps/storybook/visual/baselines/
@@ -301,13 +305,9 @@ jobs:
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
-      # A shard runs half the files, so it covers half the code: the 100% thresholds are zeroed
-      # here and held by `test (lock + unit)` over the two shards' merged coverage.
-      - run: >-
-          npm test -- --filter=@interlace/ui -- --shard=${{ matrix.shard }}/2
-          --coverage.reporter=text-summary --coverage.reporter=json
-          --coverage.thresholds.lines=0 --coverage.thresholds.statements=0
-          --coverage.thresholds.functions=0 --coverage.thresholds.branches=0
+      # A pull request runs the tests its changes can reach; main and the nightly run them all.
+      - id: tests
+        run: node scripts/ui-test-affected.mjs ${{ matrix.shard }}/2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ui-coverage-${{ matrix.shard }}
@@ -315,11 +315,13 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Runs even when a half failed or was cancelled: a skipped required check counts as passed.
+  # Runs unless both halves passed and no covered file changed: a skipped required check counts as passed.
   test:
     name: test (lock + unit)
     needs: [test-gates, test-ui]
-    if: always()
+    if: >-
+      ${{ always() && !(needs.test-gates.result == 'success' && needs.test-ui.result == 'success'
+      && needs.test-ui.outputs.coverage == 'none') }}
     runs-on: ubuntu-latest
     steps:
       - name: Both halves passed
@@ -340,7 +342,8 @@ jobs:
         with:
           pattern: ui-coverage-*
           path: ui-coverage
-      # 100% over both shards; a shard whose report is missing fails here.
+      # 100% over both shards, of the changed files on a pull request that runs only its own
+      # tests; a shard whose report is missing fails here.
       - name: Hold @interlace/ui's coverage over both shards
         run: node scripts/ui-coverage-join.mjs ui-coverage/ui-coverage-{1,2}/coverage-final.json
 
