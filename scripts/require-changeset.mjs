@@ -22,8 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const git = (args) =>
-  execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+const git = (args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
 
 /**
  * Files under packages/ui that cannot require a changeset.
@@ -42,13 +41,13 @@ const EXEMPT = [
   /^packages\/ui\/CHANGELOG\.md$/,
   /^packages\/ui\/__tests__\//,
   /^packages\/ui\/mutation\//,
+  /^packages\/ui\/oxmutate\.config\.json$/,
   /^packages\/ui\/.*\.test\.tsx?$/,
   /^packages\/ui\/[A-Z_]+\.md$/,
   /^packages\/ui\/eslint-suppressions\.json$/,
 ];
 
-const isRelevant = (file) =>
-  file.startsWith('packages/ui/') && !EXEMPT.some((re) => re.test(file));
+const isRelevant = (file) => file.startsWith('packages/ui/') && !EXEMPT.some((re) => re.test(file));
 
 const isChangeset = (file) =>
   file.startsWith('.changeset/') &&
@@ -94,9 +93,7 @@ const main = () => {
   // `--untracked-files=all`: without it git collapses a wholly-untracked
   // directory to `?? .changeset/`, and a brand-new changeset in a brand-new
   // `.changeset/` would read as "no changeset added".
-  const working = lines(
-    git(['status', '--porcelain', '--untracked-files=all']),
-  ).map((l) =>
+  const working = lines(git(['status', '--porcelain', '--untracked-files=all'])).map((l) =>
     l.slice(3).replace(/^.*\s->\s/, ''),
   );
   const changed = [...lines(git(['diff', '--name-only', range])), ...working];
@@ -109,10 +106,9 @@ const main = () => {
 
   const added = [
     ...new Set(
-      [
-        ...lines(git(['diff', '--name-only', '--diff-filter=A', range])),
-        ...working,
-      ].filter(isChangeset),
+      [...lines(git(['diff', '--name-only', '--diff-filter=A', range])), ...working].filter(
+        isChangeset,
+      ),
     ),
   ];
 
