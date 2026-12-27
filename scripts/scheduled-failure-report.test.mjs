@@ -15,9 +15,7 @@ const DIR = fileURLToPath(new URL('../.github/workflows/', import.meta.url));
 const REPORTER = 'scheduled-failure-report.yml';
 
 // Add one only if it opens an issue however the run goes red: a failed setup step included.
-const REPORTS_ITSELF = [
-  'mutation', // `mutation / nightly alarm` runs `always()`
-];
+const REPORTS_ITSELF = [];
 
 // The workflow without its comments, so prose about a trigger is not read as one.
 const code = (file) => {

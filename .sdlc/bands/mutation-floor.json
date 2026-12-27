@@ -1,5 +1,5 @@
 {
-  "$comment": "Floors only rise. `node scripts/mutation-ratchet.mjs --check` fails a lower floor, a removed file, or a higher ignoreBudget, against origin/main. Every null is 'recorded when measured': the first full nightly run fills them (`--write`), each floor being that run's per-file score rounded down.",
+  "$comment": "Floors only rise. `node scripts/mutation-ratchet.mjs --check` fails a lower floor, a removed file, or a higher ignoreBudget, against origin/main. Every null is 'recorded when measured': a full local run (`npm run mutate`) fills them (`--write`), each floor being that run's per-file score rounded down.",
   "measured": {
     "command": "npx oxmutate run --shard i/12 --incremental (mutation.yml nightly, run 46262485048)",
     "date": "2026-11-29",
