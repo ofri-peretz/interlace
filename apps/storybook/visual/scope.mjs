@@ -223,8 +223,8 @@ export function axeArgs(result) {
     : 'none';
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [dir, changedFile] = process.argv.slice(2);
+/** What ci.yml runs. Exported so its tests need no new process, which a busy machine can stall. */
+export function main(dir, changedFile) {
   const entries = Object.values(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).entries);
   const primary = new Set(entries.filter((e) => e.type === 'story').map((e) => e.importPath));
   const changed = changedFile ? readFileSync(changedFile, 'utf8').split('\n').filter(Boolean) : [];
@@ -260,12 +260,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.env.GITHUB_ACTIONS ? `::notice title=Storybook accessibility::${ran}` : ran,
   );
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const jobs = axeArgs(result) === 'none' ? 0 : axeShards(result).length;
+    const none = axeArgs(result) === 'none';
     const lines = [
       '## Storybook accessibility',
       '',
       ran,
-      `Jobs: ${jobs} story-by-story axe, ${shards(result).length} other reading conditions.`,
+      `Jobs: ${none ? 0 : axeShards(result).length} story-by-story axe, ${none ? 0 : shards(result).length} other reading conditions.`,
       ...(result.unreached ?? []).map(
         (file) => `Not run for \`${file}\`: nothing the storybook jobs read changed in it.`,
       ),
@@ -276,3 +276,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   console.log(`axe=${axeArgs(result)}`);
   console.log(`axe_shards=${JSON.stringify(axeShards(result))}`);
 }
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(...process.argv.slice(2));
