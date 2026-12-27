@@ -91,7 +91,8 @@ test('production deploys keep one shared group that never cancels', () => {
 
 // A pipeline exits with its last command's status, so without pipefail `check --check | tee` passes
 // on a breach. `shell: bash` turns pipefail on; GitHub's default shell does not.
-test('no workflow step pipes a --check command without pipefail', () => {
+// `check | tee log` passes when the check fails: Control Bands missed every breach that way.
+test('no workflow step pipes a --check command, or any command into tee, without pipefail', () => {
   const piped = readdirSync(DIR)
     .filter((f) => /\.ya?ml$/u.test(f))
     .flatMap((f) =>
@@ -102,13 +103,17 @@ test('no workflow step pipes a --check command without pipefail', () => {
     )
     .flatMap(({ f, step }) => {
       const lines = step.replaceAll('||', '').split('\n');
-      const at = lines.findIndex((line) => /--check\b[^|]*\|/u.test(line));
+      const at = lines.findIndex(
+        (line) =>
+          /--check\b[^|]*\|/u.test(line) ||
+          (/\|\s*tee\b/u.test(line) && !/^\s*(?:- )?(?:run: )?(?:echo|printf) /u.test(line)),
+      );
       const safe =
         /^ {6}(?:- | {2})shell: bash(?: +#.*)?$/mu.test(step) ||
         lines.slice(0, at + 1).some((line) => /\bset -[a-z]*o pipefail\b/u.test(line));
       return at < 0 || safe ? [] : [`${f}: ${lines[at].trim()}`];
     });
-  assert.deepEqual(piped, [], 'fix: add `shell: bash` to these steps');
+  assert.deepEqual(piped, [], 'fix: add `shell: bash`, or use ts-monorepo-ci/run-with-summary');
 });
 
 test('codeql still cancels a superseded pull request run', () => {
