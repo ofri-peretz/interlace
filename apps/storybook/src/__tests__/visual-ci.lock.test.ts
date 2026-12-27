@@ -115,7 +115,7 @@ describe('a pull request runs the a11y checks in delta mode', () => {
   it('storybook (build) does not wait for the library build', () => {
     const build = job('storybook-build');
     expect(build).toContain(
-      'run: npm run build-storybook -w @interlace/storybook -- --stats-json\n',
+      'run: npm run build-storybook --workspace=@interlace/storybook -- --stats-json\n',
     );
     expect(build).not.toMatch(/run: [^\n]*turbo/);
   });

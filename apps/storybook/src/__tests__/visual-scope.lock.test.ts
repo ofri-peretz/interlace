@@ -1,8 +1,7 @@
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 /**
  * A pull request shoots and axes only the stories its diff can reach
@@ -12,7 +11,24 @@ import { describe, expect, it } from 'vitest';
  */
 // A string path: scope.mjs is plain JS that CI runs with node, outside tsc's program.
 const SCOPE = '../../visual/scope.mjs';
-const { scope, shards, axeShards, axeArgs } = await import(SCOPE);
+const { scope, shards, axeShards, axeArgs, main } = await import(SCOPE);
+
+/** Runs the command in this process and gives back what it printed on each stream. */
+function runCommand(...args: string[]) {
+  const print = (stream: 'log' | 'error') => vi.spyOn(console, stream).mockImplementation(() => {});
+  const [out, err] = [print('log'), print('error')];
+  vi.stubEnv('GITHUB_ACTIONS', 'true');
+  vi.stubEnv('GITHUB_STEP_SUMMARY', '');
+  try {
+    main(...args);
+    const text = (spy: typeof out) => spy.mock.calls.map(([line]) => `${line}\n`).join('');
+    return { stdout: text(out), stderr: text(err) };
+  } finally {
+    out.mockRestore();
+    err.mockRestore();
+    vi.unstubAllEnvs();
+  }
+}
 
 const STORIES = '/virtual:/@storybook/builder-vite/storybook-stories.js';
 const modules = [
@@ -233,9 +249,7 @@ describe('visual scope on a pull request', () => {
       const changed = join(dir, 'changed.txt');
       const cli = (file: string) => {
         writeFileSync(changed, `${file}\n`);
-        return spawnSync('node', [join(__dirname, '../../visual/scope.mjs'), dir, changed], {
-          encoding: 'utf8',
-        }).stdout;
+        return runCommand(dir, changed).stdout;
       };
       expect(cli('packages/ui/src/lib/gone.ts')).toContain('axe=all\n');
       // Present and imported by no story: still nothing to run.
@@ -292,11 +306,7 @@ describe('visual scope on a pull request', () => {
     try {
       const entry = { id: 'a--b', type: 'story', importPath: './src/stories/A.stories.tsx' };
       writeFileSync(join(dir, 'index.json'), JSON.stringify({ entries: { 'a--b': entry } }));
-      const cli = spawnSync('node', [join(__dirname, '../../visual/scope.mjs'), dir], {
-        encoding: 'utf8',
-        env: { ...process.env, GITHUB_ACTIONS: 'true' },
-      });
-      expect(cli.status).toBe(0);
+      const cli = runCommand(dir);
       const lines = cli.stdout.trim().split('\n');
       expect(lines.map((l) => l.split('=')[0])).toEqual(['matrix', 'axe', 'axe_shards']);
       expect(JSON.parse(lines[2].slice('axe_shards='.length))).toEqual(of(8));

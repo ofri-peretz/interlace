@@ -391,7 +391,7 @@ jobs:
       # every storybook job waits on), and nothing here reads its dist/. vite.config.ts aliases every
       # `@interlace/ui/<x>` to packages/ui/src, and required `build (turbo)` still builds the library.
       # --stats-json writes the module graph visual/scope.mjs walks.
-      - run: npm run build-storybook -w @interlace/storybook -- --stats-json
+      - run: npm run build-storybook --workspace=@interlace/storybook -- --stats-json
       # A pull request, and its merge to main, shoot and axe only the stories the diff can reach;
       # ci-nightly.yml and the merge queue run them all. Unsure (a config, a lockfile, preview.ts)
       # means all.
