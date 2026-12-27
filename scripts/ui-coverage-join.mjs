@@ -10,6 +10,9 @@ import { pathToFileURL } from 'node:url';
 /** What no shard ran, as `file:line kind`; throws when the reports cannot be joined. */
 export function uncovered(reports) {
   if (reports.length < 2) throw new Error(`expected every shard's report, got ${reports.length}`);
+  // A pull request that changes no covered file: ui-test-affected.mjs says so with null.
+  if (reports.every((report) => report === null)) return [];
+  if (reports.includes(null)) throw new Error('the shards disagree on whether code changed');
   const files = Object.keys(reports[0]).sort();
   if (files.length === 0) throw new Error('the coverage reports name no file');
   const missing = [];
@@ -42,6 +45,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const reports = process.argv.slice(2).map((path) => JSON.parse(readFileSync(path, 'utf8')));
   const missing = uncovered(reports);
   for (const place of missing) console.error(`not covered: ${relative(process.cwd(), place)}`);
-  console.log(`${Object.keys(reports[0]).length} files, ${missing.length} places not covered`);
+  console.log(
+    `${Object.keys(reports[0] ?? {}).length} files, ${missing.length} places not covered`,
+  );
   process.exitCode = missing.length > 0 ? 1 : 0;
 }
