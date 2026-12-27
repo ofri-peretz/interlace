@@ -61,7 +61,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx --yes http-server storybook-static -p 6007 -s',
+    command: 'node visual/serve.mjs storybook-static 6007',
     url: 'http://127.0.0.1:6007/iframe.html',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,

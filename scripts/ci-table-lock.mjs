@@ -18,10 +18,6 @@ import { fileURLToPath } from 'node:url';
 export const NOT_IN_TABLE = {
   'storybook (build)': 'builds the Storybook the storybook checks read; catches nothing alone',
   'storybook (chromatic publish)': 'main pushes only: publishes Storybook, judges no PR',
-  'mutation / nightly (shard ${{ matrix.shard }} of 12)': 'scheduled run; skipped on a PR',
-  'mutation / nightly floors': 'scheduled run; skipped on a PR',
-  'mutation / canaries': 'scheduled run; skipped on a PR',
-  'mutation / nightly alarm': 'scheduled run; keeps an issue open while the nightly is red',
   band: 'ci-duration: measures other repos; on a PR it only tests itself',
   audit: 'ai-sdlc-audit: reads other repos; on a PR it only tests itself',
   review: 'Claude review: advisory comments, not a gate',

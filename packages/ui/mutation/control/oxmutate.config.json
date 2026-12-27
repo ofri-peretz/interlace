@@ -1,4 +1,10 @@
 {
+  "container": {
+    "env": ["CONTROL"],
+    "memory": "1800m",
+    "cache": false,
+    "installEnv": ["npm_config_ignore_scripts=true"]
+  },
   "mutate": ["control-model.ts"],
   "reporters": ["clear-text", "json"]
 }

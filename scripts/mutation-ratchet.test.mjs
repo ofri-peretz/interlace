@@ -1,7 +1,7 @@
 // The ratchet's own tests: each way the gate must go red is shown red here, and the way it stays
 // green is shown green. `node --test scripts/mutation-ratchet.test.mjs`, no dependencies.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 import {
@@ -11,7 +11,6 @@ import {
   filesInScope,
   floorOf,
   mergeReports,
-  needsRun,
   summaryTable,
   scopeLock,
   summarise,
@@ -423,36 +422,35 @@ test('the summary table names every file with its score, floor and headroom', ()
 
 /* ---------------------------------------- does the pull-request lane have work */
 
-const GLOBS = ['src/games/*-model.ts', 'src/lib/timers.ts'];
-const hunk = (file, at = '@@ -1 +1 @@') => `--- a/${file}\n+++ b/${file}\n${at}\n`;
+/** Commands that run mutants. Checking the committed scores and ledger does not. */
+const RUNS_MUTANTS =
+  /\b(?:oxmutate|stryker) run\b|\bmutate(?::since|:control|:canaries)?(?![\w:-])|mutation-canaries\.mjs(?! --check)/;
 
-test('oxmutate runs when a mutated file gains or changes a line', () => {
-  assert.equal(needsRun([ROOM], hunk(ROOM), GLOBS), true);
-  assert.equal(needsRun([], hunk('src/lib/timers.ts', '@@ -3,0 +4,2 @@'), GLOBS), true);
+test('no workflow runs mutants', () => {
+  for (const bad of [
+    'npx oxmutate run --shard 1/12',
+    'npm run mutate',
+    'npm run mutate:since -- --incremental',
+    'node scripts/mutation-canaries.mjs',
+  ])
+    assert.match(bad, RUNS_MUTANTS);
+  for (const fine of ['npm run mutate:ratchet:test', 'npm run mutate:canaries:check'])
+    assert.doesNotMatch(fine, RUNS_MUTANTS);
+
+  const dir = new URL('../.github/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).filter((f) => /\.ya?ml$/.test(f));
+  assert.ok(files.length > 5, 'found the workflows');
+  for (const file of files) {
+    const code = readFileSync(new URL(file, dir), 'utf8').replace(/^\s*#.*$/gm, '');
+    assert.doesNotMatch(code, RUNS_MUTANTS, file);
+  }
 });
 
-test('oxmutate runs when its config or its workflow changes', () => {
-  assert.equal(needsRun(['packages/ui/oxmutate.config.json'], '', GLOBS), true);
-  assert.equal(needsRun(['.github/workflows/mutation.yml'], '', GLOBS), true);
-});
-
-test('oxmutate does not run when no line it could mutate changed', () => {
-  const diff = hunk('__tests__/room.test.tsx') + hunk('src/games/room.tsx');
-  assert.equal(needsRun(['packages/ui/__tests__/room.test.tsx'], diff, GLOBS), false);
-  // Lines only removed: there is nothing on the new side to mutate (oxmutate's own --since rule).
-  assert.equal(needsRun([], hunk(ROOM, '@@ -4,2 +3,0 @@'), GLOBS), false);
-});
-
-test("mutation.yml skips the suite only on an explicit 'false', and stays red on a failed part", () => {
-  const yml = readFileSync(new URL('../.github/workflows/mutation.yml', import.meta.url), 'utf8');
-  assert.match(yml, /mutation-ratchet\.mjs --needs-run --base "origin\//);
-  const pr = yml.slice(yml.indexOf('\n  pr:\n'), yml.indexOf('\n  shard:\n'));
-  const step = (mark) => pr.split(/\n      - /).find((s) => s.includes(mark));
-  for (const mark of ['npm ci', 'npx oxmutate run', '--lane pr', 'upload-sarif', 'upload-artifact'])
-    assert.match(step(mark), /needs\.scope\.outputs\.mutate != 'false'/, mark);
-  // The ledger and floor check needs no install and runs on every in-scope pull request.
-  assert.doesNotMatch(step('Monotone and shaped'), /outputs\.mutate/);
-  assert.match(pr, /if: github\.event_name == 'pull_request' && !cancelled\(\)/);
-  assert.match(pr, /test "\$SCOPE_RESULT" = success/);
-  assert.match(pr, /test "\$CONTROL_RESULT" = success/);
+test('every local mutation script runs in a container', () => {
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const runs = Object.values(scripts)
+    .join('\n')
+    .match(/oxmutate run\S*[^;\n]*/g);
+  assert.ok(runs.length >= 4, 'found the scripts');
+  for (const run of runs) assert.match(run, /^oxmutate run --container\b/);
 });
