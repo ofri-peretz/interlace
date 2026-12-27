@@ -109,7 +109,6 @@
     "oxfmt": "^0.83.0",
     "oxlint": "^1.70.0",
     "oxmutate": "2.19.0",
-    "prettier": "^3.4.0",
     "provedone": "^1.1.0",
     "publint": "^0.3.25",
     "triggerlist": "^1.0.0",
