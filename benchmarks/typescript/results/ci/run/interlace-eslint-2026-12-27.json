@@ -1,0 +1,152 @@
+{
+  "category": "run",
+  "corpus": "interlace-eslint",
+  "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
+  "shape": "monorepo",
+  "loc": {
+    "files": 8583,
+    "lines": 952446
+  },
+  "env": "ci",
+  "date": "2026-12-27",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "node",
+      "version": "24",
+      "cold": {
+        "median": 0.058,
+        "min": 0.053,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.056,
+        "min": 0.054,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.058,
+        "min": 0.054,
+        "n": 5
+      },
+      "rssMB": 64,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Erasable syntax only: enums and namespaces need --experimental-transform-types."
+    },
+    {
+      "contender": "tsx",
+      "version": "4.23.16",
+      "cold": {
+        "median": 0.11,
+        "min": 0.105,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.109,
+        "min": 0.104,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.111,
+        "min": 0.109,
+        "n": 5
+      },
+      "rssMB": 61,
+      "incremental": "no"
+    },
+    {
+      "contender": "bun-run",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.009,
+        "min": 0.009,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.007,
+        "min": 0.006,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.007,
+        "min": 0.006,
+        "n": 5
+      },
+      "rssMB": 30,
+      "incremental": "no"
+    },
+    {
+      "contender": "deno-run",
+      "version": "2.9.9",
+      "cold": {
+        "median": 0.022,
+        "min": 0.019,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.02,
+        "min": 0.02,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.024,
+        "min": 0.02,
+        "n": 5
+      },
+      "rssMB": 38,
+      "incremental": "no"
+    },
+    {
+      "contender": "ts-node",
+      "version": "10.9.2",
+      "cold": {
+        "median": 0.162,
+        "min": 0.156,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.159,
+        "min": 0.157,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.159,
+        "min": 0.157,
+        "n": 5
+      },
+      "rssMB": 109,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Runs on TypeScript 6.0.3: ts-node needs the JavaScript compiler API. Type checking is turned off, as no other tool here checks types. Compiles to CommonJS, its default, while the other tools run the file as Node resolves it."
+    },
+    {
+      "contender": "ts-blank-space",
+      "version": "0.10.1",
+      "cold": {
+        "median": 0.208,
+        "min": 0.207,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.208,
+        "min": 0.206,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.21,
+        "min": 0.207,
+        "n": 5
+      },
+      "rssMB": 114,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Erasable syntax only, and it parses with its own TypeScript 6 copy, not 7.1."
+    }
+  ]
+}
