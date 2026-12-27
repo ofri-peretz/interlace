@@ -31,7 +31,7 @@
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "@interlace/ui": "*",
-    "next": "^16.2.4",
+    "next": "^16.5.3",
     "posthog-js": "^1.207.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
