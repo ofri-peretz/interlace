@@ -152,7 +152,7 @@ describe('a pull request runs the a11y checks in delta mode', () => {
       .map((l) => l.trim())
       .filter((l) => l.startsWith('npx test-storybook '));
     const run = (port: number) =>
-      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} --maxWorkers=100% $STORIES`;
+      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} --maxWorkers=6 $STORIES`;
     // --includeTags takes every argument after it as a tag, so it comes last.
     expect(commands).toEqual([run(6006), `${run(6007)} --includeTags play-fn`]);
     const stories =
@@ -228,7 +228,7 @@ describe('the storybook jobs repeat no install and no download', () => {
   const job = (name: string) =>
     ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${name}:`)) ?? '';
 
-  it.each(['storybook-build', 'storybook-a11y-shard', 'storybook-a11y-matrix'])(
+  it.each(['storybook-build', 'storybook-a11y-shard'])(
     '%s restores the installed tree instead of running npm ci',
     (name) => {
       expect(job(name)).toContain('uses: ./.github/actions/install\n');
@@ -242,11 +242,18 @@ describe('the storybook jobs repeat no install and no download', () => {
       expect(job(name)).toContain('runs-on: ubuntu-24.04\n');
   });
 
-  it('a matrix shard pulls its image while it installs', () => {
+  it('a matrix shard restores only its own tools: no installed tree, no image, no server download', () => {
     const matrix = job('storybook-a11y-matrix');
-    const pull = matrix.indexOf('scripts/visual-docker.sh --pull');
-    expect(pull).toBeGreaterThan(-1);
-    expect(pull).toBeLessThan(matrix.indexOf('actions/install'));
+    expect(job('storybook-build')).toContain('name: visual-tools\n');
+    expect(matrix).toContain('name: visual-tools\n');
+    expect(matrix).not.toMatch(/actions\/install\n|npm ci|visual-docker/);
+    const config = readFileSync(join(repo, 'apps/storybook/playwright.config.ts'), 'utf8');
+    expect(config).toContain("command: 'node visual/serve.mjs storybook-static 6007'");
+  });
+
+  it("the matrix specs switch off the addon's own axe scan, which would repeat theirs", () => {
+    const matrix = readFileSync(join(repo, 'apps/storybook/visual/matrix.ts'), 'utf8');
+    expect(matrix).toContain(';a11y.manual:!true`');
   });
 });
 
