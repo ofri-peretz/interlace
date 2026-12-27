@@ -59,11 +59,7 @@ jobs:
           # Full history: the pre-push hook (hookset-test-integrity) diffs against origin/main,
           # which a shallow checkout does not have. The hooks stay on.
           fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       - run: npx turbo run build-storybook --filter=@interlace/storybook
       - name: Render the baselines in the pinned Playwright image
         # Playwright writes a missing snapshot and still fails that test ("writing actual"),
