@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { filters, REGISTRY_READS } from './build-affected.mjs';
 import { uncovered } from './ui-coverage-join.mjs';
+import { needsAll, readers, trim } from './ui-test-affected.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -21,7 +22,16 @@ test('the required check reports whatever its halves did, and passes only when b
   const gate = job('test');
   assert.match(gate, /name: test \(lock \+ unit\)\n/);
   assert.match(gate, /needs: \[test-gates, test-ui\]\n/);
-  assert.match(gate, /if: always\(\)\n/);
+  // Skipped, which counts as passed, only when both passed and left no coverage to hold.
+  assert.match(
+    gate,
+    /if: >-\n +\$\{\{ always\(\) && !\(needs\.test-gates\.result == 'success' && needs\.test-ui\.result == 'success'\n +&& needs\.test-ui\.outputs\.coverage == 'none'\) \}\}\n/,
+  );
+  assert.match(job('test-ui'), /coverage: \$\{\{ steps\.tests\.outputs\.coverage \}\}\n/);
+  assert.match(
+    read('scripts/ui-test-affected.mjs'),
+    /if \(!measured && process\.env\.GITHUB_OUTPUT\)\n +appendFileSync\(process\.env\.GITHUB_OUTPUT, 'coverage=none\\n'\);/,
+  );
   assert.match(gate, /GATES: \$\{\{ needs\.test-gates\.result \}\}/);
   assert.match(gate, /UI: \$\{\{ needs\.test-ui\.result \}\}/);
   assert.match(gate, /run: '\[\[ "\$GATES" == success && "\$UI" == success \]\]'/);
@@ -31,7 +41,7 @@ test('the required check reports whatever its halves did, and passes only when b
 test('the two halves run every workspace test once between them', () => {
   assert.match(
     job('test-ui'),
-    /npm test -- --filter=@interlace\/ui -- --shard=\$\{\{ matrix\.shard \}\}\/2\n/,
+    /fetch-depth: 2\n[\s\S]*id: tests\n +run: node scripts\/ui-test-affected\.mjs \$\{\{ matrix\.shard \}\}\/2\n/,
   );
   assert.match(job('test-ui'), /shard: \[1, 2\]\n/);
   assert.match(
@@ -47,7 +57,6 @@ test('the two halves run every workspace test once between them', () => {
 });
 
 test('ui coverage is held at 100 over both shards, not waived with them', () => {
-  assert.match(job('test-ui'), /--coverage\.reporter=json\n/);
   assert.match(job('test-ui'), /coverage\/coverage-final\.json\n +if-no-files-found: error/);
   const gate = job('test');
   assert.match(gate, /pattern: ui-coverage-\*\n/);
@@ -83,8 +92,30 @@ test('the joined coverage names what no shard ran, and refuses reports it cannot
   const whole = report([1, 1], 1, [1, 1]);
   assert.throws(() => uncovered([whole]), /every shard's report/);
   assert.throws(() => uncovered([{}, {}]), /name no file/);
+  assert.deepEqual(uncovered([null, null]), []);
+  assert.throws(() => uncovered([null, whole]), /whether code changed/);
   assert.throws(() => uncovered([whole, {}]), /disagree/);
   assert.throws(() => uncovered([whole, { ...whole, 'b.ts': whole['a.ts'] }]), /different files/);
+});
+
+test('a pull request runs the ui tests it can reach, and all of them when that cannot be told', () => {
+  const here = () => true;
+  assert.equal(needsAll([], here), true);
+  for (const file of [
+    'package-lock.json',
+    'packages/ui/vitest.config.ts',
+    '.github/workflows/ci.yml',
+  ])
+    assert.equal(needsAll(['docs/a.md', file], here), true, file);
+  assert.equal(
+    needsAll(['packages/ui/src/a.ts'], () => false),
+    true,
+  );
+  assert.equal(needsAll(['packages/ui/src/a.ts', 'docs/a.md'], here), false);
+  // This one reads sources through node:fs and imports none of them.
+  assert.ok(readers().includes('packages/ui/__tests__/breakpoints-lock.test.ts'));
+  assert.deepEqual(trim({ '/a.ts': 1, '/b.ts': 2 }, ['/b.ts']), { '/b.ts': 2 });
+  assert.equal(trim({ '/a.ts': 1 }, ['/b.ts']), null);
 });
 
 // The key itself is tested where the action lives: ofri-peretz/ts-monorepo-ci, .github/workflows/ci.yml.
