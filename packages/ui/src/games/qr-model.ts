@@ -48,39 +48,39 @@ const FORMAT_BITS: Record<QrErrorCorrection, number> = {
 
 const ECC_PER_BLOCK: readonly (readonly number[])[] = [
   [
-    -1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30,
-    30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+    -1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30,
+    30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
   ],
   [
-    -1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28,
-    28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28,
+    -1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28,
+    28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28,
   ],
   [
-    -1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30,
-    30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+    -1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30,
+    30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
   ],
   [
-    -1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30,
-    30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+    -1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30,
+    30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
   ],
 ];
 
 const BLOCKS: readonly (readonly number[])[] = [
   [
-    -1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19,
-    19, 20, 21, 22, 24, 25,
+    -1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14,
+    15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25,
   ],
   [
-    -1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31,
-    33, 35, 37, 38, 40, 43, 45, 47, 49,
+    -1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23,
+    25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49,
   ],
   [
-    -1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43,
-    45, 48, 51, 53, 56, 59, 62, 65, 68,
+    -1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34,
+    34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68,
   ],
   [
-    -1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48,
-    51, 54, 57, 60, 63, 66, 70, 74, 77, 81,
+    -1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35,
+    37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81,
   ],
 ];
 
@@ -145,7 +145,11 @@ function rsRemainder(data: readonly number[], divisor: readonly number[]): numbe
 
 // --- Data ---------------------------------------------------------------------
 
-function dataWithEcc(bytes: readonly number[], version: number, level: QrErrorCorrection): number[] {
+function dataWithEcc(
+  bytes: readonly number[],
+  version: number,
+  level: QrErrorCorrection,
+): number[] {
   const bits: number[] = [];
   const put = (value: number, length: number) => {
     for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
@@ -313,19 +317,18 @@ function drawData(g: Grid, codewords: readonly number[]) {
   }
 }
 
-function applyMask(g: Grid, mask: number) {
+/** The grid's modules with a mask applied to the data modules; the grid stays as it is. */
+function masked(g: Grid, mask: number): boolean[][] {
   const fn = MASKS[mask]!;
-  for (let y = 0; y < g.size; y++) {
-    for (let x = 0; x < g.size; x++) {
-      if (!g.fixed[y]![x] && fn(x, y)) g.modules[y]![x] = !g.modules[y]![x];
-    }
-  }
+  return g.modules.map((row, y) => {
+    const fixed = g.fixed[y]!;
+    return row.map((dark, x) => (fixed[x] ? dark : dark !== fn(x, y)));
+  });
 }
 
-const FINDER_LIKE = [
-  [true, false, true, true, true, false, true, false, false, false, false],
-  [false, false, false, false, true, false, true, true, true, false, true],
-] as const;
+/** A finder's 1:1:3:1:1 run with four light modules after or before it, as 11 bits. */
+const FINDER_THEN_LIGHT = 0b10111010000;
+const LIGHT_THEN_FINDER = 0b00001011101;
 
 /** The standard's four penalty rules; the mask with the lowest score wins. */
 function penalty(modules: readonly (readonly boolean[])[]): number {
@@ -340,10 +343,10 @@ function penalty(modules: readonly (readonly boolean[])[]): number {
         run = 1;
       }
     }
-    for (let i = 0; i + 11 <= size; i++) {
-      for (const pattern of FINDER_LIKE) {
-        if (pattern.every((dark, k) => get(i + k) === dark)) score += 40;
-      }
+    let last11 = 0;
+    for (let i = 0; i < size; i++) {
+      last11 = ((last11 << 1) | Number(get(i))) & 0x7ff;
+      if (i >= 10 && (last11 === FINDER_THEN_LIGHT || last11 === LIGHT_THEN_FINDER)) score += 40;
     }
   };
   for (let y = 0; y < size; y++) line((x) => modules[y]![x]!);
@@ -352,7 +355,8 @@ function penalty(modules: readonly (readonly boolean[])[]): number {
   for (let y = 0; y < size - 1; y++) {
     for (let x = 0; x < size - 1; x++) {
       const c = modules[y]![x];
-      if (c === modules[y]![x + 1] && c === modules[y + 1]![x] && c === modules[y + 1]![x + 1]) score += 3;
+      if (c === modules[y]![x + 1] && c === modules[y + 1]![x] && c === modules[y + 1]![x + 1])
+        score += 3;
     }
   }
 
@@ -377,15 +381,17 @@ export function encodeQr(text: string, options: EncodeQrOptions = {}): QrMatrix 
   const codewords = dataWithEcc(bytes, version, errorCorrection);
   const size = version * 4 + 17;
 
+  const g = new Grid(size);
+  drawFunctionPatterns(g, version);
+  drawFormat(g, errorCorrection, 0); // reserves the format areas before data
+  drawData(g, codewords);
+
   let best: { mask: number; modules: boolean[][]; score: number } | null = null;
   for (let mask = 0; mask < 8; mask++) {
-    const g = new Grid(size);
-    drawFunctionPatterns(g, version);
-    drawFormat(g, errorCorrection, mask); // reserves the format areas before data
-    drawData(g, codewords);
-    applyMask(g, mask);
-    const score = penalty(g.modules);
-    if (!best || score < best.score) best = { mask, modules: g.modules, score };
+    drawFormat(g, errorCorrection, mask);
+    const modules = masked(g, mask);
+    const score = penalty(modules);
+    if (!best || score < best.score) best = { mask, modules, score };
   }
 
   return {
