@@ -1,5 +1,25 @@
 # @interlace/ui
 
+## 3.1.1
+
+### Patch Changes
+
+- 0e4306f: QR codes encode about three times faster, with the same output.
+
+  Components: qr-code
+
+- 321e9da: QR codes take about a quarter less work to encode, with the same output.
+
+  Components: qr-code
+
+- f83456b: Run the tests that never render in plain Node; nothing changes for users of the package.
+
+  Components: none
+
+- 97bafd3: Run the test files in shared workers; nothing changes for users of the package.
+
+  Components: none
+
 ## 3.1.0
 
 ### Minor Changes
@@ -1950,6 +1970,7 @@
   Components: multi-step-form
 
 - 06c8961: - `Grid`: the `lg`, `xl` and `2xl` gaps cap their column gap below `md` (rows keep the full gap), so a 12-column grid no longer scrolls sideways on a phone.
+
   - `Callout`: the surface is opaque (the tint is laid over a solid page-colour fill) and the callout sets its own text colour, so it reads the same on a brand band, an image or the page.
   - `Citation` `marker="chip"`: the pill is capped at 24 characters (or the line) and ends in an ellipsis; the whole text stays in its accessible name and the popover.
 

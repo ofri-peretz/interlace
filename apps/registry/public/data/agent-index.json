@@ -10477,7 +10477,7 @@
       "exports": [
         "MIN_VIEWPORT"
       ],
-      "version": "1.0.0",
+      "version": "1.0.2",
       "since": "2.0.0",
       "npmDependencies": [],
       "registryDependencies": [

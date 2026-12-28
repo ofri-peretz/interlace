@@ -515,7 +515,7 @@
     "appheaderback": 1,
     "appheaderedg": 2,
     "appl": 3,
-    "appli": 16,
+    "appli": 17,
     "applicabl": 5,
     "application": 2,
     "applyagendaevent": 1,
@@ -692,6 +692,7 @@
     "binn": 1,
     "binof": 1,
     "bio": 2,
+    "bit": 17,
     "black": 5,
     "blank": 10,
     "ble": 8,
@@ -841,7 +842,7 @@
     "ceil": 4,
     "celebrat": 6,
     "celebratecheck": 1,
-    "cell": 28,
+    "cell": 29,
     "center": 7,
     "centr": 27,
     "challeng": 1,
@@ -961,7 +962,7 @@
     "color": 34,
     "colorschem": 1,
     "colour": 96,
-    "column": 80,
+    "column": 81,
     "com": 30,
     "combin": 7,
     "combobox": 3,
@@ -1593,6 +1594,7 @@
     "filterabl": 2,
     "final": 5,
     "find": 27,
+    "finder": 1,
     "fine": 19,
     "finger": 4,
     "finish": 19,
@@ -1772,7 +1774,7 @@
     "grew": 1,
     "grey": 3,
     "greyscal": 8,
-    "grid": 58,
+    "grid": 59,
     "gridfield": 2,
     "griditem": 1,
     "ground": 2,
@@ -3114,7 +3116,7 @@
     "router": 14,
     "rov": 10,
     "rove": 2,
-    "row": 131,
+    "row": 132,
     "rowkey": 1,
     "rowsfor": 1,
     "rsc": 136,
@@ -3464,7 +3466,7 @@
     "standard": 8,
     "star": 4,
     "starfield": 4,
-    "start": 106,
+    "start": 107,
     "starter": 4,
     "startviewtransition": 1,
     "stat": 212,
@@ -3482,7 +3484,7 @@
     "statuspill": 1,
     "statustemplat": 1,
     "stay": 95,
-    "step": 76,
+    "step": 77,
     "stepdelay": 1,
     "stepnav": 1,
     "stepper": 1,
@@ -4115,7 +4117,7 @@
         "primitive",
         "navigation"
       ],
-      "terms": "accordion navigation primitiv client responsiv min viewport 320 keyboard base trigger chevron panel disclosur header accordioncontent open construction stack multipl inner shrink wrap piec flex accordionitem accordiontrigger baseaccordion chevrondownicon border 320px padd ring row clos item divider unreachabl content rotat whos head data box every emit clipp model singl push last instead column aria upstream width root insid full overflow forward stat principl node"
+      "terms": "accordion navigation primitiv client responsiv min viewport 320 keyboard base trigger chevron panel disclosur header accordioncontent open construction stack multipl inner shrink wrap piec flex accordionitem accordiontrigger baseaccordion chevrondownicon border 320px padd ring clos row item divider unreachabl content rotat whos head data box every emit clipp model singl push last instead column aria upstream width root insid full overflow forward stat principl node"
     },
     {
       "name": "account-menu",
@@ -4366,7 +4368,7 @@
         "template",
         "blog"
       ],
-      "terms": "articl templat blog server rsc responsiv min viewport 320 sectionboundary prev authorbylin relat pros slug body mdx async await articletemplat next compos header prevnext shareurl post prevnextpost sharebutton suspend stream independent slowest relatedpost typography bylin titl page container shar wrapp delegat provid section html reactnod canonical absoluteurl architectur flexibility getarticleheader getbody getprevnext getrelatedarticl incremental mdxrenderer nich full pattern grid landmark data name render dangerouslysetinnerhtml"
+      "terms": "articl templat blog server rsc responsiv min viewport 320 sectionboundary prev authorbylin relat pros slug body mdx async await articletemplat next compos header prevnext shareurl post prevnextpost sharebutton suspend stream independent slowest relatedpost typography bylin titl page container shar wrapp delegat provid section html reactnod canonical absoluteurl architectur flexibility getarticleheader getbody getprevnext getrelatedarticl incremental mdxrenderer nich full pattern landmark grid data name render dangerouslysetinnerhtml"
     },
     {
       "name": "aspect-ratio",
@@ -4597,7 +4599,7 @@
         "template",
         "blog"
       ],
-      "terms": "blog home templat server rsc responsiv min viewport 320 articlelistgrid bloghometemplat personal company greet newsletterform featur hero recent topbar shap signup optional footer index newsletter page skeleton reach sectionboundary flight load surfac rect silhouett typical post ten rout inner cls swap articl neutral overrid hear r23 mirror level grid region every status header singl layout null real announc role full whol next list pass"
+      "terms": "blog home templat server rsc responsiv min viewport 320 articlelistgrid bloghometemplat personal company greet newsletterform featur hero recent topbar shap signup optional footer index newsletter page skeleton reach sectionboundary flight load surfac rect silhouett typical post ten rout inner cls swap articl neutral overrid hear r23 mirror level region grid every status header singl layout null real announc role full whol next list pass"
     },
     {
       "name": "box",
@@ -4615,7 +4617,7 @@
         "primitive",
         "foundation"
       ],
-      "terms": "box foundation primitiv server rsc tokeniz mui curat polymorphic unopinionat surfac reopen altitud cva padd radius wrapper lowest variantprop bgcolor boxvariant pair minus 1px magic variant model layout revers ele 64px problem mirror 16px rhythm card instead scal section spac corner boolean border token foreground set parity ref hook system compos runtim articl accent different philosophy data isxxx background api r20 ship reach step"
+      "terms": "box foundation primitiv server rsc tokeniz mui curat polymorphic unopinionat surfac reopen altitud cva padd radius wrapper lowest variantprop bgcolor boxvariant pair minus 1px magic variant model layout revers ele 64px problem mirror 16px rhythm card instead scal section spac corner boolean border token foreground set parity ref hook system compos runtim articl accent different philosophy data isxxx background api r20 ship reach clos"
     },
     {
       "name": "brand-logo",
@@ -4759,7 +4761,7 @@
         "primitive",
         "form"
       ],
-      "terms": "calendar model form primitiv server rsc keyboard day month date week yyyy grid monday year wai bound zone saturday sunday cldr getweekinfo weekstartson utc local intl seven runtim move weekday midnight half arrow left max pick start bas later six april bookabl getutcday holiday inclusiv supplemental page either str shift 2nd 3rd february january march key end choic visitor west focus first insid 8601"
+      "terms": "calendar model form primitiv server rsc keyboard day month date week yyyy grid monday year wai bound zone saturday sunday cldr getweekinfo weekstartson utc local intl seven runtim move weekday midnight half arrow left max pick bas start later six april bookabl getutcday holiday inclusiv supplemental page either str shift 2nd 3rd february january march key end choic visitor west focus first insid 8601"
     },
     {
       "name": "calendar",
@@ -4824,7 +4826,7 @@
         "primitive",
         "foundation"
       ],
-      "terms": "card foundation primitiv server rsc load skeleton cardlink link surfac titl border radius header cardaction cardtitl action box flex stretch shadow grid content description footer layout column router child col carddescription part flat padd cardcontent cardfooter cardheader participat instead shift 1fr target creat insid aschild footprint whol match text gap come normal variant shap specific round relativ rais render along real data strand auto"
+      "terms": "card foundation primitiv server rsc load skeleton cardlink link surfac titl border radius header cardaction cardtitl action box flex stretch shadow grid content description footer layout router column child col carddescription part flat padd cardcontent cardfooter cardheader participat instead shift 1fr target creat insid aschild footprint whol match text gap come normal variant shap specific round relativ rais render along real data strand auto"
     },
     {
       "name": "carousel",
@@ -4880,7 +4882,7 @@
         "chart",
         "data"
       ],
-      "terms": "chart fram data client responsiv min viewport 320 chartfram csv footer download tabl spreadsheet number mailto figur updat subtitl utf header titl figcaption view came slot offer script reader find byte address relativ learn link date row schem measur http tab 2025 4180 apostroph doubt formula resident tocsv read print publish order word crlf publisher click url plain page languag hunt origin know sit"
+      "terms": "chart fram data client responsiv min viewport 320 chartfram csv footer download tabl spreadsheet number mailto figur updat subtitl utf header titl figcaption view came slot offer script reader find byte address relativ learn link date schem row measur http tab 2025 4180 apostroph doubt formula resident tocsv read print publish order word crlf publisher click url plain page languag hunt origin know sit"
     },
     {
       "name": "chart-tooltip",
@@ -5082,7 +5084,7 @@
         "game",
         "games"
       ],
-      "terms": "closer game client responsiv min viewport 320 stat exact clos near far guess slider rang 000 answer band 900 reveal lock log scor number player shar result slid scal defaultguess onguess data distanc closergam step gap magnitud typ snapp slot explanation shad unit clamp word half mark field controll 1000th population live currency pagedown pageup toleranc formatt card easy maxpoint form point said end"
+      "terms": "closer game client responsiv min viewport 320 stat exact clos near far guess slider rang 000 answer band 900 reveal lock log scor number player shar result slid scal defaultguess onguess data distanc closergam gap step magnitud typ snapp slot explanation shad unit clamp word half mark field controll 1000th population live currency pagedown pageup toleranc formatt card easy maxpoint form point said end"
     },
     {
       "name": "cn",
@@ -5196,7 +5198,7 @@
         "primitive",
         "form"
       ],
-      "terms": "combobox form primitiv client load skeleton responsiv min viewport 320 keyboard base filter input item popup comboboxlist select listbox comboboxitem multipl list focus virtual chip field comboboxempty query clear result activedescendant region eng polit empty text child ring typ collator comboboxchip comboboxclear comboboxinput comboboxtrigger echo keepmount usefilter 24px unmount broken never affordanc activeel dock mere onvaluechang rail selection row clos popover tab assert highlight"
+      "terms": "combobox form primitiv client load skeleton responsiv min viewport 320 keyboard base filter input item popup comboboxlist select listbox comboboxitem multipl list focus virtual chip field comboboxempty query clear result activedescendant region eng polit empty text child ring typ collator comboboxchip comboboxclear comboboxinput comboboxtrigger echo keepmount usefilter 24px unmount broken never affordanc activeel dock mere onvaluechang rail selection clos popover row tab assert highlight"
     },
     {
       "name": "command-palette",
@@ -5579,7 +5581,7 @@
         "pattern",
         "blog"
       ],
-      "terms": "dialogu stepper blog pattern client responsiv min viewport 320 stat step current past pend dialoguechoic choic dialoguestep conversation path turn control start back dialoguestepper show branch flow reader child region noscript speaker whol live polit reveal uniqu mode next every hidden server talk written focus append onboard practic phas reset part flat order data important progressiv enhanc hunt philosophy bubbl hydrat read enter styl"
+      "terms": "dialogu stepper blog pattern client responsiv min viewport 320 stat step current past pend dialoguechoic choic dialoguestep conversation path turn control back start dialoguestepper show branch flow reader child region noscript speaker whol live polit reveal uniqu mode next every hidden server talk written focus append onboard practic phas reset part flat order data important progressiv enhanc hunt philosophy bubbl hydrat read enter styl"
     },
     {
       "name": "dialogue",
@@ -5603,7 +5605,7 @@
         "pattern",
         "blog"
       ],
-      "terms": "dialogu blog pattern server rsc responsiv min viewport 320 stat mut accent invers speaker bubbl dialoguesuggestion turn conversation suggestion side chat aschild forth interview pill excerpt transcript clon glanc opposit hard tone sampl sit dialogueturn ups edge start href read support script link cloneel heard data end tight insid bold name citation text written voic high work speak cap contrast child back ele flip"
+      "terms": "dialogu blog pattern server rsc responsiv min viewport 320 stat mut accent invers speaker bubbl dialoguesuggestion turn conversation suggestion side chat aschild forth interview pill excerpt transcript clon glanc opposit hard tone sampl sit dialogueturn ups edge href start read support script link cloneel heard data end tight insid bold name citation text written voic high work speak cap contrast child back ele flip"
     },
     {
       "name": "direction",
@@ -5937,7 +5939,7 @@
         "template",
         "feedback"
       ],
-      "terms": "error templat feedback server rsc responsiv min viewport 320 404 503 errortemplat contact generic 500 home status action description variant retry support centr page titl back overrid full skeleton button cta column sectionboundary cluster flight load surfac rect silhouett typical ten rout four display inner pass cls swap neutral hear r23 mirror level pick region shap singl layout null real announc role whol next"
+      "terms": "error templat feedback server rsc responsiv min viewport 320 404 503 errortemplat contact generic 500 home status action description variant retry support centr page titl back overrid full skeleton button cta sectionboundary column cluster flight load surfac rect silhouett typical ten rout four display inner pass cls swap neutral hear r23 mirror level pick region shap singl layout null real announc role whol next"
     },
     {
       "name": "events",
@@ -6033,7 +6035,7 @@
         "pattern",
         "marketing"
       ],
-      "terms": "featur grid market pattern server rsc load skeleton responsiv min viewport 320 col card icon section padd featuregrid cell density titl mobil track description count sidebar gap land 98px unqualifi spell 375px container data air collection relax 56rem slot hook 4xl desktop lucid statical 28rem small reach shap clos cta dashboard column page scan width root board tailwind compact landmark overflow every primitiv typical"
+      "terms": "featur grid market pattern server rsc load skeleton responsiv min viewport 320 col card icon section padd featuregrid density titl cell mobil track description count sidebar gap land 98px unqualifi spell 375px container data air collection relax 56rem slot hook 4xl desktop lucid statical 28rem small reach shap clos cta dashboard column page scan width root board tailwind compact landmark overflow every primitiv typical"
     },
     {
       "name": "featured-icon",
@@ -6053,7 +6055,7 @@
         "primitive",
         "data"
       ],
-      "terms": "featur icon data primitiv server rsc responsiv min viewport 320 featuredicon tone tint mix highlight shap loos squar soft outer ring glyph weight primary head featurediconvariant background circl foreground set img card stand different mark alon alpha 5rem size invers text 2rem decorativ mean opaqu rather siz strength step round section surfac shar mut align role cva unless hidden row slot color whatever neutral"
+      "terms": "featur icon data primitiv server rsc responsiv min viewport 320 featuredicon tone tint mix highlight shap loos squar soft outer ring glyph weight primary head featurediconvariant background circl foreground set img card stand different mark alon alpha 5rem size invers text 2rem decorativ mean opaqu rather siz strength round step section surfac shar mut align role cva unless hidden row slot color whatever neutral"
     },
     {
       "name": "figure",
@@ -6170,7 +6172,7 @@
         "effect",
         "marketing"
       ],
-      "terms": "flow field market effect client flowfield stream canva var particl convergenc toward chart lean pointer stag colour point converg fram oklch littl edge branch resiz signal loop getcomputedstyl sleep tangent pictur cubic becom result starfield frozen listen light dom cascad motion many singl hex static inset along appli curv request variabl count run reduc minus hidden absolut node accept horizontal ignor cls allow cross"
+      "terms": "flow field market effect client flowfield stream canva var particl convergenc toward chart lean pointer stag colour point converg fram oklch littl edge branch resiz signal loop getcomputedstyl sleep tangent pictur cubic becom result starfield frozen listen light dom cascad motion many singl hex static inset along curv appli request variabl count run reduc minus hidden absolut node accept horizontal ignor cls allow cross"
     },
     {
       "name": "focus-grid",
@@ -6190,7 +6192,7 @@
         "pattern",
         "marketing"
       ],
-      "terms": "focus grid market pattern server rsc responsiv min viewport 320 card scrim focusgrid media chapter study pictur titl column link help video bright href busy destination feel readabl tab fit fill img 12rem dimm hover track step option compar visual case invert portrait articl back imag intrinsic stay width calc whol floor aspect dim blur narrower every without hit job soft notic shrink framework"
+      "terms": "focus grid market pattern server rsc responsiv min viewport 320 card scrim focusgrid media chapter study pictur titl column link help video bright href busy destination feel readabl tab fit fill img 12rem dimm hover track option step compar visual case invert portrait articl back imag intrinsic stay width calc whol floor aspect dim blur narrower every without hit job soft notic shrink framework"
     },
     {
       "name": "focus-ring",
@@ -6276,7 +6278,7 @@
         "util",
         "foundation"
       ],
-      "terms": "fram animation scheduler foundation util server rsc frameloop cancel nextfram requestanimationfram useeffect classlist loop cleanup call 600 usereducedmotion stylesheet settl reset timestamp receiv runtim animat build effect prefer stop every reach plain check draw fals end add start next run reduc without motion stat"
+      "terms": "fram animation scheduler foundation util server rsc frameloop cancel nextfram requestanimationfram useeffect classlist loop cleanup call 600 usereducedmotion stylesheet settl reset timestamp receiv runtim animat build effect prefer stop every reach plain check draw fals end add next start run reduc without motion stat"
     },
     {
       "name": "goal-ring",
@@ -6358,7 +6360,7 @@
         "effect",
         "decorative"
       ],
-      "terms": "grid field decorativ effect client gridfield cell lit pointer light seed squar dot dissolv worksheet careful fade breath graph paper fad generator slow radial var arrang strongest toward board thousand either column hundr even highlight primary event border glow measur compet laid timelin edge hidden like ble row without motion behind listener soft fill identical hydration work interactiv siz plac mulberry32 section browser fals"
+      "terms": "grid field decorativ effect client gridfield cell lit pointer light seed squar dot dissolv worksheet careful fade breath graph paper fad generator slow radial var arrang strongest toward board thousand either column hundr even highlight primary event border glow measur compet laid timelin edge hidden like ble without row motion behind listener soft fill identical hydration work interactiv siz plac mulberry32 section browser fals"
     },
     {
       "name": "grid",
@@ -6376,7 +6378,7 @@
         "primitive",
         "foundation"
       ],
-      "terms": "grid foundation primitiv server rsc griditem r21 track gap union column spac mui flat stack kind sibl breakpoint framework scal container col thin bound variantprop analogu ergonomic lgspan mdspan meaningless discret jit clos item discriminat different 96px set size deviation hook jsx rather static nest ele flex token tailwind object parity inlin ref r11 system styl cell four articl mode render map safe api"
+      "terms": "grid foundation primitiv server rsc griditem r21 track gap union column spac mui flat stack kind sibl breakpoint framework scal container col thin bound variantprop analogu ergonomic lgspan mdspan meaningless discret jit clos item discriminat different 96px set size deviation hook jsx rather static nest ele flex token tailwind object parity inlin ref r11 system styl four cell articl mode render map safe api"
     },
     {
       "name": "groups",
@@ -6394,7 +6396,7 @@
         "game",
         "games"
       ],
-      "terms": "group game client responsiv min viewport 320 groupcard groupgrid talk team reshuffl glid name card peopl data timerr pair member person slot flipgroup timer joingroup leavegroup makegroup teamtotal grid prompt wait sam phon viewer announc shar 120 dana screen show simp new small deadlin ring long follow 150m 400m leaderboard old section 200m someon stag flip rise chang timestamp join chip stand motion within"
+      "terms": "group game client responsiv min viewport 320 groupcard groupgrid talk team reshuffl glid name card peopl data timerr pair member person slot flipgroup timer joingroup leavegroup makegroup teamtotal prompt wait grid sam phon viewer announc shar 120 dana screen show simp new small deadlin ring long follow 150m 400m leaderboard old section 200m someon stag flip rise chang timestamp join chip stand motion within"
     },
     {
       "name": "guess-reveal",
@@ -6766,7 +6768,7 @@
         "starter",
         "foundation"
       ],
-      "terms": "layout starter foundation server rsc slab install six satisfi additiv awar gett tier grid rhythm tool baselin cluster http pros vertical typography primitiv padd radius caption compos philosophy wide body stack contract gap background box variant step long scal section container surfac content width border full base start page token every responsiv"
+      "terms": "layout starter foundation server rsc slab install six satisfi additiv awar gett tier grid rhythm tool baselin cluster http pros vertical typography primitiv padd radius caption compos philosophy wide body stack contract gap background box variant long step scal section container surfac content width border full base start page token every responsiv"
     },
     {
       "name": "leaderboard",
@@ -6786,7 +6788,7 @@
         "game",
         "games"
       ],
-      "terms": "leaderboard game server rsc responsiv min viewport 320 rank scor board row player play peopl tabl tie top even enough hidden entry group fall viewer show view caption shar outsid stand minplayer data desc name kept held limit stor mark alon tied far minimum slot numberformat model tint column privat fals higher scop weight back truncat crowd equal tag taken whol bas found move"
+      "terms": "leaderboard game server rsc responsiv min viewport 320 rank scor board row player play peopl tabl tie top even enough hidden entry group fall viewer show view caption shar outsid stand minplayer data desc name kept held limit stor mark alon tied far minimum slot numberformat model tint privat column fals higher scop weight back truncat crowd equal tag taken whol bas found move"
     },
     {
       "name": "level-meter",
@@ -6928,7 +6930,7 @@
         "game",
         "games"
       ],
-      "terms": "live room game client responsiv min viewport 320 stat lobby countdown question reveal podium clos host wrong phas full rate limit bad action ack keep join alphabet max shar size restor seq jump player liveroom clock round send answer useroom phon activity null refus hostcontrol event try app joincod rank everyon stamp scor show submit start move answerpad night arriv messag every sent new"
+      "terms": "live room game client responsiv min viewport 320 stat lobby countdown question reveal podium clos host wrong phas full rate limit bad action ack keep join alphabet max shar size restor seq jump player liveroom clock round send answer useroom phon activity null refus hostcontrol event try app joincod rank everyon stamp scor show submit move start answerpad night arriv messag every sent new"
     },
     {
       "name": "logo-strip",
@@ -6964,7 +6966,7 @@
         "effect",
         "decorative"
       ],
-      "terms": "marker decorativ effect client phras strok across highlighter sweep pen underlin paragraph tone emphasis colour highlight mark thick millisecond start letter lower band wash half full html animation 150 scroll text miss background view 600 intersectionobserver retun crawler variant reader strength mix transparent first data right forc end primary left time finish toward wait size wrap reduc without web motion fade color mode animat"
+      "terms": "marker decorativ effect client phras strok across highlighter sweep pen underlin paragraph tone emphasis colour highlight mark thick millisecond letter start lower band wash half full html animation 150 scroll text miss background view 600 intersectionobserver retun crawler variant reader strength mix transparent first data right forc end primary left time finish toward wait size wrap reduc without web motion fade color mode animat"
     },
     {
       "name": "match-media",
@@ -7121,7 +7123,7 @@
         "chart",
         "data"
       ],
-      "terms": "metric tabl data chart client load skeleton responsiv min viewport 320 keyboard annotation kind metrictabl sery bin axis domain distribution day row measur plot rather band select point date sentenc several centr across sparklin bar sweep every svg user unit observ null roic zero slot peak last observation seriestabl column languag tick first degre reader arc path caller read scal radius label baselin look"
+      "terms": "metric tabl data chart client load skeleton responsiv min viewport 320 keyboard annotation kind metrictabl sery bin axis domain distribution day row measur plot rather band select point date sentenc several centr across sparklin bar sweep every svg user unit observ null roic zero slot peak last observation seriestabl languag column tick first degre reader arc path caller read scal radius label baselin look"
     },
     {
       "name": "milestones",
@@ -7350,7 +7352,7 @@
         "pattern",
         "navigation"
       ],
-      "terms": "page header navigation pattern server rsc load skeleton responsiv min viewport 480 pageheader breadcrumb optional titl meta action admin align typography landmark typical sett description cta menu cluster right mini pageheaderprop simpler tag strip band justify portrait render date stack expect clean narrower status row column slot top iphon data carry primary crowd flex vertical primitiv button placeholder reader screen body floor fit r10"
+      "terms": "page header navigation pattern server rsc load skeleton responsiv min viewport 480 pageheader breadcrumb optional titl meta action admin align typography landmark typical sett description cta menu cluster right mini pageheaderprop simpler tag strip band justify portrait render date stack expect clean narrower status row slot column top iphon data carry primary crowd flex vertical primitiv button placeholder reader screen body floor fit r10"
     },
     {
       "name": "page",
@@ -7671,7 +7673,7 @@
         "effect",
         "decorative"
       ],
-      "terms": "presenc decorativ effect client keyboard base render stat fade rise scal blur forward back enter exit swap leav content arriv slid trad direction play popp old callout arrival version block ele duration retun userender vanish page ease new moment chang brand read piec along inert motion focus quicker slower swapkey finish hint turn start move data technology shown instead around sharpen left away result"
+      "terms": "presenc decorativ effect client keyboard base render stat fade rise scal blur forward back enter exit swap leav content arriv slid trad direction play popp old callout arrival version block ele duration retun userender vanish page ease new moment chang brand read piec along inert motion focus quicker slower swapkey finish hint turn move start data technology shown instead around sharpen left away result"
     },
     {
       "name": "prev-next-post",
@@ -7715,7 +7717,7 @@
         "pattern",
         "marketing"
       ],
-      "terms": "pric tabl market pattern server rsc load skeleton responsiv min viewport 320 tier popular density padd grid cta pricingtabl card section highlight sidebar col featur gap pricingcard pricingtier track button container description data air breath collection relax 56rem shell 4xl month statical sub 28rem rhythm dashboard column slot scan border insid compact list much count runtim array articl brand name collaps map written land"
+      "terms": "pric tabl market pattern server rsc load skeleton responsiv min viewport 320 tier popular density padd cta grid pricingtabl card section highlight sidebar col featur gap pricingcard pricingtier track button container description data air breath collection relax 56rem shell 4xl month statical sub 28rem rhythm dashboard slot column scan border insid compact list much count runtim array articl brand name collaps map written land"
     },
     {
       "name": "progress",
@@ -7828,7 +7830,7 @@
         "game",
         "games"
       ],
-      "terms": "game server rsc responsiv min viewport 320 encoder modul schem byte correction version svg zone light matrix quiet dark penalty sharp path join camera qrcod size link mask dependency level four margin projector data draw error long canva lowest request 18004 953 capacity encodeqr errorcorrection iec qrpath rangeerror reliab encod background img ground utf phon model text keep short throw renderer mode scor imag"
+      "terms": "game server rsc responsiv min viewport 320 modul encoder schem byte correction light version svg zone matrix mask quiet dark penalty sharp path size join camera qrcod four link dependency level data margin projector draw error long bit canva lowest request 18004 953 capacity encodeqr errorcorrection finder iec qrpath rangeerror reliab encod background img ground utf phon model text keep short throw renderer mode"
     },
     {
       "name": "quadrant",
@@ -7985,7 +7987,7 @@
         "game",
         "games"
       ],
-      "terms": "rat game client responsiv min viewport 320 keyboard base radio step room recommend scal send averag question face sent viewer round choos answer familiar mood earlier chart result bar data minrespons mine mean feel peopl scor high low slot sentenc end max familiarity ratingshift stood summarizerat count minus onrat valuesincludeown model check person skew shar median number 100 far name uncontroll icon controll mov"
+      "terms": "rat game client responsiv min viewport 320 keyboard base radio room step recommend scal send averag question face sent viewer round choos answer familiar mood earlier chart result bar data minrespons mine mean feel peopl scor high low slot sentenc end max familiarity ratingshift stood summarizerat count minus onrat valuesincludeown model check person skew shar median number 100 far name uncontroll icon controll mov"
     },
     {
       "name": "reactions",
@@ -8200,7 +8202,7 @@
         "game",
         "games"
       ],
-      "terms": "reminder offer game client responsiv min viewport 320 day calendar dai pool ics puzzl time player event seed date add hour shuffl nudg zone icalendar octet reminderoffer sent download order dismiss firstday key deal titl repeat item cycl remov utc sequenc data slot address fold updat timezon walk noth 24rem 5545 continuation dtstamp gentl guilt remind ask countdown done pick start status chang control"
+      "terms": "reminder offer game client responsiv min viewport 320 day calendar dai pool ics puzzl time player event seed date add hour shuffl nudg zone icalendar octet reminderoffer sent download order dismiss firstday key deal titl repeat item cycl remov utc sequenc data slot address fold updat timezon walk noth 24rem 5545 continuation dtstamp gentl guilt remind ask countdown done pick status start chang control"
     },
     {
       "name": "reveal",
@@ -8395,7 +8397,7 @@
         "pattern",
         "data"
       ],
-      "terms": "scroll story data pattern client responsiv min viewport 320 scrollstory scrollstorystep step chart graphic card activ side tall screen sticky stay chang read sery 2014 business watcher view told reader start order biggest district dotplot rose sitt draw text column slot point sit end 48rem tied time foot wider besid show narrower year intersectionobserver header reach first follow open came weight back watch hold"
+      "terms": "scroll story data pattern client responsiv min viewport 320 scrollstory scrollstorystep step chart graphic card activ side tall screen sticky stay chang read sery 2014 business watcher view told reader start order biggest district dotplot rose sitt draw text slot column point sit end 48rem tied time foot wider besid show narrower year intersectionobserver header reach first follow open came weight back watch hold"
     },
     {
       "name": "scroll-text",
@@ -8548,7 +8550,7 @@
         "primitive",
         "foundation"
       ],
-      "terms": "section foundation primitiv server rsc band divider container padd overlap comfortabl children tone spac transition vertical brand depth none ble philosophy rhythm card inset abut hasdivider ismut laptop sectionvariant spacious background unit escap straddl step five overlapp footer asid tight bottom border full fluid pull size wrap page measur desktop mobil blur except clear retun gutter header hatch ride alway layout top child curv"
+      "terms": "section foundation primitiv server rsc band divider container padd overlap comfortabl children tone spac transition vertical brand depth none ble philosophy rhythm card inset abut hasdivider ismut laptop sectionvariant spacious background unit escap straddl five step overlapp footer asid tight bottom border full fluid pull size wrap page measur desktop mobil blur except clear retun gutter header hatch ride alway layout top child curv"
     },
     {
       "name": "select",
@@ -8838,7 +8840,7 @@
         "pattern",
         "blog"
       ],
-      "terms": "side blog pattern server rsc responsiv min viewport 320 stat neutral success warn info destructiv highlight sidebysid column useid record account tone head sidebysidecolumn titl compar narrow section said another stack comparison show bar top set next support order data reader hear screen bottom outlin labell token level fit grid mean nativ nam card children optional boolean colour border root still enum live read"
+      "terms": "side blog pattern server rsc responsiv min viewport 320 stat neutral success warn info destructiv highlight sidebysid column useid record account tone head sidebysidecolumn titl compar narrow section said another stack comparison show bar top set next support order data reader hear screen bottom outlin labell token level fit mean grid nativ nam card children optional boolean colour border root still enum live read"
     },
     {
       "name": "sign-in-form",
@@ -9193,7 +9195,7 @@
         "primitive",
         "foundation"
       ],
-      "terms": "stack foundation primitiv server rsc keyboard base render gap cluster horizontal justify direction align flex userender chip directiv row tag layout mobil scal spac vertical consistent stackvariant sugar call grid wrap six distinguishabl flagg oversight children usemergedref userenderel wrapp philosophy 2xl breath nowrap site enum whos safe center desktop token data button come rhythm hatch step clos cta card section form arbitrary guard variantprop"
+      "terms": "stack foundation primitiv server rsc keyboard base render gap cluster horizontal justify direction align flex userender chip directiv row tag layout mobil scal spac vertical consistent stackvariant sugar call grid wrap six distinguishabl flagg oversight children usemergedref userenderel wrapp philosophy 2xl breath nowrap site enum whos safe center desktop token data button come rhythm hatch clos step cta card section form arbitrary guard variantprop"
     },
     {
       "name": "stagger-list",
@@ -9209,7 +9211,7 @@
         "effect",
         "decorative"
       ],
-      "terms": "stagger list decorativ effect client staggerlist item ordinary process millisecond updat arriv argu recent eye arrival bullet step reveal point focus first another whos order scroll view motion crawler fold keyfram transparent 150m child time invisibl loop paus 200 rise run reduc receiv script decid pixel web slot fade window remov data reader becom never read html animation enter prefer repeat gap land visibl"
+      "terms": "stagger list decorativ effect client staggerlist item ordinary process millisecond updat arriv argu recent eye arrival bullet reveal step point focus first another whos order scroll view motion crawler fold keyfram transparent 150m child time invisibl loop paus 200 rise run reduc receiv script decid pixel web slot fade window remov data reader becom never read html animation enter prefer repeat gap land visibl"
     },
     {
       "name": "stance-list",
@@ -9572,7 +9574,7 @@
         "template",
         "blog"
       ],
-      "terms": "tag templat blog server rsc responsiv min viewport 320 tagg articlelistgrid articl tagtemplat slug post rout filter header show optional index match sibl skeleton sectionboundary cluster flight load page rect silhouett typical ten chip url lead inner navigation cls swap neutral overrid hear r23 mirror render level grid region status shap singl titl layout null real announc role full whol next pass reader label"
+      "terms": "tag templat blog server rsc responsiv min viewport 320 tagg articlelistgrid articl tagtemplat slug post rout filter header show optional index match sibl skeleton sectionboundary cluster flight load page rect silhouett typical ten chip url lead inner navigation cls swap neutral overrid hear r23 mirror render level region grid status shap singl titl layout null real announc role full whol next pass reader label"
     },
     {
       "name": "tag",
@@ -9746,7 +9748,7 @@
         "util",
         "foundation"
       ],
-      "terms": "script flash bootstrap foundation util server rsc stat contrast storag key schem text size localstorag absent writ user stor head preferenc suppresshydrationwarn writabl whit system normal page paint chosen html dark scrollbar attribut already register silent color hydration chos stylesheet half read browser appli hold wors prefer light 133 authoritativ decorator express henc iife polyfill synchronous vite selector root inlin docu host registry correctness"
+      "terms": "script flash bootstrap foundation util server rsc stat contrast storag key schem text size localstorag absent writ user stor head preferenc suppresshydrationwarn writabl whit system normal page paint chosen html dark scrollbar attribut already register silent color hydration chos stylesheet half read browser hold appli wors prefer light 133 authoritativ decorator express henc iife polyfill synchronous vite selector root inlin docu host registry correctness"
     },
     {
       "name": "theme-switcher",
@@ -10049,7 +10051,7 @@
         "game",
         "games"
       ],
-      "terms": "timer ring game client responsiv min viewport 320 second deadlin clock arc left timestamp idle timerr time round reload announc data several number lowat onexpir countdown warn spoken track empty middl player slot tone full animation date start whol spars turn drawn room useroom low reach linear runn signal stopp smooth null align role done tick loop count fire correct motion destructiv longer devic"
+      "terms": "timer ring game client responsiv min viewport 320 second deadlin clock arc left timestamp idle timerr time round reload announc data several number lowat onexpir countdown warn spoken track empty middl player slot tone full animation date whol start spars turn drawn room useroom low reach linear runn signal stopp smooth null align role done tick loop count fire correct motion destructiv longer devic"
     },
     {
       "name": "timers",
