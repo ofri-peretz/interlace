@@ -124,7 +124,7 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     const servers = job('storybook-a11y-shard')
       .split('\n')
       .filter((l) => l.includes('npx http-server '));
-    expect(servers).toHaveLength(2);
+    expect(servers).toHaveLength(1);
     for (const line of servers) expect(line).toContain('> /dev/null 2>&1 &');
   });
 
@@ -150,15 +150,32 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     const commands = shard
       .split('\n')
       .map((l) => l.trim())
-      .filter((l) => l.startsWith('npx test-storybook '));
-    const run = (port: number) =>
-      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} --maxWorkers=6 $STORIES`;
-    // --includeTags takes every argument after it as a tag, so it comes last.
-    expect(commands).toEqual([run(6006), `${run(6007)} --includeTags play-fn`]);
-    const stories =
-      "STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}";
-    expect(shard.split(stories)).toHaveLength(3);
-    expect(shard).toContain("SB_REDUCED_MOTION: '1'");
+      .filter((l) => l.includes('npx test-storybook '));
+    const run = (workers: number) =>
+      `npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard="$SHARD" --maxWorkers=${workers} $STORIES`;
+    expect(commands).toEqual([
+      // --includeTags takes every argument after it as a tag, so it comes last.
+      `SB_REDUCED_MOTION=1 ${run(3)} --includeTags play-fn > "$RUNNER_TEMP/reduced-motion.log" 2>&1 &`,
+      `${run(6)} || { failed=1; echo "::error::axe or a play test failed"; }`,
+    ]);
+    expect(shard).toContain(
+      "STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}",
+    );
+    expect(shard).toContain('SHARD: ${{ matrix.shard }}');
+  });
+
+  it('a failure in either side-by-side axe run fails the shard', () => {
+    const lines = job('storybook-a11y-shard')
+      .split('\n')
+      .map((l) => l.trim());
+    // The background run's exit code reaches the step only through `wait` on its own pid.
+    expect(lines[lines.findIndex((l) => l.startsWith('SB_REDUCED_MOTION=1 ')) + 1]).toBe(
+      'reduced=$!',
+    );
+    expect(lines).toContain(
+      'wait "$reduced" || { failed=1; echo "::error::a play test failed under reduced motion"; }',
+    );
+    expect(lines).toContain('exit "$failed"');
   });
 
   it('storybook (a11y) collects the shards, whatever became of them', () => {
