@@ -8,6 +8,8 @@ export default defineConfig({
     include: ['src/__tests__/**/*.test.ts'],
     passWithNoTests: true,
     name: 'storybook',
+    // Tests that read and write files take milliseconds, but over 5 s while the disk is busy.
+    testTimeout: 20_000,
     reporters: ['default'],
   },
 });
