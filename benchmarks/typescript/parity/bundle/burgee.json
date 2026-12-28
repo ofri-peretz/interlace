@@ -2,7 +2,7 @@
   "category": "bundle",
   "corpus": "burgee",
   "sha": "3348a38f6528377bf32970a01eb556dd1dc43ad5",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "records": [
     {
       "contender": "vite",
@@ -56,7 +56,7 @@
       "status": 0,
       "strict": false,
       "rawBytes": 25036,
-      "gzipBytes": 9447
+      "gzipBytes": 9446
     },
     {
       "contender": "webpack",

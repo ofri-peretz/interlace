@@ -1,0 +1,92 @@
+{
+  "category": "minify",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-27",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "terser",
+      "version": "5.51.4",
+      "cold": {
+        "median": 1.37,
+        "min": 1.342,
+        "n": 5
+      },
+      "warm": {
+        "median": 1.343,
+        "min": 1.33,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 296,
+      "incremental": "no"
+    },
+    {
+      "contender": "esbuild-minify",
+      "version": "0.28.2",
+      "cold": {
+        "median": 0.055,
+        "min": 0.054,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.054,
+        "min": 0.054,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 36,
+      "incremental": "no"
+    },
+    {
+      "contender": "swc-minify",
+      "version": "1.16.32",
+      "cold": {
+        "median": 0.15,
+        "min": 0.144,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.145,
+        "min": 0.142,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 121,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Run through its API (fixtures/minify-bench.mjs), so the time includes starting Node."
+    },
+    {
+      "contender": "oxc-minify",
+      "version": "0.163.0",
+      "cold": {
+        "median": 0.064,
+        "min": 0.062,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.064,
+        "min": 0.062,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 82,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Run through its API (fixtures/minify-bench.mjs), so the time includes starting Node."
+    }
+  ]
+}

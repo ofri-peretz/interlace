@@ -1,0 +1,204 @@
+{
+  "category": "bundle",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-27",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "vite",
+      "version": "8.4.4",
+      "cold": {
+        "median": 0.242,
+        "min": 0.241,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.245,
+        "min": 0.241,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 241,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Built in library mode from fixtures/vite.bench.config.mjs: the corpus has no Vite app, so Vite bundles the same entry as the others."
+    },
+    {
+      "contender": "rolldown",
+      "version": "1.5.1",
+      "cold": {
+        "median": 0.153,
+        "min": 0.149,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.149,
+        "min": 0.148,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 207,
+      "incremental": "no"
+    },
+    {
+      "contender": "esbuild-bundle",
+      "version": "0.28.2",
+      "cold": {
+        "median": 0.055,
+        "min": 0.055,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.055,
+        "min": 0.054,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 63,
+      "incremental": "no"
+    },
+    {
+      "contender": "rspack",
+      "version": "2.3.7",
+      "cold": {
+        "median": 0.316,
+        "min": 0.309,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.314,
+        "min": 0.312,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 173,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Built from fixtures/rspack.bench.config.mjs (production mode, ES module output); the corpus has no Rspack config."
+    },
+    {
+      "contender": "bun-build",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.037,
+        "min": 0.037,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.038,
+        "min": 0.033,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 60,
+      "incremental": "no"
+    },
+    {
+      "contender": "parcel",
+      "version": "2.16.4",
+      "cold": {
+        "median": 1.408,
+        "min": 1.38,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.409,
+        "min": 0.407,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 537,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Run through its API (fixtures/parcel-bench.mjs) with one minified ES module target: the CLI builds the corpus package.json targets instead. @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
+    },
+    {
+      "contender": "webpack",
+      "version": "5.114.2",
+      "cold": {
+        "median": 2.615,
+        "min": 2.614,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.629,
+        "min": 2.603,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 373,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Built from the same config as Rspack, which is compatible with it; minified by Terser, its default."
+    },
+    {
+      "contender": "rollup",
+      "version": "5.2.0",
+      "cold": {
+        "median": 2.835,
+        "min": 2.822,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.854,
+        "min": 2.818,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 666,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Rollup has no minifier of its own: it minifies through @rollup/plugin-terser."
+    },
+    {
+      "contender": "tsdown",
+      "version": "0.23.11",
+      "cold": {
+        "median": 0.216,
+        "min": 0.21,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.218,
+        "min": 0.211,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 225,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Declaration files are turned off, as the other bundlers do not write them."
+    },
+    {
+      "contender": "tsup",
+      "version": "9.0.0",
+      "cold": {
+        "median": 0.226,
+        "min": 0.222,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.227,
+        "min": 0.223,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 88,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Declaration files are turned off (its default), as the other bundlers do not write them."
+    }
+  ]
+}

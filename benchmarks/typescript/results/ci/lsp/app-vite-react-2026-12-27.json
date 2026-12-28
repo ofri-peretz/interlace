@@ -1,0 +1,110 @@
+{
+  "category": "lsp",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-27",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "set": "types",
+      "contender": "tsc-ls",
+      "version": "7.1.2",
+      "cold": {
+        "median": 0.114,
+        "min": 0.11,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.116,
+        "min": 0.112,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.008,
+        "min": 0.007,
+        "n": 5
+      },
+      "rssMB": 132,
+      "incremental": "yes"
+    },
+    {
+      "set": "types",
+      "contender": "tsgo-ls",
+      "version": "7.0.0-dev.20260707.2",
+      "cold": {
+        "median": 0.127,
+        "min": 0.125,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.13,
+        "min": 0.127,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.008,
+        "min": 0.007,
+        "n": 5
+      },
+      "rssMB": 148,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Nightly build."
+    },
+    {
+      "set": "rules",
+      "contender": "biome-ls",
+      "version": "2.6.11",
+      "cold": {
+        "median": 0.349,
+        "min": 0.346,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.349,
+        "min": 0.347,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.253,
+        "min": 0.252,
+        "n": 5
+      },
+      "rssMB": 71,
+      "incremental": "yes"
+    },
+    {
+      "set": "rules",
+      "contender": "oxc-ls",
+      "version": "1.98.0",
+      "cold": {
+        "median": 0.044,
+        "min": 0.042,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.043,
+        "min": 0.042,
+        "n": 5
+      },
+      "oneFile": {
+        "median": 0.001,
+        "min": 0,
+        "n": 5
+      },
+      "rssMB": 90,
+      "incremental": "yes"
+    }
+  ]
+}
