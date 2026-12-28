@@ -276,6 +276,10 @@ describe('the storybook jobs repeat no install and no download', () => {
     // Without them text ran up to 32px too wide (#742).
     for (const font of ['liberation', 'noto-color-emoji', 'freefont-ttf', 'wqy-zenhei', 'unifont'])
       expect(matrix).toContain(`fonts-${font}`);
+    // The runner's own DejaVu is wider than any of them, and it wins as the default.
+    expect(matrix).toContain(
+      '<rejectfont><glob>/usr/share/fonts/truetype/dejavu/*</glob></rejectfont>',
+    );
     expect(matrix.indexOf('apt-install@')).toBeLessThan(matrix.indexOf('cli.js test'));
     const config = readFileSync(join(repo, 'apps/storybook/playwright.config.ts'), 'utf8');
     expect(config).toContain("command: 'node visual/serve.mjs storybook-static 6007'");

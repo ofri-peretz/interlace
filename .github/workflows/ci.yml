@@ -588,14 +588,27 @@ jobs:
         with:
           name: visual-tools
           path: node_modules
-      - run: for f in sans-serif system-ui monospace emoji; do fc-match "$f"; done
       # The pinned Playwright image's fonts: without them, text ran up to 32px too wide (#742).
       - uses: ofri-peretz/ts-monorepo-ci/apt-install@17434d5fc13419963a5ace7aa59d4c13f2f0ef4d
         with:
           packages: >-
             fonts-liberation fonts-noto-color-emoji fonts-freefont-ttf fonts-ipafont-gothic
             fonts-wqy-zenhei fonts-tlwg-loma-otf fonts-unifont
-      - run: for f in sans-serif system-ui monospace emoji; do fc-match "$f"; done
+      # The runner also ships DejaVu, which wins as the default font and is far wider.
+      - name: Hide the runner's DejaVu
+        run: |
+          mkdir -p ~/.config/fontconfig
+          echo '<fontconfig><selectfont><rejectfont><glob>/usr/share/fonts/truetype/dejavu/*</glob></rejectfont></selectfont></fontconfig>' > ~/.config/fontconfig/fonts.conf
+          for f in sans-serif system-ui monospace emoji; do fc-match "$f"; done
+          if fc-list | grep -i dejavu; then echo '::error::DejaVu is still visible'; exit 1; fi
+      - name: DIAGNOSTIC fonts, image against runner
+        if: startsWith(matrix.shard, '5/')
+        run: |
+          image="mcr.microsoft.com/playwright:v$(node -p "require('./node_modules/@playwright/test/package.json').version")-noble"
+          docker run --rm "$image" bash -c 'for f in sans-serif system-ui monospace emoji; do echo "image $f: $(fc-match "$f")"; done; echo ---; fc-list : file | sort' > image.txt
+          sed '/^---$/,$d' image.txt
+          diff <(sed '1,/^---$/d' image.txt) <(fc-list : file | sort) | sed 's/^/fontdiff /' || true
+          rm image.txt
       - run: node node_modules/@playwright/test/cli.js install --only-shell chromium
       - name: Run the matrix
         working-directory: apps/storybook
