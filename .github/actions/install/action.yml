@@ -11,6 +11,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: ofri-peretz/ts-monorepo-ci/setup@c6a502788f5d17d42d974fc43a6375d9ff97e3fb # main, 2026-12-24
+    - uses: ofri-peretz/ts-monorepo-ci/setup@42b2a0f63d9b803f487feebc87ef621c5112c33d # main, 2026-12-27
       with:
         turbo-cache: ${{ inputs.turbo-cache }}
