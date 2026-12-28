@@ -1,13 +1,16 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+
+/** `.test.ts` files that touch `document` themselves. */
+const DOM_TESTS = ['__tests__/motion-script-token-lock.test.ts'];
 
 /**
  * Vitest configuration for @interlace/ui.
  *
  * The tests in __tests__/ are *structural locks* — static source parsing
- * plus a tiny renderToStaticMarkup pass over layout primitives. No browser
- * APIs, but the static markup pass needs jsdom for React 19 type checks
- * around `useEffect` no-ops.
+ * plus render tests. Starting jsdom cost more than the tests themselves, so
+ * only the files that render get it: `.test.tsx`, and the `.test.ts` files
+ * named in `DOM_TESTS`. Every other `.test.ts` runs in plain Node.
  *
  * `resolve.conditions` is the load-bearing piece: @base-ui/react exposes
  * subpath modules via package.json `exports` (e.g. `@base-ui/react/use-render`)
@@ -20,8 +23,25 @@ export default defineConfig({
     conditions: ['module', 'import', 'default'],
   },
   test: {
-    environment: 'jsdom',
-    include: ['__tests__/**/*.test.{ts,tsx}'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: ['__tests__/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, ...DOM_TESTS],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          include: ['__tests__/**/*.test.tsx', ...DOM_TESTS],
+        },
+      },
+    ],
     passWithNoTests: false,
     globals: true,
     reporters: ['default'],
