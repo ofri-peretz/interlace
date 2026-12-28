@@ -3,22 +3,21 @@
   "version": "1.0.0",
   "description": "Install components from the Interlace design system registry (ds.interlace.tools).",
   "keywords": [
-    "shadcn",
-    "registry",
+    "cli",
     "design-system",
     "react",
-    "tailwind",
-    "cli"
+    "registry",
+    "shadcn",
+    "tailwind"
   ],
   "homepage": "https://ds.interlace.tools",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "ofri-peretz <https://github.com/ofri-peretz>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ofri-peretz/interlace.git",
     "directory": "packages/cli"
   },
-  "license": "SEE LICENSE IN LICENSE",
-  "author": "ofri-peretz <https://github.com/ofri-peretz>",
-  "type": "module",
   "bin": {
     "interlace-ui": "dist/index.js"
   },
@@ -26,9 +25,7 @@
     "dist",
     "README.md"
   ],
-  "engines": {
-    "node": ">=20.11"
-  },
+  "type": "module",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -37,7 +34,7 @@
     "prebuild": "node scripts/prebuild.mjs",
     "build": "tsc -b tsconfig.lib.json && node scripts/chmod-bin.mjs",
     "prepack": "npm run build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "lint": "npm run lint:oxlint",
     "lint:oxlint": "oxlint -c ../../.oxlintrc.json .",
     "test": "npm run build && vitest run",
@@ -48,5 +45,8 @@
     "@vitest/coverage-v8": "^4.1.10",
     "typescript": "^5.7.0",
     "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=20.11"
   }
 }

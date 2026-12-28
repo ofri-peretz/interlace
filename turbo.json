@@ -28,6 +28,7 @@
     },
     "typecheck": {
       "dependsOn": ["^build"],
+      "env": ["TSRS_FAST"],
       "outputs": []
     },
     "lint": {
