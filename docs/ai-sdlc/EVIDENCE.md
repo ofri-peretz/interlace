@@ -45,6 +45,13 @@ Review this ledger when a new post appears. A new practice with a measured resul
 | <a id="e-30"></a>E-30 | [SWE-bench Verified with Claude 3.5 Sonnet](https://www.anthropic.com/engineering/swe-bench-sonnet) (2025-01-06) | Minimal scaffolding; error-proof tools (absolute paths) | 49% vs prior SOTA 45% | 🟡 |
 | <a id="e-31"></a>E-31 | [Getting started with loops](https://claude.com/resources/articles/getting-started-with-loops) (2026) | Four loop kinds (turn-, goal-, time-based, proactive); a deterministic stop condition; a fresh-context reviewer; the cheapest model that does the job; no routine faster than what it watches changes | No measurement | ✅ [LOOPS.md](LOOPS.md), `next.mjs` is the stop condition |
 | <a id="e-32"></a>E-32 | [Measuring agent autonomy](https://www.anthropic.com/research/measuring-agent-autonomy) (2026) | Design for monitoring and intervention, not per-action approval; keep approval for irreversible actions | 99.9th-percentile turn rose from <25 to >45 min; auto-approve ~20% of sessions for new users → >40% by 750 sessions; 0.8% of tool calls irreversible | ✅ gates only at Design→Build and Deploy (rule 3) |
+| <a id="e-33"></a>E-33 | [The path to an AI-native SDLC](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start) (2026-12-17) | One speed and one quality metric; find the longest-wait stage; shadow mode before automation; compare to baseline after 30 days; sandbox and limits before autonomy | Sandbox cut permission prompts 84%; Claude Code merged PRs more than doubled Jun–Sep while reverts fell >40% (Anthropic internal; no method stated) | ✅ stages, scorecard, [BASELINE-2026-11-25.md](BASELINE-2026-11-25.md); 🟡 no revert-rate metric or shadow mode |
+| <a id="e-34"></a>E-34 | [How the Claude Code team uses Artifacts](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts) (2026-12-16) | Ask how long an artifact stays relevant: ephemeral or living; living ones get an owner and a scheduled refresh | No measurement (100MB stored-data cap is a product limit) | 🟡 `intent.md` / `spec.md` are living; no ephemeral-vs-living rule |
+| <a id="e-35"></a>E-35 | [Evidence from scaling agents at Anthropic](https://www.anthropic.com/institute/scaling-agents) (2026-12-15) | Traceable agent identity; deny-by-default network gateway; agents check each other to cut human review; fit a team scaling factor λ | Agents authored >90% of merged main-codebase changes; 20,000 sampled sessions/month rated by a model; λ 0.38–0.91 across 14 internal tests; ~75% of agent changes vs 85% of human still in place after a month | 🟡 checker loop ([E-9](#e-9)); ⬜ no λ measurement, sandbox off |
+| <a id="e-36"></a>E-36 | [The political economy of multi-agent governance](https://www.anthropic.com/research/multi-agent-governance) (2026-12-09) | Short written rules and a named owner per task; cap, sunset or make costly the creation of rules | Urgent fixes merged in 10 min: 20% control vs 100% with written rules (Opus 5.5, 50 agents, 8 simulated hours); named turn fixed free-riding 24.5% → 100% (Sonnet 5.5, teams of 8) | 🟡 one owner per loop in [LOOPS.md](LOOPS.md); ⬜ no cap on the rulebook |
+| <a id="e-37"></a>E-37 | [Containing AI agents with honeytokens](https://www.anthropic.com/research/honeytokens) (2026-12-03) | Plant refusal-string tokens where agents must not go; echo them in errors | Stopped 1,209 of 1,294 sandbox escapes (93%) over 1,753 replayed sessions, 26 environments | ⬜ not adopted |
+| <a id="e-38"></a>E-38 | [Understanding the business value of Claude Code](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code) (2026-12-03) | Measure your own results; keep product, prioritisation and compliance decisions with people | 46.7% reported time saving; IDC brief sponsored by Anthropic, 4 US organisations, interviews Q1–Q2 2026 (self-reported, selection not explained) | 🟡 own scorecard; treat the number as guidance |
+| <a id="e-39"></a>E-39 | [Building agents: when to fold subagents into your main agent loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) (2026-10-22) | One loop with skills before subagents; split by context; tool definitions under ~30–50; shared eval set, tasks run more than once | Single loop ~2x faster for one customer (no sample size); Claude Code system prompt cut >80% | ✅ rule 4, skills; 🟡 no shared eval run twice |
 
 ## Measured on our repos
 
@@ -54,3 +61,19 @@ Anthropic's numbers are for Anthropic's workloads. Ours are in the scorecard. A 
 | Change | Before | After |
 | :-- | :-- | :-- |
 | Baseline, 2026-11-25 | see [BASELINE-2026-11-25.md](BASELINE-2026-11-25.md) | — |
+
+## Gaps found (2026-12-21 review)
+
+| Source | Practice we do not follow | Where it would apply |
+| :-- | :-- | :-- |
+| [E-33](#e-33) | Pair a speed metric with a regression rate (reverted PRs / merged PRs); shadow mode before automating an agent; 30-day compare to baseline | scorecard in [BASELINE-2026-11-25.md](BASELINE-2026-11-25.md); [LOOPS.md](LOOPS.md) rollout |
+| [E-33](#e-33) | Build eval set from incidents, reverts and review comments | `.sdlc/checklist.yaml` |
+| [E-35](#e-35) | Deny-by-default network for agent sandboxes | cloud routine environments; same gap as [E-18](#e-18) |
+| [E-36](#e-36) | Cap or sunset the rulebook | `REVIEW.md` / `CLAUDE.md` growth |
+| [E-37](#e-37) | Honeytokens as tripwires outside the allowed scope | `.claude/hooks/guard-bash.mjs` |
+| [E-39](#e-39) | Run every eval task more than once; tool definitions under ~30–50 | harness audit |
+
+## Unread (2026-12-21 review)
+
+- [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/) (2026-12-16): host `claude.dev` not reachable from the review environment.
+- Seen on the listings but not read this run (cap of 8): How to evaluate new models; How Block orchestrates Claude Fable across thousands of pull requests; Can coding agents accelerate social science?; Working with AI.
