@@ -162,7 +162,20 @@ const config: TestRunnerConfig = {
     // same assertions must reach the same end state. Axe already ran in the main pass.
     if (process.env.SB_REDUCED_MOTION) return page.emulateMedia({ reducedMotion: 'reduce' });
     __m('pre-ctx');
-    await injectAxe(page);
+    // Stories of one file share a page, and parsing axe's source again for each of them cost 19% of the
+    // scan in CI. Load it once per page. Compare the object, not just `window.axe`: another script may
+    // have put its own axe there, and a reload clears both.
+    const loaded = await page.evaluate(() => {
+      const w = window as unknown as { axe?: unknown; __runnerAxe?: unknown };
+      return w.axe !== undefined && w.axe === w.__runnerAxe;
+    });
+    if (!loaded) {
+      await injectAxe(page);
+      await page.evaluate(() => {
+        const w = window as unknown as { axe?: unknown; __runnerAxe?: unknown };
+        w.__runnerAxe = w.axe;
+      });
+    }
     __m('inject');
   },
 
