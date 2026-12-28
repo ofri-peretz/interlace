@@ -1,8 +1,22 @@
-import { configDefaults, defineConfig } from 'vitest/config';
+import { globSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 /** `.test.ts` files that touch `document` themselves. */
 const DOM_TESTS = ['__tests__/motion-script-token-lock.test.ts'];
+
+/**
+ * Files that replace a module. Every other file shares its worker's loaded modules, which is
+ * what makes the suite about five times faster, and a replaced module would leak into them.
+ */
+const OWN_WORKER = globSync('__tests__/**/*.test.{ts,tsx}', { cwd: import.meta.dirname }).filter(
+  (file) =>
+    /\bvi\.(mock|doMock|resetModules)\(/.test(
+      readFileSync(resolve(import.meta.dirname, file), 'utf8'),
+    ),
+);
+const isDom = (file: string) => file.endsWith('.tsx') || DOM_TESTS.includes(file);
 
 /**
  * Vitest configuration for @interlace/ui.
@@ -30,7 +44,9 @@ export default defineConfig({
           name: 'node',
           environment: 'node',
           include: ['__tests__/**/*.test.ts'],
-          exclude: [...configDefaults.exclude, ...DOM_TESTS],
+          exclude: [...configDefaults.exclude, ...DOM_TESTS, ...OWN_WORKER],
+          pool: 'threads',
+          isolate: false,
         },
       },
       {
@@ -39,6 +55,28 @@ export default defineConfig({
           name: 'dom',
           environment: 'jsdom',
           include: ['__tests__/**/*.test.tsx', ...DOM_TESTS],
+          exclude: [...configDefaults.exclude, ...OWN_WORKER],
+          setupFiles: ['__tests__/setup-shared-dom.ts'],
+          pool: 'threads',
+          isolate: false,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'node-own',
+          environment: 'node',
+          include: OWN_WORKER.filter((file) => !isDom(file)),
+          pool: 'threads',
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom-own',
+          environment: 'jsdom',
+          include: OWN_WORKER.filter(isDom),
+          pool: 'threads',
         },
       },
     ],

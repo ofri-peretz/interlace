@@ -20,7 +20,7 @@ const ui = join(root, 'packages/ui');
 
 // What decides how every test runs.
 const RUNS_ALL =
-  /^(\.github\/(actions\/|workflows\/ci\.yml$)|\.npmrc$|\.nvmrc$|package(-lock)?\.json$|tsconfig\.base\.json$|turbo\.json$|scripts\/ui-|packages\/ui\/[^/]+\.(json|ts)$)/;
+  /^(\.github\/(actions\/|workflows\/ci\.yml$)|\.npmrc$|\.nvmrc$|package(-lock)?\.json$|tsconfig\.base\.json$|turbo\.json$|scripts\/ui-|packages\/ui\/([^/]+\.(json|ts)|__tests__\/setup-[^/]+\.ts)$)/;
 const READS_FILES =
   /['"](node:)?(fs|fs\/promises|child_process|module|worker_threads)['"]|import\.meta\.(glob|resolve)/;
 

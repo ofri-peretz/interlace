@@ -104,6 +104,7 @@ test('a pull request runs the ui tests it can reach, and all of them when that c
   for (const file of [
     'package-lock.json',
     'packages/ui/vitest.config.ts',
+    'packages/ui/__tests__/setup-shared-dom.ts',
     '.github/workflows/ci.yml',
   ])
     assert.equal(needsAll(['docs/a.md', file], here), true, file);
