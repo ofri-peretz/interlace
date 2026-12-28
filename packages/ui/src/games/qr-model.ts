@@ -317,13 +317,18 @@ function drawData(g: Grid, codewords: readonly number[]) {
   }
 }
 
-/** The grid's modules with a mask applied to the data modules; the grid stays as it is. */
-function masked(g: Grid, mask: number): boolean[][] {
+/** The grid with a mask applied to the data modules, row by row as 0 and 1; the grid stays as it is. */
+function masked(g: Grid, mask: number): Uint8Array {
   const fn = MASKS[mask]!;
-  return g.modules.map((row, y) => {
+  const size = g.modules.length;
+  const cells = new Uint8Array(size * size);
+  for (let y = 0; y < size; y++) {
+    const row = g.modules[y]!;
     const fixed = g.fixed[y]!;
-    return row.map((dark, x) => (fixed[x] ? dark : dark !== fn(x, y)));
-  });
+    for (let x = 0; x < size; x++)
+      cells[y * size + x] = Number(fixed[x] ? row[x] : row[x] !== fn(x, y));
+  }
+  return cells;
 }
 
 /** A finder's 1:1:3:1:1 run with four light modules after or before it, as 11 bits. */
@@ -331,37 +336,35 @@ const FINDER_THEN_LIGHT = 0b10111010000;
 const LIGHT_THEN_FINDER = 0b00001011101;
 
 /** The standard's four penalty rules; the mask with the lowest score wins. */
-function penalty(modules: readonly (readonly boolean[])[]): number {
-  const size = modules.length;
+function penalty(cells: Uint8Array, size: number): number {
   let score = 0;
-  const line = (get: (i: number) => boolean) => {
-    let run = 1;
-    for (let i = 1; i <= size; i++) {
-      if (i < size && get(i) === get(i - 1)) run++;
-      else {
-        if (run >= 5) score += 3 + (run - 5);
-        run = 1;
-      }
-    }
+  let dark = 0;
+  /** One row (step 1) or column (step `size`), starting at cell `at`. */
+  const line = (at: number, step: number) => {
+    let run = 0;
+    let last = -1;
     let last11 = 0;
-    for (let i = 0; i < size; i++) {
-      last11 = ((last11 << 1) | Number(get(i))) & 0x7ff;
+    for (let i = 0; i < size; i++, at += step) {
+      const c = cells[at]!;
+      run = c === last ? run + 1 : 1;
+      last = c;
+      if (run === 5) score += 3;
+      else if (run > 5) score++;
+      last11 = ((last11 << 1) | c) & 0x7ff;
       if (i >= 10 && (last11 === FINDER_THEN_LIGHT || last11 === LIGHT_THEN_FINDER)) score += 40;
     }
   };
-  for (let y = 0; y < size; y++) line((x) => modules[y]![x]!);
-  for (let x = 0; x < size; x++) line((y) => modules[y]![x]!);
-
+  for (let i = 0; i < size; i++) {
+    line(i * size, 1);
+    line(i, size);
+  }
   for (let y = 0; y < size - 1; y++) {
-    for (let x = 0; x < size - 1; x++) {
-      const c = modules[y]![x];
-      if (c === modules[y]![x + 1] && c === modules[y + 1]![x] && c === modules[y + 1]![x + 1])
-        score += 3;
+    for (let at = y * size; at < y * size + size - 1; at++) {
+      const c = cells[at];
+      if (c === cells[at + 1] && c === cells[at + size] && c === cells[at + size + 1]) score += 3;
     }
   }
-
-  let dark = 0;
-  for (const row of modules) for (const m of row) if (m) dark++;
+  for (const c of cells) dark += c;
   const total = size * size;
   score += (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
   return score;
@@ -386,12 +389,12 @@ export function encodeQr(text: string, options: EncodeQrOptions = {}): QrMatrix 
   drawFormat(g, errorCorrection, 0); // reserves the format areas before data
   drawData(g, codewords);
 
-  let best: { mask: number; modules: boolean[][]; score: number } | null = null;
+  let best: { mask: number; cells: Uint8Array; score: number } | null = null;
   for (let mask = 0; mask < 8; mask++) {
     drawFormat(g, errorCorrection, mask);
-    const modules = masked(g, mask);
-    const score = penalty(modules);
-    if (!best || score < best.score) best = { mask, modules, score };
+    const cells = masked(g, mask);
+    const score = penalty(cells, size);
+    if (!best || score < best.score) best = { mask, cells, score };
   }
 
   return {
@@ -399,7 +402,7 @@ export function encodeQr(text: string, options: EncodeQrOptions = {}): QrMatrix 
     version,
     errorCorrection,
     mask: best!.mask,
-    modules: best!.modules,
+    modules: g.modules.map((row, y) => row.map((_, x) => best!.cells[y * size + x] === 1)),
   };
 }
 
