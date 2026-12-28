@@ -47,7 +47,7 @@ Bash call may change, so `PostToolUse` can tell this session's writes from anoth
 | :--------- | :--------------------------------------------------------------------------------------------------------------------- | :------------------------ |
 | commit-msg | commitlint                                                                                                             | preset timeout            |
 | pre-commit | oxlint on staged files only                                                                                            | preset timeout            |
-| pre-push   | `hook:verify` (turbo typecheck, test, build **`--affected`** against `origin/main`), guidance, test integrity, intents | `piped`, 2–5 min per step |
+| pre-push   | `hook:verify` (turbo typecheck, build **`--affected`** against `origin/main`; the tests run in CI behind the required `test (lock + unit)`), guidance, test integrity, intents | `piped`, 2–5 min per step |
 
 Pre-push used to run the whole turbo battery on every push, against
 [LOOPS.md](LOOPS.md#hooks-and-checks-never-stall-a-loop) practice 3. On this branch it now runs 4
