@@ -253,7 +253,7 @@ describe('the storybook jobs repeat no install and no download', () => {
   const job = (name: string) =>
     ci.split(/\n {2}(?=[\w-]+:\s*\n)/).find((j) => j.startsWith(`${name}:`)) ?? '';
 
-  it.each(['storybook-build', 'storybook-a11y-shard', 'storybook-a11y-matrix'])(
+  it.each(['storybook-build', 'storybook-a11y-shard'])(
     '%s restores the installed tree instead of running npm ci',
     (name) => {
       expect(job(name)).toContain('uses: ./.github/actions/install\n');
@@ -267,12 +267,16 @@ describe('the storybook jobs repeat no install and no download', () => {
       expect(job(name)).toContain('runs-on: ubuntu-24.04\n');
   });
 
-  it('a matrix shard runs in the pinned image, pulled while it installs', () => {
+  it("a matrix shard takes four packages from the build, and the image's fonts", () => {
     const matrix = job('storybook-a11y-matrix');
-    const pull = matrix.indexOf('scripts/visual-docker.sh --pull');
-    expect(pull).toBeGreaterThan(-1);
-    expect(pull).toBeLessThan(matrix.indexOf('actions/install'));
-    expect(matrix).toContain('bash scripts/visual-docker.sh ${{ matrix.project }}');
+    for (const name of ['@playwright/test', 'playwright', 'playwright-core', 'axe-core'])
+      expect(job('storybook-build')).toContain(`            node_modules/${name}\n`);
+    expect(matrix).toContain('name: visual-tools\n');
+    expect(matrix).not.toContain('actions/install\n');
+    // Without them text ran up to 32px too wide (#742).
+    for (const font of ['liberation', 'noto-color-emoji', 'freefont-ttf', 'wqy-zenhei', 'unifont'])
+      expect(matrix).toContain(`fonts-${font}`);
+    expect(matrix.indexOf('apt-install@')).toBeLessThan(matrix.indexOf('cli.js test'));
     const config = readFileSync(join(repo, 'apps/storybook/playwright.config.ts'), 'utf8');
     expect(config).toContain("command: 'node visual/serve.mjs storybook-static 6007'");
   });

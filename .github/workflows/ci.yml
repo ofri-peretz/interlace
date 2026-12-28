@@ -434,6 +434,18 @@ jobs:
           path: apps/storybook/storybook-static
           retention-days: 7
           if-no-files-found: error
+      # All the a11y matrix shards need from the installed tree: 20 MB instead of the whole of it.
+      - name: Upload the matrix shards' tools
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: visual-tools
+          path: |
+            node_modules/@playwright/test
+            node_modules/playwright
+            node_modules/playwright-core
+            node_modules/axe-core
+          retention-days: 7
+          if-no-files-found: error
 
   # ─── Gate 7: storybook a11y / axe (HARD GATE) ─────────────────────────
   # Renders every story headlessly and runs axe-core against it (wcag2aa,
@@ -566,23 +578,32 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      # In the image, not on the bare runner: there five checks failed, with content up to 32px too wide (#742).
-      # The image pull takes as long as the install, so the two run together; `docker run` below
-      # waits for the layers still coming.
-      - run: nohup bash apps/storybook/scripts/visual-docker.sh --pull > /dev/null 2>&1 &
-      - uses: ./.github/actions/install
       - name: Restore storybook static build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: storybook-static
           path: apps/storybook/storybook-static
-      - name: Run in the pinned Playwright image
+      - name: Restore Playwright and axe
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: visual-tools
+          path: node_modules
+      - run: for f in sans-serif system-ui monospace emoji; do fc-match "$f"; done
+      # The pinned Playwright image's fonts: without them, text ran up to 32px too wide (#742).
+      - uses: ofri-peretz/ts-monorepo-ci/apt-install@17434d5fc13419963a5ace7aa59d4c13f2f0ef4d
+        with:
+          packages: >-
+            fonts-liberation fonts-noto-color-emoji fonts-freefont-ttf fonts-ipafont-gothic
+            fonts-wqy-zenhei fonts-tlwg-loma-otf fonts-unifont
+      - run: for f in sans-serif system-ui monospace emoji; do fc-match "$f"; done
+      - run: node node_modules/@playwright/test/cli.js install --only-shell chromium
+      - name: Run the matrix
         working-directory: apps/storybook
         env:
           INTERLACE_VISUAL_SCOPE: storybook-static/visual-scope.json
         run: |
           trap 'echo "${{ matrix.check }} ${{ matrix.shard }}: ${SECONDS}s of checks" >> "$GITHUB_STEP_SUMMARY"' EXIT
-          bash scripts/visual-docker.sh ${{ matrix.project }} --shard=${{ matrix.shard }} --pass-with-no-tests
+          node ../../node_modules/@playwright/test/cli.js test ${{ matrix.project }} --shard=${{ matrix.shard }} --pass-with-no-tests
       - name: Name the diff artifact
         if: failure()
         id: artifact
