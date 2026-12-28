@@ -49,8 +49,8 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      # The shared gates whose names are required (see the `hookset-*` and `triggerlist-protect` jobs
-      # below). Before the install: they need only the bare checkout.
+      # The shared gates whose names are required (see the jobs below that
+      # only run `exit 1`). Before the install: they need only the bare checkout.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -58,6 +58,17 @@ jobs:
       # Observe mode: a pull request that changes a gate and the code it judges gets a warning.
       - uses: ofri-peretz/ts-monorepo-ci/triggerlist-protect@ce71e3ee3d701e626bc904fa4dfd5a3db8187952 # main, 2026-12-25
         if: ${{ !cancelled() }}
+      # A workflow that reads the Claude token on an event an outsider can start fails here.
+      - uses: ofri-peretz/ts-monorepo-ci/trigger-guard@5616f84cd4fbefef1c77fdbc2a844491951b834b # main, 2026-12-27
+        if: ${{ !cancelled() }}
+      # The committed mutation scores of the room and game logic (docs/intents/mutation-testing-room-logic).
+      # It reads files only: mutants run on your machine, in a container, never in GitHub Actions.
+      # `npm run mutate:since` covers the lines you changed, `npm run mutate` everything in scope.
+      - name: No mutation floor lowered, no file dropped, no exclusion added, no untriaged survivor
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/mutation-ratchet.mjs --check --base "$BASE"
       - uses: ./.github/actions/install
         id: install
         # A failed gate above must not skip the install and every check after it.
@@ -202,6 +213,24 @@ jobs:
 
   triggerlist-protect:
     name: triggerlist protect
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
+  trigger-guard:
+    name: trigger-guard
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
+  mutation-scope:
+    name: mutation / scope
     needs: [typecheck]
     if: ${{ always() && needs.typecheck.result != 'success' }}
     runs-on: ubuntu-latest
