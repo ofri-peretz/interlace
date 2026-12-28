@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -189,6 +189,70 @@ test('codeql runs its wider query set at night only, and a new alert fails that 
     file.match(/^ +queries: .*$/gmu)?.map((line) => line.trim()),
     ["queries: ${{ github.event_name == 'schedule' && 'security-and-quality' || '' }}"],
   );
+  // Files left out of a PR's scan must still be in the nightly one.
+  assert.match(
+    file,
+    /^ +config: \$\{\{ github\.event_name != 'schedule' && '\{"paths-ignore":\[.*\]\}' \|\| '' \}\}$/mu,
+  );
   assert.match(file, /cron: '0 4 \* \* \*'/u);
   assert.match(file, /if: github\.event_name == 'schedule'\n[\s\S]*test ! -s new-alerts\.txt/u);
+});
+
+// The pull request's scan is skipped only when it changes nothing the scan reads.
+test('codeql skips a pull request that changes nothing it scans, and still reports', () => {
+  const file = code('codeql.yml');
+  const script = /id: scope\n[\s\S]*?run: \|\n((?: {10}.*\n|\n)+)/u
+    .exec(file)?.[1]
+    .replace(/^ {10}/gmu, '');
+  assert.ok(script, 'codeql.yml has no scope step');
+  assert.match(script, /git diff --name-only --no-renames HEAD\^1 HEAD/u);
+  assert.match(file, /fetch-depth: 2\n/u);
+  const temp = mkdtempSync(join(tmpdir(), 'codeql-scope-'));
+  const GITHUB_OUTPUT = join(temp, 'out');
+  // `git` stands in for the diff, so a case is one shell.
+  const step = join(temp, 'step.sh');
+  writeFileSync(step, `git() { printf '%s' "$FILES"; }\n${script}`);
+  const scans = (paths, event = 'pull_request') => {
+    writeFileSync(GITHUB_OUTPUT, '');
+    execFileSync('bash', ['-e', step], {
+      env: {
+        ...process.env,
+        FILES: paths.join('\n'),
+        GITHUB_EVENT_NAME: event,
+        GITHUB_OUTPUT,
+        RUNNER_TEMP: temp,
+      },
+    });
+    return readFileSync(GITHUB_OUTPUT, 'utf8').trim() === 'scan=true';
+  };
+  for (const path of [
+    'README.md',
+    'docs/a.mdx',
+    '.github/workflows/quality.yml',
+    'packages/a/a.test.ts',
+    'apps/registry/public/r/a.json',
+  ])
+    assert.equal(scans([path]), false, path);
+  for (const path of [
+    'packages/a/a.ts',
+    'package.json',
+    '.github/scripts/a.mjs',
+    '.github/workflows/codeql.yml',
+    '.github/codeql/c.yml',
+    'a.unknown',
+  ])
+    assert.equal(scans([path]), true, path);
+  assert.equal(scans(['README.md', 'packages/a/a.ts']), true);
+  assert.equal(scans([]), true);
+  assert.equal(scans(['README.md'], 'push'), true);
+  assert.equal(scans(['README.md'], 'schedule'), true);
+  for (const action of ['codeql-action/init@', 'codeql-action/analyze@'])
+    assert.match(
+      file,
+      new RegExp(`if: steps\\.scope\\.outputs\\.scan != 'false'\\n +uses: github/${action}`, 'u'),
+    );
+  assert.match(
+    file,
+    /if: steps\.scope\.outputs\.scan == 'false'\n +uses: github\/codeql-action\/upload-sarif@/u,
+  );
 });
