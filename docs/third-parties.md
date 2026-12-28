@@ -183,6 +183,7 @@ Every direct dependency, most-used first. The gate reads this table.
 | eslint-plugin-lambda-security | burgee,eslint,serverless | ours | 3 | Interlace family (ours) |
 | react-tweet | interlace,eslint,serverless | utility | 3 | → Interlace tweet card (new) |
 | recharts | interlace,eslint,serverless | utility | 3 | not now: large, out of scope (2026-12-14) |
+| tsrs | interlace | platform | 1 | type checking (Rust port of TypeScript 7) |
 | tsx | interlace,burgee,serverless | utility | 3 | → node type stripping (Node, exists) |
 | typescript-eslint | eslint,serverless,workshops | utility | 3 | → @interlace/eslint-devkit + oxc parser (new) |
 | vite | interlace,eslint,serverless | platform | 3 | Vite+ (Vite, Vitest, oxlint) |

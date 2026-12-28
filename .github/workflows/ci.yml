@@ -65,6 +65,11 @@ jobs:
       - name: oxlint (turbo --affected)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx --no turbo run lint:oxlint --affected --output-logs=new-only
+      # tsrs does not promise that fast mode matches its default for every program, so only pull
+      # requests use it. main and the nightly run check in the default mode.
+      - name: fast type check on pull requests
+        if: ${{ github.event_name == 'pull_request' }}
+        run: echo "TSRS_FAST=1" >> "$GITHUB_ENV"
       - name: typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck
