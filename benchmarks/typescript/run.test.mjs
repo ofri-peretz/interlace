@@ -855,7 +855,7 @@ test('CI runs every category once per corpus, from a clean tree, with install th
       .sort(),
   );
   // Two runs on one day must not push to the same results branch.
-  assert.match(wf, /b="bench\/typescript-[^"]*\$GITHUB_RUN_ID/);
+  assert.match(wf, /^ +branch: bench\/typescript-.*\$\{\{ github\.run_id \}\}/m);
   const last = jobs.find((j) => j.includes('install'));
   assert.deepEqual(last.slice(-2), ['install', 'pipeline']);
   // The pipeline reads the parity its steps earned in the same job; task runners are not a step.
