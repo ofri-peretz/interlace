@@ -45,6 +45,38 @@ Review this ledger when a new post appears. A new practice with a measured resul
 | <a id="e-30"></a>E-30 | [SWE-bench Verified with Claude 3.5 Sonnet](https://www.anthropic.com/engineering/swe-bench-sonnet) (2025-01-06) | Minimal scaffolding; error-proof tools (absolute paths) | 49% vs prior SOTA 45% | 🟡 |
 | <a id="e-31"></a>E-31 | [Getting started with loops](https://claude.com/resources/articles/getting-started-with-loops) (2026) | Four loop kinds (turn-, goal-, time-based, proactive); a deterministic stop condition; a fresh-context reviewer; the cheapest model that does the job; no routine faster than what it watches changes | No measurement | ✅ [LOOPS.md](LOOPS.md), `next.mjs` is the stop condition |
 | <a id="e-32"></a>E-32 | [Measuring agent autonomy](https://www.anthropic.com/research/measuring-agent-autonomy) (2026) | Design for monitoring and intervention, not per-action approval; keep approval for irreversible actions | 99.9th-percentile turn rose from <25 to >45 min; auto-approve ~20% of sessions for new users → >40% by 750 sessions; 0.8% of tool calls irreversible | ✅ gates only at Design→Build and Deploy (rule 3) |
+| <a id="e-33"></a>E-33 | [The path to an AI-native SDLC: where and how to start](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start) (2026-12-17) | One speed and one quality metric; tier changes by risk; start with measured bottlenecks; pilot one change with ≥10 acceptance cases; new agents in shadow mode; policy as a skill, no-exception rules as hooks; sandbox before more autonomy | Sandbox cut permission prompts 84% ("in our internal use", no method); Claude Code team merged PRs "more than doubled" Jun→Sep, reverted share "fell by more than 40%" (no method). Other figures are illustrative or guidance | 🟡 stages, hooks, REVIEW.md and scorecard exist; ⬜ sandbox not enabled, no shadow-mode step |
+| <a id="e-34"></a>E-34 | [Evidence from scaling agents at Anthropic](https://www.anthropic.com/institute/scaling-agents) (2026-12-15) | Agents act under a traceable identity; controls sit outside the agents; default-deny egress gateway; clear policy over agent judgment; agents check each other's work | ~43,000 concurrent agents vs ~5,300 employees (Oct 2026); code still in place after a month: ~75% agent vs ~85% human changes; ~⅓ of output tokens spent on checks (Sonnet 5.5 labelled ~20,000 sampled sessions a month) | 🟡 separate reviewer ([E-9](#e-9)); ⬜ egress gateway |
+| <a id="e-35"></a>E-35 | [The political economy of multi-agent governance](https://www.anthropic.com/research/multi-agent-governance) (2026-12-09) | Written instructions, assigned owners or first-claim with expiring claims, and named turns for one-off jobs beat money, quotas or peer sanctions; cap rule growth | Shared rate limit, simulated Opus 5.5: urgent fixes merged in time 20% control vs 100% with written instruction; teams of eight, one request: Opus control 87% done exactly once, first-claim and assigned-owner 100%; duplicate PRs ~1 in 1,000 (Mar–Nov 2026) | 🟡 [LOOPS.md](LOOPS.md) quota section; ⬜ no claim convention for parallel sessions |
+| <a id="e-36"></a>E-36 | [Containing AI agents with honeytokens](https://www.anthropic.com/research/honeytokens) (2026-12-03) | Plant honeytokens where agents should not go, paired with an inference hook that halts on read; layer defenses | Siren eval, 1,753 replayed sessions: 1,294 escaped, 1,209 (93%) would have been stopped; no false positives in the 459 non-escaping sessions (replay, not live) | ⬜ |
+| <a id="e-37"></a>E-37 | [Understanding the business value of Claude Code](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code) (2026-12-03) | Measure where Claude Code adds value against your own numbers | IDC brief sponsored by Anthropic, 4 US organizations interviewed Q1–early Q2 2026: 46.7% average time saving, self-reported by leaders | 🟡 the scorecard measures our own numbers |
+| <a id="e-38"></a>E-38 | [How the Claude Code team uses Artifacts](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts) (2026-12-16) | Classify an artifact as ephemeral or living; living ones get an owner and a scheduled refresh | No measurement | — (not our workflow) |
+| <a id="e-39"></a>E-39 | [Can coding agents accelerate social science?](https://www.anthropic.com/research/social-science-rct) (2026-12-07) | No Claude Code practice; research-workflow adoption study | RCT, 960 randomized (400 treated, 560 control): projects started +14%; papers out +4%, confidence interval crosses zero | — |
+
+## Gaps found (2026-12-28)
+
+Recommendations from the rows above that we do not follow yet.
+
+- **Sandbox before more autonomy** ([E-33](#e-33), [E-18](#e-18)): enable the OS sandbox in
+  `.claude/settings.json`; it would apply to the hourly loops in [LOOPS.md](LOOPS.md).
+- **Shadow mode for new agents** ([E-33](#e-33)): run a new loop or hook report-only before it
+  can block; it would apply to new entries in [HOOKS.md](HOOKS.md).
+- **Claim convention for parallel work** ([E-35](#e-35)): an assigned owner or an expiring
+  first-claim on a task, so two sessions do not open duplicate PRs; it would apply to the
+  loop pickup in [LOOPS.md](LOOPS.md).
+- **Honeytokens as a tripwire** ([E-36](#e-36)): a decoy secret paired with a hook that halts the
+  session on read; it would apply to the deny rules in `.claude/settings.json`.
+- **Default-deny egress** ([E-34](#e-34)): an allowlist for outbound hosts in loop sessions.
+
+## Unread (2026-12-28)
+
+- [Getting the most out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/):
+  `claude.dev` did not resolve from the review session. Retry next run.
+- Not yet reviewed (over the 8-per-run cap): [Building agents: when to fold subagents into your
+  main agent loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop),
+  [How AI is changing AI research](https://www.anthropic.com/research/ai-changing-ai-research).
+
+Verified-by: the URLs in E-33 to E-39, read 2026-12-28 through a page summary, not raw text.
 
 ## Measured on our repos
 
