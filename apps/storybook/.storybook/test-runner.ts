@@ -1,11 +1,3 @@
-const __at = Date.now();
-let __t = Date.now();
-let __row: Record<string, number> = {};
-const __m = (n: string) => {
-  const x = Date.now();
-  __row[n] = (__row[n] ?? 0) + x - __t;
-  __t = x;
-};
 /**
  * Storybook test-runner config.
  *
@@ -143,7 +135,6 @@ async function checkAtPhoneWidth(
 
 const config: TestRunnerConfig = {
   async preVisit(page, context) {
-    __m('between');
     // addon-a11y scans a story the moment its play returns, and the runner fails the story on that
     // report. postVisit scans the same root and tags (and `region` too) after `settle`, so the early
     // scan only cost time, and it read AgentRun > Arriving mid fade-in. `a11y.skip` is read by
@@ -161,7 +152,6 @@ const config: TestRunnerConfig = {
     // ENG-88: the reduced-motion pass re-runs every play() with motion off; the
     // same assertions must reach the same end state. Axe already ran in the main pass.
     if (process.env.SB_REDUCED_MOTION) return page.emulateMedia({ reducedMotion: 'reduce' });
-    __m('pre-ctx');
     // Stories of one file share a page, and parsing axe's source again for each of them cost 19% of the
     // scan in CI. Load it once per page. Compare the object, not just `window.axe`: another script may
     // have put its own axe there, and a reload clears both.
@@ -176,11 +166,9 @@ const config: TestRunnerConfig = {
         w.__runnerAxe = w.axe;
       });
     }
-    __m('inject');
   },
 
   async postVisit(page, context) {
-    __m('render+play');
     if (process.env.SB_REDUCED_MOTION) return;
     // The story's play function already threw. The runner still calls this hook
     // (with `hasFailure`) and rethrows the play error only if the hook returns,
@@ -192,7 +180,6 @@ const config: TestRunnerConfig = {
     // A play may wait for its first piece only (Reveal > Sequenced), or not
     // wait at all. Judge the story at rest, never a fade part of the way in.
     await page.evaluate(settle);
-    __m('settle');
 
     /**
      * A padded story's root must FILL the canvas.
@@ -249,9 +236,7 @@ const config: TestRunnerConfig = {
         );
       }
     }
-    __m('layout');
     const storyContext = await getStoryContext(page, context);
-    __m('ctx2');
     if (storyContext.parameters?.a11y?.skip) return;
 
     type RuleOverride = { id: string; enabled?: boolean };
@@ -301,7 +286,6 @@ const config: TestRunnerConfig = {
     // Same DOM, other brands. See the file header for why this flips the
     // theme axis only, and why the theme list is discovered rather than
     // declared.
-    __m('axe');
     const matrix: { themes: string[]; failures: string[] } = await page.evaluate(
       async ({ rules, colourRules }) => {
         const root = document.documentElement;
@@ -395,7 +379,6 @@ const config: TestRunnerConfig = {
       );
     }
 
-    __m('themes');
     if (matrix.failures.length > 0) {
       const lines = [
         '',
@@ -411,7 +394,6 @@ const config: TestRunnerConfig = {
       );
     }
 
-    __m('x');
     await checkAtPhoneWidth(page, `${context.title} > ${context.name}`, ruleOverrides);
 
     // ─── Styling-sanity sweep ─────────────────────────────────────────
@@ -419,7 +401,6 @@ const config: TestRunnerConfig = {
     // a CSS-build regression (broken `@source`, missing import) ships an
     // ~unstyled DOM. Each assertion is opt-in via a `data-slot`, so stories
     // without the relevant primitive are no-ops.
-    __m('phone');
     const stylingProblems: string[] = await page.evaluate(() => {
       const problems: string[] = [];
       const parseAlpha = (rgba: string): number => {
@@ -480,11 +461,6 @@ const config: TestRunnerConfig = {
       return problems;
     });
 
-    __m('styling');
-    process.stdout.write(
-      `SBT ${JSON.stringify({ s: context.id, w: process.env.JEST_WORKER_ID, at: __at, end: Date.now(), ...__row })}\n`,
-    );
-    __row = {};
     if (stylingProblems.length > 0) {
       const lines = [
         '',
