@@ -288,3 +288,25 @@ test('the registry build is never taken from the cache after one of those paths 
   assert.deepEqual(tasks['registry#build'].outputs, tasks.build.outputs);
   assert.deepEqual(tasks['registry#build'].dependsOn, tasks.build.dependsOn);
 });
+
+test('the required checks that share the typecheck job still run in it, and fail when it fails', () => {
+  const host = job('typecheck');
+  assert.match(
+    host,
+    /uses: ofri-peretz\/ts-monorepo-ci\/trigger-guard@[0-9a-f]{40} [^\n]*\n +if: \$\{\{ !cancelled\(\) \}\}\n/,
+  );
+  assert.match(
+    host,
+    /if: \$\{\{ !cancelled\(\) && github\.event_name == 'pull_request' \}\}\n +env:\n +BASE: origin\/\$\{\{ github\.base_ref \}\}\n +run: node scripts\/mutation-ratchet\.mjs --check --base "\$BASE"\n/,
+  );
+  for (const [id, name] of [
+    ['trigger-guard', 'trigger-guard'],
+    ['mutation-scope', 'mutation / scope'],
+  ]) {
+    const standIn = job(id);
+    assert.ok(standIn.includes(`name: ${name}\n`), id);
+    assert.match(standIn, /needs: \[typecheck\]\n/);
+    assert.match(standIn, /if: \$\{\{ always\(\) && needs\.typecheck\.result != 'success' \}\}\n/);
+    assert.match(standIn, /- run: exit 1\n/);
+  }
+});
