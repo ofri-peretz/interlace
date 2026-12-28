@@ -52,11 +52,15 @@
       "pass": false,
       "clean": {
         "missing": [],
-        "extra": ["packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"]
+        "extra": [
+          "packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"
+        ]
       },
       "planted": {
         "missing": [],
-        "extra": ["packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"]
+        "extra": [
+          "packages/contractdiff/src/__fixtures__/extract/zod-schemas.ts(12,14) TS5088"
+        ]
       },
       "plantedFound": 8
     },

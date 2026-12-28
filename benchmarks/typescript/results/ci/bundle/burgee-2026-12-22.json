@@ -20,21 +20,21 @@
       "contender": "vite",
       "version": "8.4.4",
       "cold": {
-        "median": 0.16,
-        "min": 0.156,
+        "median": 0.159,
+        "min": 0.158,
         "n": 5
       },
       "warm": {
-        "median": 0.161,
+        "median": 0.162,
         "min": 0.158,
         "n": 5
       },
       "oneFile": {
-        "median": 0.167,
-        "min": 0.163,
+        "median": 0.158,
+        "min": 0.151,
         "n": 5
       },
-      "rssMB": 154,
+      "rssMB": 151,
       "incremental": "no",
       "star": true,
       "footnote": "Built in library mode from fixtures/vite.bench.config.mjs: the corpus has no Vite app, so Vite bundles the same entry as the others."
@@ -43,39 +43,39 @@
       "contender": "rolldown",
       "version": "1.5.1",
       "cold": {
-        "median": 0.071,
-        "min": 0.067,
+        "median": 0.072,
+        "min": 0.069,
         "n": 5
       },
       "warm": {
-        "median": 0.074,
+        "median": 0.072,
         "min": 0.071,
         "n": 5
       },
       "oneFile": {
-        "median": 0.076,
-        "min": 0.073,
+        "median": 0.074,
+        "min": 0.07,
         "n": 5
       },
-      "rssMB": 117,
+      "rssMB": 115,
       "incremental": "no"
     },
     {
       "contender": "esbuild-bundle",
       "version": "0.28.2",
       "cold": {
-        "median": 0.011,
-        "min": 0.011,
+        "median": 0.012,
+        "min": 0.01,
         "n": 5
       },
       "warm": {
         "median": 0.01,
-        "min": 0.01,
+        "min": 0.009,
         "n": 5
       },
       "oneFile": {
         "median": 0.01,
-        "min": 0.01,
+        "min": 0.009,
         "n": 5
       },
       "rssMB": 15,
@@ -85,18 +85,18 @@
       "contender": "rspack",
       "version": "2.3.7",
       "cold": {
-        "median": 0.124,
-        "min": 0.118,
+        "median": 0.12,
+        "min": 0.111,
         "n": 5
       },
       "warm": {
-        "median": 0.119,
-        "min": 0.116,
+        "median": 0.123,
+        "min": 0.119,
         "n": 5
       },
       "oneFile": {
-        "median": 0.12,
-        "min": 0.117,
+        "median": 0.117,
+        "min": 0.114,
         "n": 5
       },
       "rssMB": 121,
@@ -109,7 +109,7 @@
       "version": "1.4.5",
       "cold": {
         "median": 0.011,
-        "min": 0.011,
+        "min": 0.01,
         "n": 5
       },
       "warm": {
@@ -129,21 +129,21 @@
       "contender": "parcel",
       "version": "2.16.4",
       "cold": {
-        "median": 0.531,
-        "min": 0.522,
+        "median": 0.528,
+        "min": 0.519,
         "n": 5
       },
       "warm": {
-        "median": 0.807,
-        "min": 0.798,
+        "median": 0.789,
+        "min": 0.782,
         "n": 5
       },
       "oneFile": {
-        "median": 0.8,
-        "min": 0.789,
+        "median": 0.789,
+        "min": 0.78,
         "n": 5
       },
-      "rssMB": 237,
+      "rssMB": 236,
       "incremental": "yes",
       "star": true,
       "footnote": "Run through its API (fixtures/parcel-bench.mjs) with one minified ES module target: the CLI builds the corpus package.json targets instead. @lezer/lr is pinned to 1.4.13, since 1.4.14 breaks Parcel 2.16.4 (\"Undefined dialect json\")."
@@ -152,21 +152,21 @@
       "contender": "webpack",
       "version": "5.114.2",
       "cold": {
-        "median": 0.714,
-        "min": 0.704,
+        "median": 0.71,
+        "min": 0.702,
         "n": 5
       },
       "warm": {
-        "median": 0.716,
-        "min": 0.715,
+        "median": 0.717,
+        "min": 0.703,
         "n": 5
       },
       "oneFile": {
-        "median": 0.715,
-        "min": 0.708,
+        "median": 0.717,
+        "min": 0.699,
         "n": 5
       },
-      "rssMB": 171,
+      "rssMB": 177,
       "incremental": "no",
       "star": true,
       "footnote": "Built from the same config as Rspack, which is compatible with it; minified by Terser, its default."
@@ -175,18 +175,18 @@
       "contender": "tsdown",
       "version": "0.23.11",
       "cold": {
-        "median": 0.124,
-        "min": 0.118,
+        "median": 0.122,
+        "min": 0.119,
         "n": 5
       },
       "warm": {
         "median": 0.123,
-        "min": 0.119,
+        "min": 0.117,
         "n": 5
       },
       "oneFile": {
-        "median": 0.127,
-        "min": 0.117,
+        "median": 0.121,
+        "min": 0.118,
         "n": 5
       },
       "rssMB": 133,
@@ -198,13 +198,13 @@
       "contender": "tsup",
       "version": "9.0.0",
       "cold": {
-        "median": 0.116,
-        "min": 0.115,
+        "median": 0.113,
+        "min": 0.111,
         "n": 5
       },
       "warm": {
-        "median": 0.117,
-        "min": 0.116,
+        "median": 0.112,
+        "min": 0.111,
         "n": 5
       },
       "oneFile": {

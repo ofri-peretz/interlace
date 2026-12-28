@@ -1,0 +1,14 @@
+# Weekly dependency fix: upgrades packages with advisories, runs the tests and opens one PR if they pass.
+name: ringosec fix
+on:
+  schedule:
+    - cron: '37 9 * * 1'
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  fix:
+    # Only the job that opens the PR writes, and it runs no code from this repo.
+    permissions: { contents: write, pull-requests: write }
+    uses: ringosec/scan/.github/workflows/fix.yml@5b40b5de7db7d4a64437c12a99470bd6e461a5fa
+    with:
+      test-command: npm run generate --workspace=registry && npm test -- --filter='!@interlace/ui'

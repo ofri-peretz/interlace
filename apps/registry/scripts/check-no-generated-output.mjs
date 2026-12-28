@@ -62,7 +62,7 @@ function checkStaged() {
     `This commit stages ${staged.length} generated registry file(s):\n\n` +
       staged.map((f) => `  ${f}`).join('\n') +
       '\n\nGenerated output is committed by the release, never by a feature branch (the CI gate\n' +
-      '`registry (no generated output in PRs)` fails it). Unstage them and commit again:\n\n' +
+      '`packages and registry` fails it). Unstage them and commit again:\n\n' +
       '  git restore --staged apps/registry/public\n',
   );
   process.exit(1);

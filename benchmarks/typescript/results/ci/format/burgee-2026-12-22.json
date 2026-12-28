@@ -20,39 +20,39 @@
       "contender": "prettier",
       "version": "3.10.3",
       "cold": {
-        "median": 19.023,
-        "min": 18.442,
+        "median": 19.642,
+        "min": 19.418,
         "n": 5
       },
       "warm": {
-        "median": 3.004,
-        "min": 2.953,
+        "median": 3.109,
+        "min": 3.08,
         "n": 5
       },
       "oneFile": {
-        "median": 3.093,
-        "min": 2.958,
+        "median": 3.127,
+        "min": 3.073,
         "n": 5
       },
-      "rssMB": 461,
+      "rssMB": 449,
       "incremental": "yes"
     },
     {
       "contender": "biome",
       "version": "2.6.11",
       "cold": {
-        "median": 0.852,
-        "min": 0.846,
+        "median": 0.857,
+        "min": 0.85,
         "n": 5
       },
       "warm": {
-        "median": 0.852,
-        "min": 0.845,
+        "median": 0.856,
+        "min": 0.853,
         "n": 5
       },
       "oneFile": {
-        "median": 0.852,
-        "min": 0.847,
+        "median": 0.856,
+        "min": 0.849,
         "n": 5
       },
       "rssMB": 248,
@@ -64,21 +64,21 @@
       "contender": "oxfmt",
       "version": "0.83.0",
       "cold": {
-        "median": 0.285,
-        "min": 0.28,
+        "median": 0.288,
+        "min": 0.283,
         "n": 5
       },
       "warm": {
-        "median": 0.279,
-        "min": 0.276,
+        "median": 0.286,
+        "min": 0.283,
         "n": 5
       },
       "oneFile": {
-        "median": 0.282,
-        "min": 0.275,
+        "median": 0.29,
+        "min": 0.282,
         "n": 5
       },
-      "rssMB": 119,
+      "rssMB": 121,
       "incremental": "no",
       "star": true,
       "footnote": "Pre-1.0. No cache: warm equals cold. Does not read .prettierrc, so the identical share is low on a repo with its own Prettier settings."
@@ -87,21 +87,21 @@
       "contender": "dprint",
       "version": "0.67.1",
       "cold": {
-        "median": 0.632,
-        "min": 0.623,
+        "median": 0.638,
+        "min": 0.633,
         "n": 5
       },
       "warm": {
-        "median": 0.105,
-        "min": 0.099,
+        "median": 0.107,
+        "min": 0.104,
         "n": 5
       },
       "oneFile": {
         "median": 0.107,
-        "min": 0.097,
+        "min": 0.105,
         "n": 5
       },
-      "rssMB": 79,
+      "rssMB": 78,
       "incremental": "yes",
       "star": true,
       "footnote": "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted). Default style differs from Prettier, so the identical share is low by design."
@@ -111,17 +111,17 @@
       "version": "1.4.5",
       "cold": {
         "median": 0.175,
-        "min": 0.172,
+        "min": 0.174,
         "n": 5
       },
       "warm": {
-        "median": 0.176,
-        "min": 0.173,
+        "median": 0.177,
+        "min": 0.174,
         "n": 5
       },
       "oneFile": {
-        "median": 0.176,
-        "min": 0.174,
+        "median": 0.177,
+        "min": 0.175,
         "n": 5
       },
       "rssMB": 54,
@@ -133,21 +133,21 @@
       "contender": "deno-fmt",
       "version": "2.9.9",
       "cold": {
-        "median": 1.753,
-        "min": 1.693,
+        "median": 1.786,
+        "min": 1.74,
         "n": 5
       },
       "warm": {
-        "median": 0.231,
-        "min": 0.225,
+        "median": 0.226,
+        "min": 0.223,
         "n": 5
       },
       "oneFile": {
-        "median": 0.24,
-        "min": 0.222,
+        "median": 0.228,
+        "min": 0.225,
         "n": 5
       },
-      "rssMB": 559,
+      "rssMB": 533,
       "incremental": "yes",
       "star": true,
       "footnote": "dprint's style, not Prettier's: the identical share is low by design."

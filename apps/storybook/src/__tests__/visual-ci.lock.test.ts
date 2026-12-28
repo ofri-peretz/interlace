@@ -82,8 +82,18 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     const build = job('storybook-build');
     expect(build).toContain('--stats-json');
     expect(build).toContain('fetch-depth: 2');
-    expect(build).toMatch(/git diff [^\n]*--name-only HEAD\^1 HEAD/);
     expect(build).toMatch(/node visual\/scope\.mjs storybook-static "\$RUNNER_TEMP\/changed\.txt"/);
+  });
+
+  it('a merge to main compares with the last green main run, and only those two events are scoped', () => {
+    const build = job('storybook-build');
+    expect(build).toMatch(/= pull_request \]; then\n +base=HEAD\^1\n/);
+    expect(build).toMatch(
+      /elif \[ "\$EVENT" = push \]; then[^]*branch=main&event=push&status=success/,
+    );
+    expect(build).toMatch(
+      /if \[ -n "\$base" \]; then\n +git diff --no-renames --name-only "\$base" HEAD/,
+    );
   });
 
   it('the shards come from that scope, and the specs read it', () => {
@@ -94,6 +104,28 @@ describe('a pull request runs the a11y checks in delta mode', () => {
     expect(docker).toContain('-e INTERLACE_VISUAL_SCOPE=');
     const matrix = readFileSync(join(repo, 'apps/storybook/visual/matrix.ts'), 'utf8');
     expect(matrix).toContain('process.env.INTERLACE_VISUAL_SCOPE');
+  });
+
+  it('the matrix is skipped when the diff reaches no story', () => {
+    expect(job('storybook-a11y-matrix')).toContain(
+      "\n    if: needs.storybook-build.outputs.axe != 'none'\n",
+    );
+  });
+
+  it('storybook (build) does not wait for the library build', () => {
+    const build = job('storybook-build');
+    expect(build).toContain(
+      'run: npm run build-storybook --workspace=@interlace/storybook -- --stats-json\n',
+    );
+    expect(build).not.toMatch(/run: [^\n]*turbo/);
+  });
+
+  it("a background server never holds its step's output", () => {
+    const servers = job('storybook-a11y-shard')
+      .split('\n')
+      .filter((l) => l.includes('npx http-server '));
+    expect(servers).toHaveLength(2);
+    for (const line of servers) expect(line).toContain('> /dev/null 2>&1 &');
   });
 
   it('the story-by-story axe gate takes the same scope', () => {
@@ -120,7 +152,7 @@ describe('a pull request runs the a11y checks in delta mode', () => {
       .map((l) => l.trim())
       .filter((l) => l.startsWith('npx test-storybook '));
     const run = (port: number) =>
-      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} --maxWorkers=100% $STORIES`;
+      `npx test-storybook --config-dir .storybook --url http://localhost:${port} --shard=\${{ matrix.shard }} --maxWorkers=6 $STORIES`;
     // --includeTags takes every argument after it as a tag, so it comes last.
     expect(commands).toEqual([run(6006), `${run(6007)} --includeTags play-fn`]);
     const stories =
@@ -132,43 +164,52 @@ describe('a pull request runs the a11y checks in delta mode', () => {
   it('storybook (a11y) collects the shards, whatever became of them', () => {
     const gate = job('storybook-a11y');
     expect(gate).toContain('name: storybook (a11y)\n');
-    expect(gate).toContain('needs: [storybook-build, storybook-a11y-shard]');
+    expect(gate).toContain('needs: [storybook-build, storybook-a11y-shard, storybook-a11y-matrix]');
     expect(gate).toContain('if: always()');
     expect(gate).toContain('BUILD: ${{ needs.storybook-build.result }}');
     expect(gate).toContain('AXE: ${{ needs.storybook-build.outputs.axe }}');
     expect(gate).toContain('SHARDS: ${{ needs.storybook-a11y-shard.result }}');
+    expect(gate).toContain('MATRIX: ${{ needs.storybook-a11y-matrix.result }}');
     expect(gate).not.toMatch(/^\s+continue-on-error:/m);
     expect(gate.match(/^ {6}- /gm)).toHaveLength(1);
   });
 
   it.each([
-    ['success', 'all', 'success', 0],
-    ['success', 'src/stories/A.stories.tsx', 'success', 0],
-    ['success', 'none', 'skipped', 0],
-    ['success', 'all', 'failure', 1],
-    ['success', 'all', 'cancelled', 1],
-    ['success', 'all', 'skipped', 1],
-    ['success', 'none', 'failure', 1],
-    ['success', 'none', 'cancelled', 1],
-    ['failure', '', 'skipped', 1],
-    ['failure', 'none', 'skipped', 1],
-    ['cancelled', 'none', 'skipped', 1],
-  ])('storybook (a11y): build %s, axe %s, shards %s exits %i', (BUILD, AXE, SHARDS, status) => {
-    const gate = job('storybook-a11y');
-    // Only the gate's script is run here, never a step that starts a server.
-    expect(gate).toContain('SHARDS: ');
-    const script = /run: \|\n((?: {10}.*\n?)+)/.exec(gate)?.[1];
-    expect(script).toBeDefined();
-    // -e -o pipefail is how GitHub runs a `shell: bash` step.
-    const run = spawnSync('bash', ['-eo', 'pipefail', '-c', script as string], {
-      env: { PATH: process.env.PATH, BUILD, AXE, SHARDS },
-    });
-    expect(run.status).toBe(status);
-  });
+    ['success', 'all', 'success', 'success', 0],
+    ['success', 'src/stories/A.stories.tsx', 'success', 'success', 0],
+    ['success', 'none', 'skipped', 'skipped', 0],
+    ['success', 'all', 'failure', 'success', 1],
+    ['success', 'all', 'cancelled', 'success', 1],
+    ['success', 'all', 'skipped', 'success', 1],
+    ['success', 'all', 'success', 'failure', 1],
+    ['success', 'all', 'success', 'cancelled', 1],
+    ['success', 'all', 'success', 'skipped', 1],
+    ['success', 'none', 'failure', 'skipped', 1],
+    ['success', 'none', 'skipped', 'failure', 1],
+    ['success', 'none', 'cancelled', 'skipped', 1],
+    ['failure', '', 'skipped', 'skipped', 1],
+    ['failure', 'none', 'skipped', 'skipped', 1],
+    ['cancelled', 'none', 'skipped', 'skipped', 1],
+  ])(
+    'storybook (a11y): build %s, axe %s, shards %s, matrix %s exits %i',
+    (BUILD, AXE, SHARDS, MATRIX, status) => {
+      const gate = job('storybook-a11y');
+      // Only the gate's script is run here, never a step that starts a server.
+      expect(gate).toContain('SHARDS: ');
+      const script = /run: \|\n((?: {10}.*\n?)+)/.exec(gate)?.[1];
+      expect(script).toBeDefined();
+      // -e -o pipefail is how GitHub runs a `shell: bash` step.
+      // --norc: bash with a socket for stdin reads ~/.bashrc.
+      const run = spawnSync('bash', ['--norc', '-eo', 'pipefail', '-c', script as string], {
+        env: { PATH: process.env.PATH, BUILD, AXE, SHARDS, MATRIX },
+      });
+      expect(run.status).toBe(status);
+    },
+  );
 });
 
-// A push to main runs every story, but a newer merge cancels it and main-alarm ignores cancelled
-// runs, so what a pull request skipped could go untested for days.
+// A pull request and its merge to main run only the stories the diff reaches, so this run is the
+// one that covers every story.
 describe('every story runs nightly, and a red night is heard', () => {
   const read = (file: string) => readFileSync(join(workflows, file), 'utf8');
 
@@ -209,11 +250,19 @@ describe('the storybook jobs repeat no install and no download', () => {
       expect(job(name)).toContain('runs-on: ubuntu-24.04\n');
   });
 
-  it('a matrix shard pulls its image while it installs', () => {
+  it('a matrix shard runs in the pinned image, pulled while it installs', () => {
     const matrix = job('storybook-a11y-matrix');
     const pull = matrix.indexOf('scripts/visual-docker.sh --pull');
     expect(pull).toBeGreaterThan(-1);
     expect(pull).toBeLessThan(matrix.indexOf('actions/install'));
+    expect(matrix).toContain('bash scripts/visual-docker.sh ${{ matrix.project }}');
+    const config = readFileSync(join(repo, 'apps/storybook/playwright.config.ts'), 'utf8');
+    expect(config).toContain("command: 'node visual/serve.mjs storybook-static 6007'");
+  });
+
+  it("the matrix specs switch off the addon's own axe scan, which would repeat theirs", () => {
+    const matrix = readFileSync(join(repo, 'apps/storybook/visual/matrix.ts'), 'utf8');
+    expect(matrix).toContain(';a11y.manual:!true`');
   });
 });
 
@@ -226,8 +275,8 @@ describe('no run waits in the runner queue for nothing', () => {
     expect(ci).not.toMatch(/needs: \[?install/);
   });
 
-  it('a newer push to main cancels the older run in ci, lint and codeql', () => {
-    for (const file of ['ci.yml', 'lint.yml', 'codeql.yml']) {
+  it('a newer push to main cancels the older run in ci and codeql', () => {
+    for (const file of ['ci.yml', 'codeql.yml']) {
       const text = readFileSync(join(workflows, file), 'utf8');
       expect(text, file).toMatch(/group: .*github\.head_ref \|\| github\.ref \}\}/);
       expect(text, file).not.toMatch(/group: .*github\.run_id/);

@@ -3,49 +3,45 @@
 // Lock: every pull request runs `triggerlist protect` in CI, in observe mode.
 //
 // protect flags a PR that edits a gate file (the `gates` in .sdlc/checklist.yaml) together with
-// the code those gates judge. Until this workflow it ran only in the pre-push hook
-// (`npm run hook:triggerlist`), which a clone without hooks never runs and which leaves no record
-// an enforce decision can be read from. Held: it runs on every PR push with no `paths` filter, it
-// protects against the PR's base SHA (so the gate list is the base branch's), and it stays in
-// observe mode with a `::warning` per flagged PR. burgee (burgee#1897) and eslint (eslint#1867)
-// run the same job.
+// the code those gates judge. The pre-push hook runs it too (`npm run hook:triggerlist`), but a
+// clone without hooks never does. It is a step of ci.yml's `typecheck` job, from the shared action
+// in ofri-peretz/ts-monorepo-ci, which reads the PR's base SHA (so the gate list is the base
+// branch's), warns per flagged PR and has no enforce mode. Held here: ci.yml runs on every PR push
+// with no `paths` filter, the step runs even after another gate failed, the action is pinned, and
+// the required name fails when the shared job did not pass.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
-const WORKFLOW = fileURLToPath(
-  new URL('../.github/workflows/triggerlist-protect.yml', import.meta.url),
-);
-const text = () => readFileSync(WORKFLOW, 'utf8');
-// The workflow without its comments, so prose about --enforce is not read as the flag.
-const code = () => text().replace(/^\s*#.*$/gmu, '');
+const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+const job = (id) => ci.split(/\n {2}(?=[\w-]+:\s*\n)/u).find((j) => j.startsWith(`${id}:`)) ?? '';
 
-test('the protect workflow exists and runs on every PR push, with no paths filter', () => {
-  assert.ok(
-    existsSync(WORKFLOW),
-    `${WORKFLOW} is missing: protect runs only where hooks are installed`,
-  );
-  assert.match(text(), /^ {2}pull_request:\n {4}types: \[opened, synchronize, reopened\]\n/mu);
+test('protect runs on every PR push, with no paths filter', () => {
+  assert.match(ci, /^on:\n {2}pull_request:\n {4}branches: \[main\]\n/mu);
   assert.doesNotMatch(
-    text(),
+    ci,
     /^\s+paths(-ignore)?:/mu,
     'fix: drop the paths filter; a gate and its code can sit anywhere',
   );
+  assert.doesNotMatch(job('typecheck'), /^ {4}(if|continue-on-error):/mu);
 });
 
-test('it protects against the base SHA read from the event', () => {
-  assert.match(text(), /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/u);
-  assert.match(text(), /triggerlist@\d+ protect "\$BASE_SHA"/u);
-});
-
-test('it stays in observe mode and leaves a warning to count', () => {
-  assert.doesNotMatch(
-    code(),
-    /--enforce/u,
-    'fix: moving protect to --enforce takes a decision first',
+test('the pinned shared action runs before the install, whatever failed before it', () => {
+  const shared = job('typecheck');
+  assert.match(
+    shared,
+    /\n {6}- uses: ofri-peretz\/ts-monorepo-ci\/triggerlist-protect@[0-9a-f]{40} [^\n]*\n {8}if: \$\{\{ !cancelled\(\) \}\}\n/u,
   );
-  assert.match(text(), /::warning title=triggerlist protect::/u);
+  assert.ok(shared.indexOf('/triggerlist-protect@') < shared.indexOf('actions/install'));
+  assert.match(shared, /fetch-depth: 0\n/u);
+});
+
+test('the required name fails whenever the shared job did not pass', () => {
+  const gate = job('triggerlist-protect');
+  assert.ok(gate.includes('name: triggerlist protect\n'));
+  assert.match(gate, /needs: \[typecheck\]\n/u);
+  assert.match(gate, /if: \$\{\{ always\(\) && needs\.typecheck\.result != 'success' \}\}\n/u);
+  assert.match(gate, /- run: exit 1\n/u);
 });
 
 // A check that matches no test file is not a check: `vitest --config packages/ui/...` from the repo

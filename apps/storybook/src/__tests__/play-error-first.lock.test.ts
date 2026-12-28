@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 /**
  * When a story's play function throws, the test-runner still calls our
@@ -36,5 +36,31 @@ describe('test-runner postVisit', () => {
     const { page, calls } = fakePage();
     await expect(config.postVisit(page, context)).rejects.toThrow('postVisit touched the page');
     expect(calls.length).toBeGreaterThan(0);
+  });
+});
+
+describe('test-runner preVisit', () => {
+  // getStoryContext and the globals switch are both page.evaluate calls; only the first sends an id.
+  async function manualFor(parameters: unknown) {
+    let manual: unknown;
+    const page = {
+      evaluate: async (_fn: unknown, arg: unknown) => {
+        if (typeof arg !== 'boolean') return { parameters };
+        manual = arg;
+      },
+      emulateMedia: async () => {},
+    };
+    vi.stubEnv('SB_REDUCED_MOTION', '1');
+    await config.preVisit(page, context);
+    vi.unstubAllEnvs();
+    return manual;
+  }
+
+  it('turns off the addon scan that ran before the story settled', async () => {
+    expect(await manualFor({})).toBe(true);
+  });
+
+  it('keeps it for a story postVisit skips, so the story is still scanned', async () => {
+    expect(await manualFor({ a11y: { skip: true } })).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Which stories a pull request can have changed, so its a11y matrix checks only those.
+ * Which stories a pull request, or its merge to main, can have changed, so the a11y checks run only those.
  *
  * Reads the module graph Storybook writes with `--stats-json` (`preview-stats.json`) and walks
  * each changed file up through its importers to the stories files that render it. The vite aliases
@@ -10,7 +10,7 @@
  * Unsure means everything: a deleted or renamed script (an unchanged import of it may now resolve
  * to another file), a file the graph cannot place, or one that reaches something other
  * than a stories file (preview.ts, its CSS, decorators), runs the whole matrix. Only files that
- * cannot change a pixel are skipped (IGNORED below). main and the merge queue always run it all.
+ * cannot change a pixel are skipped (IGNORED below). ci-nightly.yml and the merge queue run it all.
  *
  *   node visual/scope.mjs <storybook-static> <changed-files.txt>
  * writes <storybook-static>/visual-scope.json and prints the GitHub matrix, axe patterns and
@@ -21,8 +21,11 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** Shards a full run uses, per check; a delta run never takes more. */
-export const FULL_SHARDS = { a11y: 5, axe: 12 };
+/**
+ * Shards a full run uses, per check; a delta run never takes more. Runners are shared by every
+ * repository, so this is the fewest that keeps the slowest job under 150 s, not the most.
+ */
+export const FULL_SHARDS = { a11y: 5, axe: 8 };
 
 /**
  * Stories files one delta shard takes: about 1.4 s of matrix work or 3 s of axe work each, which
@@ -220,8 +223,8 @@ export function axeArgs(result) {
     : 'none';
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [dir, changedFile] = process.argv.slice(2);
+/** What ci.yml runs. Exported so its tests need no new process, which a busy machine can stall. */
+export function main(dir, changedFile) {
   const entries = Object.values(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).entries);
   const primary = new Set(entries.filter((e) => e.type === 'story').map((e) => e.importPath));
   const changed = changedFile ? readFileSync(changedFile, 'utf8').split('\n').filter(Boolean) : [];
@@ -257,12 +260,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.env.GITHUB_ACTIONS ? `::notice title=Storybook accessibility::${ran}` : ran,
   );
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const jobs = axeArgs(result) === 'none' ? 0 : axeShards(result).length;
+    const none = axeArgs(result) === 'none';
     const lines = [
       '## Storybook accessibility',
       '',
       ran,
-      `Jobs: ${jobs} story-by-story axe, ${shards(result).length} other reading conditions.`,
+      `Jobs: ${none ? 0 : axeShards(result).length} story-by-story axe, ${none ? 0 : shards(result).length} other reading conditions.`,
       ...(result.unreached ?? []).map(
         (file) => `Not run for \`${file}\`: nothing the storybook jobs read changed in it.`,
       ),
@@ -273,3 +276,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   console.log(`axe=${axeArgs(result)}`);
   console.log(`axe_shards=${JSON.stringify(axeShards(result))}`);
 }
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(...process.argv.slice(2));

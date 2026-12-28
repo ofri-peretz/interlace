@@ -2,8 +2,8 @@
   "name": "@interlace/npm",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "npm.interlace.tools: static npm download, package, author and GitHub stats. Everything is fetched in the browser.",
+  "type": "module",
   "scripts": {
     "dev": "next dev --port 3004",
     "build": "next build",
@@ -15,7 +15,7 @@
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "@interlace/ui": "*",
-    "next": "^16.2.4",
+    "next": "^16.5.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

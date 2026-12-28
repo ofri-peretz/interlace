@@ -46,7 +46,7 @@ A new primitive lands as one PR with:
 4. The export entry in `packages/ui/package.json`.
 5. A category in `apps/registry/registry-categories.json`.
 6. No generated output: leave `apps/registry/public/` out of the PR. Every build regenerates it,
-   and only the release commit carries it (CI's `registry (no generated output in PRs)` job).
+   and only the release commit carries it (CI's `packages and registry` job).
 7. A changeset: `npm run changeset`.
 
 Patterns, templates and charts follow the same shape in their own folders.

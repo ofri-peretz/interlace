@@ -138,11 +138,10 @@ jobs:
           merge-multiple: true
       - run: node benchmarks/typescript/run.mjs --validate
       - name: Open a results PR
-        run: |
-          git add benchmarks/typescript
-          git diff --cached --quiet && { echo "no new results"; exit 0; }
-          b="bench/typescript-$(date -u +%F)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          git switch -c "$b"
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "chore(typescript-benchmarks): results $(date -u +%F)" -m "Verified-by: run.mjs --validate in CI"
-          git push -u origin "$b"
-          gh pr create --title "chore(typescript-benchmarks): results $(date -u +%F)" --body "Weekly run of .github/workflows/typescript-benchmarks.yml (run ${{ github.run_id }}). Validated by \`run.mjs --validate\`."
+        uses: ofri-peretz/ts-monorepo-ci/commit-via-pr@15a0f9dbb59d8b60f8ede0a023c9a1841d309848 # main
+        with:
+          branch: bench/typescript-${{ github.run_id }}-${{ github.run_attempt }}
+          paths: benchmarks/typescript
+          title: 'chore(workspace): TypeScript benchmark results, run ${{ github.run_id }}'
+          body: Weekly run of .github/workflows/typescript-benchmarks.yml (run ${{ github.run_id }}). Validated by `run.mjs --validate`.
+          auto-merge: 'false'

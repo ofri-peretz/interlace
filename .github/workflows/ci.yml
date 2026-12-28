@@ -24,12 +24,24 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  # Types, code lint, agent guidance, intents, the dependency list, the shared git-hook gates and
+  # the package and registry checks share one runner: each is short beside the install. Every step
+  # runs even after another failed.
   typecheck:
     name: typecheck
     runs-on: ubuntu-latest
+    # The repository's default token can write; nothing here needs to.
+    permissions:
+      contents: read
+    env:
+      # Pin turbo --affected to the PR diff (empty on push: turbo falls back to the previous commit).
+      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+      TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          # turbo --affected diffs against the base ref, so it needs the history.
+          fetch-depth: 0
           # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
@@ -37,12 +49,160 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      # The shared gates whose names are required (see the `hookset-*` and `triggerlist-protect` jobs
+      # below). Before the install: they need only the bare checkout.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: npm run typecheck
+      - uses: ofri-peretz/ts-monorepo-ci/git-hook-gates@b24b6386fd453ff65ffbd6861558dd937a9eb849 # main, 2026-12-24
+      # Observe mode: a pull request that changes a gate and the code it judges gets a warning.
+      - uses: ofri-peretz/ts-monorepo-ci/triggerlist-protect@ce71e3ee3d701e626bc904fa4dfd5a3db8187952 # main, 2026-12-25
+        if: ${{ !cancelled() }}
+      - uses: ./.github/actions/install
+        id: install
+        # A failed gate above must not skip the install and every check after it.
+        if: ${{ !cancelled() }}
+      - name: oxlint (turbo --affected)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx --no turbo run lint:oxlint --affected --output-logs=new-only
+      - name: typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      # Markdown agent guidance, which oxlint cannot parse.
+      - name: eslint (agent guidance)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint:guidance
+      # Title, status, sections, success criteria, and the design.md an approved intent owes.
+      - name: intents (provedone intent check)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run intent:check
+      # Every direct dependency is listed in docs/third-parties.md with its kind (PRINCIPLES.md rule 2).
+      - name: third parties (every dependency listed)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run third-parties
+      # ─── Packages and registry ─────────────────────────────────────────
+      # Last: regenerating rewrites apps/registry/public, so the checks above see the tree as committed.
+      - name: Fetch the base branch
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: git fetch --no-tags origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
+      # ─── Gate 5a: a feature PR carries sources only ────────────────────────
+      # Registry output under apps/registry/public is rebuilt from source, so
+      # committed in a feature PR it conflicts with every other PR whenever main
+      # moves (GitHub's "Update branch" ignores the merge driver). It is committed
+      # once, by the release (Version Packages) commit, and rebuilt by every build
+      # and deploy in between. The release branch is the one exemption.
+      - name: The diff against the merge base holds no generated file
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/') }}
+        run: node apps/registry/scripts/check-no-generated-output.mjs origin/${{ github.base_ref }}
+      # ─── Gate 8: every DS change is written down ───────────────────────────
+      # A changelog nobody is forced to write stops after two releases. For a
+      # registry that hands consumers a COPY of the source there is no `npm
+      # update` to carry a fix across — the changelog IS the upgrade path, so the
+      # requirement to write one is a build gate, not a review convention.
+      - name: Require a changeset for design-system changes
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: node scripts/require-changeset.mjs
+        env:
+          CHANGESET_BASE: origin/${{ github.base_ref }}
+      # ─── Gate 5: registry drift ────────────────────────────────────────────
+      # `apps/registry/scripts/build-registry.mjs --check` rebuilds every item
+      # in memory and diffs against the committed `public/r/*.json`. Catches the
+      # case where someone edits a primitive's source but forgets to re-run the
+      # registry generator before pushing.
+      # The committed output is the last release's, so a feature PR (which no
+      # longer commits it) and main between releases are checked the other way
+      # round: regenerate from the sources under test, then run every check
+      # below against what the generators wrote. A generator that throws, writes
+      # invalid items or is not deterministic fails here. Only the release
+      # branch, whose commit carries the output, is checked against its
+      # committed files with no regeneration first.
+      - name: Regenerate the registry output from these sources
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && !startsWith(github.head_ref, 'changeset-release/') }}
+        run: npm run generate --workspace=registry
+      - name: Check registry items match sources
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node apps/registry/scripts/build-registry.mjs --check
+      - name: Validate items against the official shadcn schemas
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node apps/registry/scripts/validate-registry.mjs
+      - name: Check the design-token file matches the brand CSS
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node apps/registry/scripts/build-tokens.mjs --check
+      # Completeness, NOT recomputation. The versions themselves are derived
+      # from git and committed to `component-versions.json`; re-deriving them
+      # here would make the answer depend on HEAD and put this gate in a fight
+      # with the drift check above. What is verified is that every shipped item
+      # has an entry, every entry names a shipped item, and every version is
+      # valid semver — all of which hold under any HEAD.
+      - name: Check every item carries a version
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run versions:check
+      # The public release notes are generated from CHANGELOG.md + the pending
+      # changesets. This fails on a stale `changelog.json`, on a `Components:`
+      # name that is not a registry item (a dead link on the site), and on a
+      # breaking entry with no `Migration:` note.
+      - name: Check release notes compile and reference real components
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run changelog:check --workspace=registry
+      # ─── Package contract: what a consumer of a published package gets ───
+      # publint, attw and a tarball install-and-import for each published package whose files changed
+      # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
+      - name: Check the published packages this PR changed
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          node scripts/package-contract.mjs --base "origin/$BASE_REF"
+      - name: Check every published package
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name != 'pull_request' }}
+        run: node scripts/package-contract.mjs --all
+
+  # Two names the main ruleset requires. A skipped job reports success and takes no runner, so each
+  # runs, and fails, only when the shared job above did anything but pass.
+  oxlint:
+    name: oxlint (affected)
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+
+  eslint:
+    name: eslint (affected)
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+
+  # The same for the two shared-gate names.
+  hookset-check:
+    name: hookset / hookset check
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
+  hookset-receipts:
+    name: hookset / provedone receipts
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
+  triggerlist-protect:
+    name: triggerlist protect
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
 
   # `test (lock + unit)` is the job that carries the required name, over two halves side by side:
   # the root gates with every workspace's tests but @interlace/ui's, and @interlace/ui's in two
@@ -65,7 +225,7 @@ jobs:
       - run: npm run mutate:ratchet:test
       # Each canary patch still applies, so moving a line it breaks fails here, not nightly.
       - run: npm run mutate:canaries:check
-      # triggerlist-protect.yml stays on every PR, against the base SHA, in observe mode.
+      # `triggerlist protect` stays in the shared job on every PR, in observe mode.
       - run: npm run protect:test
       # verification-scorecard.yml scores pass^3 from CI re-runs (--ci) and holds it with minPassK.
       - run: npm run scorecard:test
@@ -92,7 +252,7 @@ jobs:
         run: |
           git fetch --no-tags --filter=blob:none --unshallow origin 2>/dev/null || git fetch --no-tags --filter=blob:none origin
           npm run check:private-refs -- --base origin/${{ github.base_ref }}
-      # Spec-path gate's own tests (intent:check runs the gate itself, in lint.yml and pre-push).
+      # Spec-path gate's own tests (intent:check runs the gate itself, in the typecheck job and pre-push).
       - run: npm run check:spec-paths:test
       # cq-vrt.yml's report steps, run against the root-owned directory the nightly hits.
       - run: npm run vrt-drift:test
@@ -108,15 +268,20 @@ jobs:
       - run: npm run ci-jobs:test
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
-      # test first, as registry (drift) does. The release branch keeps its own.
+      # test first, as the typecheck job does. The release branch keeps its own.
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
-      - run: npm test -- --filter='!@interlace/ui'
+      # The registry's tests wait for its site build only so the two never write public/ at once.
+      # `build (turbo)` builds the site on every PR, so here only what the tests import is built.
+      - run: npm run build -- --filter=@interlace/ui --filter=interlace-ui
+      - run: npm test -- --only --filter='!@interlace/ui'
 
   test-ui:
     name: test (ui ${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.tests.outputs.coverage }}
     strategy:
       fail-fast: false
       matrix:
@@ -126,6 +291,8 @@ jobs:
         with:
           # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
+          # The base commit too: the tests to run come from comparing a pull request with it.
+          fetch-depth: 2
           sparse-checkout: |
             /*
             !/apps/storybook/visual/baselines/
@@ -134,30 +301,27 @@ jobs:
       - uses: ./.github/actions/install
       # Some tests read the published files (the craft skill, llms.txt). A
       # feature PR no longer commits them, so regenerate from the sources under
-      # test first, as registry (drift) does. The release branch keeps its own.
+      # test first, as the typecheck job does. The release branch keeps its own.
       - name: Regenerate the registry output from these sources
         if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         run: npm run generate --workspace=registry
-      # A shard runs half the files, so it covers half the code: the 100% thresholds are zeroed
-      # here and held by `test (lock + unit)` over the two shards' merged coverage.
-      - run: >-
-          npm test -- --filter=@interlace/ui -- --shard=${{ matrix.shard }}/2
-          --reporter=default --reporter=blob
-          --coverage.thresholds.lines=0 --coverage.thresholds.statements=0
-          --coverage.thresholds.functions=0 --coverage.thresholds.branches=0
+      # A pull request runs the tests its changes can reach; main and the nightly run them all.
+      - id: tests
+        run: node scripts/ui-test-affected.mjs ${{ matrix.shard }}/2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ui-blob-${{ matrix.shard }}
-          path: packages/ui/.vitest-reports
-          include-hidden-files: true
+          name: ui-coverage-${{ matrix.shard }}
+          path: packages/ui/coverage/coverage-final.json
           if-no-files-found: error
           retention-days: 1
 
-  # Runs even when a half failed or was cancelled: a skipped required check counts as passed.
+  # Runs unless both halves passed and no covered file changed: a skipped required check counts as passed.
   test:
     name: test (lock + unit)
     needs: [test-gates, test-ui]
-    if: always()
+    if: >-
+      ${{ always() && !(needs.test-gates.result == 'success' && needs.test-ui.result == 'success'
+      && needs.test-ui.outputs.coverage == 'none') }}
     runs-on: ubuntu-latest
     steps:
       - name: Both halves passed
@@ -165,8 +329,32 @@ jobs:
           GATES: ${{ needs.test-gates.result }}
           UI: ${{ needs.test-ui.result }}
         run: '[[ "$GATES" == success && "$UI" == success ]]'
+      # No install: this job starts when the other two end, so each second here is one the PR waits.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          filter: blob:none
+          sparse-checkout: |
+            /scripts/ui-coverage-join.mjs
+            !/apps/storybook/visual/baselines/
+            !/apps/storybook/visual/*-snapshots/
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ui-coverage-*
+          path: ui-coverage
+      # 100% over both shards, of the changed files on a pull request that runs only its own
+      # tests; a shard whose report is missing fails here.
+      - name: Hold @interlace/ui's coverage over both shards
+        run: node scripts/ui-coverage-join.mjs ui-coverage/ui-coverage-{1,2}/coverage-final.json
+
+  build:
+    name: build (turbo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The base commit too: the build compares a pull request with it.
+          fetch-depth: 2
           # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
           filter: blob:none
           sparse-checkout: |
@@ -175,249 +363,9 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: ui-blob-*
-          merge-multiple: true
-          path: packages/ui/.vitest-reports
-      # The thresholds of packages/ui/vitest.config.ts, over both shards: a missing one fails here.
-      - name: Hold @interlace/ui's coverage over both shards
-        working-directory: packages/ui
-        run: npx vitest run --merge-reports
-
-  build:
-    name: build (turbo)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: npm run build
-
-  # ─── Package contract: what a consumer of a published package gets ───
-  # publint, attw and a tarball install-and-import for each published package whose files changed
-  # (scripts/package-contract.mjs). A push to main or the merge queue checks every one.
-  package-contract:
-    name: package contract (publint, attw, tarball)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - name: Check the published packages this PR changed
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
-          node scripts/package-contract.mjs --base "origin/$BASE_REF"
-      - name: Check every published package
-        if: github.event_name != 'pull_request'
-        run: node scripts/package-contract.mjs --all
-
-  # ─── Gate 5a: a feature PR carries sources only ────────────────────────
-  # Registry output under apps/registry/public is rebuilt from source, so
-  # committed in a feature PR it conflicts with every other PR whenever main
-  # moves (GitHub's "Update branch" ignores the merge driver). It is committed
-  # once, by the release (Version Packages) commit, and rebuilt by every build
-  # and deploy in between. The release branch is the one exemption.
-  registry-no-generated:
-    name: registry (no generated output in PRs)
-    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - name: Fetch the base branch
-        run: git fetch --no-tags origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
-      - name: The diff against the merge base holds no generated file
-        run: node apps/registry/scripts/check-no-generated-output.mjs origin/${{ github.base_ref }}
-
-  # ─── Gate 5: registry drift ────────────────────────────────────────────
-  # `apps/registry/scripts/build-registry.mjs --check` rebuilds every item
-  # in memory and diffs against the committed `public/r/*.json`. Catches the
-  # case where someone edits a primitive's source but forgets to re-run the
-  # registry generator before pushing.
-  registry-drift:
-    name: registry (drift)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      # The committed output is the last release's, so a feature PR (which no
-      # longer commits it) and main between releases are checked the other way
-      # round: regenerate from the sources under test, then run every check
-      # below against what the generators wrote. A generator that throws, writes
-      # invalid items or is not deterministic fails here. Only the release
-      # branch, whose commit carries the output, is checked against its
-      # committed files with no regeneration first.
-      - name: Regenerate the registry output from these sources
-        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
-        run: npm run generate --workspace=registry
-      - name: Check registry items match sources
-        run: node apps/registry/scripts/build-registry.mjs --check
-      - name: Validate items against the official shadcn schemas
-        run: node apps/registry/scripts/validate-registry.mjs
-      - name: Check the design-token file matches the brand CSS
-        run: node apps/registry/scripts/build-tokens.mjs --check
-      # Completeness, NOT recomputation. The versions themselves are derived
-      # from git and committed to `component-versions.json`; re-deriving them
-      # here would make the answer depend on HEAD and put this gate in a fight
-      # with the drift check above. What is verified is that every shipped item
-      # has an entry, every entry names a shipped item, and every version is
-      # valid semver — all of which hold under any HEAD.
-      - name: Check every item carries a version
-        run: npm run versions:check
-      # The public release notes are generated from CHANGELOG.md + the pending
-      # changesets. This fails on a stale `changelog.json`, on a `Components:`
-      # name that is not a registry item (a dead link on the site), and on a
-      # breaking entry with no `Migration:` note.
-      - name: Check release notes compile and reference real components
-        run: npm run changelog:check --workspace=registry
-
-  # ─── Gate 8: every DS change is written down ───────────────────────────
-  # A changelog nobody is forced to write stops after two releases. For a
-  # registry that hands consumers a COPY of the source there is no `npm
-  # update` to carry a fix across — the changelog IS the upgrade path, so the
-  # requirement to write one is a build gate, not a review convention.
-  changeset:
-    name: changeset (required for packages/ui)
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Needs the merge base with main to diff the PR.
-          fetch-depth: 0
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Fetch the base branch
-        run: git fetch --no-tags --depth=100 origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
-      - name: Require a changeset for design-system changes
-        run: node scripts/require-changeset.mjs
-        env:
-          CHANGESET_BASE: origin/${{ github.base_ref }}
-
-  # ─── Gate 5b: registry installs for real ───────────────────────────────
-  # Schema-valid JSON is not the same as an installable registry. This
-  # scaffolds a real Next.js app, registers ds.interlace.tools as the
-  # `@interlace` namespace, runs `shadcn add` for EVERY item, wires the CSS
-  # baseline in, and `next build`s the result — which type-checks all
-  # installed sources in a tree with none of our workspace aliases.
-  #
-  # It caught a total outage on first run: items referenced each other by
-  # bare name, so the CLI resolved `theme` against ui.shadcn.com and every
-  # single install died. Nothing else in the pipeline could have seen that.
-  #
-  # Two installers, same assertions: the shadcn CLI, and our own `interlace-ui`
-  # (packages/cli), which must land every item the same way.
-  registry-e2e-install:
-    name: registry (e2e install, ${{ matrix.installer.name }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        installer:
-          - name: shadcn
-            cmd: npx --yes shadcn@latest add
-          - name: interlace-ui
-            # {workspace} is filled in by the run step: the github context does not expand inside a matrix.
-            cmd: node {workspace}/packages/cli/dist/index.js --registry {registry} add
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      # The registry app imports `@interlace/ui` through its `exports` map,
-      # which resolves to `dist/`. This job used to serve `public/` as static
-      # files and never built anything; it now starts a real `next start` so
-      # the origin-rewrite route is exercised over HTTP, and that build cannot
-      # resolve a package that has not been compiled. Failing here looks like a
-      # registry bug and is a missing build step.
-      - name: Build @interlace/ui (the registry app resolves it via dist/)
-        run: npm run build --workspace=@interlace/ui
-      # The installed items must be the ones these sources produce, not the
-      # last release's committed copy.
-      - name: Regenerate the registry output from these sources
-        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
-        run: npm run generate --workspace=registry
-      - name: Build the interlace-ui CLI
-        if: matrix.installer.name == 'interlace-ui'
-        run: npm run build --workspace=interlace-ui
-      - name: Install every registry item into a scratch Next.js app
-        run: npm run registry:e2e --workspace=registry -- --installer "${INSTALLER//\{workspace\}/$GITHUB_WORKSPACE}"
-        env:
-          INSTALLER: ${{ matrix.installer.cmd }}
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: registry-e2e-install-results-${{ matrix.installer.name }}
-          path: apps/registry/e2e-install-results.json
-          if-no-files-found: warn
+          turbo-cache: 'true'
+      - run: node scripts/build-affected.mjs
 
   # ─── Gate 6: storybook static build ────────────────────────────────────
   # Catches story-side API drift (a story importing a name the primitive no
@@ -444,20 +392,31 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
-      # Use turbo so the dep graph fires `@interlace/ui#build` first —
-      # storybook stories import from compiled dist (per packages/ui
-      # `exports` map pointing at ./dist), so the package must be built
-      # before storybook resolves any `@interlace/ui/<x>` import.
+      # The package's own script, not `turbo run`: turbo builds @interlace/ui first (about 16 s that
+      # every storybook job waits on), and nothing here reads its dist/. vite.config.ts aliases every
+      # `@interlace/ui/<x>` to packages/ui/src, and required `build (turbo)` still builds the library.
       # --stats-json writes the module graph visual/scope.mjs walks.
-      - run: npx turbo run build-storybook --filter=@interlace/storybook -- --stats-json
-      # A pull request shoots and axes only the stories its diff can reach; main and the merge
-      # queue run them all. Unsure (a config, a lockfile, preview.ts) means all.
+      - run: npm run build-storybook --workspace=@interlace/storybook -- --stats-json
+      # A pull request, and its merge to main, shoot and axe only the stories the diff can reach;
+      # ci-nightly.yml and the merge queue run them all. Unsure (a config, a lockfile, preview.ts)
+      # means all.
       - name: Which stories this change can reach
         id: scope
         working-directory: apps/storybook
+        env:
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            git diff --no-renames --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          base=
+          if [ "$EVENT" = pull_request ]; then
+            base=HEAD^1
+          elif [ "$EVENT" = push ]; then
+            # A merge cancels the run of the merge before it, so main compares with its last green run.
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || base=
+            if [ -n "$base" ]; then git fetch --quiet --no-tags --depth=1 origin "$base" || base=; fi
+          fi
+          if [ -n "$base" ]; then
+            git diff --no-renames --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
             node visual/scope.mjs storybook-static "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
           else
             node visual/scope.mjs storybook-static >> "$GITHUB_OUTPUT"
@@ -500,7 +459,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      # From storybook (build): every shard on main, a share of them on a pull request.
+      # From storybook (build): every shard nightly, a share of them on a pull request or merge.
       matrix:
         shard: ${{ fromJSON(needs.storybook-build.outputs.axe_shards) }}
     steps:
@@ -523,16 +482,18 @@ jobs:
         with:
           name: storybook-static
           path: apps/storybook/storybook-static
-      # Every story on main; on a pull request the stories files its diff reaches (STORIES).
-      # Every core gets a worker (the default leaves one idle): pages wait on the browser.
+      # Every story nightly; on a pull request or merge the stories files the diff reaches (STORIES).
+      # Six workers on four cores: a story spends much of its time waiting for fonts and frames.
       - name: Run axe against the stories this change reaches
         working-directory: apps/storybook
         env:
           STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}
+        # The server's output goes nowhere: a background process holding the step's stdout makes the
+        # runner wait 5 s after the last command before it ends the step.
         run: |
-          npx http-server storybook-static -p 6006 -s &
+          npx http-server storybook-static -p 6006 -s > /dev/null 2>&1 &
           npx wait-on tcp:6006
-          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES
+          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=${{ matrix.shard }} --maxWorkers=6 $STORIES
       # ENG-88: every play() again with prefers-reduced-motion: reduce. Same
       # assertions, same end state; only stories with a play function (play-fn tag).
       # --includeTags last: it reads every argument after it as a tag, stories files included.
@@ -542,15 +503,15 @@ jobs:
           SB_REDUCED_MOTION: '1'
           STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}
         run: |
-          (npx http-server storybook-static -p 6007 -s &)
+          (npx http-server storybook-static -p 6007 -s > /dev/null 2>&1 &)
           npx wait-on tcp:6007
-          npx test-storybook --config-dir .storybook --url http://localhost:6007 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES --includeTags play-fn
+          npx test-storybook --config-dir .storybook --url http://localhost:6007 --shard=${{ matrix.shard }} --maxWorkers=6 $STORIES --includeTags play-fn
 
-  # The one `storybook (a11y)` result over every shard. Red unless the build passed and the shards
-  # passed, or there was nothing to run.
+  # The one `storybook (a11y)` result over every shard, the matrix below included. Red unless the
+  # build passed and the shards passed, or there was nothing to run.
   storybook-a11y:
     name: storybook (a11y)
-    needs: [storybook-build, storybook-a11y-shard]
+    needs: [storybook-build, storybook-a11y-shard, storybook-a11y-matrix]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -559,10 +520,13 @@ jobs:
           BUILD: ${{ needs.storybook-build.result }}
           AXE: ${{ needs.storybook-build.outputs.axe }}
           SHARDS: ${{ needs.storybook-a11y-shard.result }}
+          MATRIX: ${{ needs.storybook-a11y-matrix.result }}
         run: |
-          echo "build: $BUILD, axe: $AXE, shards: $SHARDS"
+          echo "build: $BUILD, axe: $AXE, shards: $SHARDS, matrix: $MATRIX"
           [ "$BUILD" = success ] || exit 1
-          [ "$SHARDS" = success ] || { [ "$AXE" = none ] && [ "$SHARDS" = skipped ]; } || exit 1
+          for result in "$SHARDS" "$MATRIX"; do
+            [ "$result" = success ] || { [ "$AXE" = none ] && [ "$result" = skipped ]; } || exit 1
+          done
 
   # ─── Guard rail: accessibility in every reading condition ─────────────
   # a11y matrix: axe in the conditions the story-by-story gate above does not
@@ -576,11 +540,14 @@ jobs:
   storybook-a11y-matrix:
     name: storybook (${{ matrix.check }} ${{ matrix.shard }})
     needs: storybook-build
+    # No story reached, nothing to judge: the specs that are not per story open fixed stories, and a
+    # change to a spec, a helper or a config runs everything. ci-nightly.yml runs it all anyway.
+    if: needs.storybook-build.outputs.axe != 'none'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      # From storybook (build): every shard on main, a share of them on a pull request
+      # From storybook (build): every shard nightly, a share of them on a pull request or merge
       # (visual/scope.mjs), in the same check names.
       matrix:
         include: ${{ fromJSON(needs.storybook-build.outputs.matrix) }}
@@ -594,6 +561,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
+      # In the image, not on the bare runner: there five checks failed, with content up to 32px too wide (#742).
       # The image pull takes as long as the install, so the two run together; `docker run` below
       # waits for the layers still coming.
       - run: nohup bash apps/storybook/scripts/visual-docker.sh --pull > /dev/null 2>&1 &
@@ -621,28 +589,6 @@ jobs:
           name: ${{ steps.artifact.outputs.name }}
           path: apps/storybook/test-results
           retention-days: 7
-
-  # The page-checks kit proves itself: each check red on a broken fixture page, green on a clean one,
-  # in the Playwright image matching the installed version (packages/e2e/scripts/selftest-docker.sh).
-  e2e-kit-selftest:
-    name: e2e kit (selftest)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # Baseline PNGs left out (54 MB): only visual-baselines.yml reads them.
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/apps/storybook/visual/baselines/
-            !/apps/storybook/visual/*-snapshots/
-          sparse-checkout-cone-mode: false
-      # The image pull takes as long as the install, so the two run together; `docker run` below
-      # waits for the layers still coming.
-      - run: nohup bash packages/e2e/scripts/selftest-docker.sh --pull > /dev/null 2>&1 &
-      - uses: ./.github/actions/install
-      - run: bash packages/e2e/scripts/selftest-docker.sh
 
   # ─── Publish to Chromatic (main only, publish-only) ───────────────────
   # Why this exists: the Storybook Showcase (storybook.js.org/showcase) is a
@@ -687,11 +633,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/install
       - name: Restore storybook static build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:

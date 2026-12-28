@@ -20,23 +20,23 @@
       "contender": "cypress",
       "version": "16.6.0",
       "cold": {
-        "median": 5.123,
-        "min": 4.817,
+        "median": 5.041,
+        "min": 4.865,
         "n": 5
       },
       "warm": {
-        "median": 5.161,
-        "min": 4.866,
+        "median": 5.009,
+        "min": 4.814,
         "n": 5
       },
       "oneFile": {
-        "median": 5.07,
-        "min": 4.843,
+        "median": 5.025,
+        "min": 4.969,
         "n": 5
       },
       "off": {
-        "median": 2.65,
-        "min": 2.383,
+        "median": 2.559,
+        "min": 2.509,
         "n": 5
       },
       "rssMB": 242,
@@ -48,23 +48,23 @@
       "contender": "playwright",
       "version": "1.66.1",
       "cold": {
-        "median": 3.614,
-        "min": 3.275,
+        "median": 3.424,
+        "min": 3.279,
         "n": 5
       },
       "warm": {
-        "median": 3.571,
-        "min": 3.294,
+        "median": 3.523,
+        "min": 3.243,
         "n": 5
       },
       "oneFile": {
-        "median": 3.42,
-        "min": 3.278,
+        "median": 3.392,
+        "min": 3.239,
         "n": 5
       },
       "off": {
-        "median": 1.125,
-        "min": 1.041,
+        "median": 1.08,
+        "min": 1.044,
         "n": 5
       },
       "rssMB": 215,
@@ -76,23 +76,23 @@
       "contender": "webdriverio",
       "version": "10.2.0",
       "cold": {
-        "median": 3.181,
-        "min": 3.105,
+        "median": 3.265,
+        "min": 3.18,
         "n": 5
       },
       "warm": {
-        "median": 3.31,
-        "min": 3.018,
+        "median": 3.199,
+        "min": 3.141,
         "n": 5
       },
       "oneFile": {
-        "median": 3.342,
-        "min": 3.032,
+        "median": 3.248,
+        "min": 3.076,
         "n": 5
       },
       "off": {
-        "median": 1.902,
-        "min": 1.869,
+        "median": 1.999,
+        "min": 1.847,
         "n": 5
       },
       "rssMB": 219,
@@ -104,26 +104,26 @@
       "contender": "vitest-browser",
       "version": "5.1.2",
       "cold": {
-        "median": 2.381,
-        "min": 2.261,
+        "median": 2.358,
+        "min": 2.217,
         "n": 5
       },
       "warm": {
-        "median": 2.462,
-        "min": 2.26,
+        "median": 2.325,
+        "min": 2.231,
         "n": 5
       },
       "oneFile": {
-        "median": 2.385,
-        "min": 2.23,
+        "median": 2.301,
+        "min": 2.234,
         "n": 5
       },
       "off": {
-        "median": 1.396,
-        "min": 1.277,
+        "median": 1.325,
+        "min": 1.279,
         "n": 5
       },
-      "rssMB": 382,
+      "rssMB": 384,
       "incremental": "no",
       "star": true,
       "footnote": "No cache between runs is used, so there is no warm time. It mounts the page's code in the test instead of opening a URL, so its reload test mounts the page again from storage."

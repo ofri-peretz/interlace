@@ -9,7 +9,7 @@ name: main-alarm
 
 on:
   workflow_run:
-    workflows: [ci, lint, release]
+    workflows: [ci, release]
     types: [completed]
     branches: [main]
 

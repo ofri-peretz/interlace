@@ -117,7 +117,8 @@ with itself. Full reasoning:
 | `npm run schema:refresh --workspace=registry` | re-downloads the upstream schemas into `schema/` — commit the diff so a spec change is reviewable |
 
 `e2e-install-results.json` holds the last verified run and is committed. The
-E2E job runs in CI on every PR (`registry (e2e install)`).
+E2E job (`registry (e2e install)`) runs on a PR that touches the registry, `packages/ui` or the CLI,
+and every night.
 
 ## Adding a new primitive
 

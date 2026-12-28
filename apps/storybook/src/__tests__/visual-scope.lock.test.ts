@@ -1,8 +1,7 @@
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 /**
  * A pull request shoots and axes only the stories its diff can reach
@@ -12,7 +11,24 @@ import { describe, expect, it } from 'vitest';
  */
 // A string path: scope.mjs is plain JS that CI runs with node, outside tsc's program.
 const SCOPE = '../../visual/scope.mjs';
-const { scope, shards, axeShards, axeArgs } = await import(SCOPE);
+const { scope, shards, axeShards, axeArgs, main } = await import(SCOPE);
+
+/** Runs the command in this process and gives back what it printed on each stream. */
+function runCommand(...args: string[]) {
+  const print = (stream: 'log' | 'error') => vi.spyOn(console, stream).mockImplementation(() => {});
+  const [out, err] = [print('log'), print('error')];
+  vi.stubEnv('GITHUB_ACTIONS', 'true');
+  vi.stubEnv('GITHUB_STEP_SUMMARY', '');
+  try {
+    main(...args);
+    const text = (spy: typeof out) => spy.mock.calls.map(([line]) => `${line}\n`).join('');
+    return { stdout: text(out), stderr: text(err) };
+  } finally {
+    out.mockRestore();
+    err.mockRestore();
+    vi.unstubAllEnvs();
+  }
+}
 
 const STORIES = '/virtual:/@storybook/builder-vite/storybook-stories.js';
 const modules = [
@@ -233,9 +249,7 @@ describe('visual scope on a pull request', () => {
       const changed = join(dir, 'changed.txt');
       const cli = (file: string) => {
         writeFileSync(changed, `${file}\n`);
-        return spawnSync('node', [join(__dirname, '../../visual/scope.mjs'), dir, changed], {
-          encoding: 'utf8',
-        }).stdout;
+        return runCommand(dir, changed).stdout;
       };
       expect(cli('packages/ui/src/lib/gone.ts')).toContain('axe=all\n');
       // Present and imported by no story: still nothing to run.
@@ -253,8 +267,8 @@ describe('visual scope on a pull request', () => {
     [60, 2, 1],
     [61, 3, 2],
     [110, 4, 2],
-    [295, 10, 5],
-    [2000, 12, 5],
+    [295, 8, 5],
+    [2000, 8, 5],
   ])('%i changed stories files run %i axe and %i matrix jobs', (n, axe, matrix) => {
     expect(axeShards(delta(n), 295)).toHaveLength(axe);
     expect(shards(delta(n), 295)).toHaveLength(matrix);
@@ -269,7 +283,7 @@ describe('visual scope on a pull request', () => {
     expect(full.every((s: { check: string }) => s.check === 'a11y matrix')).toBe(true);
     expect(full.every((s: { project: string }) => s.project === '--project=a11y')).toBe(true);
     expect(names(shards(delta(1), 200))).toEqual(of(1));
-    expect(axeShards({ scope: 'all', reason: '' }, 200)).toEqual(of(12));
+    expect(axeShards({ scope: 'all', reason: '' }, 200)).toEqual(of(8));
     expect(axeShards(delta(1), 200)).toEqual(of(1));
   });
 
@@ -277,14 +291,14 @@ describe('visual scope on a pull request', () => {
     for (let n = 1; n <= 200; n++) {
       for (const [count, full] of [
         [shards(delta(n), 200).length, 5],
-        [axeShards(delta(n), 200).length, 12],
+        [axeShards(delta(n), 200).length, 8],
       ]) {
         expect(count).toBeGreaterThanOrEqual(1);
         expect(count).toBeLessThanOrEqual(Math.min(n, full));
       }
     }
     expect(axeShards(delta(100), 200)).toEqual(of(4));
-    expect(axeShards(delta(360), 400)).toEqual(of(12));
+    expect(axeShards(delta(360), 400)).toEqual(of(8));
   });
 
   it('the CLI prints only outputs on stdout, and says on the pull request what ran', () => {
@@ -292,14 +306,10 @@ describe('visual scope on a pull request', () => {
     try {
       const entry = { id: 'a--b', type: 'story', importPath: './src/stories/A.stories.tsx' };
       writeFileSync(join(dir, 'index.json'), JSON.stringify({ entries: { 'a--b': entry } }));
-      const cli = spawnSync('node', [join(__dirname, '../../visual/scope.mjs'), dir], {
-        encoding: 'utf8',
-        env: { ...process.env, GITHUB_ACTIONS: 'true' },
-      });
-      expect(cli.status).toBe(0);
+      const cli = runCommand(dir);
       const lines = cli.stdout.trim().split('\n');
       expect(lines.map((l) => l.split('=')[0])).toEqual(['matrix', 'axe', 'axe_shards']);
-      expect(JSON.parse(lines[2].slice('axe_shards='.length))).toEqual(of(12));
+      expect(JSON.parse(lines[2].slice('axe_shards='.length))).toEqual(of(8));
       expect(cli.stderr).toContain(
         '::notice title=Storybook accessibility::full run: no diff given',
       );

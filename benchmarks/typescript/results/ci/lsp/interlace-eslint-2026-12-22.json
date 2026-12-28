@@ -21,17 +21,17 @@
       "contender": "tsc-ls",
       "version": "7.1.2",
       "cold": {
-        "median": 0.118,
-        "min": 0.102,
+        "median": 0.12,
+        "min": 0.116,
         "n": 5
       },
       "warm": {
-        "median": 0.114,
-        "min": 0.108,
+        "median": 0.118,
+        "min": 0.109,
         "n": 5
       },
       "oneFile": {
-        "median": 0.009,
+        "median": 0.01,
         "min": 0.009,
         "n": 5
       },
@@ -43,21 +43,21 @@
       "contender": "tsgo-ls",
       "version": "7.0.0-dev.20260707.2",
       "cold": {
-        "median": 0.134,
-        "min": 0.124,
+        "median": 0.14,
+        "min": 0.129,
         "n": 5
       },
       "warm": {
-        "median": 0.131,
-        "min": 0.126,
+        "median": 0.132,
+        "min": 0.128,
         "n": 5
       },
       "oneFile": {
-        "median": 0.009,
-        "min": 0.009,
+        "median": 0.01,
+        "min": 0.008,
         "n": 5
       },
-      "rssMB": 114,
+      "rssMB": 116,
       "incremental": "yes",
       "star": true,
       "footnote": "Nightly build."
@@ -67,18 +67,18 @@
       "contender": "biome-ls",
       "version": "2.6.11",
       "cold": {
-        "median": 0.36,
-        "min": 0.358,
+        "median": 0.365,
+        "min": 0.363,
         "n": 5
       },
       "warm": {
-        "median": 0.359,
-        "min": 0.359,
+        "median": 0.364,
+        "min": 0.363,
         "n": 5
       },
       "oneFile": {
-        "median": 0.252,
-        "min": 0.252,
+        "median": 0.253,
+        "min": 0.253,
         "n": 5
       },
       "rssMB": 71,
@@ -89,13 +89,13 @@
       "contender": "oxc-ls",
       "version": "1.98.0",
       "cold": {
-        "median": 0.108,
-        "min": 0.1,
+        "median": 0.11,
+        "min": 0.105,
         "n": 5
       },
       "warm": {
-        "median": 0.103,
-        "min": 0.1,
+        "median": 0.113,
+        "min": 0.112,
         "n": 5
       },
       "oneFile": {
@@ -103,7 +103,7 @@
         "min": 0.001,
         "n": 5
       },
-      "rssMB": 104,
+      "rssMB": 108,
       "incremental": "yes"
     }
   ]

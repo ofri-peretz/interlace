@@ -20,172 +20,172 @@
       "contender": "classic",
       "version": "npm 11.6.2, TypeScript 7.1 (tsc) 7.1.2, ESLint 10 + typescript-eslint 10.17.0, Prettier 3.10.3, Jest 30 30.5.2, webpack 5.114.2",
       "cold": {
-        "median": 60.874,
-        "min": 58.278,
+        "median": 59.811,
+        "min": 58.6,
         "n": 5
       },
       "warm": {
-        "median": 37.951,
-        "min": 36.877,
+        "median": 36.97,
+        "min": 36.761,
         "n": 5
       },
       "oneFile": null,
       "steps": {
         "install": {
-          "cold": 13.831,
-          "warm": 10.822
+          "cold": 13.827,
+          "warm": 10.678
         },
         "typecheck": {
-          "cold": 3.623,
-          "warm": 2.015
+          "cold": 3.65,
+          "warm": 1.956
         },
         "lint": {
-          "cold": 19.239,
-          "warm": 0.853
+          "cold": 18.946,
+          "warm": 0.838
         },
         "format": {
-          "cold": 20.005,
-          "warm": 20.325
+          "cold": 19.481,
+          "warm": 19.714
         },
         "test": {
-          "cold": 3.459,
-          "warm": 3.178
+          "cold": 3.202,
+          "warm": 3.088
         },
         "bundle": {
-          "cold": 0.717,
-          "warm": 0.758
+          "cold": 0.705,
+          "warm": 0.696
         }
       },
-      "rssMB": 817,
+      "rssMB": 804,
       "incremental": "yes"
     },
     {
       "contender": "voidzero",
       "version": "pnpm 12.30.1, tsgo (native preview) 7.0.0-dev.20260707.2, oxlint + tsgolint 1.98.0, oxfmt 0.83.0, Vitest 5.1.2, Vite 8 (Rolldown) 8.4.4",
       "cold": {
-        "median": 12.085,
-        "min": 11.97,
+        "median": 12.108,
+        "min": 12.006,
         "n": 5
       },
       "warm": {
-        "median": 6.06,
-        "min": 5.908,
+        "median": 5.928,
+        "min": 5.858,
         "n": 5
       },
       "oneFile": null,
       "steps": {
         "install": {
-          "cold": 3.516,
-          "warm": 0.522
+          "cold": 3.761,
+          "warm": 0.518
         },
         "typecheck": {
-          "cold": 5.377,
-          "warm": 2.373
+          "cold": 5.266,
+          "warm": 2.266
         },
         "lint": {
-          "cold": 0.169,
-          "warm": 0.176
+          "cold": 0.171,
+          "warm": 0.173
         },
         "format": {
-          "cold": 0.291,
-          "warm": 0.294
+          "cold": 0.287,
+          "warm": 0.29
         },
         "test": {
-          "cold": 2.568,
-          "warm": 2.532
+          "cold": 2.469,
+          "warm": 2.518
         },
         "bundle": {
-          "cold": 0.164,
+          "cold": 0.154,
           "warm": 0.163
         }
       },
-      "rssMB": 1167,
+      "rssMB": 1160,
       "incremental": "yes"
     },
     {
       "contender": "biome",
       "version": "pnpm 12.30.1, TypeScript 7.1 (tsc) 7.1.2, Biome lint 2.6.11, Biome 2.6.11, Vitest 5.1.2, Rspack 2 2.3.7",
       "cold": {
-        "median": 11.528,
-        "min": 11.181,
+        "median": 11.325,
+        "min": 11.063,
         "n": 5
       },
       "warm": {
-        "median": 6.946,
-        "min": 6.875,
+        "median": 6.805,
+        "min": 6.778,
         "n": 5
       },
       "oneFile": null,
       "steps": {
         "install": {
-          "cold": 3.697,
-          "warm": 0.54
+          "cold": 3.589,
+          "warm": 0.505
         },
         "typecheck": {
-          "cold": 3.497,
-          "warm": 2.036
+          "cold": 3.46,
+          "warm": 1.978
         },
         "lint": {
-          "cold": 0.82,
-          "warm": 0.827
+          "cold": 0.811,
+          "warm": 0.814
         },
         "format": {
-          "cold": 0.863,
-          "warm": 0.866
+          "cold": 0.868,
+          "warm": 0.863
         },
         "test": {
-          "cold": 2.527,
-          "warm": 2.555
+          "cold": 2.483,
+          "warm": 2.524
         },
         "bundle": {
-          "cold": 0.124,
-          "warm": 0.122
+          "cold": 0.114,
+          "warm": 0.121
         }
       },
-      "rssMB": 1146,
+      "rssMB": 1171,
       "incremental": "yes"
     },
     {
       "contender": "bun",
       "version": "bun install 1.4.5, bun check 1.4.5, ESLint 10 + typescript-eslint 10.17.0, bun fmt 1.4.5, bun test 1.4.5, Bun build 1.4.5",
       "cold": {
-        "median": 23.481,
-        "min": 22.236,
+        "median": 22.627,
+        "min": 22.522,
         "n": 5
       },
       "warm": {
-        "median": 3.897,
-        "min": 3.885,
+        "median": 3.838,
+        "min": 3.803,
         "n": 5
       },
       "oneFile": null,
       "steps": {
         "install": {
-          "cold": 1.264,
-          "warm": 0.194
+          "cold": 1.422,
+          "warm": 0.187
         },
         "typecheck": {
-          "cold": 1.555,
-          "warm": 1.567
+          "cold": 1.496,
+          "warm": 1.528
         },
         "lint": {
-          "cold": 19.483,
-          "warm": 0.962
+          "cold": 18.566,
+          "warm": 0.976
         },
         "format": {
-          "cold": 0.184,
-          "warm": 0.18
+          "cold": 0.178,
+          "warm": 0.177
         },
         "test": {
-          "cold": 0.982,
-          "warm": 0.983
+          "cold": 0.954,
+          "warm": 0.958
         },
         "bundle": {
-          "cold": 0.013,
-          "warm": 0.011
+          "cold": 0.011,
+          "warm": 0.012
         }
       },
-      "rssMB": 781,
+      "rssMB": 820,
       "incremental": "yes",
       "star": true,
       "footnote": "lint runs ESLint 10 + typescript-eslint: Bun has no linter."
@@ -194,43 +194,43 @@
       "contender": "deno",
       "version": "deno install 2.9.9, TypeScript 7.1 (tsc) 7.1.2, deno lint 2.9.9, deno fmt 2.9.9, Jest 30 30.5.2, webpack 5.114.2",
       "cold": {
-        "median": 13.208,
-        "min": 13.129,
+        "median": 13.822,
+        "min": 13.672,
         "n": 5
       },
       "warm": {
-        "median": 6.762,
-        "min": 6.728,
+        "median": 6.674,
+        "min": 6.565,
         "n": 5
       },
       "oneFile": null,
       "steps": {
         "install": {
-          "cold": 2.973,
-          "warm": 0.355
+          "cold": 3.676,
+          "warm": 0.325
         },
         "typecheck": {
-          "cold": 3.426,
-          "warm": 2.004
+          "cold": 3.392,
+          "warm": 1.972
         },
         "lint": {
-          "cold": 0.937,
-          "warm": 0.193
+          "cold": 0.894,
+          "warm": 0.186
         },
         "format": {
-          "cold": 1.754,
-          "warm": 0.228
+          "cold": 1.741,
+          "warm": 0.229
         },
         "test": {
-          "cold": 3.411,
-          "warm": 3.255
+          "cold": 3.41,
+          "warm": 3.242
         },
         "bundle": {
-          "cold": 0.707,
-          "warm": 0.727
+          "cold": 0.709,
+          "warm": 0.72
         }
       },
-      "rssMB": 706,
+      "rssMB": 704,
       "incremental": "yes",
       "star": true,
       "footnote": "typecheck runs TypeScript 7.1 (tsc): deno check reports errors tsc does not on this codebase. test runs Jest 30: deno test does not run this codebase's Vitest-style tests. bundle runs webpack: deno bundle is not on the bundler page."

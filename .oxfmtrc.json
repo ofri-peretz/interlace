@@ -12,6 +12,11 @@
     "**/*.md",
     "package-lock.json",
     "**/baselines/**",
-    "**/__fixtures__/**"
+    "**/__fixtures__/**",
+    ".claude/hooks/guard-bash.mjs",
+    ".claude/hooks/stop-after-3.mjs",
+    ".claude/hooks/codegraph.mjs",
+    ".claude/hooks/verify-before-stop.mjs",
+    ".claude/hooks/worktree-sweep.mjs"
   ]
 }

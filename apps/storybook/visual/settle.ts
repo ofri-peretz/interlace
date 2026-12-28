@@ -20,10 +20,13 @@ export async function settle(): Promise<void> {
   // show nothing left to wait for, within one overall budget.
   const finite = () =>
     document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+  // A paused animation never finishes either. Storybook pauses every one for the test-runner once
+  // play returns, so waiting for them spent the whole budget, twice, on each story that has one.
+  const moving = (a: Animation) => a.playState !== 'finished' && a.playState !== 'paused';
   const deadline = performance.now() + 3000;
   let quiet = 0;
   while (quiet < 2 && performance.now() < deadline) {
-    const pending = finite().filter((a) => a.playState !== 'finished');
+    const pending = finite().filter(moving);
     if (pending.length === 0) {
       quiet++;
       await frames();

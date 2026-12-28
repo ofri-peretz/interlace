@@ -245,7 +245,7 @@ diffs.
 ## 8. The loop
 
 1. **Author.** Any PR touching `packages/ui/**` adds `.changeset/<name>.md`.
-   The `changeset` CI job fails the PR without one. Format and the required
+   The `packages and registry` CI job fails the PR without one. Format and the required
    `Components:` / `Migration:` lines: `.changeset/README.md`.
 2. **Merge.** The changeset sits in `.changeset/` and renders on
    `/changelog` under **Unreleased**, so the release is visible while it forms.
