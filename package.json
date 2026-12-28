@@ -109,11 +109,11 @@
     "oxfmt": "^0.83.0",
     "oxlint": "^1.70.0",
     "oxmutate": "2.19.0",
-    "prettier": "^3.4.0",
     "provedone": "^1.1.0",
     "publint": "^0.3.25",
     "triggerlist": "^1.0.0",
     "truepass": "^1.0.0",
+    "tsrs": "7.1.0",
     "tsx": "^4.19.0",
     "turbo": "^2.9.0",
     "typescript": "^5.7.0"

@@ -213,6 +213,19 @@ test('types, lint, guidance, intents and dependencies share one runner and all s
   assert.doesNotMatch(shared, /continue-on-error|\n {4}if:/);
 });
 
+test('only pull requests type-check in fast mode, and the setting reaches the checker', () => {
+  const steps = job('typecheck').split('\n      - ');
+  const setters = steps.filter((s) => s.replace(/^ *#.*$/gm, '').includes('TSRS_FAST'));
+  assert.equal(setters.length, 1);
+  assert.match(setters[0], /\n {8}if: \$\{\{ github\.event_name == 'pull_request' \}\}\n/);
+  assert.ok(
+    steps.indexOf(setters[0]) < steps.findIndex((s) => s.includes('run: npm run typecheck')),
+    'fast mode is set after the type check',
+  );
+  assert.equal(ci.match(/TSRS_FAST=/g).length, 1);
+  assert.deepEqual(JSON.parse(read('turbo.json')).tasks.typecheck.env, ['TSRS_FAST']);
+});
+
 test('the two required lint names fail whenever the shared job did not pass', () => {
   for (const id of ['oxlint', 'eslint']) {
     const gate = job(id);
@@ -264,4 +277,14 @@ test('every path the registry scripts read outside their dependencies rebuilds t
     ),
     [],
   );
+});
+
+test('the registry build is never taken from the cache after one of those paths changed', () => {
+  const { tasks } = JSON.parse(read('turbo.json'));
+  assert.deepEqual(tasks['registry#build'].inputs, [
+    '$TURBO_DEFAULT$',
+    ...REGISTRY_READS.map((path) => `$TURBO_ROOT$/${path}${path.endsWith('/') ? '**' : ''}`),
+  ]);
+  assert.deepEqual(tasks['registry#build'].outputs, tasks.build.outputs);
+  assert.deepEqual(tasks['registry#build'].dependsOn, tasks.build.dependsOn);
 });

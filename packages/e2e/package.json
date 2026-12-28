@@ -4,11 +4,11 @@
   "private": true,
   "description": "Page checks for an app built on Interlace: every page, in every reading condition, in a real browser.",
   "keywords": [
-    "playwright",
     "accessibility",
-    "reflow",
     "axe",
-    "e2e"
+    "e2e",
+    "playwright",
+    "reflow"
   ],
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
@@ -16,6 +16,15 @@
     "url": "git+https://github.com/ofri-peretz/interlace.git",
     "directory": "packages/e2e"
   },
+  "bin": {
+    "e2e-require-build": "bin/e2e-require-build.mjs",
+    "interlace-e2e": "bin/interlace-e2e.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -33,29 +42,13 @@
       "default": "./dist/build-stamp.js"
     }
   },
-  "bin": {
-    "interlace-e2e": "bin/interlace-e2e.mjs",
-    "e2e-require-build": "bin/e2e-require-build.mjs"
-  },
-  "files": [
-    "dist",
-    "bin",
-    "README.md"
-  ],
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
     "build": "tsc -b tsconfig.lib.json",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "test": "npm run build && vitest run",
     "selftest": "bash scripts/selftest-docker.sh",
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('tsconfig.lib.tsbuildinfo',{force:true})\"",
     "lint:oxlint": "oxlint -c ../../.oxlintrc.json ."
-  },
-  "peerDependencies": {
-    "@axe-core/playwright": ">=4.10.0",
-    "@playwright/test": ">=1.49.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
@@ -64,5 +57,12 @@
     "@vitest/coverage-v8": "^4.1.10",
     "typescript": "^5.7.0",
     "vitest": "^4.1.10"
+  },
+  "peerDependencies": {
+    "@axe-core/playwright": ">=4.10.0",
+    "@playwright/test": ">=1.49.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

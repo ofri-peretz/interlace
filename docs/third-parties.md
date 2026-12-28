@@ -102,7 +102,7 @@ The replacement already exists (ours or the platform's); the work is migrating t
 
 | # | Replacement | Replaces | Repos | Places | Size | Status |
 |---|---|---|---|---|---|---|
-| 1 | oxfmt (Vite+) | `prettier`, `eslint-config-prettier` | 4 (interlace, burgee, eslint, serverless) | 6 | S | platform |
+| 1 | oxfmt (Vite+) | `prettier`, `eslint-config-prettier` | 3 (burgee, eslint, serverless) | 5 | S | platform |
 | 2 | tsdown (Vite+) | `esbuild`, `vite-plugin-dts` | 4 (interlace, burgee, eslint, serverless) | 5 | S | platform |
 | 3 | vp run (Vite+) | `turbo` | 4 (interlace, burgee, eslint, serverless) | 4 | S | platform |
 | 4 | Node type stripping | `tsx` | 3 (interlace, burgee, serverless) | 3 | S | Node |
@@ -166,7 +166,7 @@ Every direct dependency, most-used first. The gate reads this table.
 | lefthook | interlace,burgee,serverless,workshops | utility | 4 | → hookset runner (exists as presets, needs a runner) |
 | oxfmt | interlace | platform | 1 | Vite+ (Vite, Vitest, oxlint) |
 | oxlint | interlace,burgee,eslint,serverless | platform | 4 | Vite+ (Vite, Vitest, oxlint) |
-| prettier | interlace,burgee,eslint,serverless | utility | 4 | → oxfmt (Vite+, exists) |
+| prettier | burgee,eslint,serverless | utility | 3 | → oxfmt (Vite+, exists) |
 | turbo | interlace,burgee,eslint,serverless | utility | 4 | → vp run (Vite+, exists) |
 | fast-check | burgee,eslint,serverless | utility | 13 | → property-testing package (new) |
 | @base-ui/react | interlace,eslint,workshops | platform | 7 | Interlace UI primitives |
@@ -183,6 +183,7 @@ Every direct dependency, most-used first. The gate reads this table.
 | eslint-plugin-lambda-security | burgee,eslint,serverless | ours | 3 | Interlace family (ours) |
 | react-tweet | interlace,eslint,serverless | utility | 3 | → Interlace tweet card (new) |
 | recharts | interlace,eslint,serverless | utility | 3 | not now: large, out of scope (2026-12-14) |
+| tsrs | interlace | platform | 1 | type checking (Rust port of TypeScript 7) |
 | tsx | interlace,burgee,serverless | utility | 3 | → node type stripping (Node, exists) |
 | typescript-eslint | eslint,serverless,workshops | utility | 3 | → @interlace/eslint-devkit + oxc parser (new) |
 | vite | interlace,eslint,serverless | platform | 3 | Vite+ (Vite, Vitest, oxlint) |
