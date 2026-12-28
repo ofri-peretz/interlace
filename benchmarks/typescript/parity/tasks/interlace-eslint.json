@@ -2,7 +2,7 @@
   "category": "tasks",
   "corpus": "interlace-eslint",
   "sha": "47cd872f9dd1312f376a9e35b762891f1891835a",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "records": [
     {
       "contender": "turbo",
@@ -21,8 +21,8 @@
     {
       "contender": "moon",
       "version": "2.6.10",
-      "pass": false,
-      "status": 1,
+      "pass": true,
+      "status": 0,
       "strict": false
     },
     {

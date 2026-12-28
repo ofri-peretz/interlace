@@ -1,0 +1,113 @@
+{
+  "category": "format",
+  "corpus": "app-vite-react",
+  "sha": "456a78fd22f4ce11d929fd62c8579b83be06008a",
+  "shape": "app",
+  "loc": {
+    "files": 1765,
+    "lines": 816629
+  },
+  "env": "ci",
+  "date": "2026-12-27",
+  "machine": {
+    "os": "linux 7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 4,
+    "memGB": 15
+  },
+  "rows": [
+    {
+      "contender": "prettier",
+      "version": "3.10.3",
+      "cold": {
+        "median": 18.282,
+        "min": 18.059,
+        "n": 5
+      },
+      "warm": {
+        "median": 2.724,
+        "min": 2.684,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 1906,
+      "incremental": "yes"
+    },
+    {
+      "contender": "biome",
+      "version": "2.6.11",
+      "cold": {
+        "median": 0.684,
+        "min": 0.68,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.685,
+        "min": 0.68,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 238,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache: warm equals cold. Formats only the languages it supports; other files are counted as not identical. Skips a file it cannot parse: 4 of 8,558 on interlace-eslint, for a parameter decorator or a top-level return."
+    },
+    {
+      "contender": "oxfmt",
+      "version": "0.83.0",
+      "cold": {
+        "median": 0.366,
+        "min": 0.359,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.371,
+        "min": 0.358,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 353,
+      "incremental": "no",
+      "star": true,
+      "footnote": "Pre-1.0. No cache: warm equals cold. Does not read .prettierrc, so the identical share is low on a repo with its own Prettier settings."
+    },
+    {
+      "contender": "dprint",
+      "version": "0.67.1",
+      "cold": {
+        "median": 0.993,
+        "min": 0.987,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.097,
+        "min": 0.09,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 535,
+      "incremental": "yes",
+      "star": true,
+      "footnote": "Needs a dprint.json naming its plugins; the harness passes fixtures/dprint.json (TypeScript plugin only, since only JS/TS files are formatted). Default style differs from Prettier, so the identical share is low by design."
+    },
+    {
+      "contender": "bun-fmt",
+      "version": "1.4.5",
+      "cold": {
+        "median": 0.239,
+        "min": 0.232,
+        "n": 5
+      },
+      "warm": {
+        "median": 0.238,
+        "min": 0.233,
+        "n": 5
+      },
+      "oneFile": null,
+      "rssMB": 193,
+      "incremental": "no",
+      "star": true,
+      "footnote": "No cache: warm equals cold."
+    }
+  ]
+}
