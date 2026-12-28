@@ -49,8 +49,8 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
-      # The shared gates whose names are required (see the `hookset-*` and `triggerlist-protect` jobs
-      # below). Before the install: they need only the bare checkout.
+      # The shared gates whose names are required (see the jobs below that
+      # only run `exit 1`). Before the install: they need only the bare checkout.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -58,6 +58,17 @@ jobs:
       # Observe mode: a pull request that changes a gate and the code it judges gets a warning.
       - uses: ofri-peretz/ts-monorepo-ci/triggerlist-protect@ce71e3ee3d701e626bc904fa4dfd5a3db8187952 # main, 2026-12-25
         if: ${{ !cancelled() }}
+      # A workflow that reads the Claude token on an event an outsider can start fails here.
+      - uses: ofri-peretz/ts-monorepo-ci/trigger-guard@5616f84cd4fbefef1c77fdbc2a844491951b834b # main, 2026-12-27
+        if: ${{ !cancelled() }}
+      # The committed mutation scores of the room and game logic (docs/intents/mutation-testing-room-logic).
+      # It reads files only: mutants run on your machine, in a container, never in GitHub Actions.
+      # `npm run mutate:since` covers the lines you changed, `npm run mutate` everything in scope.
+      - name: No mutation floor lowered, no file dropped, no exclusion added, no untriaged survivor
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/mutation-ratchet.mjs --check --base "$BASE"
       - uses: ./.github/actions/install
         id: install
         # A failed gate above must not skip the install and every check after it.
@@ -65,6 +76,11 @@ jobs:
       - name: oxlint (turbo --affected)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx --no turbo run lint:oxlint --affected --output-logs=new-only
+      # tsrs does not promise that fast mode matches its default for every program, so only pull
+      # requests use it. main and the nightly run check in the default mode.
+      - name: fast type check on pull requests
+        if: ${{ github.event_name == 'pull_request' }}
+        run: echo "TSRS_FAST=1" >> "$GITHUB_ENV"
       - name: typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck
@@ -197,6 +213,24 @@ jobs:
 
   triggerlist-protect:
     name: triggerlist protect
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
+  trigger-guard:
+    name: trigger-guard
+    needs: [typecheck]
+    if: ${{ always() && needs.typecheck.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: exit 1
+
+  mutation-scope:
+    name: mutation / scope
     needs: [typecheck]
     if: ${{ always() && needs.typecheck.result != 'success' }}
     runs-on: ubuntu-latest
@@ -363,6 +397,8 @@ jobs:
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/install
+        with:
+          turbo-cache: 'true'
       - run: node scripts/build-affected.mjs
 
   # ─── Gate 6: storybook static build ────────────────────────────────────
@@ -481,35 +517,35 @@ jobs:
           name: storybook-static
           path: apps/storybook/storybook-static
       # Every story nightly; on a pull request or merge the stories files the diff reaches (STORIES).
-      # Every core gets a worker (the default leaves one idle): pages wait on the browser.
-      - name: Run axe against the stories this change reaches
+      # Two passes side by side, since a story spends much of its time waiting for fonts and frames:
+      #   1. axe over every story, six workers on four cores;
+      #   2. ENG-88: every play() again with prefers-reduced-motion: reduce. Same assertions, same
+      #      end state; only stories with a play function (play-fn tag). Its log prints at the end.
+      # --includeTags last: it reads every argument after it as a tag, stories files included.
+      - name: Run axe and the reduced-motion play tests against the stories this change reaches
         working-directory: apps/storybook
         env:
           STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}
+          SHARD: ${{ matrix.shard }}
         # The server's output goes nowhere: a background process holding the step's stdout makes the
         # runner wait 5 s after the last command before it ends the step.
         run: |
           npx http-server storybook-static -p 6006 -s > /dev/null 2>&1 &
           npx wait-on tcp:6006
-          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES
-      # ENG-88: every play() again with prefers-reduced-motion: reduce. Same
-      # assertions, same end state; only stories with a play function (play-fn tag).
-      # --includeTags last: it reads every argument after it as a tag, stories files included.
-      - name: Run play tests under reduced motion
-        working-directory: apps/storybook
-        env:
-          SB_REDUCED_MOTION: '1'
-          STORIES: ${{ needs.storybook-build.outputs.axe != 'all' && needs.storybook-build.outputs.axe || '' }}
-        run: |
-          (npx http-server storybook-static -p 6007 -s > /dev/null 2>&1 &)
-          npx wait-on tcp:6007
-          npx test-storybook --config-dir .storybook --url http://localhost:6007 --shard=${{ matrix.shard }} --maxWorkers=100% $STORIES --includeTags play-fn
+          SB_REDUCED_MOTION=1 npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard="$SHARD" --maxWorkers=3 $STORIES --includeTags play-fn > "$RUNNER_TEMP/reduced-motion.log" 2>&1 &
+          reduced=$!
+          failed=0
+          npx test-storybook --config-dir .storybook --url http://localhost:6006 --shard="$SHARD" --maxWorkers=6 $STORIES || { failed=1; echo "::error::axe or a play test failed"; }
+          wait "$reduced" || { failed=1; echo "::error::a play test failed under reduced motion"; }
+          echo "== play tests under reduced motion"
+          cat "$RUNNER_TEMP/reduced-motion.log"
+          exit "$failed"
 
-  # The one `storybook (a11y)` result over every shard. Red unless the build passed and the shards
-  # passed, or there was nothing to run.
+  # The one `storybook (a11y)` result over every shard, the matrix below included. Red unless the
+  # build passed and the shards passed, or there was nothing to run.
   storybook-a11y:
     name: storybook (a11y)
-    needs: [storybook-build, storybook-a11y-shard]
+    needs: [storybook-build, storybook-a11y-shard, storybook-a11y-matrix]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -518,10 +554,13 @@ jobs:
           BUILD: ${{ needs.storybook-build.result }}
           AXE: ${{ needs.storybook-build.outputs.axe }}
           SHARDS: ${{ needs.storybook-a11y-shard.result }}
+          MATRIX: ${{ needs.storybook-a11y-matrix.result }}
         run: |
-          echo "build: $BUILD, axe: $AXE, shards: $SHARDS"
+          echo "build: $BUILD, axe: $AXE, shards: $SHARDS, matrix: $MATRIX"
           [ "$BUILD" = success ] || exit 1
-          [ "$SHARDS" = success ] || { [ "$AXE" = none ] && [ "$SHARDS" = skipped ]; } || exit 1
+          for result in "$SHARDS" "$MATRIX"; do
+            [ "$result" = success ] || { [ "$AXE" = none ] && [ "$result" = skipped ]; } || exit 1
+          done
 
   # ─── Guard rail: accessibility in every reading condition ─────────────
   # a11y matrix: axe in the conditions the story-by-story gate above does not
@@ -556,6 +595,7 @@ jobs:
             !/apps/storybook/visual/baselines/
             !/apps/storybook/visual/*-snapshots/
           sparse-checkout-cone-mode: false
+      # In the image, not on the bare runner: there five checks failed, with content up to 32px too wide (#742).
       # The image pull takes as long as the install, so the two run together; `docker run` below
       # waits for the layers still coming.
       - run: nohup bash apps/storybook/scripts/visual-docker.sh --pull > /dev/null 2>&1 &

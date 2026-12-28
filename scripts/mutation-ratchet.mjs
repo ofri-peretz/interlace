@@ -4,7 +4,6 @@
 //   node scripts/mutation-ratchet.mjs --check [--base origin/main] [--report a.json[,b.json]] [--lane full|pr] [--touched a.ts,b.test.ts] [--summary]
 //   node scripts/mutation-ratchet.mjs --write --report reports/mutation/mutation.json --command "<cmd>" [--tool oxmutate@2.19.0]
 //   node scripts/mutation-ratchet.mjs --scope-lock
-//   node scripts/mutation-ratchet.mjs --needs-run --base origin/main   # prints true or false
 //
 // What it enforces (docs/intents/mutation-testing-room-logic/spec.md §5):
 //   - a floor never falls, a file never leaves the floor file, the ignore budget never rises, an
@@ -327,33 +326,6 @@ export function filesInScope(allFiles, scope) {
   return allFiles.filter((f) => include.some((re) => re.test(f)) && !excluded.has(f));
 }
 
-/* ---------------------------------------------------- is there work to do */
-
-/** Changing one of these changes how oxmutate itself runs, so the pull request runs it. */
-const RUNS_THE_RUNNER = new Set([`${UI}/oxmutate.config.json`, '.github/workflows/mutation.yml']);
-
-/**
- * Whether `oxmutate run --since <base>` has anything to do. It mutates only lines on the new side
- * of `git diff -U0` in files matched by `mutate`; with none, it scores 0 mutants and still runs the
- * whole suite twice, which `test (lock + unit)` already runs once.
- * `diff` has paths relative to packages/ui; `changed` has paths relative to the repository.
- * A `!` glob is ignored here: that can only run oxmutate when it need not.
- */
-export function needsRun(changed, diff, globs) {
-  if (changed.some((f) => RUNS_THE_RUNNER.has(f))) return true;
-  const mutable = globs.filter((g) => !g.startsWith('!')).map(globToRegExp);
-  let file;
-  for (const line of diff.split('\n')) {
-    if (line.startsWith('+++ ')) {
-      file = line.slice(4).trim().replace(/^b\//, '');
-      continue;
-    }
-    const hunk = /^@@ -\d+(?:,\d+)? \+\d+(?:,(\d+))? @@/.exec(line);
-    if (hunk && hunk[1] !== '0' && mutable.some((re) => re.test(file))) return true;
-  }
-  return false;
-}
-
 /* --------------------------------------------------------------------- CLI */
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -396,15 +368,7 @@ function main() {
   const scope = readJson(join(ROOT, PATHS.scope));
   const errors = [];
 
-  if (has('needs-run')) {
-    const base = arg('base') ?? 'origin/main';
-    // The same diff oxmutate's --since reads: the base ref against the working tree.
-    const diff = git('diff', '-U0', '--no-color', '--no-ext-diff', `--relative=${UI}/`, base, '--');
-    const changed = git('diff', '--name-only', base, '--').split('\n');
-    const { mutate } = readJson(join(ROOT, UI, 'oxmutate.config.json'));
-    console.log(String(needsRun(changed, diff, mutate)));
-    return;
-  } else if (has('scope-lock')) {
+  if (has('scope-lock')) {
     const models = srcRelative().filter((f) => f.endsWith('-model.ts'));
     errors.push(...scopeLock(models, scope));
     const inScope = filesInScope(srcRelative(), scope);

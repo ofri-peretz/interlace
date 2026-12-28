@@ -102,7 +102,9 @@ export function primaryStories(): Story[] {
         '`npx turbo run build-storybook --filter=@interlace/storybook`.',
     );
   }
-  const entries = Object.values((JSON.parse(raw) as { entries: Record<string, IndexEntry> }).entries);
+  const entries = Object.values(
+    (JSON.parse(raw) as { entries: Record<string, IndexEntry> }).entries,
+  );
   const seen = new Set<string>();
   const out: Story[] = [];
   for (const e of entries) {
@@ -123,5 +125,6 @@ export function storyUrl(id: string, mode: Mode): string {
   const globals = Object.entries(mode.globals)
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
-  return `/iframe.html?id=${id}&viewMode=story&globals=${globals}`;
+  // a11y.manual: the addon's own axe scan after every render would repeat the one the specs run.
+  return `/iframe.html?id=${id}&viewMode=story&globals=${globals};a11y.manual:!true`;
 }

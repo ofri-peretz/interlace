@@ -1,6 +1,6 @@
 # Setting up a new Interlace repo
 
-Every Interlace OSS repo runs the same verification loop: the same git hooks, the same Claude Code
+Every Interlace repo runs the same verification loop: the same git hooks, the same Claude Code
 hooks, the same AI reviewer and the same branch rules. This page is that setup in order. Each step
 ends with the command that proves it is done. A step without a passing proof is not done.
 

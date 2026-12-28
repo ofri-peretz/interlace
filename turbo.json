@@ -1,21 +1,21 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [
-    "**/.env",
-    "**/.env.local",
-    "tsconfig.base.json",
-    "package-lock.json"
-  ],
+  "globalDependencies": ["**/.env", "**/.env.local", "tsconfig.base.json", "package-lock.json"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [
-        "dist/**",
-        "out/**",
-        ".next/**",
-        "!.next/cache/**",
-        "storybook-static/**"
-      ]
+      "outputs": ["dist/**", "out/**", ".next/**", "!.next/cache/**", "storybook-static/**"]
+    },
+    "registry#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.browserslistrc",
+        "$TURBO_ROOT$/.changeset/**",
+        "$TURBO_ROOT$/.claude/skills/**",
+        "$TURBO_ROOT$/apps/storybook/src/stories/**"
+      ],
+      "outputs": ["dist/**", "out/**", ".next/**", "!.next/cache/**", "storybook-static/**"]
     },
     "build-storybook": {
       "dependsOn": ["^build"],
@@ -28,6 +28,7 @@
     },
     "typecheck": {
       "dependsOn": ["^build"],
+      "env": ["TSRS_FAST"],
       "outputs": []
     },
     "lint": {

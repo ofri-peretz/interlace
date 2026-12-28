@@ -1,6 +1,6 @@
 # AI-SDLC philosophy: follow Anthropic, prove it
 
-Interlace OSS builds with coding agents. We do not invent our own doctrine for that. We follow
+Interlace builds with coding agents. We do not invent our own doctrine for that. We follow
 what Anthropic publishes about verifying agent work, building evaluations, keeping agent memory
 and learning from incidents. We then hold each concept to one test: **a file, check or number in
 a repository shows we do it.** A concept without a proof is marked as a gap. It is never written

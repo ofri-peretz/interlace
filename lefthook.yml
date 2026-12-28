@@ -27,7 +27,7 @@ remotes:
 
 pre-commit:
   commands:
-    # Format what is staged, so style never reaches review (.oxfmtrc.json; same options as .prettierrc.json).
+    # Format what is staged, so style never reaches review (.oxfmtrc.json).
     oxfmt:
       glob: "*.{ts,tsx,mts,js,jsx,mjs,json,css}"
       run: npx --no-install oxfmt --no-error-on-unmatched-pattern {staged_files}

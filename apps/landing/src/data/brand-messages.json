@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "Interlace",
   "platformNames": {
-    "linkedin": "Interlace OSS"
+    "linkedin": "Interlace"
   },
   "headline": "Check what your coding agents ship.",
   "descriptor": "security lint, mutation testing and agent-ready CLIs",

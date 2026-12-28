@@ -83,7 +83,9 @@ export type ComponentMetadata = {
 // published on each registry item's `meta` by build-registry.mjs, so the site
 // reads them off the JSON rather than re-deriving them from source.
 const ANATOMY_RE = /##\s*Anatomy\b([\s\S]*?)(?=\n\s*##\s|\n\s*\*\/|$)/;
-const R_RULE_ROW_RE = /\*?\s*\|\s*(R\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/g;
+// Cells are captured whole and trimmed by `stripJsdoc`: a `\s*` beside `[^|]+?`
+// backtracks cubically on a long run of whitespace.
+const R_RULE_ROW_RE = /\|\s*(R\d+)\s*\|([^|]+)\|([^|]+)\|/g;
 const EXPORT_RE = /\bexport\s+(?:const|function|class|type)\s+(\w+)/g;
 const BASE_UI_IMPORT_RE = /from\s+['"]@base-ui\/react\/([\w-]+)['"]/;
 const LUCIDE_IMPORT_BLOCK_RE = /import\s+\{([^}]+)\}\s+from\s+['"]lucide-react['"]/;
@@ -92,10 +94,7 @@ const LUCIDE_IMPORT_BLOCK_RE = /import\s+\{([^}]+)\}\s+from\s+['"]lucide-react['
  * Strip JSDoc comment formatting (* prefixes, leading/trailing whitespace,
  * embedded markdown table separators) so anatomy / table content is readable.
  */
-const stripJsdoc = (s: string): string =>
-  s
-    .replace(/^\s*\*\s?/gm, '')
-    .replace(/^\s+|\s+$/g, '');
+const stripJsdoc = (s: string): string => s.replace(/^\s*\*\s?/gm, '').replace(/^\s+|\s+$/g, '');
 
 export function extractAnatomy(content: string): string | null {
   const m = content.match(ANATOMY_RE);
@@ -166,9 +165,7 @@ export function extractVariants(content: string): CvaVariant[] {
     // rationale comments inside cva blocks (see badge's `destructive`), so
     // strip full-line `//` and any `/* */` before matching. Only line-leading
     // `//` is stripped, to leave any `//` inside a class string alone.
-    const body = group
-      .replace(/^[ \t]*\/\/.*$/gm, '')
-      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const body = group.replace(/^[ \t]*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     const options = Array.from(
       body.matchAll(/(?:^|,)\s*(?:['"]([\w-]+)['"]|(\w+))\s*:/g),
       (mm) => mm[1] ?? mm[2],
@@ -178,8 +175,7 @@ export function extractVariants(content: string): CvaVariant[] {
 
   // Pull default values from defaultVariants if present.
   const defaultsAt = content.search(/\bdefaultVariants:\s*\{/);
-  const defaultsBlock =
-    defaultsAt === -1 ? null : braceBody(content, defaultsAt);
+  const defaultsBlock = defaultsAt === -1 ? null : braceBody(content, defaultsAt);
   if (defaultsBlock) {
     const defaults: Record<string, string> = {};
     for (const dm of defaultsBlock.matchAll(/(\w+):\s*['"]([\w-]+)['"]/g)) {
@@ -205,7 +201,11 @@ export function extractExports(content: string): string[] {
   const reExports = content.matchAll(/\bexport\s*\{([^}]+)\}/g);
   for (const r of reExports) {
     for (const part of r[1].split(',')) {
-      const name = part.trim().split(/\s+as\s+/)[1]?.trim() ?? part.trim();
+      const name =
+        part
+          .trim()
+          .split(/\s+as\s+/)[1]
+          ?.trim() ?? part.trim();
       if (name && /^\w+$/.test(name)) names.add(name);
     }
   }
@@ -256,8 +256,7 @@ const COMPONENT_PROPS_RE =
   /React\.ComponentProps(?:WithoutRef)?<\s*typeof\s+(?:Base)?(\w+)\.(\w+)\s*>/;
 const VARIANT_PROPS_RE = /VariantProps<\s*typeof\s+\w+\s*>/;
 /** One member of an object-type body, with any preceding JSDoc block. */
-const MEMBER_RE =
-  /(?:\/\*\*([\s\S]*?)\*\/\s*)?^[ \t]*(\w+)(\??):\s*([^;\n]+);/gm;
+const MEMBER_RE = /(?:\/\*\*([\s\S]*?)\*\/\s*)?^[ \t]*(\w+)(\??):\s*([^;\n]+);/gm;
 
 /**
  * Slice the full declaration starting at `start`. Brace-counting rather than a
@@ -343,9 +342,7 @@ function sliceAnnotation(content: string, colon: number): string {
 /** `size = 'default'` inside a destructuring → `{ size: "'default'" }`. */
 function defaultsIn(destructuring: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const [, name, value] of destructuring.matchAll(
-    /(\w+)\s*=\s*([^,\n]+)/g,
-  )) {
+  for (const [, name, value] of destructuring.matchAll(/(\w+)\s*=\s*([^,\n]+)/g)) {
     out.set(name, value.trim());
   }
   return out;
@@ -361,8 +358,7 @@ function defaultsIn(destructuring: string): Map<string, string> {
  * right there in the signature; it just was not in the shape the first parser
  * looked for.
  */
-const INLINE_FN_RE =
-  /(?:export\s+)?function\s+([A-Z]\w*)\s*\(\s*\{([\s\S]{0,600}?)\}\s*:/g;
+const INLINE_FN_RE = /(?:export\s+)?function\s+([A-Z]\w*)\s*\(\s*\{([\s\S]{0,600}?)\}\s*:/g;
 const FORWARD_REF_RE =
   /const\s+([A-Z]\w*)\s*=\s*React\.forwardRef<\s*[\s\S]{0,200}?,\s*([\s\S]{0,300}?)\s*>\s*\(\s*function\s+\w+\s*\(\s*\{([\s\S]{0,400}?)\}\s*,/g;
 
@@ -400,9 +396,7 @@ export function extractPropsTables(content: string): PropsTable[] {
   PROPS_DECL_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = PROPS_DECL_RE.exec(content)) !== null) {
-    tables.push(
-      tableFrom(match[1], sliceDeclaration(content, match.index)),
-    );
+    tables.push(tableFrom(match[1], sliceDeclaration(content, match.index)));
   }
 
   // Only fall back to the signatures when the file declares no props type of
@@ -410,20 +404,12 @@ export function extractPropsTables(content: string): PropsTable[] {
   // described by it, and adding a second table per sub-component would bury
   // the real one.
   const named = tables.filter(
-    (t) =>
-      t.props.length > 0 ||
-      t.extendsElement ||
-      t.extendsComponent ||
-      t.hasVariantProps,
+    (t) => t.props.length > 0 || t.extendsElement || t.extendsComponent || t.hasVariantProps,
   );
   if (named.length > 0) return named;
 
   return extractInlinePropsTables(content).filter(
-    (t) =>
-      t.props.length > 0 ||
-      t.extendsElement ||
-      t.extendsComponent ||
-      t.hasVariantProps,
+    (t) => t.props.length > 0 || t.extendsElement || t.extendsComponent || t.hasVariantProps,
   );
 }
 
@@ -437,9 +423,7 @@ export function extractA11yNotes(content: string): A11yNotes {
     baseUi: extractBaseUiImport(content),
     ariaAttributes: uniqueSorted(content.matchAll(ARIA_ATTR_RE), 1),
     roles: uniqueSorted(content.matchAll(ROLE_RE), 1),
-    respectsReducedMotion: /useReducedMotion|prefers-reduced-motion|motion-reduce:/.test(
-      content,
-    ),
+    respectsReducedMotion: /useReducedMotion|prefers-reduced-motion|motion-reduce:/.test(content),
     hasFocusRing: /focus-visible:|FocusRing/.test(content),
   };
 }
